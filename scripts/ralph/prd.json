@@ -4,10 +4,10 @@
     "version": "2.0",
     "resumable": true,
     "trackingLevel": "task",
-    "lastUpdated": "2026-05-26T16:42:51Z",
-    "lastCompletedItem": "T-SEC-10",
+    "lastUpdated": "2026-05-26T19:07:38Z",
+    "lastCompletedItem": "T-SEC-16",
     "totalItems": 152,
-    "completedItems": 60,
+    "completedItems": 61,
     "sourceMaster": "planning/run/master-prd.json",
     "regenerator": "scripts/ralph-v2/convert-master-to-per-repo-prd.py"
   },
@@ -948,10 +948,11 @@
       "depends_on": [],
       "originalStatus": "todo",
       "passes": false,
-      "status": "pending",
+      "status": "in_progress",
       "sources": [
         "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-15"
-      ]
+      ],
+      "startedAt": "2026-05-26T16:45:51Z"
     },
     {
       "id": "T-SEC-16",
@@ -963,11 +964,13 @@
         "T-SEC-08"
       ],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending",
+      "passes": true,
+      "status": "completed",
       "sources": [
         "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-16"
-      ]
+      ],
+      "startedAt": "2026-05-26T19:05:37Z",
+      "completedAt": "2026-05-26T19:07:38Z"
     },
     {
       "id": "USERAVATAR-01",
