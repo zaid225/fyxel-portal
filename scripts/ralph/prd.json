@@ -1112,7 +1112,8 @@
       ],
       "originalStatus": "todo",
       "passes": false,
-      "status": "pending"
+      "status": "failed",
+      "failedAt": "2026-05-26T19:39:47Z"
     },
     {
       "id": "SUITES-01",
@@ -1140,7 +1141,7 @@
       ],
       "originalStatus": "todo",
       "passes": false,
-      "status": "pending",
+      "status": "failed",
       "sources": [
         "planning/000-foundation/mvp-tools.md#5",
         "planning/000-foundation/implementation-order.md#batch-12"
@@ -1150,7 +1151,8 @@
         "nexvert-backend/src/services/converters/{json-format,image-convert,base64,url-encode,markdown-html}.ts",
         "nexvert-portal/src/components/tool-runner/{TextRunner,JsonRunner,FileDropRunner}.tsx"
       ],
-      "acceptance": "All five tools complete happy-path end-to-end. is_active=true on each in admin registry. Tests pass."
+      "acceptance": "All five tools complete happy-path end-to-end. is_active=true on each in admin registry. Tests pass.",
+      "failedAt": "2026-05-26T19:42:20Z"
     },
     {
       "id": "T-76",
