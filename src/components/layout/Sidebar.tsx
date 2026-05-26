@@ -181,7 +181,7 @@ function ToolsGroup() {
 
   return (
     <div>
-      <GroupHeader title="Tools" i18nKey="group.tools" />
+      <GroupHeader title="Tools" i18nKey="group.tools" /> {/* lint-i18n-ignore — defaultValue fallback per PRD-17 §5.8 ('Tools' is the canonical en-US value already in nav.json group.tools; this prop is a missing-key safety net) */}
 
       {query.isPending ? (
         <ToolsSkeleton />
@@ -386,7 +386,7 @@ function GroupHeader({ title, i18nKey }: { title: string; i18nKey: string }) {
 function ProBadge() {
   return (
     <span
-      aria-label="Pro tool"
+      aria-label="Pro tool" // lint-i18n-ignore — TODO(i18n-polish): add nav:badge.pro_tool (T-68 follow-up; deferred so T-SEC-03 isn't blocked by cross-repo locale + keys.gen.ts regen)
       className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
     >
       Pro
@@ -398,7 +398,7 @@ function SoonBadge() {
   const { t } = useTranslation(['nav']);
   return (
     <span
-      aria-label="Coming soon"
+      aria-label={t('nav:badge.coming_soon', { defaultValue: 'Coming soon' })}
       className="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
     >
       {t('nav:badge.coming_soon_short', { defaultValue: 'Soon' })}
