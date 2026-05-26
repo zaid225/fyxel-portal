@@ -1,0 +1,90 @@
+{
+  "$schema": "../header/matrix.schema.json",
+  "scope": "UserAvatar (PRD-10 §6.1 + §6.8)",
+  "task": "T-PROF-AUG-08",
+  "intent": "Visual-regression matrix for the <UserAvatar> component. Mirrors the 15 base story exports in src/components/avatar/UserAvatar.stories.tsx (5 sizes × {with-image, initials-only, anonymous}) and the 3 supplementary role-ring stories. Each variant is one cell. Future Playwright `toHaveScreenshot()` (or Chromatic, once Storybook lands) iterates over `variants[]` to mechanise capture; today the operator captures manually per the README.",
+  "captureUrl": "(no live route — captured via Storybook story OR a future /dev/avatar-snapshots dev-aid page; manual capture today renders the story args directly in an isolated test harness)",
+  "storiesSource": "src/components/avatar/UserAvatar.stories.tsx",
+  "dimensions": {
+    "size": {
+      "values": [
+        { "id": "xs", "px": 24, "tailwind": "h-6 w-6" },
+        { "id": "sm", "px": 32, "tailwind": "h-8 w-8" },
+        { "id": "md", "px": 40, "tailwind": "h-10 w-10" },
+        { "id": "lg", "px": 48, "tailwind": "h-12 w-12" },
+        { "id": "xl", "px": 64, "tailwind": "h-16 w-16" }
+      ],
+      "control": "Pass `size` prop. Source-of-truth: SIZE_CLASSES in UserAvatar.tsx. Note: PRD-10 §6.1 spec'd 20/24/32/48/80 px; the shipped component (T-10) uses 24/32/40/48/64. Stories match the shipped component, not the PRD prose. If the PRD intent is later restored, both the component and these baselines must recapture together."
+    },
+    "state": {
+      "values": ["with-image", "initials-only", "anonymous"],
+      "control": "with-image: pass `src` to a real Clerk-style URL. initials-only: `src=null` + `name='Alice Doe'` + `email='alice@example.com'` → renders 'AD' with deterministic palette colour from email hash. anonymous: `src=null` + `name=null` + `email=null` → renders '?' in `bg-muted` (UserAvatar.tsx getInitials/getFallbackBg fallback)."
+    },
+    "themeMode": {
+      "values": ["light", "dark"],
+      "control": "Optional second-axis expansion. For the base 15-cell matrix we capture LIGHT only (theme-aware tokens mean dark is a derivative; one dark spot-check per state row is sufficient). Operators can capture dark to validate the `dark:text-rose-300` etc. variants in `getFallbackBg()`'s palette."
+    },
+    "roleRing": {
+      "values": ["user", "staff", "admin", "super_admin"],
+      "control": "Ring-color overlay via the `role` prop. ROLE_RING_CLASSES in UserAvatar.tsx maps user→none, staff→primary/40, admin→amber-500/60, super_admin→destructive/60. Documented via the 3 supplementary role-ring variants below; not multiplied across sizes for the base matrix."
+    }
+  },
+  "variants": [
+    { "id": "xs-with-image",       "size": "xs", "state": "with-image",     "story": "XsWithImage",       "filename": "xs-with-image.png" },
+    { "id": "sm-with-image",       "size": "sm", "state": "with-image",     "story": "SmWithImage",       "filename": "sm-with-image.png" },
+    { "id": "md-with-image",       "size": "md", "state": "with-image",     "story": "MdWithImage",       "filename": "md-with-image.png" },
+    { "id": "lg-with-image",       "size": "lg", "state": "with-image",     "story": "LgWithImage",       "filename": "lg-with-image.png" },
+    { "id": "xl-with-image",       "size": "xl", "state": "with-image",     "story": "XlWithImage",       "filename": "xl-with-image.png" },
+
+    { "id": "xs-initials-only",    "size": "xs", "state": "initials-only",  "story": "XsInitialsOnly",    "filename": "xs-initials-only.png" },
+    { "id": "sm-initials-only",    "size": "sm", "state": "initials-only",  "story": "SmInitialsOnly",    "filename": "sm-initials-only.png" },
+    { "id": "md-initials-only",    "size": "md", "state": "initials-only",  "story": "MdInitialsOnly",    "filename": "md-initials-only.png" },
+    { "id": "lg-initials-only",    "size": "lg", "state": "initials-only",  "story": "LgInitialsOnly",    "filename": "lg-initials-only.png" },
+    { "id": "xl-initials-only",    "size": "xl", "state": "initials-only",  "story": "XlInitialsOnly",    "filename": "xl-initials-only.png" },
+
+    { "id": "xs-anonymous",        "size": "xs", "state": "anonymous",      "story": "XsAnonymous",       "filename": "xs-anonymous.png" },
+    { "id": "sm-anonymous",        "size": "sm", "state": "anonymous",      "story": "SmAnonymous",       "filename": "sm-anonymous.png" },
+    { "id": "md-anonymous",        "size": "md", "state": "anonymous",      "story": "MdAnonymous",       "filename": "md-anonymous.png" },
+    { "id": "lg-anonymous",        "size": "lg", "state": "anonymous",      "story": "LgAnonymous",       "filename": "lg-anonymous.png" },
+    { "id": "xl-anonymous",        "size": "xl", "state": "anonymous",      "story": "XlAnonymous",       "filename": "xl-anonymous.png" }
+  ],
+  "openVariants": [
+    { "id": "md-staff-ring",        "story": "StaffRoleRing",      "note": "Supplementary role-ring variant; primary/40 ring." },
+    { "id": "md-admin-ring",        "story": "AdminRoleRing",      "note": "Supplementary role-ring variant; amber-500/60 ring." },
+    { "id": "md-super-admin-ring",  "story": "SuperAdminRoleRing", "note": "Supplementary role-ring variant; destructive/60 ring." }
+  ],
+  "checklist": {
+    "with-image": [
+      "Avatar circle is fully filled by the image (no fallback bleed-through).",
+      "Image aspect ratio is preserved (cover-fitted via Radix AvatarImage).",
+      "Alt text matches `name` (then `email`, then 'User avatar')."
+    ],
+    "initials-only": [
+      "Initials render as 2 uppercase letters (or 1 if only single-word name).",
+      "Background colour is one of the 6 palette entries — deterministic for the same email across captures (regression check: recapture with the same SAMPLE_USER yields the same colour).",
+      "Foreground text colour is the matching `text-<color>-700` (light) / `text-<color>-300` (dark) of the palette pair."
+    ],
+    "anonymous": [
+      "Initials render as a single '?' character.",
+      "Background uses `bg-muted`, foreground uses `text-muted-foreground` — theme-aware, no hardcoded hex.",
+      "No image request fires (DevTools Network tab confirms zero requests originating from this story)."
+    ],
+    "role-ring": [
+      "Outer ring is visible around the avatar circle (ring offset is 0 by default; ring-2 width).",
+      "Ring colour matches the role token: staff→primary, admin→amber-500, super_admin→destructive.",
+      "Ring does NOT alter the avatar circle's fill (image / initials still render at correct size)."
+    ]
+  },
+  "comparisonStrategy": {
+    "current": "manual",
+    "manualProcedure": "Render each story in isolation (e.g., paste args into a scratch dev route or capture inside a future Storybook). Save PNG to `baselines/<id>.png`. Diff against prior baseline using an image viewer or `npx pixelmatch baselines/<id>.png /tmp/new.png /tmp/diff.png 0.05` (≤5% mismatch acceptable for AA rendering noise).",
+    "futureAutomation": [
+      "Storybook + Chromatic: each export in UserAvatar.stories.tsx becomes a Chromatic story; Chromatic auto-captures + diffs. Deferred until the Storybook infra epic lands.",
+      "Playwright `toHaveScreenshot()`: iterate this `variants[]` array, render each via a future /dev/avatar-snapshots page that reads `?story=<id>`, screenshot the avatar element, compare to the matching `baselines/<id>.png`. Pairs naturally with `tests/e2e/` conventions already in repo (Playwright 1.60 is installed)."
+    ]
+  },
+  "syncContract": {
+    "rule": "Stories file and matrix.json must stay in lockstep — adding a story export requires a `variants[]` entry (and vice-versa).",
+    "enforcement": "Manual today. Future: lint:visual-matrix-sync script could `grep -E '^export const' src/components/avatar/UserAvatar.stories.tsx` and diff against `jq '.variants[].story + .openVariants[].story' matrix.json`."
+  }
+}
