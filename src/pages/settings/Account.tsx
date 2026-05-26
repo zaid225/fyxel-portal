@@ -32,6 +32,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { UserProfile } from '@clerk/clerk-react';
 import {
   Tabs,
   TabsContent,
@@ -39,6 +40,7 @@ import {
   TabsTrigger,
 } from '@/components/ui/tabs';
 import { Placeholder } from '@/pages/Placeholder';
+import { clerkAppearance } from '@/lib/clerk-appearance';
 
 /** Allowed `?tab=` values. Source of truth for cross-link callers too. */
 const ACCOUNT_TABS = [
@@ -111,11 +113,29 @@ export default function Account() {
         </TabsList>
 
         <TabsContent value="identity">
-          <Placeholder
-            title="Identity"
-            description="Email, phone, and username — managed by Clerk."
-            upcomingIn="Phase 2a (PRD-10 — T-PROF-AUG-02 Clerk UserProfile)"
-          />
+          {/*
+            Clerk hosted-widget bridge (T-PROF-AUG-02 / PRD-10 §15.3).
+            ─────────────────────────────────────────────────────────
+            `routing="virtual"` keeps Clerk's internal navigation INSIDE
+            the widget — no URL pushes, no React Router collisions. We
+            already own the `/settings/account` URL surface; Clerk only
+            owns the sub-page state (email-add, phone-verify, etc.).
+
+            Theme tokens come from `@/lib/clerk-appearance`, which maps
+            Clerk's `variables` slots to tweakcn `var(--…)` references.
+            That means mode toggle (light/dark) AND theme switching both
+            re-paint the widget automatically — no React subscription.
+
+            We do NOT pass `appearance.baseTheme` (the `@clerk/themes`
+            package isn't installed and would duplicate our token system).
+            The `variables` + `elements` pair is enough to match chrome.
+          */}
+          <div className="rounded-lg border border-border bg-card p-1 sm:p-2">
+            <UserProfile
+              routing="virtual"
+              appearance={clerkAppearance}
+            />
+          </div>
         </TabsContent>
 
         <TabsContent value="security">
