@@ -7,8 +7,10 @@
 // Public routes:   /, /login, /signup, /forgot-password, /reset-password,
 //                  /sso-callback, /privacy, /terms, /invites/:token
 //                  (T-ORG-07 — invite landing must be public so signed-out
-//                  invitees can hit the signup-then-accept path; PRD-16 §7.4)
-// Protected:       /dashboard, /tools/*, /settings, /settings/profile,
+//                  invitees can hit the signup-then-accept path; PRD-16 §7.4),
+//                  /tools, /tools/:category, /tools/:category/:slug
+//                  (T-69 — public tool catalog; ui-architecture-prd §3.1)
+// Protected:       /dashboard, /settings, /settings/profile,
 //                  /settings/account, /billing,
 //                  /verify-email-required (T-AUTH-08 — landing for the
 //                  VerifiedEmailGate redirect; auth-required, but it is
@@ -46,6 +48,11 @@ const VerifyEmailRequired = lazy(() => import('@/pages/auth/VerifyEmailRequired'
 const SettingsAccount = lazy(() => import('@/pages/settings/Account'));
 const SettingsProfile = lazy(() => import('@/pages/settings/Profile'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+// Public tool catalog (T-69; ui-architecture-prd §3.1 + §9). Anonymous-friendly,
+// so these routes live OUTSIDE ProtectedRoute. Real runners land in Batch 04.
+const ToolsCatalog = lazy(() => import('@/pages/tools'));
+const ToolsCategory = lazy(() => import('@/pages/tools/[category]'));
+const ToolDetail = lazy(() => import('@/pages/tools/[category]/[slug]'));
 
 function PageSpinner() {
   return (
@@ -103,6 +110,42 @@ function App() {
         path="/invites/:token"
       />
 
+      {/* Public tool catalog (T-69; ui-architecture-prd §3.1 + §9).
+          Anonymous-friendly — these routes deliberately live OUTSIDE the
+          ProtectedRoute tree so signed-out visitors can browse the catalog.
+          Runner UI itself (Batch 04) will gate per-tool actions inside the
+          page based on `plan_gate` / auth state. */}
+      <Route
+        element={
+          <Layout>
+            <S>
+              <ToolsCatalog />
+            </S>
+          </Layout>
+        }
+        path="/tools"
+      />
+      <Route
+        element={
+          <Layout>
+            <S>
+              <ToolsCategory />
+            </S>
+          </Layout>
+        }
+        path="/tools/:category"
+      />
+      <Route
+        element={
+          <Layout>
+            <S>
+              <ToolDetail />
+            </S>
+          </Layout>
+        }
+        path="/tools/:category/:slug"
+      />
+
       {/* Protected tree */}
       <Route element={<ProtectedRoute />}>
         <Route
@@ -112,30 +155,6 @@ function App() {
             </Layout>
           }
           path="/dashboard"
-        />
-        <Route
-          element={
-            <Layout>
-              <Placeholder title="Tools" description="Browse all Nexvert converter categories." upcomingIn="Batch 02" />
-            </Layout>
-          }
-          path="/tools"
-        />
-        <Route
-          element={
-            <Layout>
-              <Placeholder title="Tool category" description="Per-category tool listing page." upcomingIn="Batch 02" />
-            </Layout>
-          }
-          path="/tools/:category"
-        />
-        <Route
-          element={
-            <Layout>
-              <Placeholder title="Tool" description="Per-tool runner page." upcomingIn="Batch 02 (catalog) + Batch 04 (runners)" />
-            </Layout>
-          }
-          path="/tools/:category/:slug"
         />
         <Route
           element={
