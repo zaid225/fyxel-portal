@@ -36,6 +36,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
 
 /** Deep-link target for the linked-accounts card. Centralised so future
  *  callers (header dropdown deep-links, support runbooks) can import the
@@ -112,6 +113,27 @@ export default function Profile() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* Danger zone — T-PROF-AUG-04 (PRD-10 §14.4).
+          ─────────────────────────────────────────
+          §14.4 explicitly mounts the "Delete this account" card on BOTH
+          /settings/profile AND /settings/account. The component is shared
+          so the copy + CTA stay byte-identical across surfaces. Slot is
+          keyed off `profile-danger-zone-slot` (mirrors the account-side
+          test id) for e2e selectors. */}
+      <section
+        aria-labelledby="profile-danger-zone-heading"
+        className="mt-12 border-t border-border pt-8"
+        data-testid="profile-danger-zone-slot"
+      >
+        <h2
+          id="profile-danger-zone-heading"
+          className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+        >
+          Danger zone
+        </h2>
+        <DangerZoneCard />
+      </section>
     </div>
   );
 }

@@ -25,10 +25,12 @@
 //     loop. Sensitive flows (password change / MFA) get their own freshness
 //     gate inside the Security tab (PRD-15 §11), not at the route boundary.
 //
-// Danger zone is mounted below the tabs as a stub here — T-PROF-AUG-04
-// will swap the stub for the real "Delete this account" card with the
-// email-support CTA (PRD-10 §14.4). Keeping the slot present now means the
-// page already satisfies §15.1's "always visible below tabs" contract.
+// Danger zone is mounted below the tabs (T-PROF-AUG-04 — the §14.4
+// "Delete this account" card with email-support CTA). The card lives in
+// `<DangerZoneCard />` so the same component renders on /settings/profile
+// (PRD-10 §14.4 explicitly lists both surfaces). The wrapping <section>
+// retains the original `data-testid="account-danger-zone-slot"` so tests
+// can locate the page slot even if the inner card is restyled.
 
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -41,6 +43,7 @@ import {
 } from '@/components/ui/tabs';
 import { Placeholder } from '@/pages/Placeholder';
 import { clerkAppearance } from '@/lib/clerk-appearance';
+import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
 
 /** Allowed `?tab=` values. Source of truth for cross-link callers too. */
 const ACCOUNT_TABS = [
@@ -172,9 +175,10 @@ export default function Account() {
       </Tabs>
 
       {/* Danger zone (PRD-10 §14.4 / §15.1) — visible across all tabs.
-          T-PROF-AUG-04 swaps this stub for the real "Delete this account"
-          card with the email-support CTA. The slot lives here today so the
-          §15.1 layout contract is satisfied by the shell. */}
+          The "always visible below tabs" contract is satisfied by mounting
+          the section OUTSIDE <Tabs>. The card itself lives in a shared
+          component so /settings/profile and /settings/account render the
+          same copy + CTA (§14.4 explicitly lists both surfaces). */}
       <section
         aria-labelledby="account-danger-zone-heading"
         className="mt-12 border-t border-border pt-8"
@@ -182,17 +186,11 @@ export default function Account() {
       >
         <h2
           id="account-danger-zone-heading"
-          className="text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+          className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
         >
           Danger zone
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Account deletion is handled by Nexvert support to ensure data
-          residency and audit obligations are honoured.{' '}
-          <span className="italic">
-            Card UI lands in T-PROF-AUG-04 (PRD-10 §14.4).
-          </span>
-        </p>
+        <DangerZoneCard />
       </section>
     </div>
   );
