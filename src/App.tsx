@@ -8,8 +8,8 @@
 //                  /sso-callback, /privacy, /terms, /invites/:token
 //                  (T-ORG-07 — invite landing must be public so signed-out
 //                  invitees can hit the signup-then-accept path; PRD-16 §7.4)
-// Protected:       /dashboard, /tools/*, /settings, /settings/account,
-//                  /billing,
+// Protected:       /dashboard, /tools/*, /settings, /settings/profile,
+//                  /settings/account, /billing,
 //                  /verify-email-required (T-AUTH-08 — landing for the
 //                  VerifiedEmailGate redirect; auth-required, but it is
 //                  itself NOT VerifiedEmailGated, by design)
@@ -43,6 +43,7 @@ const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 const VerifyEmailRequired = lazy(() => import('@/pages/auth/VerifyEmailRequired'));
 const SettingsAccount = lazy(() => import('@/pages/settings/Account'));
+const SettingsProfile = lazy(() => import('@/pages/settings/Profile'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 function PageSpinner() {
@@ -139,6 +140,21 @@ function App() {
             </Layout>
           }
           path="/settings"
+        />
+        {/* /settings/profile — Nexvert-DB profile fields shell (T-PROF-AUG-03;
+            PRD-10 §6.2). Protected but NOT VerifiedEmailGated — profile editing
+            stays available for unverified users (PRD-10 Q-PROF-AUG-04 default).
+            The full RHF + Zod form lands in a follow-up epic; today's shell
+            anchors the cross-link card to /settings/account?tab=identity. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <SettingsProfile />
+              </S>
+            </Layout>
+          }
+          path="/settings/profile"
         />
         {/* /settings/account — Clerk-identity surface (T-PROF-AUG-01; PRD-10 §15).
             Protected but NOT VerifiedEmailGated: this IS where users go to verify
