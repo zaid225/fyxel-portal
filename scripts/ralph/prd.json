@@ -1,0 +1,2637 @@
+{
+  "branchName": "ralph/portal",
+  "ralphConfig": {
+    "version": "2.0",
+    "resumable": true,
+    "trackingLevel": "task",
+    "lastUpdated": "2026-05-26T15:50:53Z",
+    "lastCompletedItem": "T-PROF-AUG-03",
+    "totalItems": 152,
+    "completedItems": 54,
+    "sourceMaster": "planning/run/master-prd.json",
+    "regenerator": "scripts/ralph-v2/convert-master-to-per-repo-prd.py"
+  },
+  "epics": [
+    {
+      "_comment": "=== Nexvert portal — converted from master-prd.json @ 2026-05-26T10:03:13.828064+00:00 ==="
+    },
+    {
+      "id": "T-18",
+      "title": "Mirror lib/permissions.ts into app + admin",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "copy-as-is",
+      "depends_on": [
+        "T-17"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "targets": [
+        "{nexvert-portal,nexvert-admin}/src/lib/permissions.ts"
+      ]
+    },
+    {
+      "id": "T-24",
+      "title": "Copy shadcn UI primitive set",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "copy-as-is",
+      "depends_on": [
+        "T-02",
+        "T-03"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-25",
+      "title": "Copy cn utility",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "copy-as-is",
+      "depends_on": [
+        "T-02",
+        "T-03"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-26",
+      "title": "Adapt theme tokens (Nexvert palette)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-24"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-27",
+      "title": "Theme system (ModeToggle + slim store)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-26"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "notes": "Light/dark only — multi-theme ThemeSwitcher deferred to follow-up batch."
+    },
+    {
+      "id": "T-28",
+      "title": "themeStore.ts with version buster",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-27"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-29",
+      "title": "ErrorBoundary + NetworkStatusBanner",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-24"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-30",
+      "title": "Accessibility primitives",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "copy-as-is",
+      "depends_on": [
+        "T-02",
+        "T-03"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-31",
+      "title": "Utility hooks",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "copy-as-is",
+      "depends_on": [
+        "T-02",
+        "T-03"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "notes": "useIdleDetection deliberately skipped."
+    },
+    {
+      "id": "T-32",
+      "title": "ClerkProvider + useAuth + useCheckUser",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-21",
+        "T-25"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-33",
+      "title": "usePermissions hook",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-21",
+        "T-32",
+        "T-18"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-34",
+      "title": "PermissionGuard + AdminGuard",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "copy-as-is",
+      "depends_on": [
+        "T-33"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-35",
+      "title": "authStore (Zustand, with buster)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-32"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-36",
+      "title": "Layout family (Layout/FullWidth/Canvas/Auth) — app",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-29",
+        "T-32"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-37",
+      "title": "Header (app)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "adapt",
+      "depends_on": [
+        "T-27",
+        "T-32",
+        "T-36"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-38",
+      "title": "Sidebar (app, fresh build)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "new-build",
+      "depends_on": [
+        "T-36"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "notes": "Currently hardcoded 8 categories per mvp-tools.md §3. Sidebar PRD v2 §10 requires registry-driven; rewire in Batch 03."
+    },
+    {
+      "id": "T-40",
+      "title": "Public/Protected route guards (app)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "new-build",
+      "depends_on": [
+        "T-32",
+        "T-33",
+        "T-34"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-42",
+      "title": "Route structure + placeholders (app)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "new-build",
+      "depends_on": [
+        "T-36",
+        "T-37",
+        "T-38",
+        "T-40"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-44",
+      "title": "End-to-end smoke (Batch 01)",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "verification",
+      "depends_on": [
+        "T-22",
+        "T-23",
+        "T-37",
+        "T-39",
+        "T-40",
+        "T-41",
+        "T-42",
+        "T-43"
+      ],
+      "originalStatus": "blocked",
+      "passes": false,
+      "status": "blocked"
+    },
+    {
+      "id": "T-45",
+      "title": "Deploy to dev + RUNBOOK.md",
+      "priority": 1,
+      "phase": "phase-1",
+      "type": "verification",
+      "depends_on": [
+        "T-44"
+      ],
+      "originalStatus": "done-runbook-not-deploy",
+      "passes": true,
+      "status": "completed",
+      "notes": "RUNBOOK.md exists per repo; deploy gated on T-06."
+    },
+    {
+      "id": "PERM-01",
+      "title": "Add TOOL_CATEGORIES_VIEW permission key (split from _MANAGE)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "permission-add",
+      "depends_on": [
+        "T-63"
+      ],
+      "originalStatus": "done-pending-live",
+      "passes": true,
+      "status": "completed"
+    },
+    {
+      "id": "T-63",
+      "title": "Permission key audit + cross-repo mirror (likely no-op)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "adapt",
+      "depends_on": [
+        "T-46",
+        "T-47",
+        "T-48",
+        "T-49",
+        "T-50",
+        "T-51",
+        "T-53",
+        "T-54",
+        "T-55"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/tasks.md#T-63"
+      ],
+      "targets": [
+        "{nexvert-backend,nexvert-portal,nexvert-admin}/src/lib/permissions.ts"
+      ],
+      "acceptance": "lint:permissions-sync passes; expected no-op since Batch 01 covers needed keys."
+    },
+    {
+      "id": "T-67",
+      "title": "Batch 02 e2e smoke (10 steps)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "verification",
+      "depends_on": [
+        "T-46",
+        "T-47",
+        "T-48",
+        "T-49",
+        "T-50",
+        "T-51",
+        "T-53",
+        "T-54",
+        "T-55",
+        "T-57",
+        "T-58",
+        "T-59",
+        "T-60",
+        "T-61",
+        "T-62",
+        "T-64",
+        "T-66",
+        "T-06"
+      ],
+      "originalStatus": "blocked",
+      "passes": false,
+      "status": "blocked",
+      "acceptance": "10 steps per Batch 02 tasks.md §T-67 pass."
+    },
+    {
+      "id": "T-ADM-AUG-08",
+      "title": "Reserve permission keys USERS_GDPR_EXPORT, USERS_GDPR_FORGET in lib/permissions.ts (3-repo byte-identical)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-11-admin-user-management.md#T-ADM-AUG-08"
+      ],
+      "startedAt": "2026-05-26T10:10:03Z",
+      "completedAt": "2026-05-26T10:12:28Z"
+    },
+    {
+      "id": "T-AUTH-03",
+      "title": "Add useFromOrDashboard() helper hook in app/src/hooks/ reading location.state.from ?? '/dashboard'; replace inline reads in Login/Signup",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-13-auth-flows-and-route-protection.md#T-AUTH-03"
+      ],
+      "startedAt": "2026-05-26T10:15:37Z",
+      "completedAt": "2026-05-26T10:17:58Z"
+    },
+    {
+      "id": "T-AUTH-05",
+      "title": "Add <VerifiedEmailGate> HOC in app/src/routes/; wraps /settings/billing, /settings/account/delete, /orgs/*",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-13-auth-flows-and-route-protection.md#T-AUTH-05"
+      ],
+      "startedAt": "2026-05-26T10:23:13Z",
+      "completedAt": "2026-05-26T10:24:46Z"
+    },
+    {
+      "id": "T-AUTH-08",
+      "title": "Add /verify-email-required route in app App.tsx; renders Clerk <UserButton> with appearance minimized to email-verify; on completion navigate(searchParams.next)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-13-auth-flows-and-route-protection.md#T-AUTH-08"
+      ],
+      "startedAt": "2026-05-26T10:27:11Z",
+      "completedAt": "2026-05-26T10:30:06Z"
+    },
+    {
+      "id": "T-AUTH-09",
+      "title": "Extend api.ts response interceptor in app + admin to emit session.expired on 401 + UNAUTHORIZED; wire to useSessionExpiry toast",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-13-auth-flows-and-route-protection.md#T-AUTH-09"
+      ],
+      "startedAt": "2026-05-26T10:31:45Z",
+      "completedAt": "2026-05-26T10:41:32Z"
+    },
+    {
+      "id": "T-AUTH-10",
+      "title": "Audit lib/api.ts to confirm it does NOT auto-retry 401s (loop risk per PRD-13 §8)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "verification",
+      "depends_on": [
+        "T-AUTH-09"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-13-auth-flows-and-route-protection.md#T-AUTH-10"
+      ],
+      "startedAt": "2026-05-26T10:44:04Z",
+      "completedAt": "2026-05-26T10:46:36Z"
+    },
+    {
+      "id": "T-HDR-01",
+      "title": "Refactor Header.tsx into the structure in PRD-14 §13; existing behaviour preserved (no functional change yet)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "modify",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-01"
+      ],
+      "startedAt": "2026-05-26T16:18:00Z",
+      "completedAt": "2026-05-26T10:57:17Z"
+    },
+    {
+      "id": "T-HDR-02",
+      "title": "Build <UserMenuHeader>: avatar (status dot) + name + email + workspace + plan line",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-HDR-01"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-02"
+      ],
+      "startedAt": "2026-05-26T10:59:36Z",
+      "completedAt": "2026-05-26T11:03:50Z"
+    },
+    {
+      "id": "T-HDR-03",
+      "title": "Build <UserMenuItems>: render the 8-item list per PRD-14 §6.2 with hide-when-unavailable rules",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-HDR-02"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-03"
+      ],
+      "startedAt": "2026-05-26T11:06:55Z",
+      "completedAt": "2026-05-26T11:08:58Z"
+    },
+    {
+      "id": "T-HDR-04",
+      "title": "Reserve the <WorkspaceSwitcher> slot inside UserMenuItems: shows 'Personal · current' + faded 'Multi-workspace coming soon' for MVP",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-HDR-03"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-04"
+      ],
+      "startedAt": "2026-05-26T11:14:18Z",
+      "completedAt": "2026-05-26T11:17:00Z"
+    },
+    {
+      "id": "T-HDR-05",
+      "title": "Add <ThemeInlineGroup> rendering ThemeSwitcher + ModeToggle inside the dropdown (reuse existing components)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-HDR-03"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-05"
+      ],
+      "startedAt": "2026-05-26T11:18:38Z",
+      "completedAt": "2026-05-26T11:23:02Z"
+    },
+    {
+      "id": "T-HDR-06",
+      "title": "Build <SignedOutCTAs> with ?from= deep-link preservation per PRD-13",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-06"
+      ],
+      "startedAt": "2026-05-26T11:27:07Z",
+      "completedAt": "2026-05-26T11:28:26Z"
+    },
+    {
+      "id": "T-HDR-07",
+      "title": "Build <HeaderBell> with empty-state popover ('No notifications yet'; aria-live polite)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-07"
+      ],
+      "startedAt": "2026-05-26T11:30:30Z",
+      "completedAt": "2026-05-26T11:33:09Z"
+    },
+    {
+      "id": "T-HDR-08",
+      "title": "Build <UserMenu> mobile Sheet variant; switch via useIsMobile()",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-HDR-03"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-08"
+      ],
+      "startedAt": "2026-05-26T11:36:10Z",
+      "completedAt": "2026-05-26T11:41:06Z"
+    },
+    {
+      "id": "T-HDR-09",
+      "title": "Build <HeaderSkeleton> and wire to !clerkLoaded state; add avatar-shimmer for the post-sign-in pre-/api/me window per PRD-14 §8",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-HDR-02"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-09"
+      ],
+      "startedAt": "2026-05-26T11:42:29Z",
+      "completedAt": "2026-05-26T11:48:14Z"
+    },
+    {
+      "id": "T-HDR-10",
+      "title": "Add plan-badge surface: read useUser().publicMetadata.plan or useQuery(['me']).data.plan; MVP hard-code 'Free'",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-10"
+      ],
+      "startedAt": "2026-05-26T11:50:05Z",
+      "completedAt": "2026-05-26T11:55:32Z"
+    },
+    {
+      "id": "T-HDR-11",
+      "title": "Reserve the unverified-email status dot + dropdown-row 'Verify your email' alert; wire to useUser().primaryEmailAddress.verification.status",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-11"
+      ],
+      "startedAt": "2026-05-26T11:58:35Z",
+      "completedAt": "2026-05-26T12:03:20Z"
+    },
+    {
+      "id": "T-HDR-13",
+      "title": "Telemetry: wire the 7 events from PRD-14 §12 to PostHog client (no-op shim if PostHog not configured)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-HDR-03"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-13"
+      ],
+      "startedAt": "2026-05-26T12:04:53Z",
+      "completedAt": "2026-05-26T12:12:09Z"
+    },
+    {
+      "id": "T-HDR-14",
+      "title": "Visual regression snapshots for both Header states × both viewports × both themes (Chromatic or manual storyshots)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "test",
+      "depends_on": [
+        "T-HDR-08"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "in_progress",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-14"
+      ],
+      "startedAt": "2026-05-26T12:15:01Z"
+    },
+    {
+      "id": "T-HDR-15",
+      "title": "E2E tests: open dropdown, click each item, verify destination, verify focus restore, verify mobile sheet open/close — Playwright",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "test",
+      "depends_on": [
+        "T-HDR-03",
+        "T-HDR-04",
+        "T-HDR-05",
+        "T-HDR-06",
+        "T-HDR-07",
+        "T-HDR-08"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-15"
+      ],
+      "startedAt": "2026-05-26T13:03:49Z",
+      "completedAt": "2026-05-26T13:11:57Z"
+    },
+    {
+      "id": "T-ORG-02",
+      "title": "Extend backend/src/lib/permissions.ts with the 7 ORG_* keys; mirror byte-identical to app/admin",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-16-organizations-invites-and-workspace-auth.md#T-ORG-02"
+      ],
+      "startedAt": "2026-05-26T13:14:41Z",
+      "completedAt": "2026-05-26T13:18:03Z"
+    },
+    {
+      "id": "T-ORG-07",
+      "title": "Reserve route paths in app/src/App.tsx: /orgs/create, /orgs/:slug, /orgs/:slug/dashboard, members, settings, billing, /invites/:token — placeholders until Phase 4",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-16-organizations-invites-and-workspace-auth.md#T-ORG-07"
+      ],
+      "startedAt": "2026-05-26T13:20:51Z",
+      "completedAt": "2026-05-26T13:22:37Z"
+    },
+    {
+      "id": "T-ORG-10",
+      "title": "Feature flag nx.orgs.enabled reserved in code; default false until Phase 4",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "in_progress",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-16-organizations-invites-and-workspace-auth.md#T-ORG-10"
+      ],
+      "startedAt": "2026-05-26T13:25:50Z"
+    },
+    {
+      "id": "T-PROF-AUG-01",
+      "title": "Implement /settings/account page shell with 5 tabs per PRD-10 §15.1",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-AUTH-01"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md#T-PROF-AUG-01"
+      ],
+      "startedAt": "2026-05-26T15:32:33Z",
+      "completedAt": "2026-05-26T15:35:45Z"
+    },
+    {
+      "id": "T-PROF-AUG-02",
+      "title": "Customize Clerk <UserProfile/> appearance to match tweakcn theme tokens",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-PROF-AUG-01",
+        "T-27"
+      ],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md#T-PROF-AUG-02"
+      ],
+      "startedAt": "2026-05-26T15:41:31Z",
+      "completedAt": "2026-05-26T15:45:00Z"
+    },
+    {
+      "id": "T-PROF-AUG-03",
+      "title": "Add cross-link from /settings/profile to /settings/account?tab=identity",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "modify",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md#T-PROF-AUG-03"
+      ],
+      "startedAt": "2026-05-26T15:48:48Z",
+      "completedAt": "2026-05-26T15:50:53Z"
+    },
+    {
+      "id": "T-PROF-AUG-04",
+      "title": "Implement danger-zone UI card per PRD-10 §14.4 (no delete button; email-support CTA)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md#T-PROF-AUG-04"
+      ]
+    },
+    {
+      "id": "T-PROF-AUG-07",
+      "title": "Document Clerk-vs-DB read order: useUser() for instant UI, /api/me (TanStack Query) for canonical truth",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "docs",
+      "depends_on": [
+        "T-32"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md#T-PROF-AUG-07"
+      ]
+    },
+    {
+      "id": "T-PROF-AUG-08",
+      "title": "Add Storybook stories for <UserAvatar> covering all 5 sizes × {with-image, initials-only, anonymous}",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "test",
+      "depends_on": [
+        "T-10"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md#T-PROF-AUG-08"
+      ]
+    },
+    {
+      "id": "T-SEC-07",
+      "title": "Build <SessionsList> component in app — current device, other sessions, revoke buttons, revoke-all-others CTA",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-SEC-03",
+        "T-SEC-04",
+        "T-SEC-05"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-07"
+      ]
+    },
+    {
+      "id": "T-SEC-08",
+      "title": "Build <PasswordChangeForm> component embedded in /settings/security — Clerk-managed",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-08"
+      ]
+    },
+    {
+      "id": "T-SEC-09",
+      "title": "Build <EmailVerificationSection> for /settings/security + the /verify-email-required page",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-09"
+      ]
+    },
+    {
+      "id": "T-SEC-10",
+      "title": "Build <MfaSection> for /settings/security — covers Optional user MFA",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-10"
+      ]
+    },
+    {
+      "id": "T-SEC-15",
+      "title": "Build <PasswordChallengeDialog> for user-side sensitive actions (account deletion)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-15"
+      ]
+    },
+    {
+      "id": "T-SEC-16",
+      "title": "Wire automatic 'sign out other sessions' on forgot-reset success and on settings change-password success",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-SEC-08"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-16"
+      ]
+    },
+    {
+      "id": "USERAVATAR-01",
+      "title": "<UserAvatar> shared component (byte-identical app ↔ admin)",
+      "priority": 2,
+      "phase": "phase-2a",
+      "type": "new-build",
+      "depends_on": [
+        "T-34"
+      ],
+      "originalStatus": "done-pending-live",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/ralph-master-tool-execution-prompt.md (UserAvatar consistency rule)"
+      ],
+      "targets": [
+        "{nexvert-portal,nexvert-admin}/src/components/avatar/UserAvatar.tsx",
+        "nexvert-backend/scripts/lint-useravatar-sync.ts"
+      ],
+      "acceptance": "Component byte-identical across app + admin; lint script enforces.",
+      "validation": "Component exists at both `app/src/components/avatar/UserAvatar.tsx` and `admin/src/components/avatar/UserAvatar.tsx` — byte-identical (sha256: 651a640cde80…). `backend/scripts/lint-useravatar-sync.ts` written + wired into `pnpm lint:auth` (per package.json update). 7 typecheck errors fixed inline (noUncheckedIndexedAccess guards on parts[]/split[]/palette[] access). Promoted alongside Batch 03 engagement-i18n T-230 plan.",
+      "completed_at": "2026-05-26T02:55:00Z"
+    },
+    {
+      "id": "PERM-02",
+      "title": "Reserve DRAFTS_VIEW_ALL permission key",
+      "priority": 3,
+      "phase": "phase-2b",
+      "type": "permission-add",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-68",
+      "title": "Sidebar wiring to /api/tools (registry-driven per Sidebar PRD v2)",
+      "priority": 3,
+      "phase": "phase-2b",
+      "type": "adapt",
+      "depends_on": [
+        "T-55",
+        "T-38"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/sidebar-navigation-prd.md (v2)",
+        "planning/ui-architecture-prd.md#5"
+      ],
+      "targets": [
+        "nexvert-portal/src/components/layout/Sidebar.tsx",
+        "nexvert-portal/src/hooks/useToolsCatalog.ts",
+        "nexvert-portal/src/components/CatalogPrefetcher.tsx",
+        "nexvert-portal/src/stores/sidebarStore.ts"
+      ],
+      "acceptance": "Sidebar reads GET /api/tools via TanStack Query (key ['tools','public-catalog'], staleTime 60s); no hardcoded category list; persisted expand state with version buster."
+    },
+    {
+      "id": "T-69",
+      "title": "Public tool catalog UI scaffolding (/tools landing + /tools/:category)",
+      "priority": 3,
+      "phase": "phase-2b",
+      "type": "new-build",
+      "depends_on": [
+        "T-55",
+        "T-42"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/000-foundation/implementation-order.md#batch-10",
+        "planning/ui-architecture-prd.md"
+      ],
+      "targets": [
+        "nexvert-portal/src/pages/tools/index.tsx",
+        "nexvert-portal/src/pages/tools/[category]/index.tsx",
+        "nexvert-portal/src/pages/tools/[category]/[slug]/index.tsx"
+      ],
+      "acceptance": "/tools renders category grid; /tools/:category renders tool list; /tools/:category/:slug placeholder with Run CTA (no real runner yet)."
+    },
+    {
+      "id": "LEGAL-01",
+      "title": "Legal review gate — 5 social downloaders + YouTube transcript captions-only policy",
+      "priority": 4,
+      "phase": "phase-2c",
+      "type": "legal-review",
+      "depends_on": [],
+      "originalStatus": "blocked",
+      "passes": false,
+      "status": "blocked",
+      "sources": [
+        "planning/video-audio-tools-audit.md (§5.3, §5.6, §5.7, §5.10)",
+        "planning/social-media-tools-spec.md (§5)",
+        "planning/TOOLS_INVENTORY.json (media.youtube_transcript line 715 requires_legal_review:true)"
+      ],
+      "targets": [
+        "planning/000-foundation/legal-review-log.md (NEW — track sign-offs)",
+        "TOOLS_INVENTORY.json metadata.legal_review_status on each affected tool"
+      ],
+      "acceptance": "Each of the 5 affected items has a documented sign-off OR a final 'do not ship' decision. Affected tools: Instagram downloader (HIGH risk), TikTok downloader (HIGH), Twitter/X downloader (HIGH), Facebook downloader (HIGH), YouTube captions fetcher (MEDIUM — captions-only policy). Reddit downloader currently in MVP-15 list — verify legal posture before INV-01 promotion."
+    },
+    {
+      "id": "RATE-LIMIT-FOLLOWUP-02",
+      "title": "OQ-40 botnet hardening — HMAC-signed view/click tokens for POST /api/announcements/:id/track (single-use, short TTL) + Turnstile burst guard per PRD-21 §4",
+      "priority": 4,
+      "phase": "phase-2c",
+      "type": "new-build",
+      "depends_on": [
+        "INFRA-01"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-21-rate-limiting-and-abuse.md",
+        "planning/run/master-open-questions.md#OQ-40"
+      ]
+    },
+    {
+      "id": "SHARING-01",
+      "title": "Universal share-link primitive: shareable_runs table + /s/<code> + /og/s/<code>.png + /embed/s/<code> + abuse limiter + admin revocation + share.* events + privacy modes",
+      "priority": 4,
+      "phase": "phase-2c",
+      "type": "new-feature",
+      "depends_on": [
+        "T-55"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "SUITES-01",
+      "title": "Suites system: ui-architecture §33 + SuitesNav.tsx + per-suite color_token vs §31.9 reconciliation + /suites/<id> landing pages + mega-menu + telemetry + 4 suite seed (ai/pdf/image/video)",
+      "priority": 4,
+      "phase": "phase-2c",
+      "type": "new-feature",
+      "depends_on": [
+        "INV-01"
+      ],
+      "originalStatus": "blocked-on-OQ",
+      "passes": false,
+      "status": "blocked"
+    },
+    {
+      "id": "T-75",
+      "title": "Converters registry + first 5 runners (json/format, image/png-to-jpeg, text/base64, text/url-encode, text/markdown-html)",
+      "priority": 4,
+      "phase": "phase-2c",
+      "type": "new-build",
+      "depends_on": [
+        "T-72",
+        "T-74",
+        "T-69"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/000-foundation/mvp-tools.md#5",
+        "planning/000-foundation/implementation-order.md#batch-12"
+      ],
+      "targets": [
+        "nexvert-backend/src/services/converters/registry.ts",
+        "nexvert-backend/src/services/converters/{json-format,image-convert,base64,url-encode,markdown-html}.ts",
+        "nexvert-portal/src/components/tool-runner/{TextRunner,JsonRunner,FileDropRunner}.tsx"
+      ],
+      "acceptance": "All five tools complete happy-path end-to-end. is_active=true on each in admin registry. Tests pass."
+    },
+    {
+      "id": "T-76",
+      "title": "Launch readiness (slack alert, smoke tests, prod deploy, RUNBOOK update)",
+      "priority": 4,
+      "phase": "phase-2c",
+      "type": "new-build",
+      "depends_on": [
+        "T-75"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/000-foundation/implementation-order.md#batch-13"
+      ],
+      "targets": [
+        "nexvert-backend/src/services/slack-alert.ts",
+        "nexvert-backend/tests/smoke/",
+        "{app,admin,backend}/RUNBOOK.md (update)"
+      ],
+      "acceptance": "Production deploy succeeds; smoke passes; DLQ writes trigger Slack; external user can run all 5 tools."
+    },
+    {
+      "id": "T-200",
+      "title": "Install i18next + plugins; configure providers; eager namespaces",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-32"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-engagement-i18n/prd-17-i18n-translation-json-architecture.md#T-200"
+      ]
+    },
+    {
+      "id": "T-201",
+      "title": "Seed English JSON files (common, nav, errors, auth)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-200"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-202",
+      "title": "Header language picker component",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-200",
+        "T-37"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-204",
+      "title": "Convert existing chrome to i18n (Header, Sidebar, AdminLayout, ErrorBoundary, AnnouncementBanner stub)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-201"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-205",
+      "title": "Spanish + Hindi JSON files (PRD-17 §18.3 coverage)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-201",
+        "T-204"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-206",
+      "title": "TS codegen for translation key types",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-201"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-207",
+      "title": "<Trans> wrapper utility + ICU helper hooks",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-200"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-223",
+      "title": "preferencesStore unified Zustand store + cross-tab sync",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-200",
+        "T-220"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-224",
+      "title": "Head-script for first-paint hydration + legacy localStorage migration",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-223"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-225",
+      "title": "ThemeSwitcher component (tweakcn dropdown) — completes T-27 deferral",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-223"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-226",
+      "title": "/settings/preferences page",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-223",
+        "T-225",
+        "T-202"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-227",
+      "title": "Header integration (ThemeSwitcher + LanguagePicker)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-225",
+        "T-202"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-230",
+      "title": "Promote USERAVATAR-01 — shared <UserAvatar> component byte-identical app + admin",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-34"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-engagement-i18n/prd-13-tool-comments-and-discussions.md#T-230"
+      ]
+    },
+    {
+      "id": "T-235",
+      "title": "<CommentsSection> + sub-components (CommentItem, ReplyComposer, SortSelect)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-230",
+        "T-233",
+        "T-201",
+        "T-202"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-236",
+      "title": "Tool detail page integration (renders <CommentsSection> based on metadata.comments.visibility)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-69",
+        "T-235"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-237",
+      "title": "Comment composer with markdown preview + draft localStorage + Turnstile widget",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-235"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-238",
+      "title": "Comments a11y polish + keyboard shortcuts (defer if time-boxed)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-235"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-245",
+      "title": "FavoriteButton + EngagementStats components",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-242",
+        "T-201"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-246",
+      "title": "Sidebar Workspace Favorites + Recent items",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-242",
+        "T-38"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-247",
+      "title": "/favorites page",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-245"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-248",
+      "title": "Dashboard widgets (most used / recent / favorites preview / trending)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-242"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-251",
+      "title": "Reports permission keys mirrored across 3 repos (REPORTS_VIEW/MANAGE/REPLY/EXPORT)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-17",
+        "T-18"
+      ],
+      "originalStatus": "done-pending-live",
+      "passes": true,
+      "status": "completed",
+      "validation": "6 new keys (REPORTS_VIEW/MANAGE/REPLY/EXPORT + COMMENTS_MODERATE + ENGAGEMENT_ANALYTICS_VIEW) mirrored byte-identical across 3 repos. FEEDBACK_VIEW/MANAGE annotated @deprecated for OQ-44 supersession. lint:permissions-sync PASS. typecheck PASS × 3 repos. build PASS × 2 SPAs.",
+      "completed_at": "2026-05-26T02:34:00Z",
+      "delegated_to": "auth-rbac-agent"
+    },
+    {
+      "id": "T-258",
+      "title": "App: Tool page Report panel (subsumes report-issue-and-freetools-audit.md §1.2)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-253",
+        "T-201",
+        "T-237"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-259",
+      "title": "App: Header Send-feedback widget + /reports page",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-253",
+        "T-201"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-270",
+      "title": "Permission keys (COMMENTS_MODERATE, ENGAGEMENT_ANALYTICS_VIEW) + RBAC seed extension",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "adapt",
+      "depends_on": [
+        "T-17",
+        "T-18",
+        "T-65"
+      ],
+      "originalStatus": "done-pending-live",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/003-batch-03-engagement-i18n/prd-18-admin-moderation-and-engagement-analytics.md#T-270"
+      ],
+      "validation": "rbac.ts seed extended. super_admin grants all 6 new keys; admin grants 5 (REPORTS_EXPORT gated to super_admin for PII control); user role unchanged. Idempotent via onConflictDoUpdate/DoNothing. Live seed apply gated on T-06.",
+      "completed_at": "2026-05-26T02:34:00Z",
+      "delegated_to": "auth-rbac-agent"
+    },
+    {
+      "id": "T-280",
+      "title": "Engineering playbook + PR template + CLAUDE.md updates (cross-repo)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "doc-fix",
+      "depends_on": [
+        "T-201"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-engagement-i18n/prd-19-shared-ui-copy-governance.md#T-280"
+      ]
+    },
+    {
+      "id": "T-284",
+      "title": "Shared component template + *Key prop convention examples",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "new-build",
+      "depends_on": [
+        "T-200"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-299",
+      "title": "Batch 03 e2e smoke verification (12-step per tasks.md §5)",
+      "priority": 5,
+      "phase": "phase-3a-engagement-i18n",
+      "type": "verification",
+      "depends_on": [
+        "T-100",
+        "T-200",
+        "T-201",
+        "T-202",
+        "T-203",
+        "T-204",
+        "T-205",
+        "T-206",
+        "T-207",
+        "T-208",
+        "T-209",
+        "T-220",
+        "T-221",
+        "T-222",
+        "T-223",
+        "T-224",
+        "T-225",
+        "T-226",
+        "T-227",
+        "T-228",
+        "T-229",
+        "T-230",
+        "T-231",
+        "T-232",
+        "T-233",
+        "T-234",
+        "T-235",
+        "T-236",
+        "T-237",
+        "T-238",
+        "T-239",
+        "T-240",
+        "T-241",
+        "T-242",
+        "T-243",
+        "T-244",
+        "T-245",
+        "T-246",
+        "T-247",
+        "T-248",
+        "T-249",
+        "T-250",
+        "T-251",
+        "T-252",
+        "T-253",
+        "T-254",
+        "T-255",
+        "T-256",
+        "T-257",
+        "T-258",
+        "T-259",
+        "T-270",
+        "T-271",
+        "T-272",
+        "T-273",
+        "T-274",
+        "T-275",
+        "T-276",
+        "T-277",
+        "T-278",
+        "T-279",
+        "T-280",
+        "T-281",
+        "T-282",
+        "T-283",
+        "T-284",
+        "T-285",
+        "T-06"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-400",
+      "title": "Email Service (Transactional + Marketing) — Postmark integration",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-101"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-17-email-service.md"
+      ],
+      "acceptance": "Postmark integration with templated transactional emails (welcome, password-reset, invite, billing-events, feedback-status-change, announcement-digest) + marketing list. 10s timeout, best-effort, never throws. Per CLAUDE.md OQ-27 resolution."
+    },
+    {
+      "id": "T-401",
+      "title": "Legal — Terms of Service + Privacy Policy + Acceptance Ledger",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-400"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-18-legal-tos-privacy.md"
+      ],
+      "acceptance": "Public /legal/tos + /legal/privacy pages (Markdown source-of-truth + DB-versioned). Acceptance ledger captured at signup + on each material version bump. Translation-safe."
+    },
+    {
+      "id": "T-402",
+      "title": "GDPR + India DPDPA + Cookie Consent",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-401"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-19-gdpr-dpdpa-cookie-consent.md"
+      ],
+      "acceptance": "Cookie consent banner (region-aware: GDPR opt-in for EU, DPDPA notice for India, opt-out for US). GDPR/DPDPA SARs: export-data + delete-account endpoints. Admin SAR queue."
+    },
+    {
+      "id": "T-403",
+      "title": "Account Deletion (Right-to-Erasure)",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-402"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-20-account-deletion.md"
+      ],
+      "acceptance": "User-initiated account deletion w/ 30-day grace period + Clerk-side sync. Data redaction (PII → null + soft delete) vs hard purge per data class. Admin override + audit log."
+    },
+    {
+      "id": "T-406",
+      "title": "Notifications System (in-app + email + push)",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-400"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-23-notifications-system.md"
+      ],
+      "acceptance": "user_notifications table + delivery preferences. In-app bell + unread count. Email digest (daily + immediate). Push deferred to post-MVP. Notification settings page."
+    },
+    {
+      "id": "T-407",
+      "title": "Onboarding (signup → first value)",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-401"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-24-onboarding.md"
+      ],
+      "acceptance": "Post-signup onboarding wizard (2-3 steps): welcome → use-case picker → first-tool nudge. Persist `users.onboarding_completed` + step progress. Skip-able."
+    },
+    {
+      "id": "T-408",
+      "title": "Support Ticketing (general inbox + help center)",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-400",
+        "T-406"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-25-support-ticketing.md"
+      ],
+      "acceptance": "Help-center static content + support ticket creation (separate from PRD-16 reports). Admin support queue. Email reply via Postmark. Auto-close after 14d inactivity."
+    },
+    {
+      "id": "T-409",
+      "title": "Incident Response + Public Status Page",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-406"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-26-incident-response-and-status-page.md"
+      ],
+      "acceptance": "status.nexvert.dev page (component health + incident timeline). Admin incident-create/update/resolve flow. Subscribe-to-incidents via email. Component check probes."
+    },
+    {
+      "id": "T-413",
+      "title": "Feature Flags",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-101"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-30-feature-flags.md"
+      ],
+      "acceptance": "feature_flags table + per-user / per-org / per-plan / percentage rollout. Admin CRUD UI. Client SDK (TanStack Query-cached). Server-side enforcement for gated routes."
+    },
+    {
+      "id": "T-414",
+      "title": "Public API + Developer Platform",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-404",
+        "T-413"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-31-public-api-developer-platform.md"
+      ],
+      "acceptance": "API keys + scopes + rate limits + developer dashboard. OpenAPI spec + per-tool /api/v1/* surfaces. Admin key-revoke + per-key usage metrics."
+    },
+    {
+      "id": "T-415",
+      "title": "Outbound Webhook System (user-configurable)",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "feature",
+      "depends_on": [
+        "T-414"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-32-outbound-webhooks.md"
+      ],
+      "acceptance": "User-configured outbound webhooks on events (tool-run-complete, draft-shared, etc.). Signed delivery + retry + DLQ. Admin webhook health dashboard."
+    },
+    {
+      "id": "T-416",
+      "title": "Testing Strategy (unit + integration + e2e + load + chaos)",
+      "priority": 5,
+      "phase": "phase-3b-launch-readiness",
+      "type": "ops",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-33-testing-strategy.md"
+      ],
+      "acceptance": "Vitest unit + Playwright e2e + k6 load profiles + chaos drill scripts. CI matrix gating per repo. Coverage gates: 70% backend, 60% UI critical paths. Per-PRD smoke suite."
+    },
+    {
+      "id": "T-GDRIVE-14",
+      "title": "useDriveConnect() FE hook + state machine + driveOAuthService.ts client",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-13"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34a-google-oauth-connect.md#T-GDRIVE-14"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-15",
+      "title": "/settings/integrations page + ConnectDriveButton + DriveConnectionCard components",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-14"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34a-google-oauth-connect.md#T-GDRIVE-15"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-16",
+      "title": "OAuth callback return-handler: parse ?drive=connected|failed query, surface error or success",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-14",
+        "T-GDRIVE-15"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34a-google-oauth-connect.md#T-GDRIVE-16"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-18",
+      "title": "Scope upgrade flow: DriveScopeUpgradePrompt + upgrade endpoint + scope diff handling",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-15"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34a-google-oauth-connect.md#T-GDRIVE-18"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-24",
+      "title": "FE: DrivePicker shell with breadcrumb + filter chips + connect-prompt empty state",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-14",
+        "T-GDRIVE-20"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34b-drive-file-picker-and-import.md#T-GDRIVE-24"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-25",
+      "title": "FE: DrivePickerList + paginated infinite scroll + useDriveBrowse hook + search debounce",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-24"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34b-drive-file-picker-and-import.md#T-GDRIVE-25"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-26",
+      "title": "FE: DrivePickerSelectionTray + multi-select semantics + Import CTA with plural ICU",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-25"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34b-drive-file-picker-and-import.md#T-GDRIVE-26"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-27",
+      "title": "FE: ImportProgressDrawer + SSE consumer + per-file progress + handoff to tool intake queue",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-22",
+        "T-GDRIVE-26"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34b-drive-file-picker-and-import.md#T-GDRIVE-27"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-28",
+      "title": "FE: picker empty/error states wiring (network/forbidden/empty-folder/empty-search/connect-prompt)",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-25",
+        "T-GDRIVE-70"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34b-drive-file-picker-and-import.md#T-GDRIVE-28"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-34",
+      "title": "FE: SaveToDriveButton (idle/uploading/done/error states + Open in Drive link)",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-30",
+        "T-GDRIVE-70"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34c-drive-export-and-upload.md#T-GDRIVE-34"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-35",
+      "title": "FE: BulkExportToDriveSheet on /runs with multi-select + per-row progress",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-34"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34c-drive-export-and-upload.md#T-GDRIVE-35"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-36",
+      "title": "FE: AutoExportToggle preference + backend preference endpoint wiring",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-34"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34c-drive-export-and-upload.md#T-GDRIVE-36"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-70",
+      "title": "FE: <DriveConnectStatus> + <DriveErrorAlert> + <DriveRetryButton> + <DriveScopeUpgradeBanner> + <DriveQuotaToast> primitives",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-14"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34g-drive-error-handling-and-ui-states.md#T-GDRIVE-70"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-71",
+      "title": "FE: 7-surface x 44-state visual regression Storybook stories for Drive",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-70"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34g-drive-error-handling-and-ui-states.md#T-GDRIVE-71"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-72",
+      "title": "FE: error-code to UI mapping table file (32 codes, machine-readable for tests)",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-70"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34g-drive-error-handling-and-ui-states.md#T-GDRIVE-72"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-73",
+      "title": "FE: a11y audit pass on all Drive surfaces (axe + live-region + focus + keyboard nav)",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-71"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34g-drive-error-handling-and-ui-states.md#T-GDRIVE-73"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-74",
+      "title": "FE: emit ~145 i18n keys to PRD-34h JSON files + missing-key CI gate wired",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-70",
+        "T-GDRIVE-80"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34g-drive-error-handling-and-ui-states.md#T-GDRIVE-74"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-75",
+      "title": "FE: <DriveRetryButton> backoff/cooldown/max-retries/stop-retry-set semantics",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-70",
+        "T-GDRIVE-72"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34g-drive-error-handling-and-ui-states.md#T-GDRIVE-75"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-76",
+      "title": "FE: prefers-reduced-motion compliance pass for Drive surfaces",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-71"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34g-drive-error-handling-and-ui-states.md#T-GDRIVE-76"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-80",
+      "title": "i18n: author en-US JSON for integrations.drive + admin.integrations.drive namespaces",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-200"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34h-drive-i18n-translation-keys.md#T-GDRIVE-80"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-81",
+      "title": "i18n: stub es-ES + hi-IN JSON files mirroring en-US keys + _meta.json pending-translation flag",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-80"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34h-drive-i18n-translation-keys.md#T-GDRIVE-81"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-82",
+      "title": "i18n: wire lint:i18n:gdrive parity + ICU integrity + unused-key CI gates",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-80"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34h-drive-i18n-translation-keys.md#T-GDRIVE-82"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-83",
+      "title": "i18n: pass hl=<locale> to Google authorize URL builder in driveOAuthService",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "modify",
+      "depends_on": [
+        "T-GDRIVE-10"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34h-drive-i18n-translation-keys.md#T-GDRIVE-83"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-84",
+      "title": "i18n: translator pass for es-ES + hi-IN (post-launch) + remove pending-translation flag",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "content",
+      "depends_on": [
+        "T-GDRIVE-81"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34h-drive-i18n-translation-keys.md#T-GDRIVE-84"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-93",
+      "title": "QA: e2e Playwright suite (~9 critical scenarios) against preview deploy with Drive sandbox",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-58",
+        "T-GDRIVE-27",
+        "T-GDRIVE-35"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34i-drive-qa-and-test-matrix.md#T-GDRIVE-93"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-94",
+      "title": "QA: visual regression suite (~8 stories) for every Drive primitive state from PRD-34g",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-71"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34i-drive-qa-and-test-matrix.md#T-GDRIVE-94"
+      ]
+    },
+    {
+      "id": "T-GDRIVE-99",
+      "title": "QA: coverage gate (80% line / 70% branch / 60% mutation via Stryker) in CI for Drive code paths",
+      "priority": 5,
+      "phase": "phase-3b-gdrive",
+      "type": "new-build",
+      "depends_on": [
+        "T-GDRIVE-91",
+        "T-GDRIVE-92"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/003-batch-03-launch-readiness/prds/prd-34i-drive-qa-and-test-matrix.md#T-GDRIVE-99"
+      ]
+    },
+    {
+      "id": "PERM-03",
+      "title": "Add FEEDBACK_DELETE permission key (super_admin only, Slot 3 deferred)",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "permission-add",
+      "depends_on": [
+        "T-101"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending"
+    },
+    {
+      "id": "T-101",
+      "title": "New permission keys — feedback.view, feedback.manage, announcements.manage (byte-identical lib/permissions.ts in 3 repos + rbac seed update)",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "rbac",
+      "depends_on": [
+        "T-100"
+      ],
+      "originalStatus": "done-pending-live",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#T-101"
+      ],
+      "targets": [
+        "nexvert-backend/src/lib/permissions.ts",
+        "nexvert-portal/src/lib/permissions.ts",
+        "nexvert-admin/src/lib/permissions.ts",
+        "nexvert-backend/src/db/seeds/rbac.ts"
+      ],
+      "acceptance": "pnpm lint:auth green; 3 files byte-identical via diff; super_admin + admin roles get all 3 new keys in seed.",
+      "validation": "3 permission keys (FEEDBACK_VIEW, FEEDBACK_MANAGE, ANNOUNCEMENTS_MANAGE) present + byte-identical across 3 repos (lint:permissions-sync PASS). RBAC seed (rbac.ts) updated to include all 3 in ADMIN_KEYS (super_admin gets via ALL_PERMISSION_KEYS).",
+      "completed_at": "2026-05-26T01:30:00Z"
+    },
+    {
+      "id": "T-108",
+      "title": "App: Feedback widget — Header button + modal — SUPERSEDED by PRD-16 T-258/T-259",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-102"
+      ],
+      "originalStatus": "cancelled-superseded",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/prd-feedback-intake-and-admin-moderation.md §7"
+      ],
+      "targets": [
+        "nexvert-portal/src/components/feedback/FeedbackWidget.tsx",
+        "nexvert-portal/src/components/feedback/FeedbackModal.tsx",
+        "nexvert-portal/src/components/layout/Header.tsx",
+        "nexvert-portal/src/hooks/useFeedback.ts"
+      ],
+      "acceptance": "(superseded)"
+    },
+    {
+      "id": "T-109",
+      "title": "App: Announcement banner data wiring — replaces stub at app/src/components/layout/AnnouncementBanner.tsx; consumes /api/announcements/active; dismiss persists",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-104"
+      ],
+      "originalStatus": "done-pending-live",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/prd-announcements-and-banner-delivery.md §8"
+      ],
+      "targets": [
+        "nexvert-portal/src/components/layout/AnnouncementBanner.tsx",
+        "nexvert-portal/src/hooks/useAnnouncements.ts"
+      ],
+      "acceptance": "Renders top active announcement; dismiss button calls backend + localStorage; sticky cannot dismiss; type → color/icon mapping; ephemeral auto-dismiss.",
+      "validation": "AnnouncementBanner.tsx replaced + useAnnouncements.ts rewritten. Auth-gated tracking (no anon view calls per OQ-40). Plain-text body render per Standards S26 (no marked/DOMPurify dep added). pnpm typecheck + pnpm build pass (after follow-up UserAvatar fix). Bundle delta <5 KiB gz.",
+      "completed_at": "2026-05-26T02:50:00Z",
+      "delegated_to": "app-builder (a3ad60b0e7e4e00c8)"
+    },
+    {
+      "id": "T-111",
+      "title": "Verification gate — typecheck + lint:auth + db:generate + wrangler dry-deploy + 3-repo permissions byte-identical",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "verification",
+      "depends_on": [
+        "T-100",
+        "T-101",
+        "T-102",
+        "T-103",
+        "T-104",
+        "T-105",
+        "T-106",
+        "T-107",
+        "T-108",
+        "T-109",
+        "T-110"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#7"
+      ],
+      "targets": [
+        "nexvert-backend/",
+        "nexvert-portal/",
+        "nexvert-admin/"
+      ],
+      "acceptance": "All 8 gates pass per tasks.md §7."
+    },
+    {
+      "id": "T-121",
+      "title": "Permission keys: organizations.view, organizations.manage, organizations.invite (3 repos byte-identical + RBAC seed)",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "rbac",
+      "depends_on": [
+        "T-120"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-2"
+      ],
+      "targets": [
+        "{nexvert-backend,nexvert-portal,nexvert-admin}/src/lib/permissions.ts",
+        "nexvert-backend/src/db/seeds/rbac.ts"
+      ],
+      "acceptance": "pnpm lint:auth green; byte-identical across 3 repos."
+    },
+    {
+      "id": "T-124",
+      "title": "App: invite acceptance landing + org switcher + member list + invite form (owner/admin only)",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-122"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-2",
+        "sketch-portal/src/hooks/useOrganizations.ts (Copy as-is)"
+      ],
+      "targets": [
+        "nexvert-portal/src/pages/invites/Accept.tsx",
+        "nexvert-portal/src/components/org/*",
+        "nexvert-portal/src/hooks/useOrganizations.ts",
+        "nexvert-portal/src/stores/authStore.ts"
+      ],
+      "acceptance": "Invite link works for unauthed visitor (forces signup with email match), org switcher persists, invite form gated by PermissionGuard."
+    },
+    {
+      "id": "T-130",
+      "title": "App: /drafts page — list + restore + delete + share-link CRUD per PRD-08",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-106"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-3",
+        "planning/002-batch-02-core-platform/prds/prd-08-tool-drafts-and-history.md"
+      ],
+      "targets": [
+        "nexvert-portal/src/pages/drafts/*",
+        "nexvert-portal/src/hooks/useDrafts.ts"
+      ],
+      "acceptance": "Drafts list with restore CTA, delete confirm, share-link generation + revoke + copy; respects per-plan retention notes."
+    },
+    {
+      "id": "T-131",
+      "title": "App: /history page — paginated runs view per-tool + cross-tool",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-107"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-3",
+        "planning/002-batch-02-core-platform/prds/prd-08-tool-drafts-and-history.md §6.2"
+      ],
+      "targets": [
+        "nexvert-portal/src/pages/history/*",
+        "nexvert-portal/src/hooks/useRuns.ts"
+      ],
+      "acceptance": "Paginated; tool/status/date filters; output expired surfaces correctly; respects deleted_at on join."
+    },
+    {
+      "id": "T-132",
+      "title": "App: /settings/security page — active sessions list + revoke + change password + 2FA pointer",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-133"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-3",
+        "sketch-portal/src/components/settings/SecuritySettings.tsx"
+      ],
+      "targets": [
+        "nexvert-portal/src/pages/settings/Security.tsx",
+        "nexvert-portal/src/hooks/useSessions.ts"
+      ],
+      "acceptance": "Sessions list shows current + others with device/IP/location; revoke individual + revoke-all-others; current session marked; Clerk change-password link."
+    },
+    {
+      "id": "T-144",
+      "title": "Checkout + Customer Portal wiring in app",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-143"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-4"
+      ],
+      "targets": [
+        "nexvert-portal/src/pages/billing/*",
+        "nexvert-portal/src/hooks/useBilling.ts"
+      ],
+      "acceptance": "Pricing page → checkout → success state; portal link on Settings; plan badges in profile."
+    },
+    {
+      "id": "T-154",
+      "title": "App: chat UI — room list with safe previews, conversation view, attachments, presence, typing",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-153"
+      ],
+      "originalStatus": "blocked",
+      "passes": false,
+      "status": "blocked",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-5"
+      ],
+      "targets": [
+        "nexvert-portal/src/pages/chat/*",
+        "nexvert-portal/src/hooks/useChat.ts",
+        "nexvert-portal/src/components/chat/*"
+      ],
+      "acceptance": "Recent-chat sidebar renders previews per OQ-CHAT-01 choice; unread counts; reconnect/offline handling."
+    },
+    {
+      "id": "T-171",
+      "title": "RUNBOOK update — deploy / rollback / on-call procedures for Batch 04 surfaces",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "doc",
+      "depends_on": [],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/004-batch-04-platform-collaboration/tasks.md#slot-7"
+      ],
+      "targets": [
+        "nexvert-backend/RUNBOOK.md",
+        "nexvert-portal/RUNBOOK.md",
+        "nexvert-admin/RUNBOOK.md"
+      ],
+      "acceptance": "Each repo's RUNBOOK lists deploy command, last-known-good rollback, common 5xx patterns, who-to-page."
+    },
+    {
+      "id": "T-182",
+      "title": "Checkout frontend reliability (Razorpay drop-in, money-critical FE)",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ui",
+      "depends_on": [
+        "T-180"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-07a-checkout-frontend-reliability.md"
+      ],
+      "acceptance": "Razorpay drop-in script lifecycle (lazy load, single-load guard, modal popup race-fix). Disable double-submit. Stale-checkout-state recovery. Auth-expiry mid-checkout. Coupon apply/remove. Deterministic loading/retry/success/failure states."
+    },
+    {
+      "id": "T-188",
+      "title": "Checkout edge-case matrix (the things that go wrong with money)",
+      "priority": 6,
+      "phase": "phase-4-batch-04",
+      "type": "ops",
+      "depends_on": [
+        "T-182",
+        "T-183",
+        "T-184"
+      ],
+      "originalStatus": "todo",
+      "passes": false,
+      "status": "pending",
+      "sources": [
+        "planning/002-batch-02-core-platform/prds/prd-07h-checkout-edge-case-matrix.md"
+      ],
+      "acceptance": "Test fixtures + smoke-test suite covering: checkout success + webhook delay, webhook success + UI failure, coupon edge cases, plan downgrade with credit, refund partial, refund full, chargeback, currency-mismatch (USD/INR for international), 3DS challenge timeout, GST recalc mid-checkout."
+    },
+    {
+      "id": "T-02",
+      "title": "Scaffold app repo (Vite + React 19)",
+      "priority": 7,
+      "phase": "phase-0",
+      "type": "new-build",
+      "depends_on": [],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/001-batch-01-foundation/tasks.md#T-02"
+      ],
+      "targets": [
+        "nexvert-portal/vite.config.ts",
+        "nexvert-portal/tsconfig*.json",
+        "nexvert-portal/package.json"
+      ],
+      "acceptance": "pnpm dev serves blank page; pnpm build produces dist/; typecheck + lint pass."
+    },
+    {
+      "id": "T-05",
+      "title": "Write fresh CLAUDE.md per repo",
+      "priority": 7,
+      "phase": "phase-0",
+      "type": "new-build",
+      "depends_on": [
+        "T-01",
+        "T-02",
+        "T-03"
+      ],
+      "originalStatus": "done",
+      "passes": true,
+      "status": "completed",
+      "sources": [
+        "planning/001-batch-01-foundation/tasks.md#T-05",
+        "planning/000-foundation/reuse-map.md#risk-16"
+      ],
+      "targets": [
+        "{app,admin,backend}/CLAUDE.md"
+      ],
+      "acceptance": "Each documents stack choice + 'no Next.js / Auth.js / Vercel AI SDK' + cross-repo lib/permissions.ts sync rule."
+    }
+  ]
+}
