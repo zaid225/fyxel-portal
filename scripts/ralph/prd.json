@@ -4,10 +4,10 @@
     "version": "2.0",
     "resumable": true,
     "trackingLevel": "task",
-    "lastUpdated": "2026-05-26T19:11:24Z",
-    "lastCompletedItem": "PERM-02",
+    "lastUpdated": "2026-05-26T19:19:51Z",
+    "lastCompletedItem": "T-68",
     "totalItems": 152,
-    "completedItems": 62,
+    "completedItems": 63,
     "sourceMaster": "planning/run/master-prd.json",
     "regenerator": "scripts/ralph-v2/convert-master-to-per-repo-prd.py"
   },
@@ -1019,8 +1019,8 @@
         "T-38"
       ],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending",
+      "passes": true,
+      "status": "completed",
       "sources": [
         "planning/sidebar-navigation-prd.md (v2)",
         "planning/ui-architecture-prd.md#5"
@@ -1031,7 +1031,9 @@
         "nexvert-portal/src/components/CatalogPrefetcher.tsx",
         "nexvert-portal/src/stores/sidebarStore.ts"
       ],
-      "acceptance": "Sidebar reads GET /api/tools via TanStack Query (key ['tools','public-catalog'], staleTime 60s); no hardcoded category list; persisted expand state with version buster."
+      "acceptance": "Sidebar reads GET /api/tools via TanStack Query (key ['tools','public-catalog'], staleTime 60s); no hardcoded category list; persisted expand state with version buster.",
+      "startedAt": "2026-05-26T19:15:56Z",
+      "completedAt": "2026-05-26T19:19:51Z"
     },
     {
       "id": "T-69",
