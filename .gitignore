@@ -1,0 +1,37 @@
+# build output
+dist/
+
+# deps
+node_modules/
+
+# wrangler
+.wrangler/
+
+# env / secrets
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+
+# logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editor
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+
+# os
+.DS_Store
+
+# test
+coverage/
+
+# Playwright test artifacts (T-HDR-15)
+/test-results/
+/playwright-report/
+/playwright/.cache/
