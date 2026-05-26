@@ -4,10 +4,10 @@
     "version": "2.0",
     "resumable": true,
     "trackingLevel": "task",
-    "lastUpdated": "2026-05-26T19:07:38Z",
-    "lastCompletedItem": "T-SEC-16",
+    "lastUpdated": "2026-05-26T19:11:24Z",
+    "lastCompletedItem": "PERM-02",
     "totalItems": 152,
-    "completedItems": 61,
+    "completedItems": 62,
     "sourceMaster": "planning/run/master-prd.json",
     "regenerator": "scripts/ralph-v2/convert-master-to-per-repo-prd.py"
   },
@@ -1003,8 +1003,10 @@
       "type": "permission-add",
       "depends_on": [],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending"
+      "passes": true,
+      "status": "completed",
+      "startedAt": "2026-05-26T19:10:33Z",
+      "completedAt": "2026-05-26T19:11:24Z"
     },
     {
       "id": "T-68",

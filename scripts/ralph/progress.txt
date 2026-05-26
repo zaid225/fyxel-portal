@@ -830,3 +830,17 @@ Loop script: nexvert-portal/scripts/ralph/ralph.sh (wraps shared scripts/ralph-v
   - **vercel-plugin nextjs hook false-positives at iteration 18** — this iteration triggered the `nextjs` validator 3 times on the Edits to ResetPassword.tsx, each suggesting `await searchParams` + `"use client"` directives. All false positives — this is a Vite SPA per CLAUDE.md ("**Not Next.js** — no SSR/RSC; SPA is sufficient"). Continue to ignore.
   - **Next task likely T-SEC-11/12/13/14/15** — remaining priority-2 phase-2a security epics. T-SEC-15 (`<PasswordChallengeDialog>`) is the most architecturally interesting since it unblocks the MFA-disable hookpoint we left in `MfaSection` last iteration. T-SEC-17/18/19 are admin/E2E side and may live in the admin repo instead.
 ---
+
+## 2026-05-26T19:11:24Z - PERM-02 - STATUS: completed
+- Title: Reserve DRAFTS_VIEW_ALL permission key
+- What was implemented:
+  - Confirmed src/lib/permissions.ts already contains DRAFTS_VIEW_ALL (commit 6a0d026)
+  - Verified portal copy is byte-identical to nexvert-backend/src/lib/permissions.ts and nexvert-admin/src/lib/permissions.ts via `diff -q`
+  - Key is dormant per audit-01 P1-6 — no role grants it, no /api/admin/* route consumes it yet
+- Files changed: none (bookkeeping-only iteration; implementation landed earlier)
+- Verification: pnpm typecheck ✓ ; pnpm build ✓
+- **Learnings for future iterations:**
+  - When the next pending epic was actually completed in an earlier ad-hoc commit (here: `chore(rbac): mirror PERM-02 …`), the right move is to re-verify byte-identity across the three mirrored files, run typecheck/build, and update the PRD record — not to redo the change.
+  - The reservation pattern for permission keys is now established: register the key with a doc comment that explains *why it's dormant* (no endpoint, no role grant) and link the audit/PRD source. Mirrors USERS_GDPR_* and FEEDBACK_* prior reservations.
+  - `diff -q` against ../nexvert-backend/src/lib/permissions.ts and ../nexvert-admin/src/lib/permissions.ts is the cheapest pre-commit check for any RBAC-touching epic.
+---
