@@ -33,6 +33,19 @@
 // concern; (b) the Clerk `?` indicator for /api/me errors (PRD-14 §8 row 5)
 // will land on this same surface as a follow-up — keeping the state
 // subscription co-located avoids re-plumbing later.
+//
+// T-HDR-10 — plan badge surface
+// -----------------------------
+// PRD-14 §6.1: "Optional plan badge to the LEFT of the avatar (≤ desktop
+// only): <Badge variant=outline>Pro</Badge> / <Badge variant=secondary>Free</Badge>.
+// Hidden on mobile." We mount `<PlanBadge>` as a SIBLING of the
+// DropdownMenuTrigger inside a flex wrapper. Radix DropdownMenu uses React
+// Context for trigger ↔ content wiring (not DOM parent-child), so the trigger
+// can sit inside any wrapper element without losing its bond to the surrounding
+// `<DropdownMenu>` in `./index.tsx`. The wrapper applies `flex items-center
+// gap-2` so the chip sits a small-gap to the left of the avatar; the chip
+// itself is `hidden md:inline-flex` so it only paints on desktop (and
+// UserMenuTrigger only renders on desktop anyway — defense in depth).
 
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
@@ -40,6 +53,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { getInitials, type UserMenuUser } from './userMenu.types';
+import { PlanBadge } from './PlanBadge';
 
 interface UserMenuTriggerProps {
   user: UserMenuUser;
@@ -50,23 +64,26 @@ export function UserMenuTrigger({ user }: UserMenuTriggerProps) {
   const pendingSync = !hasSyncAttempted;
 
   return (
-    <DropdownMenuTrigger asChild>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label="Account menu"
-        aria-busy={pendingSync || undefined}
-        className="rounded-full"
-      >
-        <Avatar
-          className={cn(
-            'h-8 w-8',
-            pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
-          )}
+    <div className="flex items-center gap-2">
+      <PlanBadge />
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Account menu"
+          aria-busy={pendingSync || undefined}
+          className="rounded-full"
         >
-          <AvatarFallback>{getInitials(user.firstName, user.lastName, user.email)}</AvatarFallback>
-        </Avatar>
-      </Button>
-    </DropdownMenuTrigger>
+          <Avatar
+            className={cn(
+              'h-8 w-8',
+              pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
+            )}
+          >
+            <AvatarFallback>{getInitials(user.firstName, user.lastName, user.email)}</AvatarFallback>
+          </Avatar>
+        </Button>
+      </DropdownMenuTrigger>
+    </div>
   );
 }

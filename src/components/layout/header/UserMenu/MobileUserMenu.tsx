@@ -98,6 +98,7 @@ import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { ModeToggle } from '@/components/theme/ModeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermissions } from '@/hooks/usePermissions';
+import { usePlan } from '@/hooks/usePlan';
 import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 import { PERMISSIONS } from '@/lib/permissions';
@@ -113,7 +114,9 @@ const SHOW_WHATS_NEW = false; // gated on PRD-19
 const SHOW_HELP = false; // gated on PRD-21
 
 const WORKSPACE_NAME_MVP = 'Personal';
-const PLAN_NAME_MVP = 'Free';
+// Plan name flows from `usePlan()` (T-HDR-10) — see the same hook used by
+// UserMenuHeader / PlanBadge so the chip (desktop only) and this workspace
+// line stay in lockstep.
 
 interface MobileUserMenuProps {
   user: UserMenuUser;
@@ -140,11 +143,12 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
   // gating + a follow-up task. See the inline note in the avatar XL block).
   const hasSyncAttempted = useAuthStore((s) => s.hasSyncAttempted);
   const pendingSync = !hasSyncAttempted;
+  const { name: planName } = usePlan();
 
   const imageUrl = clerkUser?.imageUrl;
   const name = getDisplayName(user.firstName, user.lastName);
   const initials = getInitials(user.firstName, user.lastName, user.email);
-  const workspaceAndPlan = `${WORKSPACE_NAME_MVP} · ${PLAN_NAME_MVP} plan`;
+  const workspaceAndPlan = `${WORKSPACE_NAME_MVP} · ${planName} plan`;
 
   const showBilling = hasPermission(PERMISSIONS.BILLING_VIEW);
   const showAdminPanel = hasSystemRole;
