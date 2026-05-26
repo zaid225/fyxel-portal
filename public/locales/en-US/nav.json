@@ -1,0 +1,51 @@
+{
+  "_meta": {
+    "namespace": "nav",
+    "description": "Portal sidebar + header navigation labels. Eager-loaded on boot. Mirrors src/components/layout/Sidebar.tsx nav groups. Per PRD-17 §5.4.",
+    "task": "T-201"
+  },
+  "primary_landmark": "Primary",
+  "header": {
+    "open_menu": "Open menu",
+    "search_placeholder": "Search tools",
+    "notifications": "Notifications",
+    "theme_toggle": "Toggle theme",
+    "language_picker": "Language",
+    "account_menu": "Account menu"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "group": {
+    "workspace": "Workspace",
+    "tools": "Tools",
+    "account": "Account"
+  },
+  "item": {
+    "dashboard": "Dashboard",
+    "tools_text": "Text",
+    "tools_json": "JSON & Data",
+    "tools_code": "Code & Dev",
+    "tools_image": "Image",
+    "tools_svg": "SVG",
+    "tools_file": "File",
+    "tools_ai": "AI",
+    "tools_media": "Media",
+    "favorites": "Favorites",
+    "history": "History",
+    "settings": "Settings",
+    "billing": "Billing",
+    "help": "Help",
+    "sign_out": "Sign out"
+  },
+  "badge": {
+    "coming_soon": "Coming soon",
+    "coming_soon_short": "Soon",
+    "beta": "Beta",
+    "new": "New"
+  },
+  "announcement": {
+    "dismiss": "Dismiss announcement"
+  }
+}
