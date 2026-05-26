@@ -44,6 +44,7 @@ import {
 import { Placeholder } from '@/pages/Placeholder';
 import { clerkAppearance } from '@/lib/clerk-appearance';
 import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
+import { SessionsList } from '@/components/settings/SessionsList';
 
 /** Allowed `?tab=` values. Source of truth for cross-link callers too. */
 const ACCOUNT_TABS = [
@@ -150,11 +151,30 @@ export default function Account() {
         </TabsContent>
 
         <TabsContent value="sessions">
-          <Placeholder
-            title="Sessions & devices"
-            description="See active sessions, revoke one, or sign out everywhere else."
-            upcomingIn="Phase 2a (PRD-15 §8 — SessionsList)"
-          />
+          {/* SessionsList (T-SEC-07 / PRD-15 §8.4). Owns its own data
+              fetch via useSessions; the tab body simply mounts it. The
+              `data-testid="account-sessions-slot"` wrapper preserves the
+              slot selector for any e2e tests that latch onto the tab
+              body without reaching into the component internals. */}
+          <section
+            aria-labelledby="account-sessions-heading"
+            data-testid="account-sessions-slot"
+            className="space-y-4"
+          >
+            <div>
+              <h2
+                id="account-sessions-heading"
+                className="text-lg font-semibold text-foreground"
+              >
+                Active sessions
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Devices and browsers currently signed into your account.
+                Revoke any you don't recognise.
+              </p>
+            </div>
+            <SessionsList />
+          </section>
         </TabsContent>
 
         <TabsContent value="connected">
