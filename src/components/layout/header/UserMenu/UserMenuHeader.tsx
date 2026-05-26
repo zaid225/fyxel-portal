@@ -15,12 +15,14 @@
 //      avatar pixels; the backend `User` row never carries the image URL.
 //      Falls through to two-letter `<AvatarFallback>` initials when absent.
 //
-// Status dot (PRD-14 §6.1 unverified-email indicator) is INTENTIONALLY NOT
-// wired here — T-HDR-11 owns the full unverified-email surface (status dot
-// + dropdown-row "Verify your email" alert) and will wire the
-// `useUser().primaryEmailAddress.verification.status === 'verified'` check
-// in one task rather than splitting it. The slot is marked with a comment
-// below so T-HDR-11 knows exactly where the absolute-positioned dot lands.
+// Status dot (PRD-14 §6.1 unverified-email indicator) — T-HDR-11 wires an
+// 8x8 amber dot at the bottom-right of the avatar when
+// `primaryEmailAddress.verification.status !== 'verified'`. The dot is
+// absolute-positioned OUTSIDE the `<Avatar>` element (which has
+// `overflow-hidden`) — it sits on the `relative` wrapper div instead. A
+// `ring-2 ring-popover` (matches `<DropdownMenuContent>`'s background token)
+// punches a halo so the dot reads as a separate object on top of the avatar
+// edge. Hidden when verified or pre-Clerk-load to avoid a flash of warning.
 //
 // Workspace name is hard-coded to "Personal" per §10 ("Workspace label when
 // only personal exists"). T-HDR-04 will replace with the active workspace
@@ -42,6 +44,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { usePlan } from '@/hooks/usePlan';
+import { useEmailVerification } from '@/hooks/useEmailVerification';
 import { getInitials, type UserMenuUser } from './userMenu.types';
 
 interface UserMenuHeaderProps {
@@ -59,6 +62,7 @@ function getDisplayName(first?: string, last?: string): string {
 export function UserMenuHeader({ user }: UserMenuHeaderProps) {
   const { user: clerkUser } = useUser();
   const { name: planName } = usePlan();
+  const { isUnverified } = useEmailVerification();
   const imageUrl = clerkUser?.imageUrl;
   const name = getDisplayName(user.firstName, user.lastName);
   const initials = getInitials(user.firstName, user.lastName, user.email);
@@ -68,15 +72,24 @@ export function UserMenuHeader({ user }: UserMenuHeaderProps) {
     <DropdownMenuLabel className="font-normal">
       <div className="flex items-start gap-3">
         {/*
-          Avatar block. The relative wrapper anchors the future unverified-email
-          status dot (T-HDR-11 will absolute-position a 8x8 dot at bottom-right
-          with `ring-2 ring-popover` to punch through the avatar edge).
+          Avatar block. The `relative` wrapper anchors the unverified-email
+          status dot. The dot lives OUTSIDE the Avatar (which has
+          overflow-hidden) so it can spill past the circle edge.
+          `ring-2 ring-popover` matches the DropdownMenuContent background to
+          punch a halo around the dot so it reads as a separate object.
         */}
         <div className="relative">
           <Avatar className="h-10 w-10">
             {imageUrl ? <AvatarImage src={imageUrl} alt={name} /> : null}
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
+          {isUnverified && (
+            <span
+              className="absolute -bottom-0.5 -right-0.5 block h-3 w-3 rounded-full bg-amber-500 ring-2 ring-popover"
+              role="status"
+              aria-label="Email not verified"
+            />
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col">

@@ -66,8 +66,9 @@
 // to add a `size` prop to `UserMenuHeader` just for this one consumer.
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   Bell,
   Check,
   CreditCard,
@@ -99,6 +100,7 @@ import { ModeToggle } from '@/components/theme/ModeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermissions } from '@/hooks/usePermissions';
 import { usePlan } from '@/hooks/usePlan';
+import { useEmailVerification } from '@/hooks/useEmailVerification';
 import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 import { PERMISSIONS } from '@/lib/permissions';
@@ -130,10 +132,12 @@ function getDisplayName(first?: string, last?: string): string {
 export function MobileUserMenu({ user }: MobileUserMenuProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { signOut } = useClerk();
   const { user: clerkUser } = useUser();
   const { logout } = useAuth();
   const { hasPermission, hasSystemRole } = usePermissions();
+  const { isUnverified } = useEmailVerification();
   const mode = useThemeStore((s) => s.mode);
   // T-HDR-09 / PRD-14 §8 row 3 — shimmer ring during the post-sign-in
   // pre-`/api/me` window. The TRIGGER avatar pulses; the larger XL avatar
@@ -155,6 +159,14 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
   const showCollapsedHeaderGroup = SHOW_NOTIFICATIONS || SHOW_SEARCH;
   const showSecondaryGroup = SHOW_HELP || SHOW_WHATS_NEW;
 
+  // T-HDR-11 — deep-link preservation through the verify-email flow (same
+  // contract used by VerifiedEmailGate.tsx). The mobile alert row routes
+  // through `/verify-email-required?next=<current path>` so the user lands
+  // back on the page they came from after attemptVerification succeeds.
+  const verifyEmailHref = `/verify-email-required?next=${encodeURIComponent(
+    location.pathname + location.search,
+  )}`;
+
   const handleLogout = async () => {
     setOpen(false);
     try {
@@ -174,19 +186,29 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Account menu"
+          aria-label={
+            isUnverified ? 'Account menu, email not verified' : 'Account menu'
+          }
           aria-busy={pendingSync || undefined}
           className="rounded-full"
         >
-          <Avatar
-            className={cn(
-              'h-8 w-8',
-              pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
+          <span className="relative inline-block">
+            <Avatar
+              className={cn(
+                'h-8 w-8',
+                pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
+              )}
+            >
+              {imageUrl ? <AvatarImage src={imageUrl} alt={name} /> : null}
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
+            {isUnverified && (
+              <span
+                className="absolute -bottom-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-background"
+                aria-hidden="true"
+              />
             )}
-          >
-            {imageUrl ? <AvatarImage src={imageUrl} alt={name} /> : null}
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
+          </span>
         </Button>
       </SheetTrigger>
 
@@ -204,12 +226,25 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
             below already presents the same context visually. */}
         <SheetTitle className="sr-only">Account menu</SheetTitle>
 
-        {/* Avatar XL header block (§6.3) — h-16 vs the dropdown's h-10. */}
+        {/* Avatar XL header block (§6.3) — h-16 vs the dropdown's h-10.
+            T-HDR-11 attaches an unverified-email status dot to the bottom-
+            right corner. The dot is slightly larger (h-3.5) than the desktop
+            trigger's (h-2.5) to match the avatar's XL size; ring-2 ring-popover
+            punches the halo against the sheet's content background. */}
         <div className="border-b border-border px-6 pb-5 pt-6">
-          <Avatar className="mb-3 h-16 w-16">
-            {imageUrl ? <AvatarImage src={imageUrl} alt={name} /> : null}
-            <AvatarFallback className="text-lg">{initials}</AvatarFallback>
-          </Avatar>
+          <div className="relative mb-3 inline-block">
+            <Avatar className="h-16 w-16">
+              {imageUrl ? <AvatarImage src={imageUrl} alt={name} /> : null}
+              <AvatarFallback className="text-lg">{initials}</AvatarFallback>
+            </Avatar>
+            {isUnverified && (
+              <span
+                className="absolute bottom-0.5 right-0.5 block h-3.5 w-3.5 rounded-full bg-amber-500 ring-2 ring-popover"
+                role="status"
+                aria-label="Email not verified"
+              />
+            )}
+          </div>
           <p className="truncate text-base font-medium leading-tight" title={name}>
             {name}
           </p>
@@ -228,6 +263,28 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
             verbose theme list, etc.) overflow vertically without breaking the
             sticky sign-out footer. */}
         <div className="flex-1 overflow-y-auto py-2">
+          {/* T-HDR-11 — unverified-email alert row. Lives ABOVE every other
+              group so it's the first row a user sees after tapping the dotted
+              trigger. Mirrors the desktop UserMenuItems row (same `next=`
+              deep-link contract); a follow-up Separator keeps the visual
+              rhythm matched to the rest of the sheet groups. */}
+          {isUnverified && (
+            <>
+              <div className="py-1">
+                <SheetClose asChild>
+                  <Link
+                    to={verifyEmailHref}
+                    className="flex items-center gap-2 rounded-sm px-4 py-2.5 text-sm text-amber-700 hover:bg-accent hover:text-amber-700 focus-visible:bg-accent focus-visible:text-amber-700 focus-visible:outline-none dark:text-amber-400 dark:hover:text-amber-400 dark:focus-visible:text-amber-400"
+                  >
+                    <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                    Verify your email
+                  </Link>
+                </SheetClose>
+              </div>
+              <Separator />
+            </>
+          )}
+
           {/* Collapsed-from-header items: bell + search live in the sheet on
               mobile because the header has no room for them at 320 px (PRD
               §6.3 rationale). Both gated until their respective PRDs ship. */}

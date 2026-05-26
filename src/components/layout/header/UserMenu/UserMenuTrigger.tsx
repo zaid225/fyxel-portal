@@ -46,12 +46,25 @@
 // gap-2` so the chip sits a small-gap to the left of the avatar; the chip
 // itself is `hidden md:inline-flex` so it only paints on desktop (and
 // UserMenuTrigger only renders on desktop anyway — defense in depth).
+//
+// T-HDR-11 — unverified-email status dot
+// --------------------------------------
+// PRD-14 §6.1: when `primaryEmailAddress.verification.status !== 'verified'`,
+// paint an amber status dot at the bottom-right of the avatar. The dot lives
+// OUTSIDE the `<Avatar>` (which has overflow-hidden) — it sits absolutely
+// against the `relative` wrapper inside the `<Button>`. We use the
+// `ring-background` color (NOT `ring-popover`, which is the dropdown content
+// surface) because the trigger sits on the page header, not on a popover —
+// the halo has to punch through the header chrome surface to read as a
+// separate object. Sibling to the `aria-busy` shimmer ring so the two states
+// can coexist (rare but possible during the first /api/me round-trip).
 
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { useEmailVerification } from '@/hooks/useEmailVerification';
 import { getInitials, type UserMenuUser } from './userMenu.types';
 import { PlanBadge } from './PlanBadge';
 
@@ -62,6 +75,14 @@ interface UserMenuTriggerProps {
 export function UserMenuTrigger({ user }: UserMenuTriggerProps) {
   const hasSyncAttempted = useAuthStore((s) => s.hasSyncAttempted);
   const pendingSync = !hasSyncAttempted;
+  const { isUnverified } = useEmailVerification();
+
+  // When the dot is showing, surface "Account menu, email not verified" to
+  // screen readers via aria-label so AT users hear the same signal sighted
+  // users see. Keep aria-busy as a separate concern (loading vs. attention).
+  const triggerLabel = isUnverified
+    ? 'Account menu, email not verified'
+    : 'Account menu';
 
   return (
     <div className="flex items-center gap-2">
@@ -70,18 +91,26 @@ export function UserMenuTrigger({ user }: UserMenuTriggerProps) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Account menu"
+          aria-label={triggerLabel}
           aria-busy={pendingSync || undefined}
           className="rounded-full"
         >
-          <Avatar
-            className={cn(
-              'h-8 w-8',
-              pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
+          <span className="relative inline-block">
+            <Avatar
+              className={cn(
+                'h-8 w-8',
+                pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
+              )}
+            >
+              <AvatarFallback>{getInitials(user.firstName, user.lastName, user.email)}</AvatarFallback>
+            </Avatar>
+            {isUnverified && (
+              <span
+                className="absolute -bottom-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-background"
+                aria-hidden="true"
+              />
             )}
-          >
-            <AvatarFallback>{getInitials(user.firstName, user.lastName, user.email)}</AvatarFallback>
-          </Avatar>
+          </span>
         </Button>
       </DropdownMenuTrigger>
     </div>
