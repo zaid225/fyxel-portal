@@ -1,0 +1,265 @@
+// App router (T-42).
+//
+// All routes declared here. Lazy-loaded wherever possible to keep the
+// initial bundle small. Layouts and route guards from T-36 / T-40 wrap
+// the protected tree.
+//
+// Public routes:   /, /login, /signup, /forgot-password, /reset-password,
+//                  /sso-callback, /privacy, /terms, /invites/:token
+//                  (T-ORG-07 — invite landing must be public so signed-out
+//                  invitees can hit the signup-then-accept path; PRD-16 §7.4)
+// Protected:       /dashboard, /tools/*, /settings, /billing,
+//                  /verify-email-required (T-AUTH-08 — landing for the
+//                  VerifiedEmailGate redirect; auth-required, but it is
+//                  itself NOT VerifiedEmailGated, by design)
+// VerifiedEmailGated (inside Protected): /settings/billing,
+//                  /settings/account/delete, /orgs/create, /orgs/:slug,
+//                  /orgs/:slug/dashboard, /orgs/:slug/members,
+//                  /orgs/:slug/settings, /orgs/:slug/billing
+//                  (T-ORG-07 — org-scoped surfaces; placeholders until Phase 4)
+// 404:             /not-found (catch-all)
+//
+// Custom auth pages bring their own full-screen layout, so they do NOT
+// wrap in AuthLayout.
+
+import { lazy, Suspense } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { Layout, FullWidthLayout } from '@/components/layout/Layout';
+import { SessionExpiryListener } from '@/components/SessionExpiryListener';
+import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { PublicRoute } from '@/routes/PublicRoute';
+import { VerifiedEmailGate } from '@/routes/VerifiedEmailGate';
+import { Placeholder } from '@/pages/Placeholder';
+
+const Login = lazy(() => import('@/pages/auth/Login'));
+const Signup = lazy(() => import('@/pages/auth/Signup'));
+const SSOCallback = lazy(() => import('@/pages/auth/SSOCallback'));
+const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
+const VerifyEmailRequired = lazy(() => import('@/pages/auth/VerifyEmailRequired'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
+
+function PageSpinner() {
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+    </div>
+  );
+}
+
+function S({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<PageSpinner />}>{children}</Suspense>;
+}
+
+function App() {
+  return (
+    <>
+      {/* T-AUTH-09: subscribe once to `session.expired` events fired by lib/api.ts.
+          Lives outside <Routes> so the subscription survives route changes. */}
+      <SessionExpiryListener />
+      <Routes>
+      {/* Public landing (also serves as anonymous tool catalog later in Batch 02) */}
+      <Route element={<FullWidthLayout><Placeholder title="Nexvert" description="All-in-one conversion platform — tool catalog coming in Batch 02." upcomingIn="Batch 02" /></FullWidthLayout>} path="/" />
+
+      {/* Public auth */}
+      <Route element={<PublicRoute />}>
+        <Route element={<S><Login /></S>} path="/login" />
+        <Route element={<S><Signup /></S>} path="/signup" />
+        <Route element={<S><ForgotPassword /></S>} path="/forgot-password" />
+        <Route element={<S><ResetPassword /></S>} path="/reset-password" />
+        <Route element={<S><SSOCallback /></S>} path="/sso-callback" />
+      </Route>
+
+      {/* Public static */}
+      <Route element={<FullWidthLayout><Placeholder title="Privacy" description="Privacy policy page coming soon." /></FullWidthLayout>} path="/privacy" />
+      <Route element={<FullWidthLayout><Placeholder title="Terms" description="Terms of service page coming soon." /></FullWidthLayout>} path="/terms" />
+
+      {/* Invite acceptance landing (PRD-16 §7.4–§7.6 — T-ORG-22):
+          MUST be public so an unauthenticated invitee can land here and
+          be routed into the signup-then-accept / login-then-accept /
+          accept-directly paths. Phase 4 swaps the placeholder for the
+          real flow component. */}
+      <Route
+        element={
+          <FullWidthLayout>
+            <Placeholder
+              title="Accept invitation"
+              description="Join an organization on Nexvert."
+              upcomingIn="Phase 4 (PRD-16 — T-ORG-22)"
+            />
+          </FullWidthLayout>
+        }
+        path="/invites/:token"
+      />
+
+      {/* Protected tree */}
+      <Route element={<ProtectedRoute />}>
+        <Route
+          element={
+            <Layout>
+              <Placeholder title="Dashboard" description="Your converter activity overview." upcomingIn="Batch 03" />
+            </Layout>
+          }
+          path="/dashboard"
+        />
+        <Route
+          element={
+            <Layout>
+              <Placeholder title="Tools" description="Browse all Nexvert converter categories." upcomingIn="Batch 02" />
+            </Layout>
+          }
+          path="/tools"
+        />
+        <Route
+          element={
+            <Layout>
+              <Placeholder title="Tool category" description="Per-category tool listing page." upcomingIn="Batch 02" />
+            </Layout>
+          }
+          path="/tools/:category"
+        />
+        <Route
+          element={
+            <Layout>
+              <Placeholder title="Tool" description="Per-tool runner page." upcomingIn="Batch 02 (catalog) + Batch 04 (runners)" />
+            </Layout>
+          }
+          path="/tools/:category/:slug"
+        />
+        <Route
+          element={
+            <Layout>
+              <Placeholder title="Settings" description="Account + preferences." upcomingIn="Phase 4" />
+            </Layout>
+          }
+          path="/settings"
+        />
+        <Route
+          element={
+            <Layout>
+              <Placeholder title="Billing" description="Plan + invoices." upcomingIn="Phase 4 (Batch 14 — Stripe)" />
+            </Layout>
+          }
+          path="/billing"
+        />
+
+        {/* Email-verify landing (T-AUTH-08; PRD-13 §6.2):
+            Auth-required but intentionally NOT wrapped in VerifiedEmailGate —
+            this IS the destination the gate redirects unverified users to.
+            Brings its own full-screen layout (no Layout wrapper). */}
+        <Route element={<S><VerifyEmailRequired /></S>} path="/verify-email-required" />
+
+        {/* VerifiedEmailGated tree (T-AUTH-05; PRD-13 §6.2):
+            /settings/billing, /settings/account/delete, /orgs/*.
+            Routes are Phase 4 placeholders; the gate is wired now so
+            future fillers inherit the email-verified contract. */}
+        <Route element={<VerifiedEmailGate />}>
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Billing settings"
+                  description="Plan, invoices, and payment methods."
+                  upcomingIn="Phase 4 (Batch 14 — Stripe)"
+                />
+              </Layout>
+            }
+            path="/settings/billing"
+          />
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Delete account"
+                  description="Permanent account deletion (GDPR)."
+                  upcomingIn="Phase 4 (PRD-10 — Account deletion)"
+                />
+              </Layout>
+            }
+            path="/settings/account/delete"
+          />
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Create organization"
+                  description="Spin up a new org workspace."
+                  upcomingIn="Phase 4 (PRD-16 — Organizations)"
+                />
+              </Layout>
+            }
+            path="/orgs/create"
+          />
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Organization"
+                  description="Org workspace home."
+                  upcomingIn="Phase 4 (PRD-16 — Organizations)"
+                />
+              </Layout>
+            }
+            path="/orgs/:slug"
+          />
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Org dashboard"
+                  description="Org-scoped activity overview."
+                  upcomingIn="Phase 4 (PRD-16 — Organizations)"
+                />
+              </Layout>
+            }
+            path="/orgs/:slug/dashboard"
+          />
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Org members"
+                  description="Invite, remove, and change roles for org members."
+                  upcomingIn="Phase 4 (PRD-16 — T-ORG-21)"
+                />
+              </Layout>
+            }
+            path="/orgs/:slug/members"
+          />
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Org settings"
+                  description="Rename, transfer ownership, and delete the organization."
+                  upcomingIn="Phase 4 (PRD-16 — T-ORG-24)"
+                />
+              </Layout>
+            }
+            path="/orgs/:slug/settings"
+          />
+          <Route
+            element={
+              <Layout>
+                <Placeholder
+                  title="Org billing"
+                  description="Org-scoped plan, invoices, and payment methods."
+                  upcomingIn="Phase 4 (PRD-16 + PRD-07 — Stripe org billing)"
+                />
+              </Layout>
+            }
+            path="/orgs/:slug/billing"
+          />
+        </Route>
+      </Route>
+
+      {/* 404 catch-all */}
+      <Route element={<S><NotFound /></S>} path="/not-found" />
+      <Route element={<Navigate to="/not-found" replace />} path="*" />
+      </Routes>
+    </>
+  );
+}
+
+export default App;
