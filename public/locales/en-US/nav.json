@@ -43,7 +43,15 @@
     "coming_soon": "Coming soon",
     "coming_soon_short": "Soon",
     "beta": "Beta",
-    "new": "New"
+    "new": "New",
+    "pro": "Pro",
+    "pro_tool": "Pro tool"
+  },
+  "tools": {
+    "empty_global": "No tools available right now. Please check back soon.",
+    "empty_category": "No tools active in this category yet.",
+    "error_title": "Couldn't load tools.",
+    "retry": "Retry"
   },
   "announcement": {
     "dismiss": "Dismiss announcement"

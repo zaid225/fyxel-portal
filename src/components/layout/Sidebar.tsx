@@ -177,6 +177,7 @@ function StaticGroup({
 // ---------------------------------------------------------------------------
 
 function ToolsGroup() {
+  const { t } = useTranslation(['nav']);
   const query = useToolsCatalog();
 
   return (
@@ -195,7 +196,7 @@ function ToolsGroup() {
         </ul>
       ) : (
         <p className="px-2 py-1.5 text-xs text-sidebar-foreground/60">
-          No tools available right now. Please check back soon.
+          {t('nav:tools.empty_global')}
         </p>
       )}
     </div>
@@ -219,18 +220,19 @@ function ToolsSkeleton() {
 }
 
 function ToolsError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation(['nav', 'common']);
   return (
     <div className="rounded-md border border-destructive/40 bg-destructive/5 px-2 py-2 text-xs text-sidebar-foreground">
       <div className="flex items-center gap-1.5 font-medium">
         <AlertTriangle className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
-        Couldn't load tools.
+        {t('nav:tools.error_title')}
       </div>
       <button
         type="button"
         onClick={onRetry}
         className="mt-1 text-xs underline underline-offset-2 hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring rounded-sm"
       >
-        Retry
+        {t('common:actions.retry')}
       </button>
     </div>
   );
@@ -291,9 +293,7 @@ function CategoryRow({ category }: { category: PublicCategory }) {
       {expanded ? (
         <div id={panelId} role="region" aria-labelledby={headerId}>
           {category.tools.length === 0 ? (
-            <p className="pl-8 pr-2 py-1.5 text-xs text-sidebar-foreground/60">
-              No tools active in this category yet.
-            </p>
+            <EmptyCategoryHint />
           ) : (
             <ul className="flex flex-col gap-0.5 pl-6">
               {category.tools.map((tool) => (
@@ -384,13 +384,23 @@ function GroupHeader({ title, i18nKey }: { title: string; i18nKey: string }) {
 }
 
 function ProBadge() {
+  const { t } = useTranslation(['nav']);
   return (
     <span
-      aria-label="Pro tool" // lint-i18n-ignore — TODO(i18n-polish): add nav:badge.pro_tool (T-68 follow-up; deferred so T-SEC-03 isn't blocked by cross-repo locale + keys.gen.ts regen)
+      aria-label={t('nav:badge.pro_tool')}
       className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
     >
-      Pro
+      {t('nav:badge.pro')}
     </span>
+  );
+}
+
+function EmptyCategoryHint() {
+  const { t } = useTranslation(['nav']);
+  return (
+    <p className="pl-8 pr-2 py-1.5 text-xs text-sidebar-foreground/60">
+      {t('nav:tools.empty_category')}
+    </p>
   );
 }
 
