@@ -4,10 +4,10 @@
     "version": "2.0",
     "resumable": true,
     "trackingLevel": "task",
-    "lastUpdated": "2026-05-26T19:35:40Z",
-    "lastCompletedItem": "RATE-LIMIT-FOLLOWUP-02",
+    "lastUpdated": "2026-05-26T19:53:00Z",
+    "lastCompletedItem": "T-201",
     "totalItems": 152,
-    "completedItems": 65,
+    "completedItems": 67,
     "sourceMaster": "planning/run/master-prd.json",
     "regenerator": "scripts/ralph-v2/convert-master-to-per-repo-prd.py"
   },
@@ -1187,11 +1187,13 @@
         "T-32"
       ],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending",
+      "passes": true,
+      "status": "completed",
       "sources": [
         "planning/003-batch-03-engagement-i18n/prd-17-i18n-translation-json-architecture.md#T-200"
-      ]
+      ],
+      "startedAt": "2026-05-26T19:47:35Z",
+      "completedAt": "2026-05-26T19:49:28Z"
     },
     {
       "id": "T-201",
@@ -1203,8 +1205,10 @@
         "T-200"
       ],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending"
+      "passes": true,
+      "status": "completed",
+      "startedAt": "2026-05-26T19:51:31Z",
+      "completedAt": "2026-05-26T19:53:00Z"
     },
     {
       "id": "T-202",
