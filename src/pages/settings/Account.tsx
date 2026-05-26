@@ -1,0 +1,179 @@
+// /settings/account page shell (T-PROF-AUG-01).
+//
+// Clerk-identity surface for the Nexvert app. Per PRD-10 §15.1 the page
+// is built around 5 tabs:
+//   1. Identity            (default)  — hosts Clerk <UserProfile />  (T-PROF-AUG-02)
+//   2. Security            — change password / 2FA / recent activity  (PRD-15 §6)
+//   3. Sessions & devices  — active sessions + revoke                 (PRD-15 §8)
+//   4. Connected accounts  — OAuth providers (Clerk-managed)
+//   5. Workspaces          — org memberships + invites                (PRD-16 §6.2)
+//
+// Each tab body is a `<Placeholder>` until the dedicated fillers land —
+// this epic intentionally ships the SHELL only so subsequent epics can
+// drop content in without re-laying out the page or re-routing.
+//
+// Tab state is mirrored to `?tab=identity|security|sessions|connected|workspaces`
+// using react-router's `useSearchParams` (the rest of the app uses the same
+// helper — nuqs is not in the dep tree). Unknown / missing values fall back
+// to `identity` and the URL is normalised with `replace: true` so the
+// browser history isn't polluted by the redirect.
+//
+// Routing classification:
+//   - **Protected** (PRD-13 §6) — must be signed in.
+//   - **NOT VerifiedEmailGated** (per PRD-10 Q-PROF-AUG-03): verifying email
+//     is one of the things users come HERE to do; gating it would create a
+//     loop. Sensitive flows (password change / MFA) get their own freshness
+//     gate inside the Security tab (PRD-15 §11), not at the route boundary.
+//
+// Danger zone is mounted below the tabs as a stub here — T-PROF-AUG-04
+// will swap the stub for the real "Delete this account" card with the
+// email-support CTA (PRD-10 §14.4). Keeping the slot present now means the
+// page already satisfies §15.1's "always visible below tabs" contract.
+
+import { useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
+import { Placeholder } from '@/pages/Placeholder';
+
+/** Allowed `?tab=` values. Source of truth for cross-link callers too. */
+const ACCOUNT_TABS = [
+  'identity',
+  'security',
+  'sessions',
+  'connected',
+  'workspaces',
+] as const;
+type AccountTab = (typeof ACCOUNT_TABS)[number];
+const DEFAULT_TAB: AccountTab = 'identity';
+
+function isAccountTab(value: string | null): value is AccountTab {
+  return value !== null && (ACCOUNT_TABS as readonly string[]).includes(value);
+}
+
+export default function Account() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get('tab');
+  const activeTab: AccountTab = useMemo(
+    () => (isAccountTab(rawTab) ? rawTab : DEFAULT_TAB),
+    [rawTab],
+  );
+
+  // Normalise unknown / missing `?tab=` to the default — keeps deep-links
+  // copy-pasteable and prevents the Tabs primitive from "no active tab"
+  // flashes on first paint when the URL is bare `/settings/account`.
+  useEffect(() => {
+    if (rawTab === null || isAccountTab(rawTab)) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', DEFAULT_TAB);
+    setSearchParams(next, { replace: true });
+  }, [rawTab, searchParams, setSearchParams]);
+
+  const handleTabChange = (value: string) => {
+    if (!isAccountTab(value)) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', value);
+    // History push (NOT replace) so the back button walks tab history —
+    // matches the §15.1 deep-link contract used by PRD-14's header menu.
+    setSearchParams(next);
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+      <header className="mb-6">
+        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
+          Account &amp; security
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Manage your identity, sign-in methods, sessions, connected accounts,
+          and workspaces.
+        </p>
+      </header>
+
+      <Tabs
+        value={activeTab}
+        onValueChange={handleTabChange}
+        className="w-full"
+      >
+        {/* `flex-wrap` + `h-auto` lets the 5-tab strip wrap on narrow
+            viewports without horizontal scroll. The shadcn default is
+            fixed-height single-row which clips at ~360 px. */}
+        <TabsList className="flex flex-wrap h-auto justify-start gap-1">
+          <TabsTrigger value="identity">Identity</TabsTrigger>
+          <TabsTrigger value="security">Security</TabsTrigger>
+          <TabsTrigger value="sessions">Sessions &amp; devices</TabsTrigger>
+          <TabsTrigger value="connected">Connected accounts</TabsTrigger>
+          <TabsTrigger value="workspaces">Workspaces</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="identity">
+          <Placeholder
+            title="Identity"
+            description="Email, phone, and username — managed by Clerk."
+            upcomingIn="Phase 2a (PRD-10 — T-PROF-AUG-02 Clerk UserProfile)"
+          />
+        </TabsContent>
+
+        <TabsContent value="security">
+          <Placeholder
+            title="Security"
+            description="Change password, two-factor authentication, and recent security activity."
+            upcomingIn="Phase 2a (PRD-15 §6 — password + MFA)"
+          />
+        </TabsContent>
+
+        <TabsContent value="sessions">
+          <Placeholder
+            title="Sessions & devices"
+            description="See active sessions, revoke one, or sign out everywhere else."
+            upcomingIn="Phase 2a (PRD-15 §8 — SessionsList)"
+          />
+        </TabsContent>
+
+        <TabsContent value="connected">
+          <Placeholder
+            title="Connected accounts"
+            description="Link or unlink Google, GitHub, and other OAuth providers."
+            upcomingIn="Phase 2a (PRD-10 §15.1 — Clerk-managed)"
+          />
+        </TabsContent>
+
+        <TabsContent value="workspaces">
+          <Placeholder
+            title="Workspaces"
+            description="Switch active workspace, manage memberships, and respond to invitations."
+            upcomingIn="Phase 4 (PRD-16 §6.2 — Organizations)"
+          />
+        </TabsContent>
+      </Tabs>
+
+      {/* Danger zone (PRD-10 §14.4 / §15.1) — visible across all tabs.
+          T-PROF-AUG-04 swaps this stub for the real "Delete this account"
+          card with the email-support CTA. The slot lives here today so the
+          §15.1 layout contract is satisfied by the shell. */}
+      <section
+        aria-labelledby="account-danger-zone-heading"
+        className="mt-12 border-t border-border pt-8"
+        data-testid="account-danger-zone-slot"
+      >
+        <h2
+          id="account-danger-zone-heading"
+          className="text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+        >
+          Danger zone
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Account deletion is handled by Nexvert support to ensure data
+          residency and audit obligations are honoured.{' '}
+          <span className="italic">
+            Card UI lands in T-PROF-AUG-04 (PRD-10 §14.4).
+          </span>
+        </p>
+      </section>
+    </div>
+  );
+}

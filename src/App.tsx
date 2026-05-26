@@ -8,10 +8,14 @@
 //                  /sso-callback, /privacy, /terms, /invites/:token
 //                  (T-ORG-07 — invite landing must be public so signed-out
 //                  invitees can hit the signup-then-accept path; PRD-16 §7.4)
-// Protected:       /dashboard, /tools/*, /settings, /billing,
+// Protected:       /dashboard, /tools/*, /settings, /settings/account,
+//                  /billing,
 //                  /verify-email-required (T-AUTH-08 — landing for the
 //                  VerifiedEmailGate redirect; auth-required, but it is
 //                  itself NOT VerifiedEmailGated, by design)
+//                  /settings/account (T-PROF-AUG-01 — Clerk-identity
+//                  surface; auth-required but NOT VerifiedEmailGated per
+//                  PRD-10 Q-PROF-AUG-03)
 // VerifiedEmailGated (inside Protected): /settings/billing,
 //                  /settings/account/delete, /orgs/create, /orgs/:slug,
 //                  /orgs/:slug/dashboard, /orgs/:slug/members,
@@ -38,6 +42,7 @@ const SSOCallback = lazy(() => import('@/pages/auth/SSOCallback'));
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 const VerifyEmailRequired = lazy(() => import('@/pages/auth/VerifyEmailRequired'));
+const SettingsAccount = lazy(() => import('@/pages/settings/Account'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 function PageSpinner() {
@@ -134,6 +139,20 @@ function App() {
             </Layout>
           }
           path="/settings"
+        />
+        {/* /settings/account — Clerk-identity surface (T-PROF-AUG-01; PRD-10 §15).
+            Protected but NOT VerifiedEmailGated: this IS where users go to verify
+            their email (PRD-10 Q-PROF-AUG-03). Sensitive flows (password / MFA)
+            apply their own freshness gate inside the Security tab per PRD-15 §11. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <SettingsAccount />
+              </S>
+            </Layout>
+          }
+          path="/settings/account"
         />
         <Route
           element={
