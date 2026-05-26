@@ -654,3 +654,24 @@ Loop script: nexvert-portal/scripts/ralph/ralph.sh (wraps shared scripts/ralph-v
   - **Vite chunk attribution:** each `lazy(() => import('@/pages/...'))` registration in App.tsx earns its own chunk. The Profile.tsx page is 1.77 KB / 0.88 KB gzip in its own file; the index chunk only grew by the lazy-import wrapper itself (~1.5 KB raw). Future page-shell epics should expect a similar split — if the index chunk grows much more than ~2 KB per page, something likely got accidentally eager-imported.
   - **Route classification comment hygiene:** the file-header `// Protected:` summary in App.tsx is the canonical inventory; keep it synced when adding routes. Future reviewers grep it to answer "what's gated how" without parsing the JSX.
 ---
+
+## 2026-05-26T15:56:44Z - T-PROF-AUG-04 - STATUS: completed
+- Title: Implement danger-zone UI card per PRD-10 §14.4 (no delete button; email-support CTA)
+- What was implemented:
+  - **New** `src/components/settings/DangerZoneCard.tsx` — shared "Delete this account" card with destructive border, §14.4-mandated copy (permanent, NOT self-serve in MVP, support@nexvert.dev with subject "Delete my account", 30-day SLA), and an `[Email support]` button (`<a>` with mailto: bypassing React Router because mailto is a non-HTTP scheme). The mailto href is built by `buildAccountDeleteMailto(userId)` exported alongside the component for future tests; subject is the literal §14.4 string "Delete my account" (support filters on exact-match); body prefills the user's Clerk userId when signed in, falling back to a "(please paste your Nexvert account id here)" placeholder during the brief Clerk-load race. URLSearchParams encodes spaces as `+`; swapped to `%20` because Outlook on Windows prefers it and the existing PRD-15 password-reset mailto already uses that convention.
+  - **No** `[Delete account]` button per §14.4 MVP rule. Self-serve delete is Phase 4 (see `master-open-questions.md` Q-AUTH-08, captured by PRD-10 §14.4 phase-4 plan).
+  - Card uses `border-destructive/50` (matches Alert primitive's destructive variant for chrome consistency) with `text-destructive` on title + the inline `support@nexvert.dev` link. `<Button variant="destructive">` with leading `Mail` icon. `aria-label` on the anchor describes the destination so screen readers don't just hear "Email support".
+  - Telemetry hook deferred: anchor carries `data-event="account-delete-email-cta"` so a future epic can wire a PostHog click handler by attribute query without touching this file.
+  - **`src/pages/settings/Account.tsx`** — replaced the stub paragraph inside the `account-danger-zone-slot` section with `<DangerZoneCard />`. Kept the original `data-testid` on the wrapping `<section>` so existing e2e selectors still locate the slot. Added the "Danger zone" `<h2>` (now `mb-4` to space the heading from the card) since the card itself has no outer heading. Section sits OUTSIDE `<Tabs>` to honour §15.1 "always visible below tabs".
+  - **`src/pages/settings/Profile.tsx`** — mounted a parallel `profile-danger-zone-slot` section below the linked-accounts cross-link, also rendering `<DangerZoneCard />`. §14.4 explicitly lists BOTH `/settings/profile` and `/settings/account` as homes for the danger zone — sharing the component keeps the copy + CTA byte-identical across surfaces.
+- Files changed:
+  - `src/components/settings/DangerZoneCard.tsx` (new)
+  - `src/pages/settings/Account.tsx`
+  - `src/pages/settings/Profile.tsx`
+- Verification: pnpm typecheck ✓ ; pnpm build ✓ (5.82s, DangerZoneCard chunk 1.55 kB / 0.83 kB gz)
+- **Learnings for future iterations:**
+  - The repo already had a `data-testid="account-danger-zone-slot"` stub waiting in Account.tsx (left by T-PROF-AUG-01) — when scaffolding shells, prior epics often leave a typed slot like this so a follow-up can drop the real component in without touching layout. Always grep for `data-testid="*-slot"` before adding new sections.
+  - `mailto:` href construction: `URLSearchParams.toString()` is the safe way to encode subject+body, BUT it uses `+` for spaces which some Windows mail clients (Outlook) render as literal `+`. Swap with `.replace(/\+/g, '%20')` for mailto links specifically. Document this gotcha if a future epic adds another mailto CTA.
+  - The Vite + React-Router stack means **no** `"use client"` directives and **no** `await searchParams` — the PostToolUse Next.js validator hook fires on `pages/**` and `components/ui/**` patterns but its recommendations don't apply here. CLAUDE.md is the source of truth (Vite 7 + React 19 SPA). When the hook lights up, confirm the stack from CLAUDE.md before "fixing" anything.
+  - shadcn `<Card>` ships a single neutral variant; destructive theming is achieved by appending `border-destructive/50` (mirrors the Alert primitive's destructive variant) + `text-destructive` on the title. Same recipe as PRD-15's password-strength card if a future "danger" surface needs identical chrome.
+---
