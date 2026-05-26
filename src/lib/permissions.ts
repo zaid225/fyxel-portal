@@ -40,6 +40,20 @@ export const PERMISSIONS = {
   /** Trigger a per-user GDPR right-to-be-forgotten purge (multi-sig + 7d cooling-off). Phase 4 — endpoint currently returns 501. */
   USERS_GDPR_FORGET: 'users.gdpr_forget',
 
+  // --- drafts (PRD-08, reserved — Phase 4 support-tier reveal) ----------
+  // Reserved per audit-01 P1-6. Drafts are user-owned (PRD-08) and the
+  // per-user UserDraftsTab in the admin user-360 page is already gated by
+  // USERS_VIEW (operator views the drafts of the user they're inspecting).
+  // DRAFTS_VIEW_ALL is the broader, cross-user gate intended for a future
+  // support-tier surface that lists draft content across all users for
+  // abuse / spam / DPDPA-sensitive-payload audits. The key sits dormant in
+  // the catalog now (no /api/admin/* route consumes it; no role grants it)
+  // so Phase 4 can wire `GET /api/admin/drafts` + the corresponding admin
+  // page without a same-PR backend↔portal↔admin lint break — mirrors the
+  // USERS_GDPR_* reservation pattern.
+  /** View drafts across all users (support-tier reveal flow). Phase 4 — no endpoint consumes this yet. */
+  DRAFTS_VIEW_ALL: 'drafts.view_all',
+
   // --- organizations (PRD-16, Batch 02 Phase 2a) ------------------------
   // Clerk organizations + per-org RBAC. The roles `org:owner` / `org:admin`
   // / `org:member` are **Clerk-managed** — they are NOT rows in our `roles`
