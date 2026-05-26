@@ -967,3 +967,15 @@ Loop script: nexvert-portal/scripts/ralph/ralph.sh (wraps shared scripts/ralph-v
   - **Don't conflate "registry" between layers.** The word "registry" appears in three completely different layers across this product: (a) the **admin tool-registry slot** (admin-side CRUD over the `tool_catalog` table, the source of truth for `is_active`/`plan_gate`/`sort_order`), (b) the **backend converters registry** (`src/services/converters/registry.ts`, an in-process map from slug → handler that T-75 would create), and (c) the **portal catalog query** (`useToolsCatalog`, the FE-cached `GET /api/tools` payload from T-68). T-75 needs all three to be wired together: admin flips `is_active=true`, backend registers the handler under the same slug, portal renders the runner shell for that slug. Pinning here so the next iteration that picks T-75 up doesn't conflate them — they're three independent surfaces that happen to share a noun.
   - **T-76 will be the next dep-not-shipped iteration.** "Launch readiness (slack alert, smoke tests, prod deploy, RUNBOOK update)" depends_on: ["T-75"]. T-75 is now `status:"failed"`. Per Ralph loop rules, the next iteration will likely re-select the same epic (since failed != completed) OR will skip to next-by-priority (T-76, which has the same dep issue). Either way, expect the next iteration to also auto-fail. The first genuine iteration is T-200.
 ---
+
+## 2026-05-26T19:45:00Z - T-76 - STATUS: failed
+- Title: Launch readiness (slack alert, smoke tests, prod deploy, RUNBOOK update)
+- Reason: **dep-not-shipped** — depends on T-75 which was previously failed for the same reason. T-76's primary targets are out-of-repo (`nexvert-backend/src/services/slack-alert.ts`, `nexvert-backend/tests/smoke/`) and its acceptance criteria are all backend/system-level ("Production deploy succeeds; smoke passes; DLQ writes trigger Slack; external user can run all 5 tools") — none verifiable from `nexvert-portal`.
+- What was implemented: nothing (correctly scoped out — this repo cannot author backend smoke tests or the slack-alert service).
+- Files changed: none (RUNBOOK.md already documents local dev / build / deploy / env / routes / theme / RBAC / common errors; no portal-only edits would be meaningful without the backend smoke harness existing to reference).
+- Verification: n/a (no portal code touched). Counters NOT incremented.
+- **Learnings for future iterations:**
+  - The T-7x epics in `phase-2c` are the "ship the converters batch" cluster. T-75 (registry + 5 runners) and T-76 (launch readiness) are both predominantly backend deliverables; until those land in `nexvert-backend`, the portal side of Batch 12/13 will keep tripping the same dep-not-shipped pattern.
+  - When a `targets` array is 2/3+ out-of-repo AND `acceptance` is system-level (deploy / smoke / DLQ), mark failed rather than ship a partial RUNBOOK tweak that can't be verified end-to-end.
+  - Next iteration will pick T-200 (i18next install) — a fully portal-scoped epic and the first of the `phase-3a-engagement-i18n` batch.
+---

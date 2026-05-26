@@ -1165,7 +1165,7 @@
       ],
       "originalStatus": "todo",
       "passes": false,
-      "status": "pending",
+      "status": "failed",
       "sources": [
         "planning/000-foundation/implementation-order.md#batch-13"
       ],
@@ -1174,7 +1174,8 @@
         "nexvert-backend/tests/smoke/",
         "{app,admin,backend}/RUNBOOK.md (update)"
       ],
-      "acceptance": "Production deploy succeeds; smoke passes; DLQ writes trigger Slack; external user can run all 5 tools."
+      "acceptance": "Production deploy succeeds; smoke passes; DLQ writes trigger Slack; external user can run all 5 tools.",
+      "failedAt": "2026-05-26T19:45:00Z"
     },
     {
       "id": "T-200",
