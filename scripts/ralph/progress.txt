@@ -1031,3 +1031,79 @@ Loop script: nexvert-portal/scripts/ralph/ralph.sh (wraps shared scripts/ralph-v
   - **Vercel/Next.js hook validators (next-upgrade / bootstrap / nextjs / ai-sdk) false-positive count is now ~32** across all iterations. The current iteration triggered nextjs on `pnpm build` regex match. Continue to ignore. CLAUDE.md ("Not Next.js — no SSR/RSC; SPA is sufficient") is source of truth.
   - **Next task likely T-202** (priority 5, "Header language picker component") — depends on T-200 (✓ done) + T-37 (Header component, on-disk as `M src/components/layout/Header.tsx` working-tree change). The LanguagePicker component scaffold already exists untracked at `src/components/i18n/LanguagePicker.tsx` per T-200 learnings; T-202 will be similar to this iteration: verify-and-first-commit. After T-202, T-203 (i18n missing-key telemetry endpoint — backend half) is repo:"backend+app" and may dep-not-shipped.
 ---
+
+## 2026-05-27T01:35:00Z - T-202 - STATUS: completed
+- Title: Header language picker component
+- What was implemented (verify-and-first-commit of pre-existing scaffold per T-200/T-201 learnings):
+  - NEW (first commit): src/components/i18n/LanguagePicker.tsx (103 LOC, 3897 B) — Globe-icon DropdownMenuTrigger; DropdownMenu of 3 endonyms (English / Español / हिन्दी) with active-language Check icon and aria-current; onClick → i18n.changeLanguage(lng) (no-op if already current); useEffect syncs document.documentElement.lang to base ISO-639-1 tag (en/es/hi); aria-label reads common:a11y.language_picker with current endonym as `current` interpolation arg (key already present in common.json:141).
+  - MOD (first commit of pending working-tree edit to T-37's file): src/components/layout/Header.tsx — added `import { LanguagePicker } from '@/components/i18n/LanguagePicker';` and rendered `<LanguagePicker />` between `<HeaderModeButton />` and `<UserMenu />` (PRD-17 §8.1 "next to ModeToggle"). Updated the right-cluster JSX comment to note the picker slot. No behaviour change to existing nav.header.* translation hooks, Clerk-loading skeleton branch, or FeedbackButton/HeaderBell gating.
+- Files changed: 2 files (109 insertions, 2 deletions) — src/components/i18n/LanguagePicker.tsx (new), src/components/layout/Header.tsx (modify; was M in working-tree across many prior iterations per T-200/T-201 learnings).
+- Verification:
+  - `diff -q src/components/i18n/LanguagePicker.tsx ../nexvert-admin/src/components/i18n/LanguagePicker.tsx` ✓ — 0-byte diff (byte-identical cross-repo per PRD-17 §9 admin-mirror contract; lint:i18n / T-209 will codify).
+  - `pnpm typecheck` ✓ (tsc -b --noEmit clean — SUPPORTED_LANGUAGES / SupportedLanguage exports from src/i18n/index.ts:26-27 are correctly typed; `as readonly string[]` cast in isSupported() avoids the `string is not assignable to '(typeof SUPPORTED_LANGUAGES)[number]'` narrowing trap).
+  - `pnpm build` ✓ (vite 7.3.3, 5.30s). Index chunk 2,131.68 KB / 386.55 KB gz — flat vs T-201 baseline 2,131.68 / 386.55 (LanguagePicker.tsx is ~1 KB raw / negligible gz delta, swallowed by existing chunk rounding). Pre-existing 500 KB chunk-size warning continues.
+  - common.json key inventory: `language_picker` present at line 141 — `aria-label={t('common:a11y.language_picker', { current: ENDONYMS[current] })}` resolves at runtime to "Change language (current: English)".
+- Git: ✓ commit 114ba69 on master ("feat(T-202): Header language picker component"). Scope-discipline: staged ONLY the LanguagePicker + Header files; the rest of the long-standing untracked scaffold tree (auth/, components/ui/, hooks/, lib/, src/i18n/{Trans,usePlural,keys.gen}, public/locales/{es-ES,hi-IN}/*, …) and the `M package.json` working-tree change left alone (continuing the T-PROF-AUG-02 onward discipline).
+- **Learnings for future iterations:**
+  - **`M src/components/layout/Header.tsx` working-tree marker is now CLEARED.** The git-status preamble that has shown `M src/components/layout/Header.tsx` for ~30 prior Ralph iterations no longer applies after this iteration's commit. Future iterations that need to touch Header (T-204 will sweep aria-labels to t() once common.json grows more keys; T-227 will add header status indicators per PRD-15 §13) should expect a clean Header.tsx starting point.
+  - **The LanguagePicker.tsx scaffold matched PRD-17 §8.1 + §8.2 word-for-word** — no edits required between verify and commit. Going forward, when the next Ralph iteration sees an untracked scaffold file (T-206 src/i18n/keys.gen.ts, T-207 src/i18n/Trans.tsx + usePlural.ts), the right move is to diff against the spec, run typecheck/build, and first-commit without rewriting. The PRD-17 author seeded these correctly.
+  - **`common:a11y.language_picker` is the FIRST common.json key consumed by chrome.** Prior chrome (Header.tsx nav:header.open_menu) was the only existing t() call. The picker's aria-label now demonstrates the ICU interpolation path: `t('common:a11y.language_picker', { current: ENDONYMS[current] })` → "Change language (current: English)". When T-204 sweeps the wider Header aria-labels, the pattern is established.
+  - **Endonyms vs translated language names.** PRD-17 §8.1 explicitly mandates that the dropdown items render in EACH language's own script (English / Español / हिन्दी) — not "English / Spanish / Hindi" in the active locale, not "Inglés / Español / Hindi" in es-ES. Reason: a user who accidentally lands in a language they don't read needs to see their language's self-reference to recover. Future translators MUST NOT add a `common:languages.{english,spanish,hindi}` key set and wire it into the picker; the ENDONYMS const inside LanguagePicker.tsx is the canonical source.
+  - **The picker mounts between ModeToggle and UserMenu, NOT between HeaderThemeButton and HeaderModeButton.** PRD-17 §8.1 says "next to ModeToggle"; the Header.tsx right-cluster order is now Theme → Mode → Language → User. T-227 (settings/preferences page) will add a second mount surface but the header position is the canonical one. Don't move it.
+  - **No backend, schema, migration, permissions, or new common.json keys were touched** this iteration. The PRD-17 surface that's STILL outstanding in portal:
+    * T-204 — sweep existing English chrome strings to t() (Header nav.* keys exist; the wider sweep needs the rest of the chrome)
+    * T-205 — Spanish + Hindi locale files (public/locales/es-ES/* + public/locales/hi-IN/* already exist untracked — verify-and-first-commit pattern applies)
+    * T-206 — keys.gen.ts codegen verification (script + output already on disk; idempotent codegen confirmed by T-201)
+    * T-207 — Trans.tsx + usePlural.ts wrappers (already on disk, verify-and-first-commit)
+    * T-208 — ICU formatting helpers (date/number/currency) — likely needs to author from scratch
+    * T-209 — lint:i18n CI guardrail (codifies the cross-repo byte-identical contract for errors.json + auth.json + LanguagePicker.tsx)
+  - **Vercel/Next.js hook validators (nextjs / react-best-practices) false-positive count is now ~35** across all iterations. `pnpm build` triggered nextjs again, Read(LanguagePicker.tsx) triggered react-best-practices. Continue to ignore. CLAUDE.md ("Not Next.js — no SSR/RSC; SPA is sufficient") is source of truth.
+  - **Next pending epic likely T-203** (priority 5, i18n missing-key telemetry endpoint — backend half) — repo:"backend+app" in master-prd. May be dep-not-shipped from this repo's perspective if the backend half isn't ready. The Ralph discipline is to inspect dependencies first; if T-203 needs a backend endpoint that doesn't exist, mark it failed/dep-not-shipped (precedent: T-75 / T-76 in prior iterations) and move to T-204 (priority 5, t() sweep of remaining chrome strings) which is portal-only.
+---
+
+## 2026-05-27T00:42:00Z - T-204 - STATUS: completed
+- Title: Convert existing chrome to i18n (Header, Sidebar, AdminLayout, ErrorBoundary, AnnouncementBanner stub)
+- What was implemented:
+  - **Sidebar** — last hardcoded English strings replaced with t() calls in
+    `src/components/layout/Sidebar.tsx`: global-empty placeholder, error
+    title + retry button, per-category empty hint, ProBadge text + aria-label.
+    Extracted a tiny `EmptyCategoryHint` FC so the JSX stays declarative.
+    Dropped the long `lint-i18n-ignore` TODO comment from the ProBadge.
+  - **nav.json** — added `tools.empty_global`, `tools.empty_category`,
+    `tools.error_title`, `tools.retry` (the retry word is also available
+    as `common:actions.retry` and Sidebar uses that one), `badge.pro`,
+    `badge.pro_tool`.
+  - **Header / ErrorBoundary / AnnouncementBanner** — verified already
+    converted under T-200..T-202: Header reads `nav:header.open_menu`;
+    ErrorBoundary reads `common:error_boundary.*` (incl. the admin variant);
+    AnnouncementBanner reads `nav:announcement.dismiss`.
+  - **AdminLayout** — does not exist in nexvert-portal (admin chrome lives
+    in `nexvert-admin`, a sibling repo). The portal-side admin surface is
+    `AdminSectionErrorBoundary` in `ErrorBoundary.tsx`, which was already
+    i18n'd. No additional work needed in this repo.
+  - Regenerated `src/i18n/keys.gen.ts` via `pnpm i18n:keys` so the new
+    `NavKey` union covers the added leaves.
+- Files changed:
+  - public/locales/en-US/nav.json
+  - src/components/layout/Sidebar.tsx
+  - src/i18n/keys.gen.ts (auto-generated)
+- Verification: pnpm typecheck ✓ ; pnpm build ✓
+- **Learnings for future iterations:**
+  - The bulk of the chrome was already converted by T-200..T-202; T-204
+    is essentially a "sweep up the stragglers" epic. Future cross-repo
+    ports of this PRD should look at the older portal/admin sources for
+    string lists rather than trying to enumerate from the JSON files.
+  - `pnpm build` already runs `pnpm i18n:keys` first (see package.json
+    "build" script), so for green-build T-* iterations adding keys you
+    don't strictly need a separate `pnpm i18n:keys` step — but doing it
+    explicitly gives typecheck early-warning when the union is wrong.
+  - When a t() call needs a key from a non-default namespace, prefer the
+    explicit `'ns:key'` form over relying on `useTranslation([…])` order.
+    The Sidebar `ToolsError` component now reads from both `nav` and
+    `common`; the explicit prefix makes the two-namespace call obvious.
+  - The next-i18next style `defaultValue` fallback on `t()` is intentional
+    in this codebase per PRD-17 §5.8 — it is a missing-key safety net,
+    NOT a way to ship un-translated copy. Keep using it for chrome that
+    has a clear en-US canonical, but don't add it where the value is
+    parameterised or context-dependent.
+---

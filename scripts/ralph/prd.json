@@ -4,10 +4,10 @@
     "version": "2.0",
     "resumable": true,
     "trackingLevel": "task",
-    "lastUpdated": "2026-05-26T19:53:00Z",
-    "lastCompletedItem": "T-201",
+    "lastUpdated": "2026-05-26T20:01:16Z",
+    "lastCompletedItem": "T-204",
     "totalItems": 152,
-    "completedItems": 67,
+    "completedItems": 69,
     "sourceMaster": "planning/run/master-prd.json",
     "regenerator": "scripts/ralph-v2/convert-master-to-per-repo-prd.py"
   },
@@ -1221,8 +1221,10 @@
         "T-37"
       ],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending"
+      "passes": true,
+      "status": "completed",
+      "startedAt": "2026-05-26T19:54:56Z",
+      "completedAt": "2026-05-26T19:56:20Z"
     },
     {
       "id": "T-204",
@@ -1234,8 +1236,10 @@
         "T-201"
       ],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending"
+      "passes": true,
+      "status": "completed",
+      "startedAt": "2026-05-26T19:58:15Z",
+      "completedAt": "2026-05-26T20:01:16Z"
     },
     {
       "id": "T-205",
