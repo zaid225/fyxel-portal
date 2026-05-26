@@ -26,6 +26,7 @@
 //     variants — the mobile sheet inherits those changes from the same hook
 //     points.
 
+import { useCallback } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +34,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuthStore } from '@/stores/authStore';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { telemetry } from '@/lib/telemetry';
 import { UserMenuTrigger } from './UserMenuTrigger';
 import { UserMenuHeader } from './UserMenuHeader';
 import { UserMenuItems } from './UserMenuItems';
@@ -44,6 +46,17 @@ export function UserMenu() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isMobile = useIsMobile();
 
+  // T-HDR-13 — PRD-14 §12 row 1. Fire `header.profile_menu.opened` once per
+  // open transition (Radix calls onOpenChange with `true` on open, `false`
+  // on close; we filter to opens only). Kept controlled-from-the-outside is
+  // unnecessary — Radix manages its own open state and exposes the
+  // transition to us via this callback.
+  const handleOpenChange = useCallback((nextOpen: boolean) => {
+    if (nextOpen) {
+      telemetry.profileMenuOpened({ viewport: 'desktop' });
+    }
+  }, []);
+
   if (!isAuthenticated || !user) {
     return <SignedOutCTAs />;
   }
@@ -53,7 +66,7 @@ export function UserMenu() {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={handleOpenChange}>
       <UserMenuTrigger user={user} />
       {/* w-80 (320 px) hits PRD-14 §6.2 target width ("288 min, 320 target, 360 max"). */}
       <DropdownMenuContent align="end" className="w-80">

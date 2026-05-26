@@ -44,10 +44,16 @@
 //   - Help & docs: hidden until PRD-21 ships (PRD lists "→ /help (when
 //     PRD-21 ships)" — same treatment as Notifications / What's new).
 //
-// Telemetry slot: T-HDR-13 will wire PostHog clicks. The `onSelect` callbacks
-// below are the canonical hook points (one per item) — the future task will
-// add `track('profile_menu_item_clicked', { item })` lines without changing
-// any rendering logic.
+// Telemetry: T-HDR-13 wires `header.profile_menu.item_clicked` per PRD-14 §12.
+// Each `<DropdownMenuItem>` receives an `onSelect` (Radix's activation hook —
+// fires for both pointer and keyboard activation) that calls
+// `telemetry.profileMenuItemClicked({ item_id, viewport: 'desktop' })`. The
+// `item_id` enum lives in `src/lib/telemetry.ts` as `HeaderMenuItemId` so
+// the dashboards can rely on a stable string-literal set. Sign-out uses
+// `onClick` instead of `onSelect` because the existing handler is `onClick`
+// — wrapping it in `onSelect` would double-fire (Radix calls both for items
+// without `asChild`). Item rows that use `asChild` + `<Link>` rely on
+// `onSelect` because the inner Link's click bubbles up through Radix.
 //
 // Admin repo deferral: this task's master-prd.json scope is "app+admin", but
 // nexvert-admin/src/components/layout/ currently has no Header.tsx / UserMenu
@@ -77,6 +83,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useEmailVerification } from '@/hooks/useEmailVerification';
 import { PERMISSIONS } from '@/lib/permissions';
+import { telemetry, type HeaderMenuItemId } from '@/lib/telemetry';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { ThemeInlineGroup } from './ThemeInlineGroup';
 
@@ -98,6 +105,9 @@ export function UserMenuItems() {
   const { isUnverified } = useEmailVerification();
 
   const handleLogout = async () => {
+    // PRD-14 §12 row 2 — fire the click BEFORE the network call so the event
+    // is captured even if signOut throws (e.g., Clerk network blip).
+    telemetry.profileMenuItemClicked({ item_id: 'signout', viewport: 'desktop' });
     try {
       await logout();
       await signOut();
@@ -108,6 +118,13 @@ export function UserMenuItems() {
       toast.error('Failed to sign out');
     }
   };
+
+  // Per-item telemetry helper. Radix's `onSelect` fires for both pointer and
+  // keyboard activation (Enter / Space), so we use it as the single hook
+  // point for items that wrap a `<Link>` via `asChild` — the Link still
+  // navigates because `onSelect` does not call preventDefault.
+  const trackItem = (item_id: HeaderMenuItemId) =>
+    telemetry.profileMenuItemClicked({ item_id, viewport: 'desktop' });
 
   // Visibility flags computed once so we can decide whether each separator
   // collapses. A separator is rendered only AFTER a group that produced at
@@ -135,7 +152,7 @@ export function UserMenuItems() {
     <>
       {isUnverified && (
         <>
-          <DropdownMenuItem asChild>
+          <DropdownMenuItem asChild onSelect={() => trackItem('verify_email')}>
             <Link
               to={verifyEmailHref}
               className="text-amber-700 focus:text-amber-700 dark:text-amber-400 dark:focus:text-amber-400"
@@ -149,7 +166,7 @@ export function UserMenuItems() {
       )}
 
       {/* Group 1 — primary account: Profile / Billing / Sessions & security / Notifications */}
-      <DropdownMenuItem asChild>
+      <DropdownMenuItem asChild onSelect={() => trackItem('profile')}>
         <Link to="/settings/profile">
           <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
           Profile
@@ -157,7 +174,7 @@ export function UserMenuItems() {
       </DropdownMenuItem>
 
       {showBilling && (
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild onSelect={() => trackItem('billing')}>
           <Link to="/settings/billing">
             <CreditCard className="mr-2 h-4 w-4" aria-hidden="true" />
             Billing
@@ -165,7 +182,7 @@ export function UserMenuItems() {
         </DropdownMenuItem>
       )}
 
-      <DropdownMenuItem asChild>
+      <DropdownMenuItem asChild onSelect={() => trackItem('sessions_security')}>
         <Link to="/settings/security">
           <Shield className="mr-2 h-4 w-4" aria-hidden="true" />
           Sessions &amp; security
@@ -173,7 +190,7 @@ export function UserMenuItems() {
       </DropdownMenuItem>
 
       {SHOW_NOTIFICATIONS && (
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild onSelect={() => trackItem('notifications')}>
           <Link to="/settings/notifications">
             <Bell className="mr-2 h-4 w-4" aria-hidden="true" />
             Notifications
@@ -203,7 +220,7 @@ export function UserMenuItems() {
       {showAdminPanel && (
         <>
           {showProfileGroup && <DropdownMenuSeparator />}
-          <DropdownMenuItem asChild>
+          <DropdownMenuItem asChild onSelect={() => trackItem('admin')}>
             <Link to="/admin">
               <ShieldCheck className="mr-2 h-4 w-4" aria-hidden="true" />
               Admin panel
@@ -216,7 +233,7 @@ export function UserMenuItems() {
         <>
           <DropdownMenuSeparator />
           {SHOW_HELP && (
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem asChild onSelect={() => trackItem('help')}>
               <Link to="/help">
                 <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
                 Help &amp; docs
@@ -224,7 +241,7 @@ export function UserMenuItems() {
             </DropdownMenuItem>
           )}
           {SHOW_WHATS_NEW && (
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem asChild onSelect={() => trackItem('whats_new')}>
               <Link to="/changelog">
                 <Megaphone className="mr-2 h-4 w-4" aria-hidden="true" />
                 What&apos;s new

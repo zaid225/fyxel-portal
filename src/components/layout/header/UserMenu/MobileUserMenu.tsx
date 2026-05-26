@@ -104,6 +104,7 @@ import { useEmailVerification } from '@/hooks/useEmailVerification';
 import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 import { PERMISSIONS } from '@/lib/permissions';
+import { telemetry, type HeaderMenuItemId } from '@/lib/telemetry';
 import { cn } from '@/lib/utils';
 import { getInitials, type UserMenuUser } from './userMenu.types';
 
@@ -168,6 +169,9 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
   )}`;
 
   const handleLogout = async () => {
+    // T-HDR-13 — PRD-14 §12 row 2. Fire BEFORE the network call so the event
+    // is captured even if signOut throws.
+    telemetry.profileMenuItemClicked({ item_id: 'signout', viewport: 'mobile' });
     setOpen(false);
     try {
       await logout();
@@ -180,8 +184,25 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
     }
   };
 
+  // T-HDR-13 — PRD-14 §12 row 1. Fire `header.profile_menu.opened` on the
+  // closed→open transition only. The mobile sheet shares the same event name
+  // as the desktop dropdown; the `viewport` prop is what dashboards split on.
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (nextOpen) {
+      telemetry.profileMenuOpened({ viewport: 'mobile' });
+    }
+  };
+
+  // Per-item telemetry helper for the mobile sheet (mirrors the desktop
+  // `trackItem` in UserMenuItems). Each `<SheetMenuLink>` receives this as
+  // its onActivate prop; the link still navigates because the helper doesn't
+  // call preventDefault.
+  const trackItem = (item_id: HeaderMenuItemId) =>
+    telemetry.profileMenuItemClicked({ item_id, viewport: 'mobile' });
+
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>
         <Button
           variant="ghost"
@@ -274,6 +295,7 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
                 <SheetClose asChild>
                   <Link
                     to={verifyEmailHref}
+                    onClick={() => trackItem('verify_email')}
                     className="flex items-center gap-2 rounded-sm px-4 py-2.5 text-sm text-amber-700 hover:bg-accent hover:text-amber-700 focus-visible:bg-accent focus-visible:text-amber-700 focus-visible:outline-none dark:text-amber-400 dark:hover:text-amber-400 dark:focus-visible:text-amber-400"
                   >
                     <AlertTriangle className="h-4 w-4" aria-hidden="true" />
@@ -296,6 +318,7 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
                     icon={<Bell className="h-4 w-4" aria-hidden="true" />}
                     label="Notifications"
                     to="/notifications"
+                    onActivate={() => trackItem('notifications')}
                   />
                 )}
                 {SHOW_SEARCH && (
@@ -316,18 +339,21 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
               icon={<UserIcon className="h-4 w-4" aria-hidden="true" />}
               label="Profile"
               to="/settings/profile"
+              onActivate={() => trackItem('profile')}
             />
             {showBilling && (
               <SheetMenuLink
                 icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
                 label="Billing"
                 to="/settings/billing"
+                onActivate={() => trackItem('billing')}
               />
             )}
             <SheetMenuLink
               icon={<Shield className="h-4 w-4" aria-hidden="true" />}
               label="Sessions & security"
               to="/settings/security"
+              onActivate={() => trackItem('sessions_security')}
             />
           </div>
 
@@ -392,6 +418,7 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
                   icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
                   label="Admin panel"
                   to="/admin"
+                  onActivate={() => trackItem('admin')}
                 />
               </div>
             </>
@@ -406,6 +433,7 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
                     icon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
                     label="Help & docs"
                     to="/help"
+                    onActivate={() => trackItem('help')}
                   />
                 )}
                 {SHOW_WHATS_NEW && (
@@ -413,6 +441,7 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
                     icon={<Megaphone className="h-4 w-4" aria-hidden="true" />}
                     label="What's new"
                     to="/changelog"
+                    onActivate={() => trackItem('whats_new')}
                   />
                 )}
               </div>
@@ -449,20 +478,28 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
  * The row visually mirrors `DropdownMenuItem` (focus ring, hover bg, padding)
  * via shadcn's accent tokens so light/dark/themed builds keep visual rhythm
  * between the two variants.
+ *
+ * `onActivate` is the T-HDR-13 telemetry hook — it fires on the underlying
+ * `<Link>`'s click (which captures both pointer and keyboard Enter / Space
+ * activation in modern browsers' default link semantics). The link still
+ * navigates because the handler does not call preventDefault.
  */
 function SheetMenuLink({
   icon,
   label,
   to,
+  onActivate,
 }: {
   icon: React.ReactNode;
   label: string;
   to: string;
+  onActivate?: () => void;
 }) {
   return (
     <SheetClose asChild>
       <Link
         to={to}
+        onClick={onActivate}
         className="flex items-center gap-2 rounded-sm px-4 py-2.5 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none"
       >
         {icon}
