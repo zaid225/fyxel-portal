@@ -44,6 +44,7 @@ import {
 import { Placeholder } from '@/pages/Placeholder';
 import { clerkAppearance } from '@/lib/clerk-appearance';
 import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
+import { EmailVerificationSection } from '@/components/settings/EmailVerificationSection';
 import { SessionsList } from '@/components/settings/SessionsList';
 
 /** Allowed `?tab=` values. Source of truth for cross-link callers too. */
@@ -143,11 +144,35 @@ export default function Account() {
         </TabsContent>
 
         <TabsContent value="security">
-          <Placeholder
-            title="Security"
-            description="Change password, two-factor authentication, and recent security activity."
-            upcomingIn="Phase 2a (PRD-15 §6 — password + MFA)"
-          />
+          {/* Security tab body (PRD-15 §7.1) — composed of independent
+              section cards so each can be owned by its own epic without
+              re-laying out the page:
+                · Password section          → T-SEC-08  (component built,
+                                              mount deferred to its own epic)
+                · Email verification        → T-SEC-09  (THIS epic)
+                · MFA section               → T-SEC-10  (TBD)
+              Sessions lives in its OWN tab (#sessions) per the existing
+              page shell — see T-SEC-07. The aria-labelledby + section
+              chrome lives here (page shell pattern from T-SEC-07) so
+              component files stay embeddable elsewhere. */}
+          <section
+            aria-labelledby="account-security-heading"
+            data-testid="account-security-slot"
+            className="space-y-4"
+          >
+            <div>
+              <h2
+                id="account-security-heading"
+                className="text-lg font-semibold text-foreground"
+              >
+                Security
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Manage how you sign in and verify your identity.
+              </p>
+            </div>
+            <EmailVerificationSection />
+          </section>
         </TabsContent>
 
         <TabsContent value="sessions">
