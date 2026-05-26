@@ -4,10 +4,10 @@
     "version": "2.0",
     "resumable": true,
     "trackingLevel": "task",
-    "lastUpdated": "2026-05-26T16:11:01Z",
-    "lastCompletedItem": "T-PROF-AUG-08",
+    "lastUpdated": "2026-05-26T16:34:03Z",
+    "lastCompletedItem": "T-SEC-09",
     "totalItems": 152,
-    "completedItems": 57,
+    "completedItems": 59,
     "sourceMaster": "planning/run/master-prd.json",
     "regenerator": "scripts/ralph-v2/convert-master-to-per-repo-prd.py"
   },
@@ -884,11 +884,13 @@
         "T-SEC-05"
       ],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending",
+      "passes": true,
+      "status": "completed",
       "sources": [
         "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-07"
-      ]
+      ],
+      "startedAt": "2026-05-26T16:14:34Z",
+      "completedAt": "2026-05-26T16:18:50Z"
     },
     {
       "id": "T-SEC-08",
@@ -899,10 +901,11 @@
       "depends_on": [],
       "originalStatus": "todo",
       "passes": false,
-      "status": "pending",
+      "status": "in_progress",
       "sources": [
         "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-08"
-      ]
+      ],
+      "startedAt": "2026-05-26T16:20:46Z"
     },
     {
       "id": "T-SEC-09",
@@ -912,11 +915,13 @@
       "type": "new-build",
       "depends_on": [],
       "originalStatus": "todo",
-      "passes": false,
-      "status": "pending",
+      "passes": true,
+      "status": "completed",
       "sources": [
         "planning/002-batch-02-core-platform/prds/prd-15-password-recovery-and-sessions.md#T-SEC-09"
-      ]
+      ],
+      "startedAt": "2026-05-26T16:28:37Z",
+      "completedAt": "2026-05-26T16:34:03Z"
     },
     {
       "id": "T-SEC-10",
