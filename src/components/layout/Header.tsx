@@ -1,0 +1,87 @@
+// Header — top app-shell chrome.
+//
+// Originally shipped by Batch 01 T-37; refactored by T-HDR-01 into the
+// PRD-14 §13 sub-component layout. T-HDR-01 is a STRUCTURAL refactor only —
+// rendered output and behaviour are unchanged from the previous monolithic
+// Header.tsx. Subsequent T-HDR-02..T-HDR-15 tasks layer the full PRD-14
+// feature set onto the same sub-component slots:
+//
+//   src/components/layout/
+//   ├── Header.tsx                    ← THIS FILE (the composer)
+//   ├── Logo.tsx                      (a.k.a. HeaderLogo, already shipped)
+//   └── header/
+//       ├── HeaderThemeButton.tsx     (T-HDR-01 wrapper around ThemeSwitcher)
+//       ├── HeaderModeButton.tsx      (T-HDR-01 wrapper around ModeToggle)
+//       ├── HeaderSearch.tsx          (PRD-pending — not in T-HDR-01)
+//       ├── HeaderBell.tsx            (T-HDR-07 — not in T-HDR-01)
+//       ├── HeaderSkeleton.tsx        (T-HDR-09 — not in T-HDR-01)
+//       └── UserMenu/
+//           ├── index.tsx             (T-HDR-01 popover container)
+//           ├── UserMenuTrigger.tsx   (T-HDR-01; T-HDR-02 adds status dot)
+//           ├── UserMenuHeader.tsx    (T-HDR-01; T-HDR-02 adds plan line)
+//           ├── UserMenuItems.tsx     (T-HDR-01; T-HDR-03 expands to 8 items)
+//           ├── SignedOutCTAs.tsx     (T-HDR-01; T-HDR-06 adds Sign-up + ?from=)
+//           ├── WorkspaceSwitcher.tsx (T-HDR-04 — not in T-HDR-01)
+//           ├── ThemeInlineGroup.tsx  (T-HDR-05 — not in T-HDR-01)
+//           └── userMenu.types.ts     (T-HDR-01 shared types)
+
+import { Menu } from 'lucide-react';
+import { useAuth as useClerkAuth } from '@clerk/clerk-react';
+import { Button } from '@/components/ui/button';
+import { FeedbackButton } from '@/components/feedback/FeedbackButton';
+import { useAuthStore } from '@/stores/authStore';
+import { Logo } from './Logo';
+import { HeaderBell } from './header/HeaderBell';
+import { HeaderSkeleton } from './header/HeaderSkeleton';
+import { HeaderThemeButton } from './header/HeaderThemeButton';
+import { HeaderModeButton } from './header/HeaderModeButton';
+import { UserMenu } from './header/UserMenu';
+import { cn } from '@/lib/utils';
+
+interface HeaderProps {
+  onMenuClick?: () => void;
+  showMenuButton?: boolean;
+}
+
+export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
+  const { isLoaded: clerkLoaded } = useClerkAuth();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  // T-HDR-09 / PRD-14 §8 row 1 — render the skeleton while Clerk is still
+  // initialising. Today <ClerkProvider> gates the whole app tree behind
+  // <ClerkLoaded> so this branch is ~0 ms in production, but we honour the
+  // contract defensively (a future refactor that lowers ClerkProvider below
+  // the shell would expose it). HeaderSkeleton forwards the burger props so
+  // the Sidebar's mobile sheet stays reachable during boot.
+  if (!clerkLoaded) {
+    return <HeaderSkeleton onMenuClick={onMenuClick} showMenuButton={showMenuButton} />;
+  }
+
+  return (
+    <header
+      className={cn(
+        'flex items-center justify-between gap-4 border-b border-border bg-background px-4',
+        'h-[var(--header-height)] flex-shrink-0',
+      )}
+    >
+      {/* Left: menu button (mobile) + logo */}
+      <div className="flex items-center gap-2">
+        {showMenuButton && onMenuClick && (
+          <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label="Open menu" className="md:hidden">
+            <Menu className="h-5 w-5" />
+          </Button>
+        )}
+        <Logo size="md" />
+      </div>
+
+      {/* Right: feedback + bell + theme + profile */}
+      <div className="flex items-center gap-1">
+        {isAuthenticated && <FeedbackButton />}
+        {isAuthenticated && <HeaderBell />}
+        <HeaderThemeButton />
+        <HeaderModeButton />
+        <UserMenu />
+      </div>
+    </header>
+  );
+}

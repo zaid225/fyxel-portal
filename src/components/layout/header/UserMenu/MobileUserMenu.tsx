@@ -98,8 +98,10 @@ import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { ModeToggle } from '@/components/theme/ModeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { usePermissions } from '@/hooks/usePermissions';
+import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 import { PERMISSIONS } from '@/lib/permissions';
+import { cn } from '@/lib/utils';
 import { getInitials, type UserMenuUser } from './userMenu.types';
 
 // Feature flags mirror `UserMenuItems` so the desktop dropdown and the mobile
@@ -130,6 +132,14 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
   const { logout } = useAuth();
   const { hasPermission, hasSystemRole } = usePermissions();
   const mode = useThemeStore((s) => s.mode);
+  // T-HDR-09 / PRD-14 §8 row 3 — shimmer ring during the post-sign-in
+  // pre-`/api/me` window. The TRIGGER avatar pulses; the larger XL avatar
+  // inside the sheet body intentionally does NOT (per §10 "Mobile: avatar
+  // tapped during pending /api/me" — the in-sheet treatment is the existing
+  // skeleton state for the items list, which is handled by hide-when-unavailable
+  // gating + a follow-up task. See the inline note in the avatar XL block).
+  const hasSyncAttempted = useAuthStore((s) => s.hasSyncAttempted);
+  const pendingSync = !hasSyncAttempted;
 
   const imageUrl = clerkUser?.imageUrl;
   const name = getDisplayName(user.firstName, user.lastName);
@@ -161,9 +171,15 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
           variant="ghost"
           size="icon"
           aria-label="Account menu"
+          aria-busy={pendingSync || undefined}
           className="rounded-full"
         >
-          <Avatar className="h-8 w-8">
+          <Avatar
+            className={cn(
+              'h-8 w-8',
+              pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
+            )}
+          >
             {imageUrl ? <AvatarImage src={imageUrl} alt={name} /> : null}
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
