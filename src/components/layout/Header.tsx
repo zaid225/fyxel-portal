@@ -26,6 +26,7 @@
 //           └── userMenu.types.ts     (T-HDR-01 shared types)
 
 import { Menu } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { Button } from '@/components/ui/button';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
@@ -36,6 +37,7 @@ import { HeaderSkeleton } from './header/HeaderSkeleton';
 import { HeaderThemeButton } from './header/HeaderThemeButton';
 import { HeaderModeButton } from './header/HeaderModeButton';
 import { UserMenu } from './header/UserMenu';
+import { LanguagePicker } from '@/components/i18n/LanguagePicker';
 import { cn } from '@/lib/utils';
 
 interface HeaderProps {
@@ -44,6 +46,7 @@ interface HeaderProps {
 }
 
 export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
+  const { t } = useTranslation(['nav']);
   const { isLoaded: clerkLoaded } = useClerkAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
@@ -67,19 +70,20 @@ export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
       {/* Left: menu button (mobile) + logo */}
       <div className="flex items-center gap-2">
         {showMenuButton && onMenuClick && (
-          <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label="Open menu" className="md:hidden">
+          <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label={t('nav:header.open_menu')} className="md:hidden">
             <Menu className="h-5 w-5" />
           </Button>
         )}
         <Logo size="md" />
       </div>
 
-      {/* Right: feedback + bell + theme + profile */}
+      {/* Right: feedback + bell + theme + language + profile (PRD-17 §8.1 — picker sits next to ModeToggle) */}
       <div className="flex items-center gap-1">
         {isAuthenticated && <FeedbackButton />}
         {isAuthenticated && <HeaderBell />}
         <HeaderThemeButton />
         <HeaderModeButton />
+        <LanguagePicker />
         <UserMenu />
       </div>
     </header>
