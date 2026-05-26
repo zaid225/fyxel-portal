@@ -31,6 +31,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Layout, FullWidthLayout } from '@/components/layout/Layout';
 import { SessionExpiryListener } from '@/components/SessionExpiryListener';
+import { CatalogPrefetcher } from '@/components/CatalogPrefetcher';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { PublicRoute } from '@/routes/PublicRoute';
 import { VerifiedEmailGate } from '@/routes/VerifiedEmailGate';
@@ -64,6 +65,9 @@ function App() {
       {/* T-AUTH-09: subscribe once to `session.expired` events fired by lib/api.ts.
           Lives outside <Routes> so the subscription survives route changes. */}
       <SessionExpiryListener />
+      {/* T-68: prefetch the public tool catalog on app mount so the sidebar has
+          data on first paint of any route (sidebar-navigation-prd.md v2 §12.1). */}
+      <CatalogPrefetcher />
       <Routes>
       {/* Public landing (also serves as anonymous tool catalog later in Batch 02) */}
       <Route element={<FullWidthLayout><Placeholder title="Nexvert" description="All-in-one conversion platform — tool catalog coming in Batch 02." upcomingIn="Batch 02" /></FullWidthLayout>} path="/" />
