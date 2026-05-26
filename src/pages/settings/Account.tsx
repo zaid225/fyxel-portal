@@ -45,6 +45,7 @@ import { Placeholder } from '@/pages/Placeholder';
 import { clerkAppearance } from '@/lib/clerk-appearance';
 import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
 import { EmailVerificationSection } from '@/components/settings/EmailVerificationSection';
+import { MfaSection } from '@/components/settings/MfaSection';
 import { SessionsList } from '@/components/settings/SessionsList';
 
 /** Allowed `?tab=` values. Source of truth for cross-link callers too. */
@@ -149,8 +150,8 @@ export default function Account() {
               re-laying out the page:
                 · Password section          → T-SEC-08  (component built,
                                               mount deferred to its own epic)
-                · Email verification        → T-SEC-09  (THIS epic)
-                · MFA section               → T-SEC-10  (TBD)
+                · Email verification        → T-SEC-09  (mounted below)
+                · MFA section               → T-SEC-10  (mounted below)
               Sessions lives in its OWN tab (#sessions) per the existing
               page shell — see T-SEC-07. The aria-labelledby + section
               chrome lives here (page shell pattern from T-SEC-07) so
@@ -172,6 +173,7 @@ export default function Account() {
               </p>
             </div>
             <EmailVerificationSection />
+            <MfaSection />
           </section>
         </TabsContent>
 
