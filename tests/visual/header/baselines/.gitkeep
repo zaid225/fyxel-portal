@@ -1,0 +1,9 @@
+# Visual regression baselines for the Header.
+#
+# This directory holds the operator-captured PNG baselines defined in
+# ../matrix.json. The PNGs are NOT pre-populated in the scaffold — they are
+# captured on the first Header-touching iteration that wants a baseline (see
+# ../README.md → "Capture procedure") and committed at that point.
+#
+# This .gitkeep is committed so the directory exists for tooling that walks
+# the tree (future Playwright / Chromatic) before any baseline lands.

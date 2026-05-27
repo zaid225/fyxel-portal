@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "namespace": "nav",
+    "description": "Hindi (hi-IN) translation of the nav namespace. Authored under PRD-17 §18.3 / task T-205. Mirrors keys defined by T-201 in en-US/nav.json. Tool-category labels keep the canonical English token in parentheses to aid recognition during the Hindi rollout.",
+    "task": "T-205"
+  },
+  "primary_landmark": "मुख्य",
+  "header": {
+    "open_menu": "मेन्यू खोलें",
+    "search_placeholder": "टूल खोजें",
+    "notifications": "सूचनाएँ",
+    "theme_toggle": "थीम बदलें",
+    "language_picker": "भाषा",
+    "account_menu": "खाता मेन्यू"
+  },
+  "sidebar": {
+    "collapse": "साइडबार समेटें",
+    "expand": "साइडबार फैलाएँ"
+  },
+  "group": {
+    "workspace": "वर्कस्पेस",
+    "tools": "टूल",
+    "account": "खाता"
+  },
+  "item": {
+    "dashboard": "डैशबोर्ड",
+    "tools_text": "टेक्स्ट",
+    "tools_json": "JSON और डेटा",
+    "tools_code": "कोड और डेव",
+    "tools_image": "इमेज",
+    "tools_svg": "SVG",
+    "tools_file": "फ़ाइल",
+    "tools_ai": "एआई",
+    "tools_media": "मीडिया",
+    "favorites": "पसंदीदा",
+    "history": "इतिहास",
+    "settings": "सेटिंग्स",
+    "billing": "बिलिंग",
+    "help": "मदद",
+    "sign_out": "साइन आउट"
+  },
+  "badge": {
+    "coming_soon": "जल्द आ रहा है",
+    "coming_soon_short": "जल्द",
+    "beta": "बीटा",
+    "new": "नया",
+    "pro": "प्रो",
+    "pro_tool": "प्रो टूल"
+  },
+  "tools": {
+    "empty_global": "अभी कोई टूल उपलब्ध नहीं है। कृपया बाद में फिर देखें।",
+    "empty_category": "इस श्रेणी में अभी तक कोई टूल सक्रिय नहीं है।",
+    "error_title": "टूल लोड नहीं हो सके।",
+    "retry": "पुनः प्रयास करें"
+  },
+  "announcement": {
+    "dismiss": "घोषणा बंद करें"
+  }
+}

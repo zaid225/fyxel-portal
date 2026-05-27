@@ -1,0 +1,155 @@
+{
+  "$schema": "./matrix.schema.json",
+  "scope": "Header (PRD-14 §13)",
+  "task": "T-HDR-14",
+  "intent": "Visual-regression baseline matrix for the Header chrome. Each baseline is a screenshot of the Header strip rendered at the URL below, with the three dimensions (auth state, viewport, theme mode) materialised by the operator. Eight variants total = the canonical Header coverage. Future tooling (Chromatic / Playwright with `toHaveScreenshot`) iterates over this file to mechanise capture.",
+  "captureUrl": "/dev/header-snapshots",
+  "headerStripHeightVar": "--header-height",
+  "dimensions": {
+    "authState": {
+      "values": ["signed-out", "signed-in"],
+      "control": "Sign in / sign out via the live Header's <SignedOutCTAs> or <UserMenu>. The dev-aid page surfaces both URLs at the top. There is no fake-auth shim — SessionExpiryListener mounts at App root and calls useAuth(), which would overwrite any forced store state on the next render."
+    },
+    "viewport": {
+      "values": [
+        { "id": "desktop", "width": 1280, "height": 800, "deviceScaleFactor": 2 },
+        { "id": "mobile", "width": 320, "height": 640, "deviceScaleFactor": 2 }
+      ],
+      "control": "Set browser/DevTools device toolbar to the listed width × height. 1280 hits the canonical desktop reference; 320 hits PRD-14 §15 acceptance criterion 4 (Mobile sheet works at 320 px)."
+    },
+    "themeMode": {
+      "values": ["light", "dark"],
+      "control": "Click <HeaderModeButton> (sun/moon icon in the live Header) to toggle. State persists in <localStorage:nexvert-theme>."
+    },
+    "themeId": {
+      "values": ["__nexvert_seed__"],
+      "control": "Baseline matrix is captured against the Nexvert seed palette (DEFAULT_THEME_ID). Other tweakcn themes are NOT part of this baseline — they are sampled separately via PRD-14 §15 acceptance criterion 9 (manual axe pass on 3+ themes). Adding alt-theme coverage to this matrix would 5× the baseline count without proportional regression-detection value."
+    }
+  },
+  "variants": [
+    {
+      "id": "signed-out-desktop-light",
+      "authState": "signed-out",
+      "viewport": "desktop",
+      "themeMode": "light",
+      "filename": "signed-out-desktop-light.png",
+      "checklist": [
+        "<Logo> visible at left",
+        "<HeaderThemeButton> (palette icon) visible",
+        "<HeaderModeButton> (sun icon) visible — light-mode glyph",
+        "<LanguagePicker> visible",
+        "<SignedOutCTAs> visible — 'Sign in' (default variant) + 'Sign up' (ghost variant) side-by-side per PRD-14 §6.4 internal-page rule (NOT landing); if capturing from `/` the variants flip per §6.4",
+        "NO <HeaderBell>, NO <FeedbackButton>, NO <UserMenu> trigger — anonymous chrome only",
+        "Header strip height ≈ var(--header-height); no layout shift"
+      ]
+    },
+    {
+      "id": "signed-out-desktop-dark",
+      "authState": "signed-out",
+      "viewport": "desktop",
+      "themeMode": "dark",
+      "filename": "signed-out-desktop-dark.png",
+      "checklist": [
+        "Background flips to dark; <Logo> remains visible (uses theme-aware tokens)",
+        "<HeaderModeButton> shows moon glyph",
+        "<SignedOutCTAs> remain — contrast against dark background passes (manual axe per PRD-14 §15 criterion 9)",
+        "Border between header and main is visible (border-border token)"
+      ]
+    },
+    {
+      "id": "signed-out-mobile-light",
+      "authState": "signed-out",
+      "viewport": "mobile",
+      "themeMode": "light",
+      "filename": "signed-out-mobile-light.png",
+      "checklist": [
+        "Burger <Button aria-label='Open menu'> visible at left (`showMenuButton` true on mobile)",
+        "<Logo> size remains md (PRD-14 §13 does not shrink the logo on mobile)",
+        "<SignedOutCTAs> stack column-reverse with size='sm' per PRD-14 §6.4 mobile rule",
+        "Header chrome fits 320 px width without horizontal scroll",
+        "<HeaderThemeButton> + <HeaderModeButton> + <LanguagePicker> remain — they are icon-only and fit"
+      ]
+    },
+    {
+      "id": "signed-out-mobile-dark",
+      "authState": "signed-out",
+      "viewport": "mobile",
+      "themeMode": "dark",
+      "filename": "signed-out-mobile-dark.png",
+      "checklist": [
+        "Same structural notes as signed-out-mobile-light + dark surface tokens",
+        "<SignedOutCTAs> dark-mode contrast verified",
+        "Header strip height unchanged"
+      ]
+    },
+    {
+      "id": "signed-in-desktop-light",
+      "authState": "signed-in",
+      "viewport": "desktop",
+      "themeMode": "light",
+      "filename": "signed-in-desktop-light.png",
+      "checklist": [
+        "<FeedbackButton> visible (auth-gated per Header.tsx line 80)",
+        "<HeaderBell> visible (auth-gated per Header.tsx line 81)",
+        "<PlanBadge> visible LEFT of avatar — 'Free' secondary variant for MVP (PRD-14 §6.1 + §10)",
+        "<UserMenuTrigger> avatar (h-8 w-8) visible — initials fallback OR <AvatarImage> from clerkUser.imageUrl",
+        "Status dot HIDDEN when email verified; VISIBLE (h-2.5 w-2.5 amber, ring-background) when unverified per T-HDR-11",
+        "Avatar shimmer ring HIDDEN unless mid-/api/me window (pendingSync); shimmer-ring variant is captured incidentally if /api/me is slow during capture, but is NOT a separate baseline (PRD-14 §8 row 5 covers this)"
+      ]
+    },
+    {
+      "id": "signed-in-desktop-dark",
+      "authState": "signed-in",
+      "viewport": "desktop",
+      "themeMode": "dark",
+      "filename": "signed-in-desktop-dark.png",
+      "checklist": [
+        "Same structural notes as signed-in-desktop-light + dark surface tokens",
+        "<PlanBadge> 'Free' secondary variant still readable on dark surface",
+        "Avatar fallback initials use theme-aware foreground (no hardcoded hex)"
+      ]
+    },
+    {
+      "id": "signed-in-mobile-light",
+      "authState": "signed-in",
+      "viewport": "mobile",
+      "themeMode": "light",
+      "filename": "signed-in-mobile-light.png",
+      "checklist": [
+        "Burger <Button> at left",
+        "<FeedbackButton> + <HeaderBell> remain (icon-only at mobile width)",
+        "<PlanBadge> HIDDEN per PRD-14 §6.1 ('Hidden on mobile')",
+        "<UserMenuTrigger> avatar visible — sheet variant is wired but the TRIGGER is shared (avatar button); the SHEET itself only renders on tap",
+        "Status dot rules unchanged"
+      ]
+    },
+    {
+      "id": "signed-in-mobile-dark",
+      "authState": "signed-in",
+      "viewport": "mobile",
+      "themeMode": "dark",
+      "filename": "signed-in-mobile-dark.png",
+      "checklist": [
+        "Same structural notes as signed-in-mobile-light + dark surface tokens"
+      ]
+    }
+  ],
+  "openVariants": [
+    {
+      "id": "signed-in-desktop-light-dropdown-open",
+      "note": "PRD-14 §6.2 dropdown content (UserMenuHeader + 8 items + ThemeInlineGroup + Sign out) — capture incidentally as a supplementary baseline when the operator wants to verify dropdown layout. NOT part of the 8-variant base matrix because dropdown content is portaled and structurally identical across viewports; rendered once at desktop with the open state covers regression."
+    },
+    {
+      "id": "signed-in-mobile-light-sheet-open",
+      "note": "PRD-14 §6.3 mobile sheet (avatar XL block + scrollable items + sticky sign-out). Same supplementary rationale as the dropdown-open variant."
+    }
+  ],
+  "comparisonStrategy": {
+    "current": "manual",
+    "manualProcedure": "Diff the new capture against the committed baseline visually (image viewer or `pixelmatch` CLI). For Ralph iterations: regenerate baseline + commit a new PNG when an intentional Header change ships; flag accidental drift via the same procedure.",
+    "futureAutomation": [
+      "Playwright `toHaveScreenshot()` over this matrix — T-HDR-15 (E2E) is the natural insertion point.",
+      "Chromatic via Storybook stories per variant — defer until Storybook lands (currently no Storybook in this repo)."
+    ]
+  }
+}

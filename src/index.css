@@ -1,0 +1,311 @@
+/**
+ * Nexvert theme tokens (T-26).
+ *
+ * Adapted from sketch-portal/src/index.css with these Nexvert changes:
+ *   - Reseeded palette: neutral slate base + cool blue accent (instead of
+ *     sketch's pink). Designer-friendly OKLCH values; if the team chooses
+ *     a different palette later, only this file needs updating.
+ *   - Stripped canvas-specific animations (pulse-subtle, glow-blue,
+ *     connector-dash, anchor-pulse, ripple, shimmer, etc.) — sketch product
+ *     concerns. Kept the standard ones (accordion, fade, slide, spin, pulse).
+ *   - Preserved `scrollbar-gutter: stable` and `overflow-x: clip` on html
+ *     — these are load-bearing for Radix dialogs (reuse-map row on theme).
+ *   - Removed Google Fonts / FontAwesome imports — Nexvert uses system fonts
+ *     (no external font load on first paint).
+ */
+
+@import 'tailwindcss';
+
+/* ===========================================================================
+   Theme variables — OKLCH-first with RGB fallback in :root.
+   =========================================================================== */
+
+:root {
+  /* Surfaces */
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.20 0.012 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.20 0.012 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.20 0.012 250);
+
+  /* Brand / accent */
+  --primary: oklch(0.55 0.18 250);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.96 0.005 250);
+  --secondary-foreground: oklch(0.30 0.015 250);
+
+  /* Subtle / muted */
+  --muted: oklch(0.96 0.003 250);
+  --muted-foreground: oklch(0.50 0.01 250);
+  --accent: oklch(0.95 0.012 250);
+  --accent-foreground: oklch(0.30 0.015 250);
+
+  /* Destructive */
+  --destructive: oklch(0.60 0.20 25);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  /* Borders + ring */
+  --border: oklch(0.92 0.003 250);
+  --input: oklch(0.92 0.003 250);
+  --ring: oklch(0.55 0.18 250);
+
+  /* Charts */
+  --chart-1: oklch(0.55 0.18 250);
+  --chart-2: oklch(0.65 0.16 180);
+  --chart-3: oklch(0.70 0.14 130);
+  --chart-4: oklch(0.62 0.20 30);
+  --chart-5: oklch(0.55 0.16 310);
+
+  /* Sidebar */
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.20 0.012 250);
+  --sidebar-primary: oklch(0.55 0.18 250);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.96 0.003 250);
+  --sidebar-accent-foreground: oklch(0.30 0.015 250);
+  --sidebar-border: oklch(0.92 0.003 250);
+  --sidebar-ring: oklch(0.55 0.18 250);
+
+  /* Typography — Poppins is the default UI font; system stack is the fallback
+     until Google Fonts loads. tweakcn themes can override these via
+     applyTheme() which writes --font-sans / --font-serif / --font-mono. */
+  --font-sans:
+    Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-serif: Lora, Georgia, 'Times New Roman', serif;
+  --font-mono:
+    'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  /* Spacing + radius */
+  --radius: 0.5rem;
+  --header-height: 3.5rem;
+  --announcement-height: 0px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.08);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 4rem;
+  }
+}
+
+.dark {
+  --background: oklch(0.16 0.012 250);
+  --foreground: oklch(0.96 0 0);
+  --card: oklch(0.19 0.012 250);
+  --card-foreground: oklch(0.96 0 0);
+  --popover: oklch(0.19 0.012 250);
+  --popover-foreground: oklch(0.96 0 0);
+
+  --primary: oklch(0.65 0.18 250);
+  --primary-foreground: oklch(0.10 0.012 250);
+  --secondary: oklch(0.26 0.012 250);
+  --secondary-foreground: oklch(0.96 0 0);
+
+  --muted: oklch(0.26 0.012 250);
+  --muted-foreground: oklch(0.65 0.01 250);
+  --accent: oklch(0.28 0.012 250);
+  --accent-foreground: oklch(0.96 0 0);
+
+  --destructive: oklch(0.62 0.20 25);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  --border: oklch(0.28 0.012 250);
+  --input: oklch(0.28 0.012 250);
+  --ring: oklch(0.65 0.18 250);
+
+  --chart-1: oklch(0.65 0.18 250);
+  --chart-2: oklch(0.70 0.16 180);
+  --chart-3: oklch(0.75 0.14 130);
+  --chart-4: oklch(0.65 0.20 30);
+  --chart-5: oklch(0.60 0.16 310);
+
+  --sidebar: oklch(0.18 0.012 250);
+  --sidebar-foreground: oklch(0.96 0 0);
+  --sidebar-primary: oklch(0.65 0.18 250);
+  --sidebar-primary-foreground: oklch(0.10 0.012 250);
+  --sidebar-accent: oklch(0.26 0.012 250);
+  --sidebar-accent-foreground: oklch(0.96 0 0);
+  --sidebar-border: oklch(0.28 0.012 250);
+  --sidebar-ring: oklch(0.65 0.18 250);
+}
+
+/* ===========================================================================
+   Tailwind 4 `@theme inline` — map CSS vars to Tailwind color tokens so
+   utility classes like `bg-background`, `text-foreground` etc. work.
+   =========================================================================== */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ===========================================================================
+   Base styles
+   =========================================================================== */
+
+/* Reserve scrollbar gutter so Radix dialogs don't cause layout shift when
+   they lock body scroll (reuse-map row on theme — load-bearing). */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Use clip not hidden — hidden makes html/body a scroll container and
+   kills position:sticky on every descendant. clip prevents horizontal
+   bleed without that side effect. (Pattern lifted from sitewarming-user-portal.) */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'rlig' 1, 'calt' 1;
+}
+
+* {
+  border-color: var(--border);
+}
+
+/* Theme-aware modal backdrop overlay (lifted from sitewarming — uses srgb
+   instead of OKLCH to dodge a Chrome 121+ rendering inconsistency). */
+.backdrop-overlay {
+  background-color: color-mix(in srgb, var(--foreground) 60%, transparent);
+}
+
+/* ===========================================================================
+   Custom scrollbar utilities (used by panels/drawers).
+   =========================================================================== */
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: var(--muted);
+  border-radius: 3px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--muted);
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ===========================================================================
+   Animations — standard set (shadcn-compatible). Sketch canvas animations
+   removed.
+   =========================================================================== */
+
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes slide-in-from-top { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes slide-in-from-bottom { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes slide-in-from-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes slide-in-from-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.animate-accordion-down { animation: accordion-down 0.2s ease-out; }
+.animate-accordion-up { animation: accordion-up 0.2s ease-out; }
+.animate-fade-in { animation: fade-in 0.2s ease-out; }
+.animate-fade-out { animation: fade-out 0.2s ease-out; }
+.animate-slide-in-from-top { animation: slide-in-from-top 0.3s ease-out; }
+.animate-slide-in-from-bottom { animation: slide-in-from-bottom 0.3s ease-out; }
+.animate-slide-in-from-left { animation: slide-in-from-left 0.3s ease-out; }
+.animate-slide-in-from-right { animation: slide-in-from-right 0.3s ease-out; }
+.animate-spin { animation: spin 1s linear infinite; }
+.animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+/* ===========================================================================
+   Mobile viewport handling (lifted from sitewarming patterns).
+   =========================================================================== */
+
+@supports (height: 100dvh) {
+  .mobile-full-height { height: 100dvh; }
+}
+@supports not (height: 100dvh) {
+  .mobile-full-height { height: 100vh; }
+}
+
+@supports (padding: max(0px, env(safe-area-inset-top))) {
+  .safe-top { padding-top: max(1rem, env(safe-area-inset-top)); }
+  .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}

@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "namespace": "nav",
+    "description": "Spanish (es-ES) translation of the nav namespace. Authored under PRD-17 §18.3 / task T-205. Mirrors keys defined by T-201 in en-US/nav.json.",
+    "task": "T-205"
+  },
+  "primary_landmark": "Principal",
+  "header": {
+    "open_menu": "Abrir menú",
+    "search_placeholder": "Buscar herramientas",
+    "notifications": "Notificaciones",
+    "theme_toggle": "Cambiar tema",
+    "language_picker": "Idioma",
+    "account_menu": "Menú de la cuenta"
+  },
+  "sidebar": {
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral"
+  },
+  "group": {
+    "workspace": "Espacio de trabajo",
+    "tools": "Herramientas",
+    "account": "Cuenta"
+  },
+  "item": {
+    "dashboard": "Panel",
+    "tools_text": "Texto",
+    "tools_json": "JSON y datos",
+    "tools_code": "Código y desarrollo",
+    "tools_image": "Imagen",
+    "tools_svg": "SVG",
+    "tools_file": "Archivo",
+    "tools_ai": "IA",
+    "tools_media": "Multimedia",
+    "favorites": "Favoritos",
+    "history": "Historial",
+    "settings": "Configuración",
+    "billing": "Facturación",
+    "help": "Ayuda",
+    "sign_out": "Cerrar sesión"
+  },
+  "badge": {
+    "coming_soon": "Próximamente",
+    "coming_soon_short": "Pronto",
+    "beta": "Beta",
+    "new": "Nuevo",
+    "pro": "Pro",
+    "pro_tool": "Herramienta Pro"
+  },
+  "tools": {
+    "empty_global": "No hay herramientas disponibles ahora mismo. Vuelve a comprobarlo pronto.",
+    "empty_category": "Todavía no hay herramientas activas en esta categoría.",
+    "error_title": "No se han podido cargar las herramientas.",
+    "retry": "Reintentar"
+  },
+  "announcement": {
+    "dismiss": "Descartar anuncio"
+  }
+}

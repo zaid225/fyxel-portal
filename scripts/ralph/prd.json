@@ -1253,7 +1253,8 @@
       ],
       "originalStatus": "todo",
       "passes": false,
-      "status": "pending"
+      "status": "in_progress",
+      "startedAt": "2026-05-26T20:03:44Z"
     },
     {
       "id": "T-206",

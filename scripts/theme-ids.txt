@@ -1,0 +1,239 @@
+# tweakcn community theme ids — one per line.
+#
+# Browse https://tweakcn.com/community, pick themes you like. Each card's
+# "View" modal opens a registry URL of the form:
+#   https://tweakcn.com/r/themes/<themeId>
+# Copy the <themeId> portion (a cuid: cm + ~24 lowercase alphanumerics).
+#
+# Lines starting with # are ignored. Blank lines are ignored. Order
+# does not matter — the generator sorts output by id for stable diffs.
+#
+# After editing this file, run:
+#   pnpm themes:sync
+#
+# Themes you put here are written into tweakcn-themes.generated.ts and
+# MERGED with the curated catalog in tweakcn-themes.ts. Curated entries
+# with the same id always win, so an entry here can never silently
+# overwrite a hand-customised theme.
+
+# --- Imported from tweakcn.com/community (219 themes: popular + tag harvest) ---
+
+cmlxzdqhc000004js4867ch0s  # my aweasome theme
+cmf5pk1cx000104l83645de2s  # Amber Mono 2.0
+cmlrqe6vc000104lbcjpo6cv0  # LogisticOne
+cmmchk1by000004kwag9rfifg  # ResolveAI App
+cmli80zt6000004l757xqgizs  # NLAN
+cmmdxhg6d000804l5f6xlcbh3  # Better Light Theme Supabase
+cmluqysmw000204ji34jja0ul  # DE-Swiss-Design
+cmlm09qdq000004l7a6e9681h  # claude
+cmhxosuz5000804l7gqzefqxg  # autoblog
+cmlf2jr3m000204k31tapa3fa  # Dark Forge
+cmmjgn9pc000404lg7c2q0fl6  # Chalk
+cmd7k86op000c04johtem5tfr  # playable
+cmluajfgz000004l5afke7znm  # Professional Theme
+cmlnfhvh2000004l7ggzsans1  # Bain Design System
+cmitj1w3m000104jrbc0c5m6e  # v2
+cmmaobxtw000004l7fivrgmwy  # ESLinks
+cmlqxbfu8000004joajt9gs64  # Party Rock
+cmh7sl02y000004k116oq2qn4  # pasteelement2
+cmmlejolt000504la8idj507e  # Rewaff
+cmlh0ynpe000304k1874nb07w  # Jamaica
+cmm2769u2000004jobride6q4  # Lara
+cmmhql9yf000404jshrdebgfj  # Japan Blues
+cmm3earjf000004lbbthuasae  # Violate eye
+cmmab9sq4000004l58w1r3vak  # Shopify Red
+cmlwpk095000004jp9lj7c9sw  # Rose Pine
+cmle6znd6000004l4d01e3e18  # Leadgen
+cmlpw19bo000004l729u94fdg  # offworld
+cmmi1gb4a000204jl8c300w9a  # moss
+cmlznk552000004jubsv77roj  # Twitter
+cmmi2mi8n000804jl0ml82ewn  # Vermillion
+cmm5996cv000004l266hbf4mr  # Teal Hue
+cmm71zs0s000004k2e67feff5  # Celestial
+cmbcoaley000204l50adt78o6  # JS/TS Advent of Code
+cmmghpcmz000304ldgxplajpo  # sakura
+cmlvarth7000504ib3jb18h35  # terminal-muted
+cmi0kusqy000004jlhzfjfpim  # openprofile
+cmkybzyzr000004l515sz2eox  # CliniDS (29/01)
+cmn4wp9hz000104lbgtucaj5m  # Discord
+cmmjhaa3m000904lggwbl9hpl  # Sky
+cmm7cs846000004jrawis0qi0  # Lime green dhamaka
+cmkr0i9tr000a04lb7oomh1xp  # s3karo
+cmkr1zzlc000j04lb9iz9g43m  # india
+cmmi1ovml000404jlb6e44j42  # Sandstone
+cmhxpdle4000804le8gkp0rak  # cwh-learning
+cmli3sqr4000004le5a0y0d9f  # Emerald
+cmmjjm0lw000004jm1a6b39hw  # Vivid Sky
+cmmi8o8ic000904l12ucn8i9p  # Efferd
+cmm2mehjy000004ibgt6g0rbu  # Stella
+cmle6hiuk000104kw8lul1e5b  # Burgundy
+cmnl3tsn3000204l3ff39foko  # Future Teal
+cmm4cktt5000004jxehaheo46  # Caser
+cmgcc1d39000204ky3qhj3qt3  # damon
+cmo1jei81000004l734a5ekys  # Velocity
+cmn6mo8ko000504ky8r1237co  # Minimal Forest
+cmmhvyosi000304l826fy53rq  # LastChat
+cmlybsck4000004l8c9gbbb8q  # Styrene
+cmljx037j000004jy614levd3  # Blue Yellow. warn: ugly af in light mode
+cmm934qfj000104lh8e8igfhk  # Claude Renk Paleti v1.0
+cmm3ngaig000004jl71bt739e  # Catppuccin Mocha
+cmnr5iqqa000304k3cuf8gxjj  # My Theme
+cmmxnsal7000004ig91ke22vi  # Pano Neu
+cmkf5802t000e04ldf6lwdlcm  # course-app
+cmmc6lpi5000404kz6dff2cl1  # sulav-theme
+cmlfux6jj000504ky57dngn2b  # Greattings
+cmn7c96e2000104l88vcy27jo  # Yellow
+cmnp13mom000004icc197fc2q  # https://zozostack.mintlify.app/
+cmn03ysoc000104l23m768ey9  # new one
+cmnfqba56000104la8fufb2f1  # ExploreMiam
+cmn5czngq000204l4hydwhlao  # ZFlow
+cmmmevxer000004l25m5x7ee0  # SESI THEME 2
+cmn4urb6b000a04jxheblfk6d  # Witch Rave
+cmko81lql000804l74jsw1din  # examdedo
+cmmhist44000204jueao4afi9  # iconic terminal
+cmmr3radn000104l593xhbksh  # Polaris
+cmm22ewu3000104l59hacdz6y  # MY THEME
+cmlkz03fw000704l76fe5a1nn  # Brownies
+cmmae4pgw000404l2gc0m50vf  # NXTBET - Quadra Inspired
+cmndq19ei000204l40wsb6uza  # albl-v2
+cmn1fszda000004l17tjz1g0d  # dashboard
+cmmzzl7ve000004l12oia4tt7  # Retro Theme
+cmmz25mmt000204l08j7sbxg6  # invincible theme
+cmmsyjdm2000004jy9hdw16bg  # Magic 2
+cmlwi02dv000004jr7uti2o25  # 1
+cmoi9iwd3000504l7dhpr4k2n  # Jakarta
+cmofr223i000504la0dez6cfb  # Astra
+cmcxgdxz2000a04ilfi4b36bm  # Intropic MUI - React/Cursor/Retool
+cmftkwy4m000004kyblg3e3mm  # roboto_modern
+cmol61225000204icfa6od5ym  # Cosmic Night
+cml83v7a9000b04kz2wnq6fgq  # Papaya
+cmoy75fvi000004jsfdw4djpg  # My best theme
+cmo8dx4kg000004jogglc6cbf  # Dropin
+cmngkksw4000304l7b9xg87fs  # Sashflow New
+cmmt0ahxd000404kzevsx77cg  # Magic 3
+cmmc4cikk000104l54y4x349l  # kedokteran
+cmlf2g3ai000004l5fle642sy  # Carbon Ember
+cmojo51co000004l8co1ffjwf  # openclaw
+cmoie9rcm000304ky7mkza7is  # Bright Harbor
+cmcvuadiv000304jp0jpi1stw  # Pink Galore
+cmnoswdnh000504jyckqr0l9f  # Immo checker design
+cmlpmczkq000204l55xzr8obe  # Agora Events
+cmh71dtfu000104l10utdclf9  # Hyper red
+cmp61ohos000004js942s9mfz  # neon openclaw
+cmoweelv0000804l57gro29li  # MadeForMeAI-Branded
+cmow9i7d9000004jsbzd8g1tc  # 486898858
+cmovj0nau000004l2cmre9r9e  # żaentka
+cmoujkbr0000004jleb5h65dq  # Whim
+cmor7jqto000504jv40he6d87  # openclaw_ocean
+cmo6ofmje000104jub1yg4bos  # Orange Theme
+cmnurgto9000104l5c89i30o4  # Dreamhouse
+cmmkfw6ou000004jo04ni06je  # Aryze Colors 2026 V2
+cmmepuoc4000004l7gvea5w3n  # uv day
+cmh71q7fv000404l1avn3dcp4  # Flat pink 2
+cmh70ypcp000504jr8bu7hzyr  # Limes
+cmp9pr21y000104l8b3217ufn  # Claude
+cmp56huy1000204jpdfkk35j6  # AwesomeOpenClawTheme
+cmp4ngkhd000004jmatxk3h03  # Y
+cmdvtw1tc000104ju0f2m7enb  # Meta Mask Geist
+cmnuxxdex000304jp6puf82w1  # Discord
+cmninq0c3000604l25wvb3xgh  # hex
+cmmhxjr67000a04l47rqs4svm  # tersk
+cmnxcyu9f000204jjb75ibk8u  # Agartha theme
+cmmb58fc4000004la8tjxep5m  # IBK theme
+cmlf3ricb000004jl5z5aftbt  # Gold?
+cmojzn0oy000505ldam699poc  # Meridian
+cmm0993hl000004jmdjmx96j3  # Vs Code
+cmmcqldso000004kz4mhlb26z  # infoseer
+cmoix72v6000304l2agd2fb7m  # OpenClaw
+cmn85y3ql000004jsaetzb28p  # WheresMyTomato2
+cmmzve9q9000004jp1vha9ahf  # Dev Theme
+cmmuhlqxw000104jv8efyh6uh  # BlueAI-0317
+cmosbagdm000004ju5t9v43tb  # Stillwater
+cmooqku23000004js4wpm4u4o  # Blue-smlb
+cmogxozzz000004jr6yby6su6  # JustClick V1 - Blue
+cmo2l726y000304l10yw564xl  # Vescrow 1.2.3
+cmnfqx6rs000004jpcbdehgqb  # CLAUDE PLUS
+cmot0613v000004lbcbx80sp3  # IDA
+cmp4sli94000004l4c91070io  # nyxpop
+cmoywv3xi000004joegevhg1g  # enterprise blue
+cmorlmiiq000604lbdwzy4bhd  # 炫酷
+cmofh7j1y000304l48h2i7f65  # Malibu Clipboard
+cmpkbl5xv000104jl2txp3qrt  # cosmic rift theme
+cmpauuibx000004jm3ppe91un  # CoffeeDiary
+cmp6klh75000104jxgwp9cbog  # LIT
+cmoxv9nxr000204l5a2tz25c5  # Paper
+cmokv6j6y000104l5fbvh2y3i  # Purple Hide
+cmojcpopv000204l10hwjgtrr  # Professional OpenClaw Blue
+cmogrkqi5000004l8c2f30a9w  # Blue Tech
+cmmemvutj000004l4gnby2mvb  # My Theme 01
+cmp4rzmmn000004l485t9f6n1  # ocecho
+cmp76ke73000904lb0ssz7wgu  # jarvis
+cmp5ujeoo000404jpeaed3kcv  # Nova - White + Orange
+cmnkmafz6000404jmdartf8fj  # rashad
+cmoq7v9qq000004jvcxuwgamd  # Son_of_Anton_1
+cmofvj9m7000004jx6pvnfj67  # ESDLA
+cmnurqa2h000604kvfi9zdlqo  # Alitus Theme
+cmp0ve41d000304kz7cr54szq  # 223
+cmoxopkg4000004i97uib1mc0  # opcl
+cmow6fysf000404k2eemdhi0o  # hell-o
+cmoqms5x8000504lbhwlu5snm  # Fallout
+cmoqmprr4000304lbcdpqbg0v  # REVREBEL
+cmo4mjqse000204l58oqa6y96  # big-two
+cmnwgp91i000104l1bippgynz  # Bugchud!'
+cmmf0h5xh000204l71swxcss9  # Random Theme 02
+cmpf7f1h1000004i893rz3gnd  # Awesome child
+cmp92e1ju000204if5lfegur6  # dutheme
+cmp5lo2aw000304l5fdvdgwa5  # Mimi
+cmp49kfr7000304jx2uxn5zms  # sss
+cmoh0ustz000304i65ywueprx  # Bubbelgum
+cmokbeaon000204la6qj8363k  # BMO
+cmo5c994k000004l42b4eh4yk  # Studio Theme
+cmnuqmdqj000004kvg6aobqw3  # Serenitas
+cmfptwtsz000o04l18powb22i  # Procureline
+cmomv9uuv000504l1frsg58x3  # Gruvbox
+cmoiqdfcz000604iif0ev0k3b  # Tomato
+cmnur19pe000204kv8x77ddc4  # aigís
+cmp1iz50f000404judtng5c5q  # hakai
+cmoveqmnf000004i68drveqgv  # airline1
+cmoucxzlz000004jr95dxca0i  # Halo Theme
+cmokx6qxp000404ld70j4chf8  # Volcanic
+cmoe03qik000204l26cpr4lro  # Academic
+cmpek3q3j000004i3dxbg6otq  # Procureline-v2
+cmp9yc9yb000104lc95gp31jl  # Wannabe Dessn
+cmomfbahl000004jgaj5lax16  # Dané's Creativity Lab
+cmp4gpwxh000104ikgkvy87y0  # High-End Theme
+cmoy81wh5000304js6ifm43hv  # My best theme1
+cmmhf7489000704l157rrgatz  # Sukuna
+cmmb6osyo000004jl7gr92z2a  # oikwee
+cmnl46dsp000304l3hwzq40yg  # Cosmic Purple
+cmmhtixuu000504js4s1f25pf  # WoodForge 9
+cmlotm6k3000004lb4b7874wm  # Palm
+cmoi9ftr0000404l718z1dr3x  # Bamboo Breeze
+cmntqpq8v000004l78eqihlx5  # Hass theme
+cmond9yak000604l87fw4d3fs  # vercel dark mode
+cmo5ifogt000304jm34v746n2  # PurBase
+cmnjexv1n000304jse9nq2jra  # cagops
+cmnuqvplg000104kv5mjx83xc  # Aurum
+cmp4iefy2000204l435em4htn  # LightBlue
+cmox18pvi000304ky460xbnkq  # clientum
+cmojq065c000604lb335tbwbm  # FRSO-ConcertProgram
+cmmzwuwhc000404jp7hlhd42k  # Retro
+cmo14672r000404jpafa784of  # RenzForge Theme
+cmoguqhhi000304k1cbe80jix  # APOTHEOSIS MINT MIDNIGHT
+cmowxedip000004kzeb7y6a9k  # Sky Genesis Enterprise
+cmojqgcgw000804lb7rgzdq55  # SkyShades
+cmoylaxr4000504l5cmdje0f5  # Hottis Theme inspired by Nelly
+cmor1bgjk000004kva8lu3fvu  # Son_of_anton
+cmoovhldz000304jifxw51xfe  # Apotheosis
+cmk7m78h5000b04l57xtdhejt  # Apotheosis2
+cmoj88c0h000404ld36zu87j8  # Wild Party
+cmo2le845000504l113qtczmi  # Vampire
+cmnur744i000004l5ftee5pwh  # Chaos Emeralds
+cmpe7tueu000304la5qujegks  # my amber theme
+cmopxyb0d000204l1g6iuhf8m  # Cyberpunk
+cmpgti0jc000604l527rof74a  # Northern Lights Greenified
+cmp2x23m0000304l84ywo2duf  # 002
+cmiw8kvmk000304l274dnflad  # turf green
+cmos86x2k000204jufrat4ey7  # Solstice
+cmnlqtthc000804l29ydtgvyb  # Vuexy Theme
+cmosm0xyc000104l86g2oa61j  # cybosap
