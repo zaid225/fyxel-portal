@@ -1,0 +1,111 @@
+{
+  "_meta": {
+    "namespace": "tools",
+    "description": "Per-tool runner UI copy (input labels, run/copy CTAs, error states, tool-specific labels). Lazy-loaded by tool page shells. First entry seeded by TOOL-text.case_converter; future P0 / P1 TOOL-* iterations append.",
+    "tasks": ["TOOL-text.case_converter", "TOOL-text.word_counter", "TOOL-text.character_counter", "TOOL-text.find_replace", "TOOL-text.text_diff", "TOOL-text.text_to_slug"]
+  },
+  "shell": {
+    "run_cta": "Run",
+    "running_cta": "Running…",
+    "input_heading": "Input",
+    "controls_heading": "Options",
+    "output_heading": "Output",
+    "output_placeholder": "Run the tool to see the output here.",
+    "copy_output": "Copy output",
+    "copied": "Copied to clipboard",
+    "copy_failed": "Could not copy to clipboard",
+    "reset": "Reset",
+    "related_heading": "More in {category}",
+    "back_to_category": "Back to {category}",
+    "error_unknown": "Something went wrong. Please try again.",
+    "error_validation": "Please check your input and try again.",
+    "error_not_implemented": "This tool isn't ready yet — check back soon.",
+    "duration_ms": "{ms}ms"
+  },
+  "case_converter": {
+    "title": "Case Converter",
+    "description": "Convert text between UPPER, lower, Title, Sentence, camel, snake, kebab, and CONSTANT cases.",
+    "text_label": "Text",
+    "text_placeholder": "Paste the text you want to convert…",
+    "format_label": "Case format",
+    "format_help": "Pick the case style to convert your text into.",
+    "format_options": {
+      "upper": "UPPERCASE",
+      "lower": "lowercase",
+      "title": "Title Case",
+      "sentence": "Sentence case",
+      "camel": "camelCase",
+      "snake": "snake_case",
+      "kebab": "kebab-case",
+      "constant": "CONSTANT_CASE"
+    }
+  },
+  "word_counter": {
+    "title": "Word Counter",
+    "description": "Count words, characters, sentences, lines, and estimated reading time.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type your text here to see counts update live…",
+    "text_help": "Counts update automatically as you type. Reading time assumes ~225 words per minute.",
+    "copy_counts": "Copy counts",
+    "counts": {
+      "words": "Words",
+      "characters": "Characters",
+      "characters_no_spaces": "Characters (no spaces)",
+      "sentences": "Sentences",
+      "lines": "Lines",
+      "reading_time_min": "Reading time (min)"
+    }
+  },
+  "character_counter": {
+    "title": "Character Counter",
+    "description": "Count characters, characters without spaces, and the UTF-8 byte size of any string.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type your text here to see character and byte counts update live…",
+    "text_help": "Counts update automatically as you type. Bytes are measured as UTF-8 (the wire encoding used by JSON, HTTP, and most databases).",
+    "copy_counts": "Copy counts",
+    "counts": {
+      "characters": "Characters",
+      "characters_no_spaces": "Characters (no spaces)",
+      "bytes_utf8": "Bytes (UTF-8)"
+    }
+  },
+  "find_replace": {
+    "title": "Find and Replace",
+    "description": "Find/replace with optional regex.",
+    "text_label": "Text",
+    "text_placeholder": "Paste the text you want to search and replace in…",
+    "find_label": "Find",
+    "find_placeholder": "Text or pattern to search for",
+    "replace_label": "Replace with",
+    "replace_placeholder": "Replacement text (leave empty to delete matches)",
+    "regex_label": "Use regular expression",
+    "case_sensitive_label": "Case sensitive",
+    "help": "Toggle regex to treat Find as a JavaScript pattern (\\d, \\s, capture groups). Turn case sensitivity off to match regardless of letter case.",
+    "replacements_made_one": "{{count}} replacement made",
+    "replacements_made_other": "{{count}} replacements made"
+  },
+  "text_diff": {
+    "title": "Text Diff",
+    "description": "Compare two texts line-by-line and see additions, deletions, and unchanged lines.",
+    "text_a_label": "Text A (original)",
+    "text_a_placeholder": "Paste the original text here…",
+    "text_b_label": "Text B (compared)",
+    "text_b_placeholder": "Paste the text to compare against A here…",
+    "help": "Diff is computed line-by-line using an LCS algorithm. Inputs larger than 2000×2000 lines fall back to the server runner.",
+    "copy_unified": "Copy unified diff",
+    "summary": {
+      "additions": "Additions",
+      "deletions": "Deletions",
+      "unchanged": "Unchanged"
+    }
+  },
+  "text_to_slug": {
+    "title": "Text to Slug",
+    "description": "Convert any text into a URL-safe slug — accents stripped, lowercased, spaces replaced.",
+    "text_label": "Text",
+    "text_placeholder": "Paste a headline, title, or sentence to slugify…",
+    "separator_label": "Separator",
+    "separator_help": "Character used to join words. Defaults to a hyphen.",
+    "help": "The slug is lowercased, accents are stripped (NFKD), and any character outside a-z, 0-9, or whitespace is removed. Consecutive separators are collapsed."
+  }
+}
