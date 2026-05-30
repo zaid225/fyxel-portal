@@ -418,6 +418,24 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'json_data.json_tree_view': lazy(
     () => import('@/pages/tools/json-data/json-tree-view/JsonTreeViewPage'),
   ),
+  'css.border_radius_playground': lazy(
+    () => import('@/pages/tools/css/border-radius-playground/BorderRadiusPlaygroundPage'),
+  ),
+  'css.triangle_generator': lazy(
+    () => import('@/pages/tools/css/triangle-generator/TriangleGeneratorPage'),
+  ),
+  'css.glassmorphism': lazy(
+    () => import('@/pages/tools/css/glassmorphism/GlassmorphismPage'),
+  ),
+  'css.pattern_generator': lazy(
+    () => import('@/pages/tools/css/pattern-generator/PatternGeneratorPage'),
+  ),
+  'css.glitch_generator': lazy(
+    () => import('@/pages/tools/css/glitch-generator/GlitchGeneratorPage'),
+  ),
+  'css.checkbox_generator': lazy(
+    () => import('@/pages/tools/css/checkbox-generator/CheckboxGeneratorPage'),
+  ),
 });
 
 /**

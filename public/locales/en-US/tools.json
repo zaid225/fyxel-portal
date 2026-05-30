@@ -1612,5 +1612,82 @@
     "run_cta": "Build tree",
     "expand_all": "Expand all",
     "collapse_all": "Collapse all"
+  },
+  "border_radius_playground": {
+    "title": "Border Radius Playground",
+    "description": "Interactively design CSS border-radius — either as a uniform value for all four corners or with each corner controlled independently. Live preview shows the resulting shape with a gradient fill, and the output is the canonical CSS declaration ready to paste.",
+    "mode_label": "Mode",
+    "mode_options": {
+      "uniform": "Uniform (all 4 corners)",
+      "corners": "Per-corner"
+    },
+    "unit_label": "Unit",
+    "radius_label": "Radius",
+    "tl_label": "Top-left",
+    "tr_label": "Top-right",
+    "br_label": "Bottom-right",
+    "bl_label": "Bottom-left",
+    "preview_heading": "Preview"
+  },
+  "triangle_generator": {
+    "title": "CSS Triangle Generator",
+    "description": "Generate a pure-CSS triangle using the classic border-trick — zero-size box with three transparent borders and one colored. No SVG, no extra elements. Pick a direction, size, and color, and copy the resulting CSS into any selector.",
+    "direction_label": "Direction",
+    "direction_options": {
+      "up": "Up ▲",
+      "down": "Down ▼",
+      "left": "Left ◀",
+      "right": "Right ▶"
+    },
+    "size_label": "Size (px)",
+    "color_label": "Color",
+    "preview_heading": "Preview"
+  },
+  "glassmorphism": {
+    "title": "Glassmorphism Generator",
+    "description": "Generate the frosted-glass effect popularised by macOS Big Sur and modern web UIs. Combines a translucent tinted background with backdrop-filter blur, optional border, and optional drop shadow. The preview floats the glass card over a colorful gradient so you can read the contrast properly.",
+    "blur_label": "Blur (px)",
+    "opacity_label": "Opacity (0–1)",
+    "tint_label": "Tint color",
+    "radius_label": "Border radius (px)",
+    "border_label": "Show border",
+    "shadow_label": "Show shadow",
+    "preview_heading": "Preview"
+  },
+  "pattern_generator": {
+    "title": "CSS Pattern Generator",
+    "description": "Generate seamless background patterns using only CSS gradients — no images. Choose from stripes, checkered, polka dots, grid, or diagonal stripes. Pick two colors and a size, and get pure CSS that scales infinitely.",
+    "pattern_label": "Pattern",
+    "pattern_options": {
+      "stripes": "Stripes",
+      "checkered": "Checkered",
+      "dots": "Polka dots",
+      "grid": "Grid",
+      "diagonal": "Diagonal stripes"
+    },
+    "color_a_label": "Color A",
+    "color_b_label": "Color B",
+    "size_label": "Tile size (px)",
+    "preview_heading": "Preview"
+  },
+  "glitch_generator": {
+    "title": "Glitch Text Effect Generator",
+    "description": "Generate the popular RGB-split glitch text effect using pure CSS keyframe animations. Two colored ghost layers (typically magenta and cyan) animate around the base text creating a chromatic-aberration cyberpunk look — perfect for landing pages, 404 pages, and creative coding showcases.",
+    "text_label": "Text",
+    "color_a_label": "Channel A",
+    "color_b_label": "Channel B",
+    "duration_label": "Duration (s)",
+    "preview_heading": "Preview"
+  },
+  "checkbox_generator": {
+    "title": "Custom CSS Checkbox Generator",
+    "description": "Generate a fully-styled CSS checkbox replacement that hides the default browser checkbox and renders a clean custom indicator with a checkmark. Configurable size, accent color, border radius, and border color. Output is plain CSS — no Tailwind, no preprocessor, just two rules ready to paste into any project.",
+    "size_label": "Size (px)",
+    "radius_label": "Border radius (px)",
+    "color_label": "Accent color",
+    "border_color_label": "Border color (unchecked)",
+    "preview_heading": "Preview",
+    "unchecked_label": "Unchecked",
+    "checked_label": "Checked"
   }
 }
