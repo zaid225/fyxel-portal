@@ -42,7 +42,14 @@ function readString(metadata: PublicTool['metadata'], key: string): string | nul
 function firstLine(md: string | null): string {
   if (!md) return '';
   const line = md.split('\n', 1)[0] ?? '';
-  return line.trim();
+  return line
+    .trim()
+    // Strip leading heading markers, blockquote, horizontal-rule starters, and list markers.
+    .replace(/^[#>*\-`]+\s*/, '')
+    // Strip surrounding bold/italic emphasis (**text**, *text*, __text__, _text_).
+    .replace(/^\*{1,2}(.*?)\*{1,2}$/, '$1')
+    .replace(/^_{1,2}(.*?)_{1,2}$/, '$1')
+    .trim();
 }
 
 export function flattenCatalog(categories: PublicCategory[] | undefined): SearchableTool[] {
