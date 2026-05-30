@@ -39,6 +39,12 @@ export interface PublicTool {
   metadata: Record<string, unknown> | null;
   sort_order: number;
   is_active: boolean;
+  /**
+   * ISO timestamp of when the tool row was created. Recently added to the
+   * payload; the sidebar uses it to drive the `New` badge (<14d). May be
+   * a string, `null`, or absent on older deploys — always guard before use.
+   */
+  created_at?: string | null;
 }
 
 export interface PublicCategory {
@@ -64,14 +70,73 @@ export const TOOLS_CATALOG_STALE_TIME = 60_000;
 const TOOLS_CATALOG_GC_TIME = 5 * 60_000;
 
 /**
+ * Normalize a catalog category's slug to the FE-routing convention:
+ * underscores → hyphens. The backend's tool-categories seed writes
+ * `slug: c.id` verbatim — and inventory category ids use underscores
+ * (`json_data`, `encoding_security`, `time_date`, …). React Router's
+ * URL parser treats underscores as literal characters but every
+ * sidebar link + every page test fixture in this repo expects
+ * hyphenated route segments. Normalizing on the way in is cheaper than
+ * rewriting every consumer to handle both forms.
+ *
+ * Idempotent — passing an already-hyphenated slug returns it unchanged.
+ */
+export function normalizeCategorySlug(rawSlug: string): string {
+  return rawSlug.replace(/_/g, '-');
+}
+
+/**
+ * Normalize a catalog tool's slug to the FE-routing convention. The
+ * backend's tools-inventory seed (`deriveSlug` in
+ * `nexvert-backend/src/db/seeds/tools-inventory.ts`) strips only the
+ * leading `/tools/` from the inventory's full slug — leaving 2-segment
+ * values like `"code-dev/html-beautify"` or `"text/case-converter"` in
+ * the DB. The FE route `/tools/:category/:slug` expects a SINGLE-segment
+ * value for `:slug`, so we take the last `/`-separated segment as the
+ * canonical tool slug.
+ *
+ * If the slug is already single-segment, this is a no-op. If the
+ * backend seed is fixed later to write single-segment slugs directly,
+ * this normalization stays correct (idempotent). Defensive against
+ * empty strings — returns the raw value as a last resort.
+ */
+export function normalizeToolSlug(rawSlug: string): string {
+  if (!rawSlug) return rawSlug;
+  const parts = rawSlug.split('/');
+  const tail = parts[parts.length - 1];
+  return tail && tail.length > 0 ? tail : rawSlug;
+}
+
+/**
+ * Apply slug normalization to a fresh catalog payload. Pure — does not
+ * mutate the input.
+ */
+function normalizeCatalog(categories: PublicCategory[]): PublicCategory[] {
+  return categories.map((c) => ({
+    ...c,
+    slug: normalizeCategorySlug(c.slug),
+    tools: c.tools.map((t) => ({
+      ...t,
+      slug: normalizeToolSlug(t.slug),
+    })),
+  }));
+}
+
+/**
  * Shared fetcher used by both the hook and the CatalogPrefetcher so that
  * the prefetched payload is byte-identical to what the hook would resolve.
+ *
+ * Slug normalization is applied here (the catalog boundary) so every
+ * downstream consumer — sidebar links, ToolDetailPage lookup,
+ * breadcrumb URLs, related-tools links, the JSON-LD `url` field — sees
+ * a consistent, FE-routable slug shape. See `normalizeCategorySlug` /
+ * `normalizeToolSlug` JSDoc for the backend-seed root cause.
  */
 export async function fetchToolsCatalog({
   signal,
 }: { signal?: AbortSignal } = {}): Promise<PublicCategory[]> {
   const res = await api.get<PublicCategoriesResponse>(TOOLS_CATALOG_PATH, { signal });
-  return res.categories;
+  return normalizeCatalog(res.categories);
 }
 
 export function useToolsCatalog(): UseQueryResult<PublicCategory[], Error> {

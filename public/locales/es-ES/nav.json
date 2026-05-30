@@ -13,6 +13,24 @@
     "language_picker": "Idioma",
     "account_menu": "Menú de la cuenta"
   },
+  "search": {
+    "trigger_label": "Search tools",
+    "placeholder": "Search {{count}} tools…",
+    "scope_all": "All categories",
+    "scope_label": "Search scope",
+    "section_recent": "Recently used",
+    "section_featured": "Featured",
+    "section_ai": "AI tools",
+    "view_all_tools": "View all tools",
+    "view_all_in": "View all in {{category}}",
+    "group_count": "{{count}} results",
+    "no_results": "No tools match \"{{query}}\".",
+    "no_results_hint": "Try a broader term or browse a category:",
+    "loading": "Loading tools…",
+    "error_title": "Couldn't load tools.",
+    "error_retry": "Retry",
+    "results_status": "{{count}} results"
+  },
   "sidebar": {
     "collapse": "Contraer barra lateral",
     "expand": "Expandir barra lateral"
@@ -24,6 +42,7 @@
   },
   "item": {
     "dashboard": "Panel",
+    "drafts": "Borradores",
     "tools_text": "Texto",
     "tools_json": "JSON y datos",
     "tools_code": "Código y desarrollo",
@@ -51,6 +70,8 @@
     "empty_global": "No hay herramientas disponibles ahora mismo. Vuelve a comprobarlo pronto.",
     "empty_category": "Todavía no hay herramientas activas en esta categoría.",
     "error_title": "No se han podido cargar las herramientas.",
+    "error_hint": "Comprueba tu conexión e inténtalo de nuevo.",
+    "no_results": "No hay herramientas que coincidan con «{{query}}».",
     "retry": "Reintentar"
   },
   "announcement": {

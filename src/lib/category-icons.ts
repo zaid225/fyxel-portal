@@ -1,39 +1,19 @@
-// Category icon resolver (T-69).
+// Category icon resolver (T-69; sidebar PRD gap-closure rewrite).
 //
-// Maps backend `tool_categories.icon` string values to lucide-react icon
-// components. Mirrors the inline map in `components/layout/Sidebar.tsx`
-// (T-68); the duplication is intentional for now — both surfaces resolve
-// the same backend enum and we keep the lookup tree-shake-friendly by
-// importing only the lucide icons we actually use.
+// Thin delegation layer over `lib/lucide-icons.ts`. Previously this file
+// held its own inline name→component map; that map now lives in
+// `resolveIcon` so the sidebar, the catalog pages, and per-tool surfaces
+// all resolve icons through one source of truth (no drift when the backend
+// adds a new icon name).
 //
-// When backend adds a new icon name, add it here (and to Sidebar's copy).
-// Unknown names fall back to `Box`.
+// Kept as a named export so existing imports
+// (`import { resolveCategoryIcon } from '@/lib/category-icons'`) stay valid.
 
-import {
-  Box,
-  Braces,
-  Code2,
-  FileImage,
-  FileText,
-  Image as ImageIcon,
-  Sparkles,
-  Type,
-  Video,
-  type LucideIcon,
-} from 'lucide-react';
-
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Type,
-  Braces,
-  Code2,
-  Image: ImageIcon,
-  FileImage,
-  FileText,
-  Sparkles,
-  Video,
-};
+import type { LucideIcon } from 'lucide-react';
+import { resolveIcon } from '@/lib/lucide-icons';
 
 export function resolveCategoryIcon(name: string | null | undefined): LucideIcon {
-  if (!name) return Box;
-  return CATEGORY_ICONS[name] ?? Box;
+  return resolveIcon(name);
 }
+
+export { resolveIcon };

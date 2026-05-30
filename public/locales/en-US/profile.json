@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "namespace": "profile",
+    "description": "/settings/profile editable form + avatar editor. Route-lazy. PRD-10 §6.2.",
+    "task": "T-PROF-AUG-06"
+  },
+  "heading": "Profile",
+  "subheading": "Your public Nexvert identity — display name, bio, avatar, and timezone.",
+  "avatar": {
+    "heading": "Photo",
+    "alt": "Your profile photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "uploading": "Uploading…",
+    "removing": "Removing…",
+    "constraints": "JPG, PNG, or WebP. Up to {{max}}.",
+    "confirm_remove_title": "Remove your photo?",
+    "confirm_remove_body": "Your avatar will fall back to your initials. You can upload a new photo anytime.",
+    "confirm_remove_cancel": "Cancel",
+    "confirm_remove_confirm": "Remove photo"
+  },
+  "fields": {
+    "first_name": {
+      "label": "First name",
+      "placeholder": "Ada"
+    },
+    "last_name": {
+      "label": "Last name",
+      "placeholder": "Lovelace"
+    },
+    "display_name": {
+      "label": "Display name",
+      "description": "Shown to others. Derived from your first and last name.",
+      "empty": "Not set"
+    },
+    "email": {
+      "label": "Email",
+      "description": "To change your email, go to",
+      "manage_link": "Account & security"
+    },
+    "bio": {
+      "label": "Bio",
+      "placeholder": "Tell others a little about yourself.",
+      "counter": "{{current}}/{{max}}"
+    },
+    "timezone": {
+      "label": "Timezone",
+      "description": "Used for date and time formatting across Nexvert.",
+      "placeholder": "Select a timezone",
+      "search_placeholder": "Search timezones…",
+      "empty": "No timezone found."
+    }
+  },
+  "actions": {
+    "save": "Save changes",
+    "saving": "Saving…"
+  },
+  "toasts": {
+    "saved": "Profile updated.",
+    "save_failed": "Could not save your profile. Try again.",
+    "avatar_updated": "Photo updated.",
+    "avatar_removed": "Photo removed.",
+    "avatar_failed": "Could not update your photo. Try again.",
+    "avatar_invalid_type": "Choose a JPG, PNG, or WebP image.",
+    "avatar_too_large": "Image must be {{max}} or smaller."
+  },
+  "errors": {
+    "load_failed": "Could not load your profile.",
+    "load_retry": "Retry"
+  },
+  "linked_accounts": {
+    "title": "Linked accounts & sign-in",
+    "description": "Manage your email addresses, password, two-factor authentication, active sessions, and connected OAuth providers (Google, GitHub, …).",
+    "open": "Open account & security"
+  },
+  "danger_zone": {
+    "heading": "Danger zone"
+  }
+}

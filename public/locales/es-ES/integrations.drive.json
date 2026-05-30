@@ -1,0 +1,219 @@
+{
+  "_meta": {
+    "namespace": "integrations.drive",
+    "locale": "es-ES",
+    "description": "STUB locale — values are identical to en-US so i18next fallback is a no-op until the translator pass (T-GDRIVE-84) lands. Per PRD-34h §5 + PRD-17 §11.3 stub strategy. Per-locale pending-key inventory lives in `public/locales/es-ES/integrations.drive._meta.json` (workflow per PRD-34h §8).",
+    "task": "T-GDRIVE-81",
+    "stubOf": "en-US",
+    "__pending_translation": true,
+    "next_task": "T-GDRIVE-84"
+  },
+  "common": {
+    "providerName": "Google Drive",
+    "providerNameShort": "Drive"
+  },
+  "connect": {
+    "title": "Connect Google Drive",
+    "subtitle": "Import files directly from your Drive and save Nexvert results back to it.",
+    "button": {
+      "idle": "Connect Google Drive",
+      "loading": "Opening Google…",
+      "reconnect": "Reconnect Google Drive",
+      "manage": "Manage connection"
+    },
+    "scopes": {
+      "drive_file": "Access files you pick or save via Nexvert.",
+      "drive_readonly": "Read access to your entire Drive (only granted if you opt in).",
+      "userinfo_email": "See the email address of the connected Google account."
+    },
+    "consentHint": "You'll be sent to Google to grant access. You can revoke it any time from this page."
+  },
+  "status": {
+    "connectedAs": "Connected as {email}",
+    "connectedAt": "Connected {when}",
+    "connected": "Connected",
+    "disconnected": "Not connected",
+    "expiringSoon": "Reconnect recommended in {days} days",
+    "revoked": "Access was revoked. Reconnect to continue.",
+    "scopeIncomplete": "Some permissions are missing. Reconnect with full access to use this feature.",
+    "quotaTight": "Your Google Drive storage is almost full."
+  },
+  "disconnect": {
+    "button": "Disconnect Google Drive",
+    "confirm": {
+      "title": "Disconnect Google Drive?",
+      "body": "Nexvert will no longer access your Drive. Imports and exports in progress will be cancelled.",
+      "ok": "Disconnect",
+      "cancel": "Keep connected"
+    },
+    "success": "Disconnected from Google Drive.",
+    "error": "We couldn't disconnect. Try again in a moment."
+  },
+  "scopeUpgrade": {
+    "banner": {
+      "title": "Extra permission needed",
+      "body": "To use this feature, Nexvert needs read access to your full Drive.",
+      "cta": "Grant access",
+      "dismiss": "Not now"
+    },
+    "success": "Permission granted."
+  },
+  "picker": {
+    "open": "Choose from Drive",
+    "title": "Pick files from Google Drive",
+    "searchPlaceholder": "Search your Drive…",
+    "filter": {
+      "myDrive": "My Drive",
+      "sharedWithMe": "Shared with me",
+      "recent": "Recent",
+      "starred": "Starred"
+    },
+    "columns": {
+      "name": "Name",
+      "modified": "Modified",
+      "size": "Size",
+      "owner": "Owner"
+    },
+    "breadcrumb": {
+      "root": "My Drive"
+    },
+    "selectionTray": {
+      "title": "Selected ({count})",
+      "removeOne": "Remove",
+      "removeAll": "Clear all",
+      "import": "Import {count, plural, one {# file} other {# files}}"
+    },
+    "states": {
+      "loading": "Loading your Drive…",
+      "emptyFolder": "This folder is empty.",
+      "emptySearch": "No files match \"{query}\".",
+      "errorNetwork": "We couldn't reach Google Drive. Check your connection.",
+      "errorForbidden": "Google denied access to this folder.",
+      "connectPrompt": "Connect Google Drive to import files."
+    }
+  },
+  "import": {
+    "progress": {
+      "title": "Importing from Drive",
+      "queued": "Queued",
+      "downloading": "Downloading {name}…",
+      "fileDone": "{name} imported",
+      "fileFailed": "{name} failed",
+      "allDone": "{count, plural, one {# file imported} other {# files imported}}",
+      "partialFailure": "{ok} of {total} imported, {failed} failed",
+      "fullyFailed": "Import failed"
+    },
+    "actions": {
+      "openTool": "Open in tool",
+      "viewDetails": "View details",
+      "retryAll": "Retry failed",
+      "cancel": "Cancel import"
+    },
+    "successToast": "{count, plural, one {# file ready to convert} other {# files ready to convert}}",
+    "cancelConfirm": {
+      "title": "Cancel import?",
+      "body": "Any downloads in progress will stop.",
+      "ok": "Cancel import",
+      "cancel": "Keep importing"
+    }
+  },
+  "export": {
+    "buttonLabel": "Save to Drive",
+    "buttonLoading": "Saving to Drive…",
+    "buttonDone": "Saved to Drive",
+    "successToast": "Saved \"{name}\" to your Drive.",
+    "successToastWithLink": "Saved to Drive · {openLink}",
+    "openInDrive": "Open in Drive",
+    "openInDriveFolder": "Open folder",
+    "preference": {
+      "title": "Auto-save to Google Drive",
+      "subtitle": "Every successful conversion will be saved to your Nexvert folder in Drive.",
+      "toggleOn": "On",
+      "toggleOff": "Off"
+    },
+    "bulk": {
+      "title": "Send to Google Drive",
+      "subtitle": "Save the selected results to your Drive.",
+      "cta": "Send {count} to Drive",
+      "summary": "{ok} saved, {failed} failed",
+      "openFolder": "Open Drive folder"
+    },
+    "folder": {
+      "default": "Nexvert",
+      "autocreatedHint": "We'll save to \"{folder}\" in your Drive.",
+      "missing": "Your default folder was deleted. Reconnect or choose a new one."
+    },
+    "cancel": "Cancel upload",
+    "cancelConfirm": {
+      "title": "Cancel upload?",
+      "body": "Any progress on this file will be discarded. Google leaves no partial file behind.",
+      "ok": "Cancel upload",
+      "cancel": "Keep uploading"
+    }
+  },
+  "errors": {
+    "code": {
+      "DRIVE_OAUTH_STATE_INVALID": "That sign-in attempt expired. Start again.",
+      "DRIVE_OAUTH_USER_DENIED": "You didn't grant access. To use Drive features, click Connect again.",
+      "DRIVE_OAUTH_SCOPE_INCOMPLETE": "Google gave us fewer permissions than we asked for. Reconnect to grant the rest.",
+      "DRIVE_OAUTH_CLIENT_MISCONFIG": "Drive integration isn't set up correctly. The Nexvert team has been notified.",
+      "DRIVE_OAUTH_CODE_EXCHANGE_FAIL": "We couldn't finish connecting to Google. Try again in a moment.",
+      "DRIVE_OAUTH_ACCOUNT_CONFLICT": "You're already connected to a different Google account. Disconnect first to switch.",
+      "DRIVE_OAUTH_ID_TOKEN_INVALID": "We couldn't verify your Google account. Try again.",
+      "DRIVE_OAUTH_GOOGLE_TIMEOUT": "Google is slow right now. Try again in a moment.",
+      "DRIVE_OAUTH_ENCRYPTION_FAIL": "We couldn't save your connection securely. Try again.",
+      "DRIVE_OAUTH_DB_WRITE_FAIL": "We couldn't save your connection. Try again.",
+      "DRIVE_OAUTH_DISCONNECT_FAIL": "Disconnect didn't complete. Try again.",
+      "DRIVE_OAUTH_STATUS_READ_FAIL": "We couldn't check your Drive connection right now.",
+      "DRIVE_REAUTH_REQUIRED": "Your Drive access expired. Reconnect to continue.",
+      "DRIVE_NOT_CONNECTED": "Connect Google Drive to use this feature.",
+      "DRIVE_RATE_LIMITED": "Drive is busy right now. Try again in a moment.",
+      "DRIVE_CONFIG_MISSING": "Drive integration is temporarily unavailable.",
+      "DRIVE_IMPORT_UNEXPORTABLE": "Nexvert can't import this Drive file type yet.",
+      "DRIVE_IMPORT_FILE_GONE": "That file is no longer in your Drive.",
+      "DRIVE_IMPORT_NETWORK_FAIL": "Download interrupted. Try again.",
+      "DRIVE_IMPORT_OVERSIZE": "This file is too large for your plan. Upgrade for larger imports.",
+      "DRIVE_EXPORT_QUOTA_EXCEEDED": "Your Google Drive is full. Free up space and try again.",
+      "DRIVE_EXPORT_FOLDER_GONE": "Your Drive folder was deleted. Reconnect to recreate it.",
+      "DRIVE_EXPORT_FILENAME_INVALID": "That filename isn't allowed by Google.",
+      "DRIVE_EXPORT_NAME_COLLISION_LIMIT": "Too many files with similar names in that folder. Rename and try again.",
+      "DRIVE_EXPORT_TOKEN_EXPIRED_MID_UPLOAD": "Reconnecting and resuming…",
+      "DRIVE_EXPORT_ARTIFACT_GONE": "This file is no longer available to save. Generate it again.",
+      "DRIVE_EXPORT_NETWORK_FAIL": "Upload interrupted. Try again.",
+      "DRIVE_EXPORT_DAILY_LIMIT": "You've hit your daily Drive save limit. Try again tomorrow.",
+      "DRIVE_EXPORT_OVERSIZE": "This file is larger than your plan allows for Drive saves.",
+      "DRIVE_SCOPE_UPGRADE_NEEDED": "Extra Drive permission needed to use this feature.",
+      "DRIVE_TOKEN_REFRESH_FAIL": "Drive connection temporarily unavailable. Try again.",
+      "DRIVE_UNKNOWN": "Something went wrong. Try again."
+    },
+    "action": {
+      "retry": "Try again",
+      "reconnect": "Reconnect Drive",
+      "viewDetails": "What happened?",
+      "openSettings": "Open Drive settings",
+      "openDrive": "Open Google Drive",
+      "contactSupport": "Contact support",
+      "dismiss": "Dismiss",
+      "cancel": "Cancel"
+    }
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing here yet.",
+    "retrying": "Retrying… ({attempt} of {max})",
+    "retryCountdown": "Trying again in {seconds}s…",
+    "syncing": "Syncing with Drive…"
+  },
+  "size": {
+    "bytes": "{value} B",
+    "kilobytes": "{value} KB",
+    "megabytes": "{value} MB",
+    "gigabytes": "{value} GB"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{count, plural, one {# minute ago} other {# minutes ago}}",
+    "hoursAgo": "{count, plural, one {# hour ago} other {# hours ago}}",
+    "daysAgo": "{count, plural, one {# day ago} other {# days ago}}"
+  }
+}

@@ -1,41 +1,119 @@
-// Theme store (T-28 + dynamic-theme upgrade).
+// Theme store (T-225 — PRD-15 §5.3 facade over preferencesStore).
 //
-// Tracks two independent dimensions:
-//   - `mode`: light | dark — toggled by ModeToggle
-//   - `themeId`: which tweakcn catalogue entry is active (see
-//     `@/lib/themes/tweakcn-themes`). 'default' = the Nexvert seed palette
-//     in index.css; any other id is a tweakcn theme that overrides
-//     CSS vars at runtime.
+// As of T-225 this file is a THIN SELECTOR FACADE over the unified
+// `preferencesStore` (T-223). It preserves the legacy public API
+// (`useThemeStore`, `setMode`, `toggleMode`, `setTheme`, `initializeMode`,
+// `DEFAULT_THEME_ID`) so existing call sites (`ModeToggle`,
+// `ThemeSwitcher`, `ThemeInlineGroup`, `MobileUserMenu`, `main.tsx`,
+// `clerk-appearance.ts`) keep working byte-unchanged.
 //
-// We persist both so reload restores the active theme. The persist
-// `version` is bumped from 1 → 2 to invalidate any old `{ mode }`-only
-// state from the Batch 01 slim version (reuse-map risk #7).
+// PRD-15 §5.3 quote:
+//   "The existing `themeStore` becomes a **selector** on `preferencesStore`
+//    for backwards compatibility (no callers break)."
+//
+// Architectural shape after T-225
+// --------------------------------
+//   preferencesStore  (source of truth, persists to `nexvert.preferences`)
+//        │  theme_preset:  '__nexvert_seed__' | <tweakcn id>
+//        │  theme_mode:    'light' | 'dark' | 'system'
+//        ▼
+//   themeStore  (this file — derived facade, NOT persisted)
+//        │  themeId:  preferencesStore.theme_preset
+//        │  mode:     resolveSystemMode(preferencesStore.theme_mode)
+//        ▼
+//   DOM apply  (CSS variables via applyTheme + html.dark class)
+//
+// Behaviour preserved 1:1 with the pre-T-225 store:
+//   - `useThemeStore((s) => s.mode)` returns 'light' | 'dark' (never
+//     'system' — we resolve via matchMedia inside the facade).
+//   - `useThemeStore((s) => s.themeId)` returns the active preset id.
+//   - `setMode(m)`, `toggleMode()`, `setTheme(id)` write through to
+//     preferencesStore. The legacy `nexvert-theme` localStorage key is
+//     NO LONGER WRITTEN — preferencesStore owns persistence under
+//     `nexvert.preferences`. Existing `nexvert-theme` entries are read
+//     ONCE during preferencesStore's first-hydrate via its `merge` hook
+//     (PRD-15 §16.1 one-shot migration) and then ignored.
+//   - `initializeMode()` is now a one-shot DOM apply on app boot. It does
+//     NOT consult `prefers-color-scheme` first-paint (that responsibility
+//     moved to the head-script in T-224 + preferencesStore's
+//     `theme_mode: 'system'` default), but it stays safe to call
+//     idempotently so `main.tsx`'s existing invocation continues to work.
+//
+// Cross-tab + cross-device sync
+// -----------------------------
+//   preferencesStore already publishes `storage` events to sibling tabs
+//   (T-223 §5.6) and is the boundary point where any future React-Query
+//   `/api/me` cross-device sync (PRD-15 §5.7) will land. Because the
+//   facade subscribes to preferencesStore, both forms of sync flow
+//   through this file automatically.
+//
+// System-mode propagation
+// -----------------------
+//   When `preferencesStore.theme_mode === 'system'`, this module also
+//   subscribes to `matchMedia('(prefers-color-scheme: dark)')` so an
+//   OS-level dark-mode toggle re-derives the facade `.mode` value and
+//   re-applies the DOM. The listener is a no-op when the user has
+//   explicitly chosen `light` or `dark`.
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { applyTheme, getTheme, type Theme } from '@/lib/themes';
+import {
+  usePreferencesStore,
+  DEFAULT_THEME_PRESET,
+  type ThemeMode as PreferencesThemeMode,
+} from './preferencesStore';
 
+// ---------------------------------------------------------------------------
+// Public types — kept byte-stable for legacy callers.
+// ---------------------------------------------------------------------------
+
+/** Resolved colour mode the facade exposes. preferencesStore's `'system'`
+ *  literal is collapsed to `'light' | 'dark'` here so legacy selectors
+ *  like `mode === 'dark'` keep working. */
 export type ThemeMode = 'light' | 'dark';
 
-/** Sentinel for "use the Nexvert default palette from index.css". */
-/** Sentinel value (NOT a real catalog key — chosen to avoid collision with
- *  the catalog's own `'default'` entry). When the store holds this id we
- *  clear all applied CSS vars and let the Nexvert seed palette from
- *  index.css take over. */
-export const DEFAULT_THEME_ID = '__nexvert_seed__';
+/** Sentinel for "use the Nexvert default palette from index.css". Re-exported
+ *  unchanged from preferencesStore so ThemeSwitcher's `DEFAULT_THEME_ID`
+ *  import path stays valid. */
+export const DEFAULT_THEME_ID = DEFAULT_THEME_PRESET;
 
 interface ThemeState {
+  /** Resolved colour mode (`'system'` → `'light' | 'dark'` via matchMedia). */
   mode: ThemeMode;
+  /** Active tweakcn preset id; equal to `DEFAULT_THEME_ID` when the Nexvert
+   *  seed palette in index.css should win. */
   themeId: string;
+  /** Set the colour mode. Writes through to preferencesStore. */
   setMode: (mode: ThemeMode) => void;
+  /** Toggle light ↔ dark. Preserves the user's explicit choice — does not
+   *  cycle into `'system'`. PRD-15 §6.2 keeps the single-click ModeToggle
+   *  on the simple binary so the chrome stays predictable; tri-state
+   *  selection lives on `/settings/preferences` (T-226). */
   toggleMode: () => void;
+  /** Switch to a tweakcn preset (or `DEFAULT_THEME_ID` to clear). */
   setTheme: (themeId: string) => void;
-  /** Apply persisted mode + theme to the DOM on first paint. */
+  /** One-shot DOM hydrate. Safe to call from `main.tsx` on every boot. */
   initializeMode: () => void;
 }
 
-const STORAGE_KEY = 'nexvert-theme';
-const PERSIST_VERSION = 2;
+// ---------------------------------------------------------------------------
+// Mode resolution helpers.
+// ---------------------------------------------------------------------------
+
+function getSystemMode(): ThemeMode {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return 'light';
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function resolveMode(themeMode: PreferencesThemeMode): ThemeMode {
+  return themeMode === 'system' ? getSystemMode() : themeMode;
+}
+
+// ---------------------------------------------------------------------------
+// DOM apply (preserved 1:1 from the pre-T-225 store).
+// ---------------------------------------------------------------------------
 
 function applyModeToDOM(mode: ThemeMode): void {
   if (typeof document === 'undefined') return;
@@ -44,13 +122,10 @@ function applyModeToDOM(mode: ThemeMode): void {
   else root.classList.remove('dark');
 }
 
-/** Strip any previously-applied tweakcn CSS vars from <html style="…">. */
+/** Strip any previously-applied tweakcn CSS vars from `<html style="…">`. */
 function clearAppliedThemeVars(): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const inline = root.getAttribute('style') ?? '';
-  if (!inline) return;
-  // Remove any custom property the user agent considers our own.
   const props = Array.from(root.style);
   for (const p of props) {
     if (p.startsWith('--')) root.style.removeProperty(p);
@@ -63,68 +138,90 @@ function applyThemeToDOM(theme: Theme | undefined, mode: ThemeMode): void {
   if (theme) applyTheme(theme, mode);
 }
 
-export const useThemeStore = create<ThemeState>()(
-  persist(
-    (set, get) => ({
-      mode: 'light',
-      themeId: DEFAULT_THEME_ID,
+function applyState(themeId: string, mode: ThemeMode): void {
+  const theme = themeId === DEFAULT_THEME_ID ? undefined : getTheme(themeId);
+  applyThemeToDOM(theme, mode);
+  applyModeToDOM(mode);
+}
 
-      setMode: (mode) => {
-        applyModeToDOM(mode);
-        const t = get().themeId === DEFAULT_THEME_ID ? undefined : getTheme(get().themeId);
-        applyThemeToDOM(t, mode);
-        set({ mode });
-      },
+// ---------------------------------------------------------------------------
+// Derive the legacy facade shape from the current preferencesStore snapshot.
+// ---------------------------------------------------------------------------
 
-      toggleMode: () => {
-        const next: ThemeMode = get().mode === 'light' ? 'dark' : 'light';
-        applyModeToDOM(next);
-        const t = get().themeId === DEFAULT_THEME_ID ? undefined : getTheme(get().themeId);
-        applyThemeToDOM(t, next);
-        set({ mode: next });
-      },
+function derive(): { mode: ThemeMode; themeId: string } {
+  const p = usePreferencesStore.getState();
+  return { mode: resolveMode(p.theme_mode), themeId: p.theme_preset };
+}
 
-      setTheme: (themeId) => {
-        const mode = get().mode;
-        if (themeId === DEFAULT_THEME_ID) {
-          clearAppliedThemeVars();
-        } else {
-          const t = getTheme(themeId);
-          applyThemeToDOM(t, mode);
-        }
-        set({ themeId });
-      },
+// ---------------------------------------------------------------------------
+// Facade store. Holds no authoritative state — it mirrors preferencesStore.
+// ---------------------------------------------------------------------------
 
-      initializeMode: () => {
-        // Pick mode from persisted value or system preference.
-        let mode: ThemeMode = get().mode;
-        if (typeof window !== 'undefined') {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          }
-        }
-        applyModeToDOM(mode);
+export const useThemeStore = create<ThemeState>((set, get) => ({
+  ...derive(),
 
-        const themeId = get().themeId;
-        if (themeId !== DEFAULT_THEME_ID) {
-          applyThemeToDOM(getTheme(themeId), mode);
-        }
+  setMode: (mode) => {
+    usePreferencesStore.getState().setThemeMode(mode);
+    // The preferencesStore subscription below picks up the change and
+    // re-applies DOM + re-emits facade state. No direct DOM call here so
+    // both paths (this call site + cross-tab `storage` event) converge on
+    // the same propagation channel.
+  },
 
-        set({ mode });
-      },
-    }),
-    {
-      name: STORAGE_KEY,
-      version: PERSIST_VERSION,
-      partialize: (state) => ({ mode: state.mode, themeId: state.themeId }),
-      migrate: (persisted, fromVersion) => {
-        // v1 → v2: { mode } → { mode, themeId }. Default themeId to 'default'.
-        if (fromVersion < 2 && persisted && typeof persisted === 'object') {
-          return { ...(persisted as object), themeId: DEFAULT_THEME_ID } as ThemeState;
-        }
-        return persisted as ThemeState;
-      },
-    },
-  ),
-);
+  toggleMode: () => {
+    const next: ThemeMode = get().mode === 'light' ? 'dark' : 'light';
+    usePreferencesStore.getState().setThemeMode(next);
+  },
+
+  setTheme: (themeId) => {
+    usePreferencesStore.getState().setThemePreset(themeId);
+  },
+
+  initializeMode: () => {
+    const { mode, themeId } = derive();
+    set({ mode, themeId });
+    applyState(themeId, mode);
+  },
+}));
+
+// ---------------------------------------------------------------------------
+// Subscription wiring — kept module-local so call sites don't have to
+// initialise anything beyond their existing `useThemeStore` imports.
+// ---------------------------------------------------------------------------
+
+let lastMode: ThemeMode = derive().mode;
+let lastThemeId: string = derive().themeId;
+
+usePreferencesStore.subscribe((p) => {
+  const newMode = resolveMode(p.theme_mode);
+  const newThemeId = p.theme_preset;
+  if (newMode === lastMode && newThemeId === lastThemeId) return;
+  useThemeStore.setState({ mode: newMode, themeId: newThemeId });
+  applyState(newThemeId, newMode);
+  lastMode = newMode;
+  lastThemeId = newThemeId;
+});
+
+// OS-level prefers-color-scheme change → propagate ONLY when the user is on
+// `'system'`. Explicit `'light'` / `'dark'` choices are immune.
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  const mql = window.matchMedia('(prefers-color-scheme: dark)');
+  const onSystemChange = (): void => {
+    const p = usePreferencesStore.getState();
+    if (p.theme_mode !== 'system') return;
+    const newMode: ThemeMode = mql.matches ? 'dark' : 'light';
+    if (newMode === lastMode) return;
+    useThemeStore.setState({ mode: newMode });
+    applyState(p.theme_preset, newMode);
+    lastMode = newMode;
+  };
+  if (typeof mql.addEventListener === 'function') {
+    mql.addEventListener('change', onSystemChange);
+  } else {
+    // Legacy Safari < 14 — addListener is deprecated but still functional.
+    const legacy = mql as MediaQueryList & {
+      addListener?: (cb: (ev: MediaQueryListEvent) => void) => void;
+    };
+    legacy.addListener?.(onSystemChange);
+  }
+}

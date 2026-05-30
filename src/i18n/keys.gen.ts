@@ -173,6 +173,12 @@ export type AuthKey =
   | "verify.wrong_email";
 
 export interface CommonResource {
+  _template: {
+    _comment: string;
+    favorites_count: string;
+    run_outcome: string;
+    terms: string;
+  };
   a11y: {
     close_navigation: string;
     language_picker: string;
@@ -327,6 +333,10 @@ export interface CommonResource {
 }
 
 export type CommonKey =
+  | "_template._comment"
+  | "_template.favorites_count"
+  | "_template.run_outcome"
+  | "_template.terms"
   | "a11y.close_navigation"
   | "a11y.language_picker"
   | "a11y.loading_region"
@@ -544,6 +554,367 @@ export type ErrorsKey =
   | "VALIDATION_ERROR"
   | "WEBHOOK_INVALID";
 
+export interface IntegrationsDriveResource {
+  common: {
+    providerName: string;
+    providerNameShort: string;
+  };
+  connect: {
+    button: {
+      idle: string;
+      loading: string;
+      manage: string;
+      reconnect: string;
+    };
+    consentHint: string;
+    scopes: {
+      drive_file: string;
+      drive_readonly: string;
+      userinfo_email: string;
+    };
+    subtitle: string;
+    title: string;
+  };
+  disconnect: {
+    button: string;
+    confirm: {
+      body: string;
+      cancel: string;
+      ok: string;
+      title: string;
+    };
+    error: string;
+    success: string;
+  };
+  errors: {
+    action: {
+      cancel: string;
+      contactSupport: string;
+      dismiss: string;
+      openDrive: string;
+      openSettings: string;
+      reconnect: string;
+      retry: string;
+      viewDetails: string;
+    };
+    code: {
+      DRIVE_CONFIG_MISSING: string;
+      DRIVE_EXPORT_ARTIFACT_GONE: string;
+      DRIVE_EXPORT_DAILY_LIMIT: string;
+      DRIVE_EXPORT_FILENAME_INVALID: string;
+      DRIVE_EXPORT_FOLDER_GONE: string;
+      DRIVE_EXPORT_NAME_COLLISION_LIMIT: string;
+      DRIVE_EXPORT_NETWORK_FAIL: string;
+      DRIVE_EXPORT_OVERSIZE: string;
+      DRIVE_EXPORT_QUOTA_EXCEEDED: string;
+      DRIVE_EXPORT_TOKEN_EXPIRED_MID_UPLOAD: string;
+      DRIVE_IMPORT_FILE_GONE: string;
+      DRIVE_IMPORT_NETWORK_FAIL: string;
+      DRIVE_IMPORT_OVERSIZE: string;
+      DRIVE_IMPORT_UNEXPORTABLE: string;
+      DRIVE_NOT_CONNECTED: string;
+      DRIVE_OAUTH_ACCOUNT_CONFLICT: string;
+      DRIVE_OAUTH_CLIENT_MISCONFIG: string;
+      DRIVE_OAUTH_CODE_EXCHANGE_FAIL: string;
+      DRIVE_OAUTH_DB_WRITE_FAIL: string;
+      DRIVE_OAUTH_DISCONNECT_FAIL: string;
+      DRIVE_OAUTH_ENCRYPTION_FAIL: string;
+      DRIVE_OAUTH_GOOGLE_TIMEOUT: string;
+      DRIVE_OAUTH_ID_TOKEN_INVALID: string;
+      DRIVE_OAUTH_SCOPE_INCOMPLETE: string;
+      DRIVE_OAUTH_STATE_INVALID: string;
+      DRIVE_OAUTH_STATUS_READ_FAIL: string;
+      DRIVE_OAUTH_USER_DENIED: string;
+      DRIVE_RATE_LIMITED: string;
+      DRIVE_REAUTH_REQUIRED: string;
+      DRIVE_SCOPE_UPGRADE_NEEDED: string;
+      DRIVE_TOKEN_REFRESH_FAIL: string;
+      DRIVE_UNKNOWN: string;
+    };
+  };
+  export: {
+    bulk: {
+      cta: string;
+      openFolder: string;
+      subtitle: string;
+      summary: string;
+      title: string;
+    };
+    buttonDone: string;
+    buttonLabel: string;
+    buttonLoading: string;
+    cancel: string;
+    cancelConfirm: {
+      body: string;
+      cancel: string;
+      ok: string;
+      title: string;
+    };
+    folder: {
+      autocreatedHint: string;
+      default: string;
+      missing: string;
+    };
+    openInDrive: string;
+    openInDriveFolder: string;
+    preference: {
+      subtitle: string;
+      title: string;
+      toggleOff: string;
+      toggleOn: string;
+    };
+    successToast: string;
+    successToastWithLink: string;
+  };
+  import: {
+    actions: {
+      cancel: string;
+      openTool: string;
+      retryAll: string;
+      viewDetails: string;
+    };
+    cancelConfirm: {
+      body: string;
+      cancel: string;
+      ok: string;
+      title: string;
+    };
+    progress: {
+      allDone: string;
+      downloading: string;
+      fileDone: string;
+      fileFailed: string;
+      fullyFailed: string;
+      partialFailure: string;
+      queued: string;
+      title: string;
+    };
+    successToast: string;
+  };
+  picker: {
+    breadcrumb: {
+      root: string;
+    };
+    columns: {
+      modified: string;
+      name: string;
+      owner: string;
+      size: string;
+    };
+    filter: {
+      myDrive: string;
+      recent: string;
+      sharedWithMe: string;
+      starred: string;
+    };
+    open: string;
+    searchPlaceholder: string;
+    selectionTray: {
+      import: string;
+      removeAll: string;
+      removeOne: string;
+      title: string;
+    };
+    states: {
+      connectPrompt: string;
+      emptyFolder: string;
+      emptySearch: string;
+      errorForbidden: string;
+      errorNetwork: string;
+      loading: string;
+    };
+    title: string;
+  };
+  scopeUpgrade: {
+    banner: {
+      body: string;
+      cta: string;
+      dismiss: string;
+      title: string;
+    };
+    success: string;
+  };
+  size: {
+    bytes: string;
+    gigabytes: string;
+    kilobytes: string;
+    megabytes: string;
+  };
+  states: {
+    empty: string;
+    loading: string;
+    retryCountdown: string;
+    retrying: string;
+    syncing: string;
+  };
+  status: {
+    connected: string;
+    connectedAs: string;
+    connectedAt: string;
+    disconnected: string;
+    expiringSoon: string;
+    quotaTight: string;
+    revoked: string;
+    scopeIncomplete: string;
+  };
+  time: {
+    daysAgo: string;
+    hoursAgo: string;
+    justNow: string;
+    minutesAgo: string;
+  };
+}
+
+export type IntegrationsDriveKey =
+  | "common.providerName"
+  | "common.providerNameShort"
+  | "connect.button.idle"
+  | "connect.button.loading"
+  | "connect.button.manage"
+  | "connect.button.reconnect"
+  | "connect.consentHint"
+  | "connect.scopes.drive_file"
+  | "connect.scopes.drive_readonly"
+  | "connect.scopes.userinfo_email"
+  | "connect.subtitle"
+  | "connect.title"
+  | "disconnect.button"
+  | "disconnect.confirm.body"
+  | "disconnect.confirm.cancel"
+  | "disconnect.confirm.ok"
+  | "disconnect.confirm.title"
+  | "disconnect.error"
+  | "disconnect.success"
+  | "errors.action.cancel"
+  | "errors.action.contactSupport"
+  | "errors.action.dismiss"
+  | "errors.action.openDrive"
+  | "errors.action.openSettings"
+  | "errors.action.reconnect"
+  | "errors.action.retry"
+  | "errors.action.viewDetails"
+  | "errors.code.DRIVE_CONFIG_MISSING"
+  | "errors.code.DRIVE_EXPORT_ARTIFACT_GONE"
+  | "errors.code.DRIVE_EXPORT_DAILY_LIMIT"
+  | "errors.code.DRIVE_EXPORT_FILENAME_INVALID"
+  | "errors.code.DRIVE_EXPORT_FOLDER_GONE"
+  | "errors.code.DRIVE_EXPORT_NAME_COLLISION_LIMIT"
+  | "errors.code.DRIVE_EXPORT_NETWORK_FAIL"
+  | "errors.code.DRIVE_EXPORT_OVERSIZE"
+  | "errors.code.DRIVE_EXPORT_QUOTA_EXCEEDED"
+  | "errors.code.DRIVE_EXPORT_TOKEN_EXPIRED_MID_UPLOAD"
+  | "errors.code.DRIVE_IMPORT_FILE_GONE"
+  | "errors.code.DRIVE_IMPORT_NETWORK_FAIL"
+  | "errors.code.DRIVE_IMPORT_OVERSIZE"
+  | "errors.code.DRIVE_IMPORT_UNEXPORTABLE"
+  | "errors.code.DRIVE_NOT_CONNECTED"
+  | "errors.code.DRIVE_OAUTH_ACCOUNT_CONFLICT"
+  | "errors.code.DRIVE_OAUTH_CLIENT_MISCONFIG"
+  | "errors.code.DRIVE_OAUTH_CODE_EXCHANGE_FAIL"
+  | "errors.code.DRIVE_OAUTH_DB_WRITE_FAIL"
+  | "errors.code.DRIVE_OAUTH_DISCONNECT_FAIL"
+  | "errors.code.DRIVE_OAUTH_ENCRYPTION_FAIL"
+  | "errors.code.DRIVE_OAUTH_GOOGLE_TIMEOUT"
+  | "errors.code.DRIVE_OAUTH_ID_TOKEN_INVALID"
+  | "errors.code.DRIVE_OAUTH_SCOPE_INCOMPLETE"
+  | "errors.code.DRIVE_OAUTH_STATE_INVALID"
+  | "errors.code.DRIVE_OAUTH_STATUS_READ_FAIL"
+  | "errors.code.DRIVE_OAUTH_USER_DENIED"
+  | "errors.code.DRIVE_RATE_LIMITED"
+  | "errors.code.DRIVE_REAUTH_REQUIRED"
+  | "errors.code.DRIVE_SCOPE_UPGRADE_NEEDED"
+  | "errors.code.DRIVE_TOKEN_REFRESH_FAIL"
+  | "errors.code.DRIVE_UNKNOWN"
+  | "export.bulk.cta"
+  | "export.bulk.openFolder"
+  | "export.bulk.subtitle"
+  | "export.bulk.summary"
+  | "export.bulk.title"
+  | "export.buttonDone"
+  | "export.buttonLabel"
+  | "export.buttonLoading"
+  | "export.cancel"
+  | "export.cancelConfirm.body"
+  | "export.cancelConfirm.cancel"
+  | "export.cancelConfirm.ok"
+  | "export.cancelConfirm.title"
+  | "export.folder.autocreatedHint"
+  | "export.folder.default"
+  | "export.folder.missing"
+  | "export.openInDrive"
+  | "export.openInDriveFolder"
+  | "export.preference.subtitle"
+  | "export.preference.title"
+  | "export.preference.toggleOff"
+  | "export.preference.toggleOn"
+  | "export.successToast"
+  | "export.successToastWithLink"
+  | "import.actions.cancel"
+  | "import.actions.openTool"
+  | "import.actions.retryAll"
+  | "import.actions.viewDetails"
+  | "import.cancelConfirm.body"
+  | "import.cancelConfirm.cancel"
+  | "import.cancelConfirm.ok"
+  | "import.cancelConfirm.title"
+  | "import.progress.allDone"
+  | "import.progress.downloading"
+  | "import.progress.fileDone"
+  | "import.progress.fileFailed"
+  | "import.progress.fullyFailed"
+  | "import.progress.partialFailure"
+  | "import.progress.queued"
+  | "import.progress.title"
+  | "import.successToast"
+  | "picker.breadcrumb.root"
+  | "picker.columns.modified"
+  | "picker.columns.name"
+  | "picker.columns.owner"
+  | "picker.columns.size"
+  | "picker.filter.myDrive"
+  | "picker.filter.recent"
+  | "picker.filter.sharedWithMe"
+  | "picker.filter.starred"
+  | "picker.open"
+  | "picker.searchPlaceholder"
+  | "picker.selectionTray.import"
+  | "picker.selectionTray.removeAll"
+  | "picker.selectionTray.removeOne"
+  | "picker.selectionTray.title"
+  | "picker.states.connectPrompt"
+  | "picker.states.emptyFolder"
+  | "picker.states.emptySearch"
+  | "picker.states.errorForbidden"
+  | "picker.states.errorNetwork"
+  | "picker.states.loading"
+  | "picker.title"
+  | "scopeUpgrade.banner.body"
+  | "scopeUpgrade.banner.cta"
+  | "scopeUpgrade.banner.dismiss"
+  | "scopeUpgrade.banner.title"
+  | "scopeUpgrade.success"
+  | "size.bytes"
+  | "size.gigabytes"
+  | "size.kilobytes"
+  | "size.megabytes"
+  | "states.empty"
+  | "states.loading"
+  | "states.retryCountdown"
+  | "states.retrying"
+  | "states.syncing"
+  | "status.connected"
+  | "status.connectedAs"
+  | "status.connectedAt"
+  | "status.disconnected"
+  | "status.expiringSoon"
+  | "status.quotaTight"
+  | "status.revoked"
+  | "status.scopeIncomplete"
+  | "time.daysAgo"
+  | "time.hoursAgo"
+  | "time.justNow"
+  | "time.minutesAgo";
+
 export interface NavResource {
   announcement: {
     dismiss: string;
@@ -572,6 +943,7 @@ export interface NavResource {
   item: {
     billing: string;
     dashboard: string;
+    drafts: string;
     favorites: string;
     help: string;
     history: string;
@@ -587,6 +959,24 @@ export interface NavResource {
     tools_text: string;
   };
   primary_landmark: string;
+  search: {
+    error_retry: string;
+    error_title: string;
+    group_count: string;
+    loading: string;
+    no_results: string;
+    no_results_hint: string;
+    placeholder: string;
+    results_status: string;
+    scope_all: string;
+    scope_label: string;
+    section_ai: string;
+    section_featured: string;
+    section_recent: string;
+    trigger_label: string;
+    view_all_in: string;
+    view_all_tools: string;
+  };
   sidebar: {
     collapse: string;
     expand: string;
@@ -594,7 +984,9 @@ export interface NavResource {
   tools: {
     empty_category: string;
     empty_global: string;
+    error_hint: string;
     error_title: string;
+    no_results: string;
     retry: string;
   };
 }
@@ -618,6 +1010,7 @@ export type NavKey =
   | "header.theme_toggle"
   | "item.billing"
   | "item.dashboard"
+  | "item.drafts"
   | "item.favorites"
   | "item.help"
   | "item.history"
@@ -632,24 +1025,1659 @@ export type NavKey =
   | "item.tools_svg"
   | "item.tools_text"
   | "primary_landmark"
+  | "search.error_retry"
+  | "search.error_title"
+  | "search.group_count"
+  | "search.loading"
+  | "search.no_results"
+  | "search.no_results_hint"
+  | "search.placeholder"
+  | "search.results_status"
+  | "search.scope_all"
+  | "search.scope_label"
+  | "search.section_ai"
+  | "search.section_featured"
+  | "search.section_recent"
+  | "search.trigger_label"
+  | "search.view_all_in"
+  | "search.view_all_tools"
   | "sidebar.collapse"
   | "sidebar.expand"
   | "tools.empty_category"
   | "tools.empty_global"
+  | "tools.error_hint"
   | "tools.error_title"
+  | "tools.no_results"
   | "tools.retry";
+
+export interface ProfileResource {
+  actions: {
+    save: string;
+    saving: string;
+  };
+  avatar: {
+    alt: string;
+    change: string;
+    confirm_remove_body: string;
+    confirm_remove_cancel: string;
+    confirm_remove_confirm: string;
+    confirm_remove_title: string;
+    constraints: string;
+    heading: string;
+    remove: string;
+    removing: string;
+    uploading: string;
+  };
+  danger_zone: {
+    heading: string;
+  };
+  errors: {
+    load_failed: string;
+    load_retry: string;
+  };
+  fields: {
+    bio: {
+      counter: string;
+      label: string;
+      placeholder: string;
+    };
+    display_name: {
+      description: string;
+      empty: string;
+      label: string;
+    };
+    email: {
+      description: string;
+      label: string;
+      manage_link: string;
+    };
+    first_name: {
+      label: string;
+      placeholder: string;
+    };
+    last_name: {
+      label: string;
+      placeholder: string;
+    };
+    timezone: {
+      description: string;
+      empty: string;
+      label: string;
+      placeholder: string;
+      search_placeholder: string;
+    };
+  };
+  heading: string;
+  linked_accounts: {
+    description: string;
+    open: string;
+    title: string;
+  };
+  subheading: string;
+  toasts: {
+    avatar_failed: string;
+    avatar_invalid_type: string;
+    avatar_removed: string;
+    avatar_too_large: string;
+    avatar_updated: string;
+    save_failed: string;
+    saved: string;
+  };
+}
+
+export type ProfileKey =
+  | "actions.save"
+  | "actions.saving"
+  | "avatar.alt"
+  | "avatar.change"
+  | "avatar.confirm_remove_body"
+  | "avatar.confirm_remove_cancel"
+  | "avatar.confirm_remove_confirm"
+  | "avatar.confirm_remove_title"
+  | "avatar.constraints"
+  | "avatar.heading"
+  | "avatar.remove"
+  | "avatar.removing"
+  | "avatar.uploading"
+  | "danger_zone.heading"
+  | "errors.load_failed"
+  | "errors.load_retry"
+  | "fields.bio.counter"
+  | "fields.bio.label"
+  | "fields.bio.placeholder"
+  | "fields.display_name.description"
+  | "fields.display_name.empty"
+  | "fields.display_name.label"
+  | "fields.email.description"
+  | "fields.email.label"
+  | "fields.email.manage_link"
+  | "fields.first_name.label"
+  | "fields.first_name.placeholder"
+  | "fields.last_name.label"
+  | "fields.last_name.placeholder"
+  | "fields.timezone.description"
+  | "fields.timezone.empty"
+  | "fields.timezone.label"
+  | "fields.timezone.placeholder"
+  | "fields.timezone.search_placeholder"
+  | "heading"
+  | "linked_accounts.description"
+  | "linked_accounts.open"
+  | "linked_accounts.title"
+  | "subheading"
+  | "toasts.avatar_failed"
+  | "toasts.avatar_invalid_type"
+  | "toasts.avatar_removed"
+  | "toasts.avatar_too_large"
+  | "toasts.avatar_updated"
+  | "toasts.save_failed"
+  | "toasts.saved";
+
+export interface SharingResource {
+  actions: {
+    close_embed_modal: string;
+    copy_link: string;
+    copy_link_short: string;
+    copy_snippet: string;
+    open_embed_modal: string;
+    share: string;
+  };
+  channels: {
+    email: string;
+    embed_iframe: string;
+    facebook: string;
+    linkedin: string;
+    reddit: string;
+    twitter: string;
+    whatsapp: string;
+  };
+  embed_modal: {
+    description: string;
+    snippet_label: string;
+    title: string;
+  };
+  toast: {
+    copied: string;
+    copied_snippet: string;
+    copy_failed_denied: string;
+    copy_failed_no_clipboard: string;
+    copy_failed_unknown: string;
+  };
+}
+
+export type SharingKey =
+  | "actions.close_embed_modal"
+  | "actions.copy_link"
+  | "actions.copy_link_short"
+  | "actions.copy_snippet"
+  | "actions.open_embed_modal"
+  | "actions.share"
+  | "channels.email"
+  | "channels.embed_iframe"
+  | "channels.facebook"
+  | "channels.linkedin"
+  | "channels.reddit"
+  | "channels.twitter"
+  | "channels.whatsapp"
+  | "embed_modal.description"
+  | "embed_modal.snippet_label"
+  | "embed_modal.title"
+  | "toast.copied"
+  | "toast.copied_snippet"
+  | "toast.copy_failed_denied"
+  | "toast.copy_failed_no_clipboard"
+  | "toast.copy_failed_unknown";
+
+export interface ToolsResource {
+  add_line_numbers: {
+    description: string;
+    separator_help: string;
+    separator_label: string;
+    separator_placeholder: string;
+    start_help: string;
+    start_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  base64_decode: {
+    bytes: string;
+    description: string;
+    encoding_hex_chip: string;
+    hex_fallback_description: string;
+    hex_fallback_title: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  base64_encode: {
+    bytes: string;
+    description: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    url_safe_help: string;
+    url_safe_label: string;
+  };
+  box_shadow_generator: {
+    add_layer_cta: string;
+    blur_label: string;
+    color_aria: string;
+    color_placeholder: string;
+    css_label: string;
+    description: string;
+    inset_label: string;
+    layer_count_chip: string;
+    layer_heading: string;
+    layer_remove_aria: string;
+    layers_counter: string;
+    layers_label: string;
+    preview_aria: string;
+    run_cta: string;
+    spread_label: string;
+    title: string;
+    x_label: string;
+    y_label: string;
+  };
+  case_converter: {
+    description: string;
+    format_help: string;
+    format_label: string;
+    format_options: {
+      camel: string;
+      constant: string;
+      kebab: string;
+      lower: string;
+      sentence: string;
+      snake: string;
+      title: string;
+      upper: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  character_counter: {
+    copy_counts: string;
+    counts: {
+      bytes_utf8: string;
+      characters: string;
+      characters_no_spaces: string;
+    };
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  color_converter: {
+    color_help: string;
+    color_label: string;
+    color_placeholder: string;
+    copy_aria: string;
+    description: string;
+    formats: {
+      cmyk: string;
+      hex: string;
+      hex_upper: string;
+      hsl: string;
+      hsv: string;
+      oklch: string;
+      rgb: string;
+    };
+    luminance: string;
+    run_cta: string;
+    swatch_aria: string;
+    title: string;
+  };
+  contrast_checker: {
+    background_hex: string;
+    background_label: string;
+    background_placeholder: string;
+    color_help: string;
+    description: string;
+    fail: string;
+    foreground_hex: string;
+    foreground_label: string;
+    foreground_placeholder: string;
+    pass: string;
+    preview_aria: string;
+    preview_large: string;
+    preview_normal: string;
+    ratio_label: string;
+    run_cta: string;
+    swap_cta: string;
+    tiers: {
+      aa_large: string;
+      aa_normal: string;
+      aaa_large: string;
+      aaa_normal: string;
+      ui: string;
+    };
+    title: string;
+  };
+  css_beautify: {
+    bytes: string;
+    css_help: string;
+    css_label: string;
+    css_placeholder: string;
+    description: string;
+    indent_help: string;
+    indent_label: string;
+    indent_options: {
+      "2": string;
+      "4": string;
+      tab: string;
+    };
+    rules: string;
+    run_cta: string;
+    title: string;
+  };
+  csv_to_json: {
+    csv_help: string;
+    csv_label: string;
+    csv_placeholder: string;
+    delimiter_label: string;
+    delimiter_options: {
+      comma: string;
+      pipe: string;
+      semicolon: string;
+      tab: string;
+    };
+    description: string;
+    has_header_label: string;
+    meta: string;
+    run_cta: string;
+    title: string;
+  };
+  dedupe_lines: {
+    case_sensitive_help: string;
+    case_sensitive_label: string;
+    description: string;
+    removed_chip: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  find_replace: {
+    case_sensitive_label: string;
+    description: string;
+    find_label: string;
+    find_placeholder: string;
+    help: string;
+    regex_label: string;
+    replace_label: string;
+    replace_placeholder: string;
+    replacements_made_one: string;
+    replacements_made_other: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  gradient_generator: {
+    add_stop_cta: string;
+    angle_label: string;
+    css_label: string;
+    description: string;
+    position_help: string;
+    position_label: string;
+    position_placeholder: string;
+    preview_aria: string;
+    run_cta: string;
+    shape_label: string;
+    shapes: {
+      circle: string;
+      ellipse: string;
+    };
+    stop_color_aria: string;
+    stop_position_aria: string;
+    stop_position_placeholder: string;
+    stop_remove_aria: string;
+    stops_counter: string;
+    stops_label: string;
+    title: string;
+    type_label: string;
+    types: {
+      conic: string;
+      linear: string;
+      radial: string;
+    };
+  };
+  html_beautify: {
+    bytes: string;
+    description: string;
+    html_help: string;
+    html_label: string;
+    html_placeholder: string;
+    indent_help: string;
+    indent_label: string;
+    indent_options: {
+      "2": string;
+      "4": string;
+      tab: string;
+    };
+    lines: string;
+    run_cta: string;
+    title: string;
+  };
+  html_entities_decode: {
+    description: string;
+    length: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  html_entities_encode: {
+    description: string;
+    length: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  js_beautify: {
+    brace_style_help: string;
+    brace_style_label: string;
+    brace_style_options: {
+      collapse: string;
+      "end-expand": string;
+      expand: string;
+      none: string;
+    };
+    bytes: string;
+    code_help: string;
+    code_label: string;
+    code_placeholder: string;
+    description: string;
+    indent_help: string;
+    indent_label: string;
+    indent_options: {
+      "2": string;
+      "4": string;
+      tab: string;
+    };
+    lines: string;
+    run_cta: string;
+    title: string;
+  };
+  json_format: {
+    description: string;
+    indent_help: string;
+    indent_label: string;
+    indent_options: {
+      "2": string;
+      "4": string;
+      tab: string;
+    };
+    json_help: string;
+    json_label: string;
+    json_placeholder: string;
+    run_cta: string;
+    title: string;
+  };
+  json_minify: {
+    bytes_saved: string;
+    description: string;
+    json_help: string;
+    json_label: string;
+    json_placeholder: string;
+    run_cta: string;
+    title: string;
+  };
+  json_to_csv: {
+    description: string;
+    json_help: string;
+    json_label: string;
+    json_placeholder: string;
+    meta: string;
+    run_cta: string;
+    title: string;
+  };
+  json_to_yaml: {
+    description: string;
+    indent_2: string;
+    indent_4: string;
+    indent_label: string;
+    indent_tab: string;
+    json_help: string;
+    json_label: string;
+    json_placeholder: string;
+    run_cta: string;
+    sort_help: string;
+    sort_label: string;
+    title: string;
+  };
+  json_validate: {
+    description: string;
+    json_help: string;
+    json_label: string;
+    json_placeholder: string;
+    result: {
+      invalid_title: string;
+      location: string;
+      valid_blurb: string;
+      valid_title: string;
+    };
+    run_cta: string;
+    title: string;
+  };
+  jwt_decode: {
+    description: string;
+    header_heading: string;
+    lines_header: string;
+    lines_payload: string;
+    payload_heading: string;
+    run_cta: string;
+    signature_label: string;
+    title: string;
+    token_help: string;
+    token_label: string;
+    token_placeholder: string;
+    unverified_note: {
+      description: string;
+      title: string;
+    };
+  };
+  lorem_ipsum: {
+    count_help: string;
+    count_label: string;
+    description: string;
+    run_cta: string;
+    title: string;
+    type_help: string;
+    type_label: string;
+    type_options: {
+      paragraphs: string;
+      sentences: string;
+      words: string;
+    };
+  };
+  markdown_to_html: {
+    breaks_help: string;
+    breaks_label: string;
+    copy_html: string;
+    description: string;
+    gfm_help: string;
+    gfm_label: string;
+    length: string;
+    preview_heading: string;
+    run_cta: string;
+    sanitize_help: string;
+    sanitize_label: string;
+    source_heading: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  md5_hash: {
+    bytes: string;
+    description: string;
+    format_help: string;
+    format_label: string;
+    format_options: {
+      base64: string;
+      hex: string;
+    };
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    weak_warning_description: string;
+    weak_warning_title: string;
+  };
+  password_generator: {
+    charset_label: string;
+    description: string;
+    entropy_chip: string;
+    hide_cta: string;
+    length_help: string;
+    length_label: string;
+    lowercase_note: string;
+    lowercase_only_hint: string;
+    run_cta: string;
+    show_cta: string;
+    title: string;
+    toggle_numbers: string;
+    toggle_symbols: string;
+    toggle_uppercase: string;
+  };
+  qr_code_generator: {
+    bytes: string;
+    color_dark_help: string;
+    color_dark_label: string;
+    color_light_help: string;
+    color_light_label: string;
+    description: string;
+    download_cta: string;
+    ecc_chip: string;
+    ecc_help: string;
+    ecc_label: string;
+    ecc_options: {
+      H: string;
+      L: string;
+      M: string;
+      Q: string;
+    };
+    preview_aria: string;
+    run_cta: string;
+    size_chip: string;
+    size_help: string;
+    size_label: string;
+    size_options: {
+      "1024": string;
+      "128": string;
+      "256": string;
+      "512": string;
+    };
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  regex_tester: {
+    bytes: string;
+    count: string;
+    count_plural: string;
+    description: string;
+    flags_chip: string;
+    flags_help: string;
+    flags_label: string;
+    flags_placeholder: string;
+    group_undefined: string;
+    groups_label: string;
+    match_index: string;
+    named_label: string;
+    no_matches: string;
+    regex_help: string;
+    regex_label: string;
+    regex_placeholder: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  remove_empty_lines: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  reverse_lines: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  sha1_hash: {
+    bytes: string;
+    description: string;
+    format_help: string;
+    format_label: string;
+    format_options: {
+      base64: string;
+      hex: string;
+    };
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    weak_warning_description: string;
+    weak_warning_title: string;
+  };
+  sha256_hash: {
+    bytes: string;
+    description: string;
+    format_help: string;
+    format_label: string;
+    format_options: {
+      base64: string;
+      hex: string;
+    };
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  sha512_hash: {
+    bytes: string;
+    description: string;
+    format_help: string;
+    format_label: string;
+    format_options: {
+      base64: string;
+      hex: string;
+    };
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  shell: {
+    back_to_category: string;
+    controls_heading: string;
+    copied: string;
+    copy_failed: string;
+    copy_output: string;
+    duration_ms: string;
+    error_not_implemented: string;
+    error_unknown: string;
+    error_validation: string;
+    input_heading: string;
+    output_heading: string;
+    output_placeholder: string;
+    related_heading: string;
+    reset: string;
+    run_cta: string;
+    running_cta: string;
+  };
+  sort_lines: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      asc: string;
+      desc: string;
+    };
+    numeric_help: string;
+    numeric_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  sql_format: {
+    bytes: string;
+    description: string;
+    dialect_chip: string;
+    dialect_help: string;
+    dialect_label: string;
+    dialect_options: {
+      mssql: string;
+      mysql: string;
+      oracle: string;
+      postgres: string;
+      sqlite: string;
+    };
+    indent_help: string;
+    indent_label: string;
+    indent_options: {
+      "2": string;
+      "4": string;
+      tab: string;
+    };
+    lines: string;
+    run_cta: string;
+    sql_help: string;
+    sql_label: string;
+    sql_placeholder: string;
+    title: string;
+  };
+  svg_optimize: {
+    code_aria: string;
+    copy_cta: string;
+    description: string;
+    download_cta: string;
+    keep_comments_help: string;
+    keep_comments_label: string;
+    keep_editor_data_help: string;
+    keep_editor_data_label: string;
+    keep_namespaces_help: string;
+    keep_namespaces_label: string;
+    minified_chip: string;
+    original_chip: string;
+    reduction_chip: string;
+    run_cta: string;
+    savings_summary: string;
+    svg_help: string;
+    svg_label: string;
+    svg_placeholder: string;
+    title: string;
+  };
+  svg_to_png: {
+    background_help: string;
+    background_label: string;
+    background_placeholder: string;
+    bytes: string;
+    description: string;
+    dimensions_chip: string;
+    download_cta: string;
+    preview_aria: string;
+    run_cta: string;
+    scale_help: string;
+    scale_label: string;
+    scale_options: {
+      "1": string;
+      "2": string;
+      "3": string;
+      "4": string;
+    };
+    svg_help: string;
+    svg_label: string;
+    svg_placeholder: string;
+    title: string;
+  };
+  text_diff: {
+    copy_unified: string;
+    description: string;
+    help: string;
+    summary: {
+      additions: string;
+      deletions: string;
+      unchanged: string;
+    };
+    text_a_label: string;
+    text_a_placeholder: string;
+    text_b_label: string;
+    text_b_placeholder: string;
+    title: string;
+  };
+  text_repeater: {
+    count_help: string;
+    count_label: string;
+    description: string;
+    separator_help: string;
+    separator_label: string;
+    separator_placeholder: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  text_reverser: {
+    description: string;
+    mode_help: string;
+    mode_label: string;
+    mode_options: {
+      char: string;
+      line: string;
+      word: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  text_splitter: {
+    count_chip: string;
+    delimiter_help: string;
+    delimiter_label: string;
+    delimiter_placeholder: string;
+    description: string;
+    parts_aria: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  text_to_slug: {
+    description: string;
+    help: string;
+    separator_help: string;
+    separator_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  url_decode: {
+    description: string;
+    length: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  url_encode: {
+    description: string;
+    length: string;
+    mode_help: string;
+    mode_label: string;
+    mode_options: {
+      component: string;
+      uri: string;
+    };
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  uuid_v4_generator: {
+    count_chip: string;
+    count_help: string;
+    count_label: string;
+    description: string;
+    run_cta: string;
+    title: string;
+  };
+  whitespace_remover: {
+    description: string;
+    mode_help: string;
+    mode_label: string;
+    mode_options: {
+      all: string;
+      collapse: string;
+      trim: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  word_counter: {
+    copy_counts: string;
+    counts: {
+      characters: string;
+      characters_no_spaces: string;
+      lines: string;
+      reading_time_min: string;
+      sentences: string;
+      words: string;
+    };
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  yaml_formatter: {
+    action_help: string;
+    action_label: string;
+    action_options: {
+      format: string;
+      minify: string;
+      validate: string;
+    };
+    bytes: string;
+    description: string;
+    indent_help: string;
+    indent_label: string;
+    indent_options: {
+      "2": string;
+      "4": string;
+    };
+    result: {
+      invalid_title: string;
+      valid_blurb: string;
+      valid_title: string;
+    };
+    run_cta_format: string;
+    run_cta_minify: string;
+    run_cta_validate: string;
+    title: string;
+    yaml_help: string;
+    yaml_label: string;
+    yaml_placeholder: string;
+  };
+  yaml_to_json: {
+    description: string;
+    run_cta: string;
+    title: string;
+    yaml_help: string;
+    yaml_label: string;
+    yaml_placeholder: string;
+  };
+}
+
+export type ToolsKey =
+  | "add_line_numbers.description"
+  | "add_line_numbers.separator_help"
+  | "add_line_numbers.separator_label"
+  | "add_line_numbers.separator_placeholder"
+  | "add_line_numbers.start_help"
+  | "add_line_numbers.start_label"
+  | "add_line_numbers.text_label"
+  | "add_line_numbers.text_placeholder"
+  | "add_line_numbers.title"
+  | "base64_decode.bytes"
+  | "base64_decode.description"
+  | "base64_decode.encoding_hex_chip"
+  | "base64_decode.hex_fallback_description"
+  | "base64_decode.hex_fallback_title"
+  | "base64_decode.run_cta"
+  | "base64_decode.text_help"
+  | "base64_decode.text_label"
+  | "base64_decode.text_placeholder"
+  | "base64_decode.title"
+  | "base64_encode.bytes"
+  | "base64_encode.description"
+  | "base64_encode.run_cta"
+  | "base64_encode.text_help"
+  | "base64_encode.text_label"
+  | "base64_encode.text_placeholder"
+  | "base64_encode.title"
+  | "base64_encode.url_safe_help"
+  | "base64_encode.url_safe_label"
+  | "box_shadow_generator.add_layer_cta"
+  | "box_shadow_generator.blur_label"
+  | "box_shadow_generator.color_aria"
+  | "box_shadow_generator.color_placeholder"
+  | "box_shadow_generator.css_label"
+  | "box_shadow_generator.description"
+  | "box_shadow_generator.inset_label"
+  | "box_shadow_generator.layer_count_chip"
+  | "box_shadow_generator.layer_heading"
+  | "box_shadow_generator.layer_remove_aria"
+  | "box_shadow_generator.layers_counter"
+  | "box_shadow_generator.layers_label"
+  | "box_shadow_generator.preview_aria"
+  | "box_shadow_generator.run_cta"
+  | "box_shadow_generator.spread_label"
+  | "box_shadow_generator.title"
+  | "box_shadow_generator.x_label"
+  | "box_shadow_generator.y_label"
+  | "case_converter.description"
+  | "case_converter.format_help"
+  | "case_converter.format_label"
+  | "case_converter.format_options.camel"
+  | "case_converter.format_options.constant"
+  | "case_converter.format_options.kebab"
+  | "case_converter.format_options.lower"
+  | "case_converter.format_options.sentence"
+  | "case_converter.format_options.snake"
+  | "case_converter.format_options.title"
+  | "case_converter.format_options.upper"
+  | "case_converter.text_label"
+  | "case_converter.text_placeholder"
+  | "case_converter.title"
+  | "character_counter.copy_counts"
+  | "character_counter.counts.bytes_utf8"
+  | "character_counter.counts.characters"
+  | "character_counter.counts.characters_no_spaces"
+  | "character_counter.description"
+  | "character_counter.text_help"
+  | "character_counter.text_label"
+  | "character_counter.text_placeholder"
+  | "character_counter.title"
+  | "color_converter.color_help"
+  | "color_converter.color_label"
+  | "color_converter.color_placeholder"
+  | "color_converter.copy_aria"
+  | "color_converter.description"
+  | "color_converter.formats.cmyk"
+  | "color_converter.formats.hex"
+  | "color_converter.formats.hex_upper"
+  | "color_converter.formats.hsl"
+  | "color_converter.formats.hsv"
+  | "color_converter.formats.oklch"
+  | "color_converter.formats.rgb"
+  | "color_converter.luminance"
+  | "color_converter.run_cta"
+  | "color_converter.swatch_aria"
+  | "color_converter.title"
+  | "contrast_checker.background_hex"
+  | "contrast_checker.background_label"
+  | "contrast_checker.background_placeholder"
+  | "contrast_checker.color_help"
+  | "contrast_checker.description"
+  | "contrast_checker.fail"
+  | "contrast_checker.foreground_hex"
+  | "contrast_checker.foreground_label"
+  | "contrast_checker.foreground_placeholder"
+  | "contrast_checker.pass"
+  | "contrast_checker.preview_aria"
+  | "contrast_checker.preview_large"
+  | "contrast_checker.preview_normal"
+  | "contrast_checker.ratio_label"
+  | "contrast_checker.run_cta"
+  | "contrast_checker.swap_cta"
+  | "contrast_checker.tiers.aa_large"
+  | "contrast_checker.tiers.aa_normal"
+  | "contrast_checker.tiers.aaa_large"
+  | "contrast_checker.tiers.aaa_normal"
+  | "contrast_checker.tiers.ui"
+  | "contrast_checker.title"
+  | "css_beautify.bytes"
+  | "css_beautify.css_help"
+  | "css_beautify.css_label"
+  | "css_beautify.css_placeholder"
+  | "css_beautify.description"
+  | "css_beautify.indent_help"
+  | "css_beautify.indent_label"
+  | "css_beautify.indent_options.2"
+  | "css_beautify.indent_options.4"
+  | "css_beautify.indent_options.tab"
+  | "css_beautify.rules"
+  | "css_beautify.run_cta"
+  | "css_beautify.title"
+  | "csv_to_json.csv_help"
+  | "csv_to_json.csv_label"
+  | "csv_to_json.csv_placeholder"
+  | "csv_to_json.delimiter_label"
+  | "csv_to_json.delimiter_options.comma"
+  | "csv_to_json.delimiter_options.pipe"
+  | "csv_to_json.delimiter_options.semicolon"
+  | "csv_to_json.delimiter_options.tab"
+  | "csv_to_json.description"
+  | "csv_to_json.has_header_label"
+  | "csv_to_json.meta"
+  | "csv_to_json.run_cta"
+  | "csv_to_json.title"
+  | "dedupe_lines.case_sensitive_help"
+  | "dedupe_lines.case_sensitive_label"
+  | "dedupe_lines.description"
+  | "dedupe_lines.removed_chip"
+  | "dedupe_lines.text_label"
+  | "dedupe_lines.text_placeholder"
+  | "dedupe_lines.title"
+  | "find_replace.case_sensitive_label"
+  | "find_replace.description"
+  | "find_replace.find_label"
+  | "find_replace.find_placeholder"
+  | "find_replace.help"
+  | "find_replace.regex_label"
+  | "find_replace.replace_label"
+  | "find_replace.replace_placeholder"
+  | "find_replace.replacements_made_one"
+  | "find_replace.replacements_made_other"
+  | "find_replace.text_label"
+  | "find_replace.text_placeholder"
+  | "find_replace.title"
+  | "gradient_generator.add_stop_cta"
+  | "gradient_generator.angle_label"
+  | "gradient_generator.css_label"
+  | "gradient_generator.description"
+  | "gradient_generator.position_help"
+  | "gradient_generator.position_label"
+  | "gradient_generator.position_placeholder"
+  | "gradient_generator.preview_aria"
+  | "gradient_generator.run_cta"
+  | "gradient_generator.shape_label"
+  | "gradient_generator.shapes.circle"
+  | "gradient_generator.shapes.ellipse"
+  | "gradient_generator.stop_color_aria"
+  | "gradient_generator.stop_position_aria"
+  | "gradient_generator.stop_position_placeholder"
+  | "gradient_generator.stop_remove_aria"
+  | "gradient_generator.stops_counter"
+  | "gradient_generator.stops_label"
+  | "gradient_generator.title"
+  | "gradient_generator.type_label"
+  | "gradient_generator.types.conic"
+  | "gradient_generator.types.linear"
+  | "gradient_generator.types.radial"
+  | "html_beautify.bytes"
+  | "html_beautify.description"
+  | "html_beautify.html_help"
+  | "html_beautify.html_label"
+  | "html_beautify.html_placeholder"
+  | "html_beautify.indent_help"
+  | "html_beautify.indent_label"
+  | "html_beautify.indent_options.2"
+  | "html_beautify.indent_options.4"
+  | "html_beautify.indent_options.tab"
+  | "html_beautify.lines"
+  | "html_beautify.run_cta"
+  | "html_beautify.title"
+  | "html_entities_decode.description"
+  | "html_entities_decode.length"
+  | "html_entities_decode.run_cta"
+  | "html_entities_decode.text_help"
+  | "html_entities_decode.text_label"
+  | "html_entities_decode.text_placeholder"
+  | "html_entities_decode.title"
+  | "html_entities_encode.description"
+  | "html_entities_encode.length"
+  | "html_entities_encode.run_cta"
+  | "html_entities_encode.text_help"
+  | "html_entities_encode.text_label"
+  | "html_entities_encode.text_placeholder"
+  | "html_entities_encode.title"
+  | "js_beautify.brace_style_help"
+  | "js_beautify.brace_style_label"
+  | "js_beautify.brace_style_options.collapse"
+  | "js_beautify.brace_style_options.end-expand"
+  | "js_beautify.brace_style_options.expand"
+  | "js_beautify.brace_style_options.none"
+  | "js_beautify.bytes"
+  | "js_beautify.code_help"
+  | "js_beautify.code_label"
+  | "js_beautify.code_placeholder"
+  | "js_beautify.description"
+  | "js_beautify.indent_help"
+  | "js_beautify.indent_label"
+  | "js_beautify.indent_options.2"
+  | "js_beautify.indent_options.4"
+  | "js_beautify.indent_options.tab"
+  | "js_beautify.lines"
+  | "js_beautify.run_cta"
+  | "js_beautify.title"
+  | "json_format.description"
+  | "json_format.indent_help"
+  | "json_format.indent_label"
+  | "json_format.indent_options.2"
+  | "json_format.indent_options.4"
+  | "json_format.indent_options.tab"
+  | "json_format.json_help"
+  | "json_format.json_label"
+  | "json_format.json_placeholder"
+  | "json_format.run_cta"
+  | "json_format.title"
+  | "json_minify.bytes_saved"
+  | "json_minify.description"
+  | "json_minify.json_help"
+  | "json_minify.json_label"
+  | "json_minify.json_placeholder"
+  | "json_minify.run_cta"
+  | "json_minify.title"
+  | "json_to_csv.description"
+  | "json_to_csv.json_help"
+  | "json_to_csv.json_label"
+  | "json_to_csv.json_placeholder"
+  | "json_to_csv.meta"
+  | "json_to_csv.run_cta"
+  | "json_to_csv.title"
+  | "json_to_yaml.description"
+  | "json_to_yaml.indent_2"
+  | "json_to_yaml.indent_4"
+  | "json_to_yaml.indent_label"
+  | "json_to_yaml.indent_tab"
+  | "json_to_yaml.json_help"
+  | "json_to_yaml.json_label"
+  | "json_to_yaml.json_placeholder"
+  | "json_to_yaml.run_cta"
+  | "json_to_yaml.sort_help"
+  | "json_to_yaml.sort_label"
+  | "json_to_yaml.title"
+  | "json_validate.description"
+  | "json_validate.json_help"
+  | "json_validate.json_label"
+  | "json_validate.json_placeholder"
+  | "json_validate.result.invalid_title"
+  | "json_validate.result.location"
+  | "json_validate.result.valid_blurb"
+  | "json_validate.result.valid_title"
+  | "json_validate.run_cta"
+  | "json_validate.title"
+  | "jwt_decode.description"
+  | "jwt_decode.header_heading"
+  | "jwt_decode.lines_header"
+  | "jwt_decode.lines_payload"
+  | "jwt_decode.payload_heading"
+  | "jwt_decode.run_cta"
+  | "jwt_decode.signature_label"
+  | "jwt_decode.title"
+  | "jwt_decode.token_help"
+  | "jwt_decode.token_label"
+  | "jwt_decode.token_placeholder"
+  | "jwt_decode.unverified_note.description"
+  | "jwt_decode.unverified_note.title"
+  | "lorem_ipsum.count_help"
+  | "lorem_ipsum.count_label"
+  | "lorem_ipsum.description"
+  | "lorem_ipsum.run_cta"
+  | "lorem_ipsum.title"
+  | "lorem_ipsum.type_help"
+  | "lorem_ipsum.type_label"
+  | "lorem_ipsum.type_options.paragraphs"
+  | "lorem_ipsum.type_options.sentences"
+  | "lorem_ipsum.type_options.words"
+  | "markdown_to_html.breaks_help"
+  | "markdown_to_html.breaks_label"
+  | "markdown_to_html.copy_html"
+  | "markdown_to_html.description"
+  | "markdown_to_html.gfm_help"
+  | "markdown_to_html.gfm_label"
+  | "markdown_to_html.length"
+  | "markdown_to_html.preview_heading"
+  | "markdown_to_html.run_cta"
+  | "markdown_to_html.sanitize_help"
+  | "markdown_to_html.sanitize_label"
+  | "markdown_to_html.source_heading"
+  | "markdown_to_html.text_help"
+  | "markdown_to_html.text_label"
+  | "markdown_to_html.text_placeholder"
+  | "markdown_to_html.title"
+  | "md5_hash.bytes"
+  | "md5_hash.description"
+  | "md5_hash.format_help"
+  | "md5_hash.format_label"
+  | "md5_hash.format_options.base64"
+  | "md5_hash.format_options.hex"
+  | "md5_hash.run_cta"
+  | "md5_hash.text_help"
+  | "md5_hash.text_label"
+  | "md5_hash.text_placeholder"
+  | "md5_hash.title"
+  | "md5_hash.weak_warning_description"
+  | "md5_hash.weak_warning_title"
+  | "password_generator.charset_label"
+  | "password_generator.description"
+  | "password_generator.entropy_chip"
+  | "password_generator.hide_cta"
+  | "password_generator.length_help"
+  | "password_generator.length_label"
+  | "password_generator.lowercase_note"
+  | "password_generator.lowercase_only_hint"
+  | "password_generator.run_cta"
+  | "password_generator.show_cta"
+  | "password_generator.title"
+  | "password_generator.toggle_numbers"
+  | "password_generator.toggle_symbols"
+  | "password_generator.toggle_uppercase"
+  | "qr_code_generator.bytes"
+  | "qr_code_generator.color_dark_help"
+  | "qr_code_generator.color_dark_label"
+  | "qr_code_generator.color_light_help"
+  | "qr_code_generator.color_light_label"
+  | "qr_code_generator.description"
+  | "qr_code_generator.download_cta"
+  | "qr_code_generator.ecc_chip"
+  | "qr_code_generator.ecc_help"
+  | "qr_code_generator.ecc_label"
+  | "qr_code_generator.ecc_options.H"
+  | "qr_code_generator.ecc_options.L"
+  | "qr_code_generator.ecc_options.M"
+  | "qr_code_generator.ecc_options.Q"
+  | "qr_code_generator.preview_aria"
+  | "qr_code_generator.run_cta"
+  | "qr_code_generator.size_chip"
+  | "qr_code_generator.size_help"
+  | "qr_code_generator.size_label"
+  | "qr_code_generator.size_options.1024"
+  | "qr_code_generator.size_options.128"
+  | "qr_code_generator.size_options.256"
+  | "qr_code_generator.size_options.512"
+  | "qr_code_generator.text_help"
+  | "qr_code_generator.text_label"
+  | "qr_code_generator.text_placeholder"
+  | "qr_code_generator.title"
+  | "regex_tester.bytes"
+  | "regex_tester.count"
+  | "regex_tester.count_plural"
+  | "regex_tester.description"
+  | "regex_tester.flags_chip"
+  | "regex_tester.flags_help"
+  | "regex_tester.flags_label"
+  | "regex_tester.flags_placeholder"
+  | "regex_tester.group_undefined"
+  | "regex_tester.groups_label"
+  | "regex_tester.match_index"
+  | "regex_tester.named_label"
+  | "regex_tester.no_matches"
+  | "regex_tester.regex_help"
+  | "regex_tester.regex_label"
+  | "regex_tester.regex_placeholder"
+  | "regex_tester.run_cta"
+  | "regex_tester.text_help"
+  | "regex_tester.text_label"
+  | "regex_tester.text_placeholder"
+  | "regex_tester.title"
+  | "remove_empty_lines.description"
+  | "remove_empty_lines.help"
+  | "remove_empty_lines.text_label"
+  | "remove_empty_lines.text_placeholder"
+  | "remove_empty_lines.title"
+  | "reverse_lines.description"
+  | "reverse_lines.help"
+  | "reverse_lines.text_label"
+  | "reverse_lines.text_placeholder"
+  | "reverse_lines.title"
+  | "sha1_hash.bytes"
+  | "sha1_hash.description"
+  | "sha1_hash.format_help"
+  | "sha1_hash.format_label"
+  | "sha1_hash.format_options.base64"
+  | "sha1_hash.format_options.hex"
+  | "sha1_hash.run_cta"
+  | "sha1_hash.text_help"
+  | "sha1_hash.text_label"
+  | "sha1_hash.text_placeholder"
+  | "sha1_hash.title"
+  | "sha1_hash.weak_warning_description"
+  | "sha1_hash.weak_warning_title"
+  | "sha256_hash.bytes"
+  | "sha256_hash.description"
+  | "sha256_hash.format_help"
+  | "sha256_hash.format_label"
+  | "sha256_hash.format_options.base64"
+  | "sha256_hash.format_options.hex"
+  | "sha256_hash.run_cta"
+  | "sha256_hash.text_help"
+  | "sha256_hash.text_label"
+  | "sha256_hash.text_placeholder"
+  | "sha256_hash.title"
+  | "sha512_hash.bytes"
+  | "sha512_hash.description"
+  | "sha512_hash.format_help"
+  | "sha512_hash.format_label"
+  | "sha512_hash.format_options.base64"
+  | "sha512_hash.format_options.hex"
+  | "sha512_hash.run_cta"
+  | "sha512_hash.text_help"
+  | "sha512_hash.text_label"
+  | "sha512_hash.text_placeholder"
+  | "sha512_hash.title"
+  | "shell.back_to_category"
+  | "shell.controls_heading"
+  | "shell.copied"
+  | "shell.copy_failed"
+  | "shell.copy_output"
+  | "shell.duration_ms"
+  | "shell.error_not_implemented"
+  | "shell.error_unknown"
+  | "shell.error_validation"
+  | "shell.input_heading"
+  | "shell.output_heading"
+  | "shell.output_placeholder"
+  | "shell.related_heading"
+  | "shell.reset"
+  | "shell.run_cta"
+  | "shell.running_cta"
+  | "sort_lines.description"
+  | "sort_lines.mode_label"
+  | "sort_lines.mode_options.asc"
+  | "sort_lines.mode_options.desc"
+  | "sort_lines.numeric_help"
+  | "sort_lines.numeric_label"
+  | "sort_lines.text_label"
+  | "sort_lines.text_placeholder"
+  | "sort_lines.title"
+  | "sql_format.bytes"
+  | "sql_format.description"
+  | "sql_format.dialect_chip"
+  | "sql_format.dialect_help"
+  | "sql_format.dialect_label"
+  | "sql_format.dialect_options.mssql"
+  | "sql_format.dialect_options.mysql"
+  | "sql_format.dialect_options.oracle"
+  | "sql_format.dialect_options.postgres"
+  | "sql_format.dialect_options.sqlite"
+  | "sql_format.indent_help"
+  | "sql_format.indent_label"
+  | "sql_format.indent_options.2"
+  | "sql_format.indent_options.4"
+  | "sql_format.indent_options.tab"
+  | "sql_format.lines"
+  | "sql_format.run_cta"
+  | "sql_format.sql_help"
+  | "sql_format.sql_label"
+  | "sql_format.sql_placeholder"
+  | "sql_format.title"
+  | "svg_optimize.code_aria"
+  | "svg_optimize.copy_cta"
+  | "svg_optimize.description"
+  | "svg_optimize.download_cta"
+  | "svg_optimize.keep_comments_help"
+  | "svg_optimize.keep_comments_label"
+  | "svg_optimize.keep_editor_data_help"
+  | "svg_optimize.keep_editor_data_label"
+  | "svg_optimize.keep_namespaces_help"
+  | "svg_optimize.keep_namespaces_label"
+  | "svg_optimize.minified_chip"
+  | "svg_optimize.original_chip"
+  | "svg_optimize.reduction_chip"
+  | "svg_optimize.run_cta"
+  | "svg_optimize.savings_summary"
+  | "svg_optimize.svg_help"
+  | "svg_optimize.svg_label"
+  | "svg_optimize.svg_placeholder"
+  | "svg_optimize.title"
+  | "svg_to_png.background_help"
+  | "svg_to_png.background_label"
+  | "svg_to_png.background_placeholder"
+  | "svg_to_png.bytes"
+  | "svg_to_png.description"
+  | "svg_to_png.dimensions_chip"
+  | "svg_to_png.download_cta"
+  | "svg_to_png.preview_aria"
+  | "svg_to_png.run_cta"
+  | "svg_to_png.scale_help"
+  | "svg_to_png.scale_label"
+  | "svg_to_png.scale_options.1"
+  | "svg_to_png.scale_options.2"
+  | "svg_to_png.scale_options.3"
+  | "svg_to_png.scale_options.4"
+  | "svg_to_png.svg_help"
+  | "svg_to_png.svg_label"
+  | "svg_to_png.svg_placeholder"
+  | "svg_to_png.title"
+  | "text_diff.copy_unified"
+  | "text_diff.description"
+  | "text_diff.help"
+  | "text_diff.summary.additions"
+  | "text_diff.summary.deletions"
+  | "text_diff.summary.unchanged"
+  | "text_diff.text_a_label"
+  | "text_diff.text_a_placeholder"
+  | "text_diff.text_b_label"
+  | "text_diff.text_b_placeholder"
+  | "text_diff.title"
+  | "text_repeater.count_help"
+  | "text_repeater.count_label"
+  | "text_repeater.description"
+  | "text_repeater.separator_help"
+  | "text_repeater.separator_label"
+  | "text_repeater.separator_placeholder"
+  | "text_repeater.text_label"
+  | "text_repeater.text_placeholder"
+  | "text_repeater.title"
+  | "text_reverser.description"
+  | "text_reverser.mode_help"
+  | "text_reverser.mode_label"
+  | "text_reverser.mode_options.char"
+  | "text_reverser.mode_options.line"
+  | "text_reverser.mode_options.word"
+  | "text_reverser.text_label"
+  | "text_reverser.text_placeholder"
+  | "text_reverser.title"
+  | "text_splitter.count_chip"
+  | "text_splitter.delimiter_help"
+  | "text_splitter.delimiter_label"
+  | "text_splitter.delimiter_placeholder"
+  | "text_splitter.description"
+  | "text_splitter.parts_aria"
+  | "text_splitter.text_label"
+  | "text_splitter.text_placeholder"
+  | "text_splitter.title"
+  | "text_to_slug.description"
+  | "text_to_slug.help"
+  | "text_to_slug.separator_help"
+  | "text_to_slug.separator_label"
+  | "text_to_slug.text_label"
+  | "text_to_slug.text_placeholder"
+  | "text_to_slug.title"
+  | "url_decode.description"
+  | "url_decode.length"
+  | "url_decode.run_cta"
+  | "url_decode.text_help"
+  | "url_decode.text_label"
+  | "url_decode.text_placeholder"
+  | "url_decode.title"
+  | "url_encode.description"
+  | "url_encode.length"
+  | "url_encode.mode_help"
+  | "url_encode.mode_label"
+  | "url_encode.mode_options.component"
+  | "url_encode.mode_options.uri"
+  | "url_encode.run_cta"
+  | "url_encode.text_help"
+  | "url_encode.text_label"
+  | "url_encode.text_placeholder"
+  | "url_encode.title"
+  | "uuid_v4_generator.count_chip"
+  | "uuid_v4_generator.count_help"
+  | "uuid_v4_generator.count_label"
+  | "uuid_v4_generator.description"
+  | "uuid_v4_generator.run_cta"
+  | "uuid_v4_generator.title"
+  | "whitespace_remover.description"
+  | "whitespace_remover.mode_help"
+  | "whitespace_remover.mode_label"
+  | "whitespace_remover.mode_options.all"
+  | "whitespace_remover.mode_options.collapse"
+  | "whitespace_remover.mode_options.trim"
+  | "whitespace_remover.text_label"
+  | "whitespace_remover.text_placeholder"
+  | "whitespace_remover.title"
+  | "word_counter.copy_counts"
+  | "word_counter.counts.characters"
+  | "word_counter.counts.characters_no_spaces"
+  | "word_counter.counts.lines"
+  | "word_counter.counts.reading_time_min"
+  | "word_counter.counts.sentences"
+  | "word_counter.counts.words"
+  | "word_counter.description"
+  | "word_counter.text_help"
+  | "word_counter.text_label"
+  | "word_counter.text_placeholder"
+  | "word_counter.title"
+  | "yaml_formatter.action_help"
+  | "yaml_formatter.action_label"
+  | "yaml_formatter.action_options.format"
+  | "yaml_formatter.action_options.minify"
+  | "yaml_formatter.action_options.validate"
+  | "yaml_formatter.bytes"
+  | "yaml_formatter.description"
+  | "yaml_formatter.indent_help"
+  | "yaml_formatter.indent_label"
+  | "yaml_formatter.indent_options.2"
+  | "yaml_formatter.indent_options.4"
+  | "yaml_formatter.result.invalid_title"
+  | "yaml_formatter.result.valid_blurb"
+  | "yaml_formatter.result.valid_title"
+  | "yaml_formatter.run_cta_format"
+  | "yaml_formatter.run_cta_minify"
+  | "yaml_formatter.run_cta_validate"
+  | "yaml_formatter.title"
+  | "yaml_formatter.yaml_help"
+  | "yaml_formatter.yaml_label"
+  | "yaml_formatter.yaml_placeholder"
+  | "yaml_to_json.description"
+  | "yaml_to_json.run_cta"
+  | "yaml_to_json.title"
+  | "yaml_to_json.yaml_help"
+  | "yaml_to_json.yaml_label"
+  | "yaml_to_json.yaml_placeholder";
 
 export type Namespace =
   | "auth"
   | "common"
   | "errors"
-  | "nav";
+  | "integrations.drive"
+  | "nav"
+  | "profile"
+  | "sharing"
+  | "tools";
 
 export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "auth" ? AuthKey :
   Ns extends "common" ? CommonKey :
   Ns extends "errors" ? ErrorsKey :
+  Ns extends "integrations.drive" ? IntegrationsDriveKey :
   Ns extends "nav" ? NavKey :
+  Ns extends "profile" ? ProfileKey :
+  Ns extends "sharing" ? SharingKey :
+  Ns extends "tools" ? ToolsKey :
   never;
 
 /*
@@ -665,7 +2693,11 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     auth: AuthResource;
  *     common: CommonResource;
  *     errors: ErrorsResource;
+ *     integrations.drive: IntegrationsDriveResource;
  *     nav: NavResource;
+ *     profile: ProfileResource;
+ *     sharing: SharingResource;
+ *     tools: ToolsResource;
  *     };
  *   }
  * }

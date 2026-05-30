@@ -164,4 +164,132 @@ export const telemetry = {
   bellOpened(props: { notif_count: number }) {
     capture('header.bell.opened', props);
   },
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Universal sharing primitive (SHARING-01 portal slice).
+  //
+  // Two FE-emittable events from the `<SharingActions>` component per
+  // PRD-09 §142-144 union + ui-architecture-prd.md §34.5 onCopy/
+  // onChannelClick callbacks. The other three share.* events
+  // (`share.created`, `share.viewed`, `share.revoked`) are backend-
+  // emitted in `prd-NN-shareable-runs.md` once that PRD lands — the FE
+  // never fires them directly.
+  //
+  // `userId` is omitted from `share.copied` (PRD-09 §143 has it as
+  // required, but PostHog auto-stamps the identified user via
+  // `posthog.identify()` so passing it again would duplicate). Backend
+  // join on distinct_id rebuilds the (userId, shortCode) pair when the
+  // analytics warehouse rolls events up.
+  // ──────────────────────────────────────────────────────────────────────
+
+  /**
+   * User copied the canonical share URL to clipboard via the
+   * `<SharingActions>` copy-link button. PRD-09 §143 + ui-arch §34.5.
+   */
+  shareCopied(props: { shortCode: string; toolId: string }) {
+    capture('share.copied', props);
+  },
+
+  /**
+   * User opened a social-channel share intent (twitter / linkedin /
+   * whatsapp / facebook / reddit / email / embed_iframe) from
+   * `<SharingActions>`. PRD-09 §144 + ui-arch §34.5.
+   *
+   * The `copy_link` channel routes through `shareCopied()` instead so
+   * dashboards can split clipboard activity from outbound social
+   * intent traffic.
+   */
+  shareOpenedOnChannel(props: {
+    shortCode: string;
+    channel: 'twitter' | 'linkedin' | 'whatsapp' | 'facebook' | 'reddit' | 'email' | 'embed_iframe';
+  }) {
+    capture('share.opened_on_channel', props);
+  },
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Tool runner lifecycle (RUNNER-* phase-5 tasks).
+  //
+  // PRD-09 §6 defines the canonical event union for every tool run that
+  // executes against a runner_key (client-side or server-side). Three
+  // states map to three emit methods; the runner module fires them around
+  // its handler call so a buggy handler can never bypass observability.
+  //
+  // For client-side runners (text-runner, json_data-runner, etc.) the
+  // payload is fully derivable in the browser: `runId` is a synthesized
+  // ULID-like local id, `userId` comes from the Clerk session (null for
+  // anonymous), `inputByteSize`/`outputByteSize` come from JSON.stringify
+  // of the runner's input/output. `outputStorageStrategy` is always
+  // `'inline'` for client-side runners — server-side runners use `'r2'`
+  // or `'ephemeral'` per PRD-08. `runnerKey` is the inventory's
+  // `runner_key` (e.g., `'text-runner'`) — the dispatcher knows it and
+  // passes it through verbatim.
+  //
+  // userId nullable contract: anonymous runs DO emit telemetry — quota
+  // enforcement (PRD-05) needs the IP-bucket counter regardless of auth
+  // state. PostHog's `posthog.identify()` (called by Clerk integration)
+  // auto-stamps the distinct_id, so we don't pass userId twice; we still
+  // include it in the payload because PRD-09's union requires it for the
+  // warehouse join when auth is later restored to a previously
+  // anonymous session.
+  // ──────────────────────────────────────────────────────────────────────
+
+  /**
+   * Tool runner has accepted the inputs and is about to execute the
+   * handler. PRD-09 §6 `tool.run.started`. Always paired with a later
+   * `toolRunCompleted` OR `toolRunFailed` — emit-without-pair indicates
+   * a thrown exception that escaped the runner's try/catch (bug).
+   */
+  toolRunStarted(props: {
+    runId: string;
+    toolId: string;
+    toolSlug: string;
+    userId: string | null;
+    isAnonymous: boolean;
+    inputByteSize: number;
+    runnerKey: string;
+  }) {
+    capture('tool.run.started', props);
+  },
+
+  /**
+   * Tool runner finished successfully. PRD-09 §6 `tool.run.completed`.
+   * `outputStorageStrategy` is `'inline'` for client-side runners and
+   * `'r2'`/`'ephemeral'` for server-side (set by the backend dispatcher,
+   * not here). `outputByteSize` may be `null` if the runner produced
+   * no measurable output (rare — currently only the `text.text_diff`
+   * empty-diff case).
+   */
+  toolRunCompleted(props: {
+    runId: string;
+    toolId: string;
+    toolSlug: string;
+    userId: string | null;
+    isAnonymous: boolean;
+    durationMs: number;
+    outputByteSize: number | null;
+    outputStorageStrategy: 'inline' | 'r2' | 'ephemeral';
+  }) {
+    capture('tool.run.completed', props);
+  },
+
+  /**
+   * Tool runner failed — either input validation rejected, handler
+   * threw, or a known error condition (e.g., NOT_IMPLEMENTED for
+   * library-gated tools). PRD-09 §6 `tool.run.failed`. `errorCode` is
+   * a SCREAMING_SNAKE_CASE machine code (e.g., `VALIDATION_FAILED`,
+   * `UNKNOWN_TOOL`, `NOT_IMPLEMENTED`, `HANDLER_THREW`); `errorMessage`
+   * is human-readable but DO NOT include user input verbatim (PII).
+   */
+  toolRunFailed(props: {
+    runId: string;
+    toolId: string;
+    toolSlug: string;
+    userId: string | null;
+    isAnonymous: boolean;
+    durationMs: number;
+    errorCode: string;
+    errorMessage: string;
+  }) {
+    capture('tool.run.failed', props);
+  },
 };

@@ -21,10 +21,20 @@
 //   - Platform deep-link contract (`?draft=`, `?history=`) — §10.4.
 //   - Plan-gate friction (free vs Pro upgrade modal) — Phase 4 billing batch.
 //   - JSON-LD SoftwareApplication schema — separate SEO epic.
+//
+// 2026-05-29 update (TOOL-text.case_converter — phase-5-tool-builds-p0)
+// ─────────────────────────────────────────────────────────────────────────
+// When the resolved `tool.id` matches an entry in
+// `src/pages/tools/_shipped/index.ts#SHIPPED_TOOL_PAGES`, this route
+// mounts that per-tool page component instead of the legacy placeholder.
+// The placeholder still ships unchanged for every tool that doesn't have
+// a shipped page yet, so the 295+ unshipped tools keep working through
+// the same dispatcher. See `src/pages/tools/_shipped/index.ts` for the
+// registry contract.
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Play } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Loader2, Play } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -36,6 +46,8 @@ import {
 } from '@/hooks/useToolsCatalog';
 import { resolveCategoryIcon } from '@/lib/category-icons';
 import { cn } from '@/lib/utils';
+import { getShippedToolPage } from '@/pages/tools/_shipped';
+import { findShippedToolFallback } from '@/pages/tools/_shipped/fallback-manifest';
 
 export default function ToolDetailPage() {
   const { category: categorySlug, slug } = useParams<{ category: string; slug: string }>();
@@ -56,17 +68,36 @@ export default function ToolDetailPage() {
     };
   }, [tool]);
 
+  // Catalog-resilience fallback (2026-05-30 user-reported bug fix):
+  // when the live catalog lookup fails (loading error OR missing tool)
+  // but we have a shipped page for the URL-inferred tool_id, render
+  // the shipped page with fixture catalog data instead of 404'ing.
+  // See `_shipped/fallback-manifest.ts` for the rationale + contract.
+  const fallback =
+    !category || !tool
+      ? categorySlug && slug
+        ? findShippedToolFallback(categorySlug, slug)
+        : null
+      : null;
+
   if (query.isPending) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
         <ToolDetailSkeleton />
       </div>
     );
   }
 
+  // Treat a query error as "live catalog unavailable" — if we have a
+  // shipped page for this URL pair, prefer rendering it (with fixture
+  // data) over showing a generic error blurb. The user-visible result is
+  // that every shipped tool stays usable even when the backend is down.
   if (query.isError) {
+    if (fallback) {
+      return renderShipped(fallback.category, fallback.tool, { fromFallback: true });
+    }
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
         <p className="text-sm text-destructive">
           Couldn&apos;t load this tool. Please try again later.
         </p>
@@ -78,10 +109,90 @@ export default function ToolDetailPage() {
   }
 
   if (!category || !tool) {
+    // Catalog loaded successfully but doesn't include this tool. If we
+    // have a shipped page for the inferred tool_id (i.e. the catalog
+    // seed lags the registry — common during phase-5 tool ships),
+    // render the shipped page with fixture data instead of 404'ing.
+    if (fallback) {
+      return renderShipped(fallback.category, fallback.tool, { fromFallback: true });
+    }
     return <Navigate to="/not-found" replace />;
   }
 
+  return renderShipped(category, tool, { fromFallback: false });
+}
+
+/**
+ * Common shipped-page render path used by both the live-catalog
+ * success branch and the fallback branches. Keeps the dispatcher
+ * logic in one place so future additions (e.g. analytics emit when
+ * a fallback is used) only need to be made once.
+ */
+/**
+ * Resolve the inventory `tool_id` (e.g. `"code.html_beautify"`) for a
+ * catalog row. The backend writes `tools.id` as a RANDOM UUID and stores
+ * the inventory tool_id inside `tools.metadata.tool_id` (see
+ * `nexvert-backend/src/db/seeds/tools-inventory.ts:259`). So a naive
+ * `getShippedToolPage(tool.id)` lookup against the UUID never matches
+ * the registry's inventory-keyed entries — every shipped tool would
+ * fall through to the legacy placeholder.
+ *
+ * Read order:
+ *   1. `tool.id` — if it already looks like an inventory id
+ *      (`<category>.<name>` with a single dot), use it. Test fixtures
+ *      and the fallback manifest both supply ids in this shape.
+ *   2. `tool.metadata.tool_id` — the live API path. Inventory tool_id
+ *      stashed under metadata.
+ *   3. Last resort: `tool.id` verbatim. The lookup will miss and the
+ *      legacy placeholder will render — which is the original Batch 02
+ *      behaviour.
+ */
+function resolveInventoryToolId(tool: PublicTool): string {
+  // Fixture / fallback / future-fixed-backend path: id is already the
+  // inventory key.
+  if (tool.id && tool.id.includes('.') && !tool.id.includes('-')) {
+    return tool.id;
+  }
+  const meta = tool.metadata as Record<string, unknown> | null | undefined;
+  const fromMeta = meta?.tool_id;
+  if (typeof fromMeta === 'string' && fromMeta.length > 0) return fromMeta;
+  return tool.id;
+}
+
+function renderShipped(
+  category: PublicCategory,
+  tool: PublicTool,
+  opts: { fromFallback: boolean },
+) {
+  const inventoryToolId = resolveInventoryToolId(tool);
+  const ShippedPage = getShippedToolPage(inventoryToolId);
+  if (ShippedPage) {
+    if (opts.fromFallback && import.meta.env.DEV) {
+      // Dev-time signal that the live catalog didn't have this tool;
+      // helps catch drift between the registry and the seed.
+      console.warn(
+        `[ToolDetail] Live catalog missing ${inventoryToolId}; rendering shipped page with fixture data.`,
+      );
+    }
+    return (
+      <Suspense fallback={<ToolPageLazyFallback />}>
+        <ShippedPage category={category} tool={tool} />
+      </Suspense>
+    );
+  }
+  // No shipped page → fixture data would just render the legacy
+  // placeholder. Only happens when the live catalog had the tool but
+  // it's not in `SHIPPED_TOOL_PAGES` yet — which is the original Batch
+  // 02 / T-69 placeholder behaviour.
   return <ToolDetailView category={category} tool={tool} />;
+}
+
+function ToolPageLazyFallback() {
+  return (
+    <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-20">
+      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+    </div>
+  );
 }
 
 function ToolDetailView({ category, tool }: { category: PublicCategory; tool: PublicTool }) {
@@ -98,7 +209,7 @@ function ToolDetailView({ category, tool }: { category: PublicCategory; tool: Pu
     .slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 md:py-14">
+    <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
       <nav aria-label="Breadcrumb" className="mb-4">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground">
           <li>

@@ -1,0 +1,1693 @@
+{
+  "_meta": {
+    "namespace": "tools",
+    "description": "Per-tool runner UI copy (input labels, run/copy CTAs, error states, tool-specific labels). Lazy-loaded by tool page shells. First entry seeded by TOOL-text.case_converter; future P0 / P1 TOOL-* iterations append.",
+    "tasks": ["TOOL-text.case_converter", "TOOL-text.word_counter", "TOOL-text.character_counter", "TOOL-text.find_replace", "TOOL-text.text_diff", "TOOL-text.text_to_slug", "TOOL-text.lorem_ipsum", "TOOL-json_data.json_format", "TOOL-json_data.json_minify", "TOOL-json_data.json_validate", "TOOL-json_data.json_to_csv", "TOOL-json_data.csv_to_json", "TOOL-encoding_security.base64_encode", "TOOL-encoding_security.base64_decode", "TOOL-encoding_security.url_encode (2026-05-29)", "TOOL-encoding_security.url_decode (2026-05-29)", "TOOL-encoding_security.jwt_decode (2026-05-29)", "TOOL-encoding_security.html_entities_encode (2026-05-29)", "TOOL-text.markdown_to_html (2026-05-29)", "TOOL-encoding_security.html_entities_decode (2026-05-29)", "TOOL-encoding_security.uuid_v4_generator (2026-05-29)", "TOOL-encoding_security.md5_hash (2026-05-29)", "TOOL-encoding_security.sha1_hash (2026-05-29)", "TOOL-encoding_security.sha256_hash (2026-05-29)", "TOOL-encoding_security.sha512_hash (2026-05-29)", "TOOL-encoding_security.password_generator (2026-05-29)"]
+  },
+  "shell": {
+    "run_cta": "Run",
+    "running_cta": "Running…",
+    "input_heading": "Input",
+    "controls_heading": "Options",
+    "output_heading": "Output",
+    "output_placeholder": "Run the tool to see the output here.",
+    "copy_output": "Copy output",
+    "copied": "Copied to clipboard",
+    "copy_failed": "Could not copy to clipboard",
+    "reset": "Reset",
+    "related_heading": "More in {category}",
+    "back_to_category": "Back to {category}",
+    "error_unknown": "Something went wrong. Please try again.",
+    "error_validation": "Please check your input and try again.",
+    "error_not_implemented": "This tool isn't ready yet — check back soon.",
+    "duration_ms": "{ms}ms"
+  },
+  "case_converter": {
+    "title": "Case Converter",
+    "description": "Convert text between UPPER, lower, Title, Sentence, camel, snake, kebab, and CONSTANT cases.",
+    "text_label": "Text",
+    "text_placeholder": "Paste the text you want to convert…",
+    "format_label": "Case format",
+    "format_help": "Pick the case style to convert your text into.",
+    "format_options": {
+      "upper": "UPPERCASE",
+      "lower": "lowercase",
+      "title": "Title Case",
+      "sentence": "Sentence case",
+      "camel": "camelCase",
+      "snake": "snake_case",
+      "kebab": "kebab-case",
+      "constant": "CONSTANT_CASE"
+    }
+  },
+  "word_counter": {
+    "title": "Word Counter",
+    "description": "Count words, characters, sentences, lines, and estimated reading time.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type your text here to see counts update live…",
+    "text_help": "Counts update automatically as you type. Reading time assumes ~225 words per minute.",
+    "copy_counts": "Copy counts",
+    "counts": {
+      "words": "Words",
+      "characters": "Characters",
+      "characters_no_spaces": "Characters (no spaces)",
+      "sentences": "Sentences",
+      "lines": "Lines",
+      "reading_time_min": "Reading time (min)"
+    }
+  },
+  "character_counter": {
+    "title": "Character Counter",
+    "description": "Count characters, characters without spaces, and the UTF-8 byte size of any string.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type your text here to see character and byte counts update live…",
+    "text_help": "Counts update automatically as you type. Bytes are measured as UTF-8 (the wire encoding used by JSON, HTTP, and most databases).",
+    "copy_counts": "Copy counts",
+    "counts": {
+      "characters": "Characters",
+      "characters_no_spaces": "Characters (no spaces)",
+      "bytes_utf8": "Bytes (UTF-8)"
+    }
+  },
+  "find_replace": {
+    "title": "Find and Replace",
+    "description": "Find/replace with optional regex.",
+    "text_label": "Text",
+    "text_placeholder": "Paste the text you want to search and replace in…",
+    "find_label": "Find",
+    "find_placeholder": "Text or pattern to search for",
+    "replace_label": "Replace with",
+    "replace_placeholder": "Replacement text (leave empty to delete matches)",
+    "regex_label": "Use regular expression",
+    "case_sensitive_label": "Case sensitive",
+    "help": "Toggle regex to treat Find as a JavaScript pattern (\\d, \\s, capture groups). Turn case sensitivity off to match regardless of letter case.",
+    "replacements_made_one": "{{count}} replacement made",
+    "replacements_made_other": "{{count}} replacements made"
+  },
+  "text_diff": {
+    "title": "Text Diff",
+    "description": "Compare two texts line-by-line and see additions, deletions, and unchanged lines.",
+    "text_a_label": "Text A (original)",
+    "text_a_placeholder": "Paste the original text here…",
+    "text_b_label": "Text B (compared)",
+    "text_b_placeholder": "Paste the text to compare against A here…",
+    "help": "Diff is computed line-by-line using an LCS algorithm. Inputs larger than 2000×2000 lines fall back to the server runner.",
+    "copy_unified": "Copy unified diff",
+    "summary": {
+      "additions": "Additions",
+      "deletions": "Deletions",
+      "unchanged": "Unchanged"
+    }
+  },
+  "text_to_slug": {
+    "title": "Text to Slug",
+    "description": "Convert any text into a URL-safe slug — accents stripped, lowercased, spaces replaced.",
+    "text_label": "Text",
+    "text_placeholder": "Paste a headline, title, or sentence to slugify…",
+    "separator_label": "Separator",
+    "separator_help": "Character used to join words. Defaults to a hyphen.",
+    "help": "The slug is lowercased, accents are stripped (NFKD), and any character outside a-z, 0-9, or whitespace is removed. Consecutive separators are collapsed."
+  },
+  "lorem_ipsum": {
+    "title": "Lorem Ipsum Generator",
+    "description": "Generate placeholder paragraphs, sentences, or words for mockups, wireframes, and content drafts.",
+    "count_label": "How many",
+    "count_help": "Pick a value between {{min}} and {{max}}.",
+    "type_label": "Output type",
+    "type_help": "Choose what unit of text the count refers to.",
+    "type_options": {
+      "paragraphs": "Paragraphs",
+      "sentences": "Sentences",
+      "words": "Words"
+    },
+    "run_cta": "Generate"
+  },
+  "json_format": {
+    "title": "JSON Formatter",
+    "description": "Format, beautify, and validate JSON with a chosen indent. Parse errors surface the exact position.",
+    "json_label": "JSON",
+    "json_placeholder": "Paste your JSON here…",
+    "json_help": "Any valid JSON value is accepted (objects, arrays, strings, numbers, booleans, null).",
+    "indent_label": "Indent",
+    "indent_help": "Pick 2 or 4 spaces, or a tab character.",
+    "indent_options": {
+      "2": "2 spaces",
+      "4": "4 spaces",
+      "tab": "Tab"
+    },
+    "run_cta": "Format"
+  },
+  "json_minify": {
+    "title": "JSON Minifier",
+    "description": "Strip whitespace and indentation from JSON to produce a compact single-line payload.",
+    "json_label": "JSON",
+    "json_placeholder": "Paste pretty-printed JSON here…",
+    "json_help": "Output is structurally identical to the input — only whitespace between tokens is removed.",
+    "run_cta": "Minify",
+    "bytes_saved": "Saved {{saved}} bytes ({{pct}}%)"
+  },
+  "json_validate": {
+    "title": "JSON Validator",
+    "description": "Validate JSON and pinpoint the exact line and column of any parse error.",
+    "json_label": "JSON",
+    "json_placeholder": "Paste JSON here to validate…",
+    "json_help": "Checks the input parses as a strict JSON value (object, array, string, number, boolean, or null).",
+    "run_cta": "Validate",
+    "result": {
+      "valid_title": "Valid JSON",
+      "valid_blurb": "The input parses as a strict JSON value.",
+      "invalid_title": "Invalid JSON",
+      "location": "Line {{line}}, column {{column}}"
+    }
+  },
+  "json_to_csv": {
+    "title": "JSON to CSV",
+    "description": "Convert a JSON array of objects to CSV. Column order follows first-seen-key order; nested values are JSON-stringified.",
+    "json_label": "JSON",
+    "json_placeholder": "Paste a JSON array of objects here, e.g. [{\"name\":\"Alice\",\"age\":30}]…",
+    "json_help": "Input must be a top-level JSON array. Each element should be an object — the union of keys becomes the CSV header row.",
+    "run_cta": "Convert",
+    "meta": "{{rows}} rows · {{cols}} columns"
+  },
+  "json_to_yaml": {
+    "title": "JSON to YAML",
+    "description": "Convert JSON to YAML 1.2. Long lines are preserved (no wrapping); duplicate object references are NOT collapsed into YAML anchors.",
+    "json_label": "JSON",
+    "json_placeholder": "Paste JSON here, e.g. {\"name\":\"Alice\",\"age\":30}…",
+    "json_help": "Input must be valid JSON — object, array, or scalar. Output is YAML 1.2 with input key order preserved by default.",
+    "indent_label": "Indent",
+    "indent_2": "2 spaces",
+    "indent_4": "4 spaces",
+    "indent_tab": "Tab (8 spaces)",
+    "sort_label": "Sort keys",
+    "sort_help": "Sort object keys alphabetically.",
+    "run_cta": "Convert"
+  },
+  "csv_to_json": {
+    "title": "CSV to JSON",
+    "description": "Parse CSV (or TSV / semicolon / pipe-delimited) into JSON. Detect headers automatically.",
+    "csv_label": "CSV",
+    "csv_placeholder": "Paste CSV here, e.g.\nname,age\nAlice,30\nBob,25",
+    "csv_help": "RFC 4180 quoting supported. With \"Has header\" on, the first row becomes object keys; off, each row becomes an array of values.",
+    "delimiter_label": "Delimiter",
+    "delimiter_options": {
+      "comma": "Comma (,)",
+      "semicolon": "Semicolon (;)",
+      "tab": "Tab",
+      "pipe": "Pipe (|)"
+    },
+    "has_header_label": "Has header row",
+    "run_cta": "Convert",
+    "meta": "{{rows}} rows · {{cols}} columns"
+  },
+  "base64_encode": {
+    "title": "Base64 Encode",
+    "description": "Encode text to base64. UTF-8 safe — emoji and non-Latin scripts round-trip cleanly. Optional URL-safe alphabet for tokens and query strings.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type the text you want to encode…",
+    "text_help": "Any UTF-8 text is accepted. Multi-byte characters (emoji, CJK, accented letters) are encoded as their UTF-8 byte sequence.",
+    "url_safe_label": "URL-safe alphabet",
+    "url_safe_help": "Use \"-\" and \"_\" instead of \"+\" and \"/\", and strip trailing \"=\" padding. Suitable for URLs, filenames, and JWT-style tokens.",
+    "run_cta": "Encode",
+    "bytes": "Encoded {{bytes}} bytes"
+  },
+  "base64_decode": {
+    "title": "Base64 Decode",
+    "description": "Decode base64 back to text. URL-safe alphabet is auto-detected. Inputs that decode to non-UTF-8 bytes (raw binary, key material) fall back to a hex view so nothing is silently dropped.",
+    "text_label": "Base64",
+    "text_placeholder": "Paste the base64 string you want to decode…",
+    "text_help": "Standard and URL-safe alphabets are both accepted. Whitespace is ignored and missing padding is tolerated.",
+    "run_cta": "Decode",
+    "bytes": "Decoded {{bytes}} bytes",
+    "encoding_hex_chip": "hex",
+    "hex_fallback_title": "Decoded as hex",
+    "hex_fallback_description": "The decoded bytes are not valid UTF-8 text. Showing the raw bytes as a hex string instead."
+  },
+  "url_encode": {
+    "title": "URL Encode",
+    "description": "Percent-encode text for safe inclusion in URLs. Component mode encodes every reserved character (suitable for query-string values); URI mode keeps URL structural characters like \":/?#&=\" unencoded (suitable for whole URLs).",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type the text you want to URL-encode…",
+    "text_help": "Pick Component mode for query-string values, form fields, and path segments. Pick URI mode when encoding a whole URL where slashes and query separators should stay readable.",
+    "mode_label": "Mode",
+    "mode_help": "Component encodes all reserved characters; URI preserves URL syntax.",
+    "mode_options": {
+      "component": "Component (percent-encode every reserved char)",
+      "uri": "URI (keep \":/?#&=\" unencoded)"
+    },
+    "run_cta": "Encode",
+    "length": "{{chars}} characters"
+  },
+  "url_decode": {
+    "title": "URL Decode",
+    "description": "Decode percent-encoded text back to readable form. Handles output from both component-style encoding (every reserved character percent-encoded) and URI-style encoding (URL structural characters preserved) — a single decoder covers both.",
+    "text_label": "Percent-encoded text",
+    "text_placeholder": "Paste the URL-encoded text you want to decode…",
+    "text_help": "Inputs from either encoding mode (component or URI) decode the same way. Malformed sequences like a lone \"%\" or non-hex \"%ZZ\" will report a validation error.",
+    "run_cta": "Decode",
+    "length": "{{chars}} characters"
+  },
+  "jwt_decode": {
+    "title": "JWT Decoder",
+    "description": "Decode JWT header and payload (no verify).",
+    "token_label": "JWT Token",
+    "token_placeholder": "Paste your JWT here (e.g., eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.signature)…",
+    "token_help": "A JWT has three dot-separated base64url segments: header.payload.signature. This tool decodes the first two for inspection — it does NOT verify the signature.",
+    "run_cta": "Decode JWT",
+    "header_heading": "Header",
+    "payload_heading": "Payload",
+    "signature_label": "Signature (base64url, not verified)",
+    "unverified_note": {
+      "title": "Signature is NOT verified",
+      "description": "This tool decodes the header and payload for inspection only. It does NOT verify the cryptographic signature. Do not trust the contents for authentication decisions."
+    },
+    "lines_header": "{{lines}} lines",
+    "lines_payload": "{{lines}} lines"
+  },
+  "html_entities_encode": {
+    "title": "HTML Entities Encode",
+    "description": "Escape the OWASP \"dangerous five\" characters (& < > \" ') as HTML entities so user-supplied text can be safely inserted into HTML markup without breaking the page or enabling XSS.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type the text you want to escape as HTML entities…",
+    "text_help": "Replaces & → &amp;, < → &lt;, > → &gt;, \" → &quot;, ' → &#39;. All other characters pass through unchanged. Numeric &#39; is used for the apostrophe rather than &apos; because &apos; is XML-only and breaks in older HTML parsers.",
+    "run_cta": "Encode",
+    "length": "{{chars}} characters"
+  },
+  "html_entities_decode": {
+    "title": "HTML Entities Decode",
+    "description": "Decode HTML entities back to their original characters. Supports named entities (&amp;, &lt;, &gt;, &quot;, &apos;, &nbsp;), decimal numeric references (&#65;), and hexadecimal numeric references (&#x41;). Unknown or malformed references pass through unchanged.",
+    "text_label": "Text",
+    "text_placeholder": "Paste HTML-encoded text such as &lt;a href=&quot;…&quot;&gt;…&lt;/a&gt;…",
+    "text_help": "Decodes the common named entities (amp, lt, gt, quot, apos, nbsp) plus decimal (&#NN;) and hex (&#xNN;) numeric references. Unknown entities and out-of-range codepoints pass through unchanged so mixed content stays intact.",
+    "run_cta": "Decode",
+    "length": "{{chars}} characters"
+  },
+  "markdown_to_html": {
+    "title": "Markdown to HTML",
+    "description": "Render Markdown to sanitized HTML. Supports GitHub Flavored Markdown (tables, task lists, autolinks, strikethrough). Output is sanitized with DOMPurify by default so it's safe to paste into a page.",
+    "text_label": "Markdown",
+    "text_placeholder": "# Hello\n\nType or paste Markdown here…",
+    "text_help": "Up to {{max}} characters. Code blocks, tables, lists, links, and inline HTML are all supported.",
+    "gfm_label": "GitHub Flavored Markdown",
+    "gfm_help": "Enables tables, task lists, strikethrough, and autolinks.",
+    "breaks_label": "Convert single line breaks to <br>",
+    "breaks_help": "When off (the default), a single newline is treated as a soft wrap. When on, every newline becomes a hard break.",
+    "sanitize_label": "Sanitize output (recommended)",
+    "sanitize_help": "Strips dangerous tags and attributes with DOMPurify. Disable only if you trust the input and need to preserve unusual markup.",
+    "run_cta": "Render",
+    "preview_heading": "Preview",
+    "source_heading": "HTML source",
+    "copy_html": "Copy HTML",
+    "length": "{{chars}} characters"
+  },
+  "uuid_v4_generator": {
+    "title": "UUID v4 Generator",
+    "description": "Generate cryptographically secure RFC 4122 v4 UUIDs (universally unique identifiers). Bulk mode produces up to 1,000 IDs at once, one per line, ready to copy into seeds, fixtures, or production payloads.",
+    "count_label": "How many",
+    "count_help": "Generate between {{min}} and {{max}} UUIDs per run.",
+    "run_cta": "Generate",
+    "count_chip": "{{count}} UUIDs"
+  },
+  "password_generator": {
+    "title": "Password Generator",
+    "description": "Generate a cryptographically secure random password. Lowercase letters are always included; toggle uppercase, numbers, and symbols on or off. Length is configurable from 4 to 256 characters. Each generation uses crypto.getRandomValues with unbiased rejection sampling.",
+    "length_label": "Length",
+    "length_help": "Choose a length between {{min}} and {{max}} characters. 16+ is recommended for general use; 24+ for high-value accounts.",
+    "charset_label": "Character classes",
+    "toggle_uppercase": "Uppercase (A–Z)",
+    "toggle_numbers": "Numbers (0–9)",
+    "toggle_symbols": "Symbols (!@#…)",
+    "lowercase_note": "Lowercase letters (a–z) are always included.",
+    "lowercase_only_hint": "With all options off you'll get a lowercase-only password. Turn at least one of the above on for a stronger result.",
+    "run_cta": "Generate password",
+    "show_cta": "Show",
+    "hide_cta": "Hide",
+    "entropy_chip": "~{{bits}} bits of entropy"
+  },
+  "md5_hash": {
+    "title": "MD5 Hash",
+    "description": "Compute the MD5 digest of text. UTF-8 safe — emoji and non-Latin scripts are hashed as their UTF-8 byte sequence. Pick hex or base64 output.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type the text you want to hash…",
+    "text_help": "Any UTF-8 text is accepted (including the empty string, which has the well-known digest d41d8cd98f00b204e9800998ecf8427e).",
+    "format_label": "Output format",
+    "format_help": "Hex is the conventional MD5 representation; base64 is shorter and useful for HTTP headers like Content-MD5.",
+    "format_options": {
+      "hex": "Hex (32 characters)",
+      "base64": "Base64 (24 characters)"
+    },
+    "run_cta": "Compute MD5",
+    "bytes": "Hashed {{bytes}} bytes",
+    "weak_warning_title": "MD5 is cryptographically broken",
+    "weak_warning_description": "MD5 is unsafe for passwords, integrity checks against intentional tampering, or any new security use. Use it only for legacy compatibility (e.g. matching an existing checksum) — pick SHA-256 or stronger for new work."
+  },
+  "sha1_hash": {
+    "title": "SHA-1 Hash",
+    "description": "Compute the SHA-1 digest of text. UTF-8 safe — emoji and non-Latin scripts are hashed as their UTF-8 byte sequence. Pick hex or base64 output.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type the text you want to hash…",
+    "text_help": "Any UTF-8 text is accepted (including the empty string, which has the well-known digest da39a3ee5e6b4b0d3255bfef95601890afd80709).",
+    "format_label": "Output format",
+    "format_help": "Hex is the conventional SHA-1 representation (40 characters); base64 is shorter and useful for HTTP headers.",
+    "format_options": {
+      "hex": "Hex (40 characters)",
+      "base64": "Base64 (28 characters)"
+    },
+    "run_cta": "Compute SHA-1",
+    "bytes": "Hashed {{bytes}} bytes",
+    "weak_warning_title": "SHA-1 is broken for collision resistance",
+    "weak_warning_description": "Since the SHAttered attack (2017), SHA-1 cannot be trusted to uniquely identify content under an adversary's control — avoid it for signatures, certificates, or deduplicating untrusted uploads. Pre-image resistance still holds, so verifying legacy checksums you produced yourself is generally safe. Choose SHA-256 or stronger for any new work."
+  },
+  "sha256_hash": {
+    "title": "SHA-256 Hash",
+    "description": "Compute the SHA-256 digest of text. UTF-8 safe — emoji and non-Latin scripts are hashed as their UTF-8 byte sequence. Pick hex or base64 output. SHA-256 is the modern SHA-2 workhorse — safe for new signatures, integrity checks, content addressing, and password key-derivation inputs.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type the text you want to hash…",
+    "text_help": "Any UTF-8 text is accepted (including the empty string, which has the well-known digest e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855).",
+    "format_label": "Output format",
+    "format_help": "Hex is the conventional SHA-256 representation (64 characters); base64 is shorter (44 characters) and useful for HTTP headers like Subresource Integrity (sha256-…).",
+    "format_options": {
+      "hex": "Hex (64 characters)",
+      "base64": "Base64 (44 characters)"
+    },
+    "run_cta": "Compute SHA-256",
+    "bytes": "Hashed {{bytes}} bytes"
+  },
+  "sha512_hash": {
+    "title": "SHA-512 Hash",
+    "description": "Compute the SHA-512 digest of text. UTF-8 safe — emoji and non-Latin scripts are hashed as their UTF-8 byte sequence. Pick hex or base64 output. SHA-512 is part of the SHA-2 family and is currently considered strong — a good choice when you want a larger digest than SHA-256 (64 bytes vs 32) for content addressing, integrity checks, or HMAC-SHA512.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type the text you want to hash…",
+    "text_help": "Any UTF-8 text is accepted (including the empty string, which has the well-known digest cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e).",
+    "format_label": "Output format",
+    "format_help": "Hex is the conventional SHA-512 representation (128 characters); base64 is shorter (88 characters) and useful for HTTP headers and Subresource Integrity (sha512-…).",
+    "format_options": {
+      "hex": "Hex (128 characters)",
+      "base64": "Base64 (88 characters)"
+    },
+    "run_cta": "Compute SHA-512",
+    "bytes": "Hashed {{bytes}} bytes"
+  },
+  "yaml_to_json": {
+    "title": "YAML to JSON",
+    "description": "Convert YAML 1.2 to pretty-printed JSON. Output is 2-space indented; input key order is preserved.",
+    "yaml_label": "YAML",
+    "yaml_placeholder": "Paste YAML here, e.g.\nname: Alice\nage: 30",
+    "yaml_help": "Any YAML document — scalar, sequence, or map — is accepted. Output is JSON with input key order preserved.",
+    "run_cta": "Convert"
+  },
+  "html_beautify": {
+    "title": "HTML Beautifier",
+    "description": "Reformat compact or minified HTML into a clean, indented document. Tag-aware indentation respects void elements (img, br, input…) and preserves verbatim content of script, style, pre, and textarea so inline JS, CSS, and pre-formatted text are never mangled. Choose 2 spaces, 4 spaces, or tab indentation.",
+    "html_label": "HTML",
+    "html_placeholder": "Paste your HTML here…",
+    "html_help": "Any HTML fragment or full document is accepted. Inline script/style/pre/textarea content is preserved verbatim.",
+    "indent_label": "Indent",
+    "indent_help": "Pick 2 or 4 spaces, or a tab character.",
+    "indent_options": {
+      "2": "2 spaces",
+      "4": "4 spaces",
+      "tab": "Tab"
+    },
+    "run_cta": "Beautify",
+    "lines": "{{lines}} lines",
+    "bytes": "{{bytes}} bytes"
+  },
+  "css_beautify": {
+    "title": "CSS Beautifier",
+    "description": "Reformat compact or minified CSS into a clean, indented stylesheet. Each selector list lands on its own line, declarations land one-per-line inside braces, and /* … */ comment blocks are preserved verbatim across the reflow. Choose 2 spaces, 4 spaces, or tab indentation.",
+    "css_label": "CSS",
+    "css_placeholder": "Paste your CSS here…",
+    "css_help": "Any CSS snippet or full stylesheet is accepted. Multi-line /* … */ comments are preserved verbatim.",
+    "indent_label": "Indent",
+    "indent_help": "Pick 2 or 4 spaces, or a tab character.",
+    "indent_options": {
+      "2": "2 spaces",
+      "4": "4 spaces",
+      "tab": "Tab"
+    },
+    "run_cta": "Beautify",
+    "rules": "{{rules}} rules",
+    "bytes": "{{bytes}} bytes"
+  },
+  "sql_format": {
+    "title": "SQL Formatter",
+    "description": "Reflow a SQL query so every top-level clause (SELECT, FROM, WHERE, GROUP BY, ORDER BY, joins, set ops, INSERT/UPDATE/DELETE) lands on its own line, and recognised keywords are uppercased for the chosen dialect. String literals and /* … */ comments are protected verbatim through the reflow. Choose Postgres, MySQL, SQLite, MSSQL, or Oracle, plus 2 spaces, 4 spaces, or tab indentation.",
+    "sql_label": "SQL",
+    "sql_placeholder": "Paste your SQL query here…",
+    "sql_help": "Any SQL statement or multi-statement script is accepted. String literals ('…' / \"…\") and -- or /* … */ comments are preserved verbatim.",
+    "dialect_label": "Dialect",
+    "dialect_help": "Picks the dialect-specific keyword pool. Postgres recognises JSONB and SERIAL; MSSQL adds TOP; Oracle adds NUMBER and VARCHAR2.",
+    "dialect_options": {
+      "postgres": "PostgreSQL",
+      "mysql": "MySQL",
+      "sqlite": "SQLite",
+      "mssql": "Microsoft SQL Server",
+      "oracle": "Oracle"
+    },
+    "indent_label": "Indent",
+    "indent_help": "Pick 2 or 4 spaces, or a tab character.",
+    "indent_options": {
+      "2": "2 spaces",
+      "4": "4 spaces",
+      "tab": "Tab"
+    },
+    "run_cta": "Format",
+    "dialect_chip": "Dialect: {{dialect}}",
+    "lines": "{{lines}} lines",
+    "bytes": "{{bytes}} bytes"
+  },
+  "regex_tester": {
+    "title": "Regex Tester",
+    "description": "Run a JavaScript regular expression against a body of text and inspect every match, capture group, and named group. Default flags are 'g' (global) so all matches are returned; drop the 'g' to inspect only the first match. Supports the full ECMAScript flag set: i (case-insensitive), m (multiline), s (dot-all), u (unicode), y (sticky), and d (indices).",
+    "regex_label": "Regular expression",
+    "regex_placeholder": "e.g. (?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})",
+    "regex_help": "JavaScript regex syntax. Write the pattern body only — do NOT wrap it in / / delimiters.",
+    "flags_label": "Flags",
+    "flags_placeholder": "g",
+    "flags_help": "Any combination of g, i, m, s, u, y, d. Defaults to 'g' so every match is returned. Drop 'g' to inspect only the first match.",
+    "text_label": "Subject text",
+    "text_placeholder": "Paste the text you want to test the pattern against…",
+    "text_help": "The pattern is run against this string. Each match row shows the match text, position, and any positional / named capture groups.",
+    "run_cta": "Test",
+    "count": "{{count}} match",
+    "count_plural": "{{count}} matches",
+    "flags_chip": "Flags: {{flags}}",
+    "bytes": "{{bytes}} bytes",
+    "match_index": "Index {{index}}",
+    "groups_label": "Capture groups",
+    "named_label": "Named groups",
+    "group_undefined": "(undefined)",
+    "no_matches": "The pattern matched no occurrences in the subject text."
+  },
+  "js_beautify": {
+    "title": "JS/TS Beautifier",
+    "description": "Reformat compact, minified, or hand-written JavaScript, TypeScript, JSX, or TSX into a clean, indented module. Powered by the js-beautify library — handles arrow functions, template literals, object shorthand, JSX, decorators, and TypeScript type annotations without parsing them. Choose 2 spaces, 4 spaces, or tab indentation plus a brace style (collapse / expand / end-expand / none).",
+    "code_label": "Source code",
+    "code_placeholder": "Paste your JavaScript / TypeScript / JSX / TSX here…",
+    "code_help": "Any JS, TS, JSX, or TSX snippet works. TypeScript-specific syntax (generics, decorators, satisfies, as-casts) is preserved verbatim; indentation and brace style are normalised.",
+    "indent_label": "Indent",
+    "indent_help": "Pick 2 or 4 spaces, or a tab character.",
+    "indent_options": {
+      "2": "2 spaces",
+      "4": "4 spaces",
+      "tab": "Tab"
+    },
+    "brace_style_label": "Brace style",
+    "brace_style_help": "collapse keeps braces on the same line as the statement (default). expand opens braces on their own line (Allman). end-expand puts the closing brace on its own line. none keeps the original brace placement.",
+    "brace_style_options": {
+      "collapse": "Collapse (default)",
+      "expand": "Expand (Allman)",
+      "end-expand": "End-expand",
+      "none": "None"
+    },
+    "run_cta": "Beautify",
+    "lines": "{{lines}} lines",
+    "bytes": "{{bytes}} bytes"
+  },
+  "color_converter": {
+    "title": "Color Converter",
+    "description": "Convert any CSS color across every common format — HEX (with optional uppercase / alpha), RGB / RGBA, HSL / HSLA, HSV / HSVA, OKLCH, and CMYK — plus the WCAG 2.1 relative luminance. Accepts hex (3/4/6/8 digit, with or without #), rgb()/rgba(), hsl()/hsla(), hsv()/hsva(), and a small subset of CSS named colors. Output is copy-ready CSS in every row.",
+    "color_label": "Color",
+    "color_placeholder": "e.g. #3b82f6, rgb(59, 130, 246), hsl(217, 91%, 60%), tomato",
+    "color_help": "Hex (#aabbcc, #aabbccdd, 3/4-digit shorthand, or bare 'aabbcc'), rgb()/rgba(), hsl()/hsla(), hsv()/hsva(), or a CSS named color (black, white, red, blue, green, yellow, cyan, magenta, gray, orange, pink, brown, …).",
+    "run_cta": "Convert",
+    "formats": {
+      "hex": "HEX",
+      "hex_upper": "HEX (uppercase)",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "hsv": "HSV",
+      "oklch": "OKLCH",
+      "cmyk": "CMYK"
+    },
+    "luminance": "Relative luminance: {{value}}",
+    "swatch_aria": "Color preview for {{color}}",
+    "copy_aria": "Copy {{format}} value"
+  },
+  "contrast_checker": {
+    "title": "Contrast Checker",
+    "description": "Check the WCAG 2.1 contrast ratio between any two colors and verify whether the pairing passes AA / AAA at normal text size, large text size, and the §1.4.11 non-text UI components threshold. Accepts hex (3/4/6/8 digit, with or without #), rgb()/rgba(), hsl()/hsla(), hsv()/hsva(), and a small subset of CSS named colors. Use it before shipping a palette to make sure body copy, button labels, focus rings, and icons clear the accessibility bar.",
+    "foreground_label": "Foreground",
+    "foreground_placeholder": "e.g. #111111, rgb(17, 17, 17), black",
+    "background_label": "Background",
+    "background_placeholder": "e.g. #ffffff, rgb(255, 255, 255), white",
+    "color_help": "Hex (#aabbcc, 3/4-digit shorthand, or bare 'aabbcc'), rgb()/rgba(), hsl()/hsla(), hsv()/hsva(), or a CSS named color (black, white, red, blue, green, yellow, cyan, magenta, gray, orange, pink, brown, …).",
+    "run_cta": "Check Contrast",
+    "swap_cta": "Swap Colors",
+    "ratio_label": "Contrast ratio",
+    "foreground_hex": "Foreground: {{hex}}",
+    "background_hex": "Background: {{hex}}",
+    "preview_large": "Large text preview — 18pt or 14pt bold.",
+    "preview_normal": "Normal text preview — body copy size. Quick brown fox 1234567890.",
+    "preview_aria": "Preview of {{foreground}} text on {{background}} background",
+    "pass": "Pass",
+    "fail": "Fail",
+    "tiers": {
+      "aa_normal": "AA — Normal text (≥ 4.5)",
+      "aa_large": "AA — Large text (≥ 3)",
+      "aaa_normal": "AAA — Normal text (≥ 7)",
+      "aaa_large": "AAA — Large text (≥ 4.5)",
+      "ui": "WCAG UI components (≥ 3)"
+    }
+  },
+  "gradient_generator": {
+    "title": "CSS Gradient Generator",
+    "description": "Build linear, radial, and conic CSS gradients with as many color stops as you need, then copy the full background-image declaration. Supports hex (3/4/6/8 digit), rgb()/rgba(), hsl()/hsla(), and a small CSS named-color subset. Use the angle (linear/conic), shape (radial), and position (radial/conic) controls to dial in the exact look before copying the CSS into your stylesheet, Tailwind class, or inline style.",
+    "type_label": "Gradient type",
+    "types": {
+      "linear": "Linear",
+      "radial": "Radial",
+      "conic": "Conic"
+    },
+    "angle_label": "Angle (deg)",
+    "shape_label": "Shape",
+    "shapes": {
+      "circle": "Circle",
+      "ellipse": "Ellipse"
+    },
+    "position_label": "Position",
+    "position_placeholder": "center, top left, 50% 50%, …",
+    "position_help": "Any CSS background-position value. Keywords (top / right / bottom / left / center) and percentage pairs both work.",
+    "stops_label": "Color stops",
+    "stops_counter": "{{count}} of {{max}} stops",
+    "stop_color_aria": "Color value for stop {{index}}",
+    "stop_position_aria": "Position percentage for stop {{index}} (optional)",
+    "stop_position_placeholder": "auto",
+    "stop_remove_aria": "Remove stop {{index}}",
+    "add_stop_cta": "Add color stop",
+    "run_cta": "Generate Gradient",
+    "preview_aria": "Live preview of the generated gradient",
+    "css_label": "background-image"
+  },
+  "box_shadow_generator": {
+    "title": "CSS Box Shadow Generator",
+    "description": "Stack up to 8 box-shadow layers — offset, blur, spread, color, and outset/inset — then copy the full box-shadow CSS declaration. Supports hex, rgb()/rgba(), hsl()/hsla(), and CSS named colors. Compose subtle drop shadows, neumorphic dual-light setups, or multi-layer inset glows directly in the live preview before pasting into your stylesheet, Tailwind class, or inline style.",
+    "layers_label": "Shadow layers",
+    "layers_counter": "{{count}} of {{max}} layers",
+    "layer_heading": "Layer {{index}}",
+    "layer_remove_aria": "Remove layer {{index}}",
+    "x_label": "X (px)",
+    "y_label": "Y (px)",
+    "blur_label": "Blur (px)",
+    "spread_label": "Spread (px)",
+    "color_aria": "Shadow color for layer {{index}}",
+    "color_placeholder": "rgba(0, 0, 0, 0.25)",
+    "inset_label": "Inset (paint the shadow inside the box)",
+    "add_layer_cta": "Add shadow layer",
+    "run_cta": "Generate Box Shadow",
+    "preview_aria": "Live preview of the generated box shadow",
+    "css_label": "box-shadow",
+    "layer_count_chip": "{{count}} layer(s)"
+  },
+  "yaml_formatter": {
+    "title": "YAML Formatter",
+    "description": "Format, minify, or validate YAML documents. Format rewrites indentation to a consistent width based on the detected unit. Minify strips comments and blank lines for the smallest possible payload. Validate reports the common structural errors (tab indentation, inconsistent depth, unclosed flow brackets) without executing or deserialising any YAML — safe to paste sensitive configs.",
+    "yaml_label": "YAML document",
+    "yaml_placeholder": "Paste your YAML here…",
+    "yaml_help": "Any YAML 1.1 / 1.2 document works. Comments are preserved by Format and stripped by Minify; Validate reports structural errors only and never executes code.",
+    "action_label": "Action",
+    "action_help": "Format reflows indentation. Minify strips comments and blank lines. Validate reports structural errors.",
+    "action_options": {
+      "format": "Format",
+      "minify": "Minify",
+      "validate": "Validate"
+    },
+    "indent_label": "Indent",
+    "indent_help": "Indent width used when reflowing in Format mode (Minify ignores this).",
+    "indent_options": {
+      "2": "2 spaces",
+      "4": "4 spaces"
+    },
+    "run_cta_format": "Format YAML",
+    "run_cta_minify": "Minify YAML",
+    "run_cta_validate": "Validate YAML",
+    "bytes": "{{bytes}} bytes",
+    "result": {
+      "valid_title": "Valid YAML",
+      "valid_blurb": "No structural issues detected. The document parses cleanly under common YAML rules.",
+      "invalid_title": "Invalid YAML — {{count}} issue(s) found"
+    }
+  },
+  "svg_to_png": {
+    "title": "SVG to PNG",
+    "description": "Rasterize any SVG into a downloadable PNG using your browser's canvas — no upload, no server round-trip, the SVG never leaves your machine. Pick a scale multiplier (1x–6x) to export at higher pixel densities for retina displays or print, and optionally paint a flat background color before the SVG is composited (useful for transparent icons that need a solid backdrop in messaging apps or slide decks).",
+    "svg_label": "SVG source",
+    "svg_placeholder": "Paste your <svg> markup here…",
+    "svg_help": "Any standalone <svg> document works. Intrinsic width and height are read from the root attrs, or the viewBox if absent. The browser renders the SVG into a same-thread canvas before exporting PNG bytes.",
+    "scale_label": "Scale",
+    "scale_help": "Pixel multiplier applied on top of the SVG's intrinsic dimensions. 2x doubles the rendered resolution; 3x is a common choice for retina exports.",
+    "scale_options": {
+      "1": "1x (intrinsic size)",
+      "2": "2x (retina)",
+      "3": "3x",
+      "4": "4x"
+    },
+    "background_label": "Background",
+    "background_help": "CSS color painted before the SVG is drawn — use 'transparent' to keep the alpha channel.",
+    "background_placeholder": "transparent",
+    "run_cta": "Render PNG",
+    "preview_aria": "Rendered PNG preview at {{width}} by {{height}} pixels",
+    "download_cta": "Download PNG",
+    "dimensions_chip": "{{width}}×{{height}} px",
+    "bytes": "{{bytes}} bytes"
+  },
+  "svg_optimize": {
+    "title": "SVG Optimizer",
+    "description": "Shrink any SVG by stripping XML declarations, comments, editor metadata (Inkscape/Sketch leftovers), and redundant whitespace — everything runs in your browser, the SVG never leaves your machine. The optimizer keeps the rendered output byte-identical (geometry, paths, fills, and viewBox are never touched) so what you see in your editor matches the shipped artifact. Toggle the options to keep comments for license headers, retain editor metadata when round-tripping back to Inkscape, or keep the original namespaces alongside a cleanup pass.",
+    "svg_label": "SVG source",
+    "svg_placeholder": "Paste your <svg> markup here…",
+    "svg_help": "Any standalone <svg> document works. The optimizer rewrites whitespace, strips comments + editor metadata, and drops unused namespaces — geometry is preserved byte-for-byte.",
+    "keep_comments_label": "Keep comments",
+    "keep_comments_help": "Preserve <!-- … --> blocks (useful for license headers or designer notes).",
+    "keep_editor_data_label": "Keep editor metadata",
+    "keep_editor_data_help": "Preserve sodipodi: / inkscape: attributes and <metadata> blocks so the file round-trips back into Inkscape.",
+    "keep_namespaces_label": "Keep editor namespaces",
+    "keep_namespaces_help": "Keep xmlns:sodipodi / xmlns:inkscape declarations even after editor attributes are stripped.",
+    "run_cta": "Optimize SVG",
+    "code_aria": "Optimized SVG output",
+    "copy_cta": "Copy SVG",
+    "download_cta": "Download SVG",
+    "original_chip": "Original {{bytes}} bytes",
+    "minified_chip": "Optimized {{bytes}} bytes",
+    "reduction_chip": "{{percent}}% smaller",
+    "savings_summary": "Saved {{saved}} bytes ({{percent}}% reduction)."
+  },
+  "qr_code_generator": {
+    "title": "QR Code Generator",
+    "description": "Generate a downloadable QR code PNG for any URL, plain text, vCard, or Wi-Fi config string — everything runs in your browser via the qrcode library (Reed–Solomon error correction + format-info masking), so the payload never leaves your machine. Tune the error-correction level for damage tolerance (L tolerates ~7% loss, H tolerates ~30% — useful for QR codes printed on packaging or merch), pick a pixel size from 128 up to 1024 for retina-ready exports, and swap the dark/light colors for brand-aligned palettes.",
+    "text_label": "Text or URL",
+    "text_placeholder": "https://nexvert.dev",
+    "text_help": "Any UTF-8 payload works — URLs, vCard exports, Wi-Fi config strings (WIFI:T:WPA;S:NetworkName;P:pass;;), or plain text. Longer payloads automatically increase the QR version and module density.",
+    "size_label": "Size",
+    "size_help": "Pixel width of the output PNG. Larger sizes embed more detail per module and scan more reliably at distance.",
+    "size_options": {
+      "128": "128 px",
+      "256": "256 px",
+      "512": "512 px",
+      "1024": "1024 px"
+    },
+    "ecc_label": "Error correction",
+    "ecc_help": "Higher levels add more redundancy so the code stays scannable when partially obscured or damaged. L = ~7% recovery, M = ~15%, Q = ~25%, H = ~30%.",
+    "ecc_options": {
+      "L": "L (Low, ~7%)",
+      "M": "M (Medium, ~15%)",
+      "Q": "Q (Quartile, ~25%)",
+      "H": "H (High, ~30%)"
+    },
+    "color_dark_label": "Foreground color",
+    "color_dark_help": "Hex color for the QR modules. Should be much darker than the background to stay scannable.",
+    "color_light_label": "Background color",
+    "color_light_help": "Hex color behind the modules. Pure white maximises contrast; light tints are usually fine.",
+    "run_cta": "Generate QR Code",
+    "preview_aria": "QR code preview at {{size}} pixels square",
+    "download_cta": "Download PNG",
+    "size_chip": "{{size}}×{{size}} px",
+    "ecc_chip": "ECC {{level}}",
+    "bytes": "{{bytes}} bytes"
+  },
+  "text_reverser": {
+    "title": "Text Reverser",
+    "description": "Reverse text by character, by word, or by line. Character mode uses grapheme-cluster reversal so emoji with skin-tone modifiers and other ZWJ sequences stay intact.",
+    "text_label": "Text",
+    "text_placeholder": "Paste the text you want to reverse…",
+    "mode_label": "Reverse mode",
+    "mode_help": "Pick whether to reverse the order of characters, words, or whole lines.",
+    "mode_options": {
+      "char": "Characters (grapheme-safe)",
+      "word": "Words (whitespace-separated)",
+      "line": "Lines"
+    }
+  },
+  "text_repeater": {
+    "title": "Text Repeater",
+    "description": "Repeat any text a configurable number of times with a custom separator. The separator field accepts the literal escape sequences \\n (newline) and \\t (tab) so you can produce one repetition per line without switching to a multi-line input.",
+    "text_label": "Text to repeat",
+    "text_placeholder": "Paste or type the text you want to repeat…",
+    "count_label": "Repetitions",
+    "count_help": "How many copies to produce. Capped at {{max}} to keep the browser responsive.",
+    "separator_label": "Separator",
+    "separator_placeholder": "\\n",
+    "separator_help": "Inserted between every repetition. Use \\n for newline, \\t for tab, or any literal string."
+  },
+  "reverse_lines": {
+    "title": "Reverse Lines",
+    "description": "Flip the order of lines in a block of text. The last line becomes the first and vice versa. Carriage returns (\\r\\n) are normalised to plain newlines (\\n) in the output.",
+    "text_label": "Lines to reverse",
+    "text_placeholder": "Paste lines of text…",
+    "help": "Splits the input on CR/LF, reverses the resulting array, and joins back with \\n. No configurable knobs — the reversal is deterministic."
+  },
+  "remove_empty_lines": {
+    "title": "Remove Empty Lines",
+    "description": "Filter out blank lines and whitespace-only lines from a block of text. A line is considered empty when its trimmed value is the empty string, so lines containing only spaces or tabs are also removed.",
+    "text_label": "Text",
+    "text_placeholder": "Paste lines that may contain blanks…",
+    "help": "CR/LF inputs are normalised to \\n in the output. Non-empty content on each surviving line is preserved verbatim (no trimming)."
+  },
+  "whitespace_remover": {
+    "title": "Whitespace Remover",
+    "description": "Strip whitespace from text in one of three modes. ‘Strip all whitespace’ removes every space, tab, and newline. ‘Trim each line’ leaves the line structure but removes leading and trailing whitespace per line. ‘Collapse spaces and tabs’ replaces every run of spaces/tabs with a single space and preserves newlines.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text with whitespace to clean…",
+    "mode_label": "Cleanup mode",
+    "mode_help": "Pick how aggressively to strip whitespace. ‘All’ is the most destructive; ‘trim’ keeps the most structure.",
+    "mode_options": {
+      "all": "Strip all whitespace",
+      "trim": "Trim each line",
+      "collapse": "Collapse spaces and tabs"
+    }
+  },
+  "sort_lines": {
+    "title": "Sort Lines",
+    "description": "Sort lines alphabetically using a locale-aware comparator. The numeric option turns on natural ordering so file2 ranks before file10. Sort is case-insensitive by default (sensitivity=base).",
+    "text_label": "Lines to sort",
+    "text_placeholder": "Paste one item per line…",
+    "mode_label": "Sort direction",
+    "mode_options": {
+      "asc": "Ascending (A → Z)",
+      "desc": "Descending (Z → A)"
+    },
+    "numeric_label": "Natural / numeric ordering",
+    "numeric_help": "Treat embedded digits as numbers (file2 < file10). Otherwise the comparator falls back to plain string order (file10 < file2)."
+  },
+  "add_line_numbers": {
+    "title": "Add Line Numbers",
+    "description": "Prepend a right-aligned line number to every line. The starting number and the separator (the text that goes between the number and the line) are both configurable. Width is computed from the highest number so all numbers align within a fixed-width gutter.",
+    "text_label": "Text",
+    "text_placeholder": "Paste lines to number…",
+    "start_label": "Starting number",
+    "start_help": "Whole numbers only. Negatives and zero are accepted.",
+    "separator_label": "Separator",
+    "separator_placeholder": ". ",
+    "separator_help": "Inserted between the line number and the line content. Defaults to '. ' (period + space)."
+  },
+  "text_splitter": {
+    "title": "Text Splitter",
+    "description": "Split a block of text into an indexed list of parts using any delimiter — a single character, a multi-character string, or a literal escape (\\n for newline, \\t for tab). The default delimiter is \\n so pasting any multi-line input emits one part per line out of the box. The output is a numbered list (one part per line in the preview), plus a chip with the total part count and a Copy button that puts the parts back together joined by newlines for easy round-tripping.",
+    "text_label": "Text to split",
+    "text_placeholder": "Paste the text you want to split…",
+    "delimiter_label": "Delimiter",
+    "delimiter_placeholder": "\\n",
+    "delimiter_help": "Character or string to split on. Use \\n for newline, \\t for tab, or any literal string. Must not be empty.",
+    "parts_aria": "Splitter parts output",
+    "count_chip": "{{count}} parts"
+  },
+  "dedupe_lines": {
+    "title": "Duplicate Line Remover",
+    "description": "Remove duplicate lines from a block of text while preserving first-occurrence order. Each unique line is kept once; later repeats are dropped. Toggle case sensitivity to treat 'Hello' and 'hello' as the same line (or different ones). Carriage returns (\\r\\n) are normalised to plain newlines (\\n) in the output, and the removed-count chip tells you how many duplicates were dropped so you can audit the result.",
+    "text_label": "Text",
+    "text_placeholder": "Paste lines that may contain duplicates…",
+    "case_sensitive_label": "Case sensitive",
+    "case_sensitive_help": "When on, 'Hello' and 'hello' are treated as different lines. When off, the comparison is lowercased so casing differences collapse to a single entry.",
+    "removed_chip": "{{count}} duplicates removed"
+  },
+  "prefix_suffix_lines": {
+    "title": "Prefix / Suffix Lines",
+    "description": "Wrap every line in a block of text with a chosen prefix and suffix. The prefix is prepended and the suffix is appended to each line individually. Leave either field empty to skip that side.",
+    "text_label": "Lines",
+    "text_placeholder": "Paste lines to wrap…",
+    "prefix_label": "Prefix",
+    "prefix_placeholder": "// ",
+    "prefix_help": "Prepended to every line. Empty by default.",
+    "suffix_label": "Suffix",
+    "suffix_placeholder": ";",
+    "suffix_help": "Appended to every line. Empty by default."
+  },
+  "text_to_binary": {
+    "title": "Text to Binary",
+    "description": "Convert any string into its UTF-8 binary representation. Each byte is rendered as an 8-bit binary number; bytes are joined by the chosen separator (default: single space).",
+    "text_label": "Text",
+    "text_placeholder": "Paste text to convert to binary…",
+    "separator_label": "Byte separator",
+    "separator_placeholder": " ",
+    "separator_help": "Inserted between bytes in the output. A single space is conventional; use empty for an unbroken bitstream or a comma for CSV-style output."
+  },
+  "morse_encode": {
+    "title": "Morse Encode",
+    "description": "Encode text into International Morse Code. Letters are separated by single spaces, words by forward slashes. Characters outside A–Z, 0–9, and the common punctuation set are silently dropped.",
+    "text_label": "Text",
+    "text_placeholder": "Type or paste text to encode…",
+    "help": "Input is uppercased before lookup. Unmapped characters (emoji, foreign scripts) are dropped. Word boundaries become ‘/’ to match the international convention."
+  },
+  "random_word_generator": {
+    "title": "Random Word Generator",
+    "description": "Pick a configurable number of words at random from a 30-word English bank. Useful for brainstorming, prompt seeds, and dummy data. Each Run produces a fresh sample.",
+    "count_label": "How many words",
+    "count_help": "Pick a value between {{min}} and {{max}}.",
+    "words_chip_one": "{{count}} word",
+    "words_chip_other": "{{count}} words"
+  },
+  "comma_separator": {
+    "title": "Comma Separator",
+    "description": "Convert a multi-line list into a single comma-separated line. Empty lines are dropped and every item is trimmed before joining. Customize the separator to produce CSV, pipe-delimited, or any other format.",
+    "text_label": "Items (one per line)",
+    "text_placeholder": "apple\nbanana\ncherry",
+    "separator_label": "Separator",
+    "separator_placeholder": ", ",
+    "separator_help": "Inserted between items. Defaults to ', ' (comma + space). Use any literal string.",
+    "items_chip_one": "{{count}} item",
+    "items_chip_other": "{{count}} items"
+  },
+  "string_length": {
+    "title": "String Length",
+    "description": "Measure a string four ways: total characters, characters excluding whitespace, UTF-8 byte size, and UTF-16 byte size. Counts update automatically as you type.",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type text to measure…",
+    "text_help": "UTF-8 is the wire encoding (JSON / HTTP / Postgres VARCHAR). UTF-16 is the JavaScript-native encoding — useful for sizing in-memory allocations and IndexedDB quota math.",
+    "copy_counts": "Copy counts",
+    "counts": {
+      "characters": "Characters",
+      "characters_no_spaces": "Characters (no spaces)",
+      "bytes_utf8": "Bytes (UTF-8)",
+      "bytes_utf16": "Bytes (UTF-16)"
+    }
+  },
+  "tab_to_space": {
+    "title": "Tab / Space Converter",
+    "description": "Convert tabs to spaces or spaces to tabs in any block of text. Width controls how many spaces equal one tab.",
+    "text_label": "Text",
+    "text_placeholder": "Paste source with tabs or spaces to convert…",
+    "mode_label": "Direction",
+    "mode_options": {
+      "tab_to_space": "Tabs → spaces",
+      "space_to_tab": "Spaces → tabs"
+    },
+    "width_label": "Tab width (spaces)",
+    "width_help": "How many spaces equal one tab. Clamped to [{{min}}, {{max}}]."
+  },
+  "html_to_markdown": {
+    "title": "HTML to Markdown",
+    "description": "Convert any HTML — pasted from a webpage, a CMS export, or a rich-text editor — into clean Markdown using the turndown library (Reed–Solomon-grade rule engine, not regex). Everything runs in your browser; the HTML never leaves your machine. Tune the heading style (atx with `#` prefix vs setext with `===` underline), the bullet-list marker (-, +, or *), and the code-block style (fenced ``` or 4-space indented) so the output matches whatever Markdown flavour your target accepts (GFM, CommonMark, MDX, Notion-style, etc.).",
+    "html_label": "HTML",
+    "html_placeholder": "<h1>Hello</h1>\n<p>Paste HTML to convert to Markdown…</p>",
+    "html_help": "Any well-formed or even loose HTML is accepted — turndown's parser tolerates unclosed tags and inline whitespace differences. Script and style tags are stripped from the output by default.",
+    "heading_style_label": "Heading style",
+    "heading_style_help": "atx prefixes headings with # (## Subheading). setext underlines them with === / --- (only works for H1/H2; H3+ falls back to atx).",
+    "heading_options": {
+      "atx": "atx (# Heading)",
+      "setext": "setext (=== underline)"
+    },
+    "bullet_marker_label": "Bullet marker",
+    "bullet_marker_help": "Character used for unordered list items. All three render identically in most Markdown renderers; pick the one your team prefers.",
+    "bullet_options": {
+      "-": "Hyphen (-)",
+      "+": "Plus (+)",
+      "*": "Asterisk (*)"
+    },
+    "code_block_label": "Code block style",
+    "code_block_help": "fenced wraps code blocks in ``` ``` (preferred by GFM / MDX); indented uses 4 leading spaces (the original Markdown spec).",
+    "code_block_options": {
+      "fenced": "Fenced (```)",
+      "indented": "Indented (4 spaces)"
+    },
+    "output_aria": "Converted Markdown output",
+    "chars_chip": "{{count}} chars",
+    "bytes_chip": "{{bytes}} bytes"
+  },
+  "ascii_art_generator": {
+    "title": "ASCII Art Generator",
+    "description": "Render text as multi-line block ASCII art. Uses a built-in 5×5 ‘Block’ font (A–Z, 0–9, space, and common punctuation). Lowercase letters render the same as uppercase; unmapped characters render as blank cells so spacing is preserved.",
+    "text_label": "Text",
+    "text_placeholder": "HELLO",
+    "text_help": "Keep it short — block ASCII art is wide. 8–12 characters fits most terminals at the default spacing.",
+    "spacing_label": "Spacing between characters",
+    "spacing_help": "Number of blank columns between each glyph. Clamped to [{{min}}, {{max}}]. Default 1.",
+    "dimensions_chip": "{{width}} × {{height}}"
+  },
+  "html_minify": {
+    "title": "HTML Minifier",
+    "description": "Shrink any HTML by collapsing whitespace, stripping comments, and tightening attribute formatting — everything runs in your browser, the HTML never leaves your machine. Geometry-preserving: tag structure, attribute names, and text content are never touched. Toggle 'Keep comments' to preserve <!-- license headers -->, and 'Collapse attribute whitespace' to flatten multi-line attribute lists into a single space.",
+    "html_label": "HTML source",
+    "html_placeholder": "<html>\n  <body>Paste your HTML here…</body>\n</html>",
+    "html_help": "Any well-formed HTML is accepted. Comments and indentation are stripped by default; tag structure is preserved verbatim.",
+    "keep_comments_label": "Keep comments",
+    "keep_comments_help": "Preserve <!-- … --> blocks (useful for license headers, IE conditionals, or templating markers).",
+    "collapse_attrs_label": "Collapse attribute whitespace",
+    "collapse_attrs_help": "Flatten multi-line attribute lists into a single space between each attribute.",
+    "run_cta": "Minify HTML",
+    "code_aria": "Minified HTML output",
+    "download_cta": "Download HTML",
+    "original_chip": "Original {{bytes}} bytes",
+    "minified_chip": "Minified {{bytes}} bytes",
+    "reduction_chip": "{{percent}}% smaller"
+  },
+  "css_minify": {
+    "title": "CSS Minifier",
+    "description": "Compress any CSS by collapsing whitespace, stripping comments, and rewriting zero-length values (0px → 0) — everything runs in your browser, the CSS never leaves your machine. Selectors, declarations, and at-rules are preserved verbatim; only insignificant whitespace and tokens shrink.",
+    "css_label": "CSS source",
+    "css_placeholder": ".button {\n  color: blue;\n  padding: 0px;\n}",
+    "css_help": "Any valid CSS is accepted. Whitespace between tokens is removed; selectors and values are preserved.",
+    "keep_comments_label": "Keep comments",
+    "keep_comments_help": "Preserve /* … */ blocks (useful for license headers and theme-section dividers).",
+    "elide_zero_label": "Elide zero units",
+    "elide_zero_help": "Rewrite zero-length values like 0px / 0em / 0% to a bare 0 (CSS treats them identically and the shorter form saves bytes).",
+    "run_cta": "Minify CSS",
+    "code_aria": "Minified CSS output",
+    "download_cta": "Download CSS",
+    "original_chip": "Original {{bytes}} bytes",
+    "minified_chip": "Minified {{bytes}} bytes",
+    "reduction_chip": "{{percent}}% smaller"
+  },
+  "sql_minify": {
+    "title": "SQL Minifier",
+    "description": "Compress any SQL query by collapsing whitespace and stripping comments — everything runs in your browser, the SQL never leaves your machine. String literals (single and double-quoted) are protected so internal whitespace inside quoted text is preserved verbatim.",
+    "sql_label": "SQL source",
+    "sql_placeholder": "SELECT id, name\nFROM users\nWHERE active = true;",
+    "sql_help": "Any SQL dialect is accepted (PostgreSQL, MySQL, SQLite, SQL Server, Oracle). Comments and indentation are stripped by default; the query syntax is preserved.",
+    "keep_comments_label": "Keep comments",
+    "keep_comments_help": "Preserve -- line and /* block */ comments (useful for query documentation that other tools depend on).",
+    "run_cta": "Minify SQL",
+    "code_aria": "Minified SQL output",
+    "download_cta": "Download SQL",
+    "original_chip": "Original {{bytes}} bytes",
+    "minified_chip": "Minified {{bytes}} bytes",
+    "reduction_chip": "{{percent}}% smaller"
+  },
+  "chmod_calculator": {
+    "title": "Chmod Calculator",
+    "description": "Convert between numeric chmod modes (e.g. 755) and their symbolic equivalents (rwxr-xr-x). Paste either form to see the other one plus a per-user-class breakdown of read/write/execute permissions for owner, group, and others. Useful when scripting deployments, debugging file permissions on Linux/macOS, or remembering exactly what mode 644 actually means.",
+    "mode_label": "Mode",
+    "mode_placeholder": "755 or rwxr-xr-x",
+    "mode_help": "Accepts numeric form (3–4 octal digits like 755 or 0755) OR symbolic form (9 chars like rwxr-xr-x or rwsr-xr--).",
+    "run_cta": "Calculate",
+    "numeric_label": "Numeric",
+    "symbolic_label": "Symbolic",
+    "copy_numeric_aria": "Copy numeric mode",
+    "copy_symbolic_aria": "Copy symbolic mode",
+    "class_heading": "User class",
+    "read_heading": "Read",
+    "write_heading": "Write",
+    "execute_heading": "Execute",
+    "owner_label": "Owner",
+    "group_label": "Group",
+    "others_label": "Others"
+  },
+  "accent_remover": {
+    "title": "Accent Remover",
+    "description": "Strip accents and diacritical marks from text. Useful for slugifying, file naming, and search indexing. ‘café’ becomes ‘cafe’; ‘naïve’ becomes ‘naive’; ‘résumé’ becomes ‘resume’.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text with accented characters…",
+    "help": "Uses NFKD normalization followed by removal of the Unicode combining-diacritical-mark range (U+0300..U+036F). Base letters remain; only their accents are removed."
+  },
+  "punctuation_remover": {
+    "title": "Punctuation Remover",
+    "description": "Strip every punctuation character from a block of text. Removes the entire Unicode punctuation class — periods, commas, quotes, brackets, dashes, slashes, and language-specific punctuation like Spanish ¿¡ and CJK 「」.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text to clean…",
+    "help": "Matches the Unicode punctuation property /[\\p{P}]+/gu (categories Pc + Pd + Pe + Pf + Pi + Po + Ps). Letters, digits, spaces, and other symbol classes are preserved."
+  },
+  "bionic_reading": {
+    "title": "Bionic Reading",
+    "description": "Render text in the Bionic Reading style — the first ~40% of every word is bolded to guide the eye and increase reading speed. Useful for accessibility, dyslexia-friendly content, and skim-reading dense paragraphs.",
+    "text_label": "Text",
+    "text_placeholder": "Paste a paragraph to convert…",
+    "help": "Bolds the first ceil(40%) of each alphabetic run, clamped to leave at least one trailing character so the word silhouette is preserved. Whitespace, punctuation, and digits pass through unchanged.",
+    "preview_heading": "Rendered preview",
+    "markup_heading": "HTML markup",
+    "copy_html": "Copy HTML"
+  },
+  "word_frequency_counter": {
+    "title": "Word Frequency Counter",
+    "description": "Count how often each word appears in a block of text. Results are sorted by descending count then ascending alphabetical order. Case folding is optional; punctuation is stripped automatically.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text to analyze…",
+    "case_sensitive_label": "Case sensitive",
+    "case_sensitive_help": "When off, ‘The’ and ‘the’ count as the same word. When on, every case variant is counted separately.",
+    "total_label": "Total words",
+    "unique_label": "Unique words",
+    "col_word": "Word",
+    "col_count": "Count",
+    "copy_csv": "Copy CSV"
+  },
+  "number_to_words_english": {
+    "title": "Number to Words (English)",
+    "description": "Convert any integer between ±10¹⁵ into its English spelling. Useful for cheque writing, accessibility tooling, and legal documents. ‘123’ becomes ‘one hundred twenty-three’.",
+    "number_label": "Number",
+    "number_placeholder": "123",
+    "help": "Integers only — decimals are rejected in this MVP version. Negatives are prefixed with ‘negative’. Supports the standard short-scale chain: thousand, million, billion, trillion."
+  },
+  "word_to_number": {
+    "title": "Words to Number (English)",
+    "description": "Parse an English spelled-out number into its numeric value. Accepts hyphens (‘twenty-one’), the word ‘and’ (‘one hundred and ten’), commas, and the prefix ‘negative’ or ‘minus’.",
+    "text_label": "Spelled number",
+    "text_placeholder": "one hundred twenty-three",
+    "help": "Case-insensitive. Hyphens treated as spaces. Recognises ones (zero–nineteen), tens (twenty–ninety), and the scale words hundred / thousand / million / billion / trillion. Unknown words trigger a validation error."
+  },
+  "json_sort": {
+    "title": "JSON Sort Keys",
+    "description": "Recursively sort every object's keys in a JSON document alphabetically. Array order is preserved; only object key ordering changes. Useful for diffing, canonicalisation, and deterministic config files.",
+    "json_label": "JSON",
+    "json_placeholder": "{\"name\":\"Nexvert\",\"id\":1}",
+    "help": "The runner walks the tree, sorts each object's keys with String.prototype.sort (lexical order), and re-serializes with 2-space indent."
+  },
+  "json_flatten": {
+    "title": "JSON Flatten",
+    "description": "Convert a nested JSON object into a single-level map of dot-path keys. Useful for env-var generation, ETL pipelines, and feature-flag exports. Arrays use bracketed indices.",
+    "json_label": "JSON",
+    "json_placeholder": "{\"a\":{\"b\":1,\"c\":[2,3]}}",
+    "help": "Object children join with '.'; array children use '[N]' suffixes. Empty objects render as {}; primitives become their dot-pathed value.",
+    "keys_chip_one": "{{count}} key",
+    "keys_chip_other": "{{count}} keys"
+  },
+  "json_stringify": {
+    "title": "JSON Stringify / Parse",
+    "description": "Wrap any input in a JSON string literal (stringify mode) or unwrap a JSON-string-literal-encoded string back to its raw form (parse mode). Useful for embedding text in JSON configs, log lines, and SQL inserts.",
+    "text_label": "Text",
+    "text_placeholder": "Type or paste content…",
+    "mode_label": "Mode",
+    "mode_options": {
+      "stringify": "Stringify (escape)",
+      "parse": "Parse (unescape)"
+    },
+    "mode_help": "Stringify wraps your input in quotes and escapes special chars. Parse expects a JSON string literal and returns the unescaped raw text."
+  },
+  "json_repair": {
+    "title": "JSON Repair",
+    "description": "Best-effort heuristic fix for broken JSON — single quotes, unquoted keys, trailing commas, missing brackets, JS-style comments. No LLM; pure pattern fixes. If the result still won't parse, you get the partially-repaired text plus a diagnostic message.",
+    "broken_label": "Broken JSON",
+    "broken_placeholder": "{name: 'Nexvert', tools: [1, 2,],}",
+    "help": "Heuristic only. Reads single-quoted strings, fixes trailing commas, quotes bare keys, strips //- and /* */-comments, and balances brackets where possible.",
+    "status_repaired": "Successfully repaired",
+    "status_partial": "Partially repaired"
+  },
+  "jsonc_to_json": {
+    "title": "JSONC to JSON",
+    "description": "Strip line and block comments from JSON-with-comments (JSONC), plus trailing commas, and re-emit valid JSON. Useful for converting VSCode settings.json, tsconfig.json, or other config files into spec-compliant JSON for tools that don't allow comments.",
+    "jsonc_label": "JSONC",
+    "jsonc_placeholder": "// Editor config\n{\n  \"editor.tabSize\": 2,\n  /* trailing commas allowed */\n}",
+    "help": "Removes //-line-comments, /* */-block-comments, and trailing commas before object/array close. The result must still be valid JSON or a validation error is surfaced."
+  },
+  "csv_format": {
+    "title": "CSV Format",
+    "description": "Pretty-print CSV by padding each column to its widest cell. The result is still valid CSV (cells with delimiters or quotes are properly escaped) but aligned for visual inspection in a fixed-width font.",
+    "csv_label": "CSV",
+    "csv_placeholder": "name,age,city\nAlice,30,NYC\nBob,25,LA",
+    "delimiter_label": "Delimiter",
+    "delimiter_placeholder": ",",
+    "delimiter_help": "The character separating fields. Use '\\t' (literal backslash-t) for tab. Defaults to comma."
+  },
+  "tsv_to_csv": {
+    "title": "TSV to CSV",
+    "description": "Convert tab-separated values to comma-separated values. Cells containing commas, quotes, or newlines are automatically quoted per RFC 4180. Other content passes through verbatim.",
+    "tsv_label": "TSV",
+    "tsv_placeholder": "name\tage\tcity\nAlice\t30\tNYC",
+    "help": "Parses the input as TSV (tab delimiter, no header assumed) and serializes as CSV with commas. Cells containing the new delimiter or quotes are wrapped in double-quotes and inner quotes are doubled.",
+    "rows_chip_one": "{{count}} row",
+    "rows_chip_other": "{{count}} rows"
+  },
+  "tsv_to_json": {
+    "title": "TSV to JSON",
+    "description": "Convert tab-separated values to a JSON array. When the input has a header row, the runner emits an array of objects keyed by the header columns. Otherwise it emits an array of arrays.",
+    "tsv_label": "TSV",
+    "tsv_placeholder": "name\tage\nAlice\t30\nBob\t25",
+    "has_header_label": "First row is a header",
+    "has_header_help": "When on, the first row becomes the object keys for every subsequent row. When off, the output is a 2D array of strings.",
+    "rows_chip_one": "{{count}} row",
+    "rows_chip_other": "{{count}} rows"
+  },
+  "http_status_reference": {
+    "title": "HTTP Status Code Reference",
+    "description": "Look up any HTTP status code (100–599) with its category, canonical name, and a plain-English description of when it's correct to use. Enter a code (like 200, 301, 404, 503) for a focused detail card, or browse the full table on first paint — useful for API design reviews, debugging non-2xx responses, and writing better error messages. Categories follow RFC 9110: 1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error.",
+    "lookup_heading": "Look up a status code",
+    "code_label": "Status code",
+    "code_placeholder": "404",
+    "code_help": "Enter a 3-digit status code. Leave empty to browse the full table below.",
+    "lookup_cta": "Look up",
+    "not_found_title": "Unknown HTTP status code",
+    "table_heading": "All status codes",
+    "col_code": "Code",
+    "col_category": "Class",
+    "col_name": "Name",
+    "col_description": "Description"
+  },
+  "http_method_reference": {
+    "title": "HTTP Method Reference",
+    "description": "Look up any HTTP method (GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, TRACE, CONNECT) with its safety, idempotency, and cacheability per RFC 9110. Useful when designing REST APIs, debugging server-side handlers, or settling 'POST vs PUT vs PATCH' arguments. Safe methods never modify state; idempotent methods produce the same result on repeated calls; cacheable methods may be stored by intermediaries.",
+    "lookup_heading": "Look up an HTTP method",
+    "method_label": "HTTP method",
+    "method_placeholder": "POST",
+    "method_help": "Enter an HTTP verb (case-insensitive). Leave empty to browse the full table below.",
+    "lookup_cta": "Look up",
+    "not_found_title": "Unknown HTTP method",
+    "table_heading": "All HTTP methods",
+    "col_method": "Method",
+    "col_description": "Description",
+    "safe_label": "Safe",
+    "idempotent_label": "Idempotent",
+    "cacheable_label": "Cacheable"
+  },
+  "json_to_typescript": {
+    "title": "JSON to TypeScript Interface",
+    "description": "Paste any JSON sample and get a ready-to-use TypeScript interface (or type alias for primitive/array roots). Nested objects emit additional `export interface` blocks; arrays infer their element type from the first item. The root interface name is configurable (defaults to `Root`). Everything runs in your browser — no API calls, no telemetry on the JSON content. Useful for API response typing, fixture-to-type conversion, and replacing `any` with concrete shapes.",
+    "json_label": "JSON sample",
+    "json_placeholder": "{\n  \"name\": \"Alice\",\n  \"age\": 30,\n  \"emails\": [\"alice@example.com\"]\n}",
+    "json_help": "Any valid JSON value works (object, array, string, number, boolean, null). The TypeScript inferrer walks the structure and emits one `export interface` per nested object.",
+    "root_label": "Root type name",
+    "root_help": "PascalCase identifier used for the top-level interface or type alias. Defaults to `Root`.",
+    "run_cta": "Generate TypeScript",
+    "code_aria": "Generated TypeScript interface output",
+    "download_cta": "Download .ts"
+  },
+  "json_to_zod": {
+    "title": "JSON to Zod Schema",
+    "description": "Paste any JSON sample and get a runtime-validated Zod schema plus a matching TypeScript type — paste-ready for any TypeScript project. Includes the `import { z } from 'zod'` header so the output drops straight into a new file. Nested objects, arrays, primitives, and null are all inferred from the sample. Useful for adding runtime validation to API responses, replacing hand-written type guards with `safeParse`, or seeding a form-validation schema from production data.",
+    "json_label": "JSON sample",
+    "json_placeholder": "{\n  \"id\": 1,\n  \"name\": \"Alice\",\n  \"emails\": [\"alice@example.com\"]\n}",
+    "json_help": "Any valid JSON value works. The Zod inferrer walks the structure and emits `z.string()`, `z.number()`, `z.boolean()`, `z.null()`, `z.object({...})`, and `z.array(...)` calls.",
+    "root_label": "Root schema name",
+    "root_help": "Identifier prefix for the schema. Defaults to `Root` → emits `RootSchema` + `type Root = z.infer<typeof RootSchema>`.",
+    "run_cta": "Generate Zod schema",
+    "code_aria": "Generated Zod schema output",
+    "download_cta": "Download .ts"
+  },
+  "markdown_preview": {
+    "title": "Markdown Preview",
+    "description": "Render any Markdown to a live HTML preview, sanitized by DOMPurify (no XSS even with attacker-controlled input). Powered by marked + DOMPurify lazy-loaded on first run — both libraries are already in the bundle from the markdown-to-html tool, so this page costs almost nothing extra. Toggle image and link rendering off when reviewing untrusted content; everything runs in your browser and the source Markdown never leaves your machine.",
+    "markdown_label": "Markdown source",
+    "markdown_placeholder": "# Hello\n\nPaste your **Markdown** here…",
+    "markdown_help": "Any CommonMark / GFM-flavoured Markdown works. The renderer normalises line endings and strips dangerous HTML even when the source contains <script> tags.",
+    "allow_images_label": "Allow images",
+    "allow_images_help": "When off, all <img> tags are stripped before rendering — safer when previewing untrusted Markdown that might inline tracking pixels.",
+    "allow_links_label": "Allow links",
+    "allow_links_help": "When off, <a> hrefs are stripped (text remains) — keeps users from clicking through to attacker-controlled URLs in pasted content.",
+    "run_cta": "Render Markdown",
+    "rendered_heading": "Rendered preview",
+    "rendered_aria": "Sanitized rendered HTML output",
+    "view_html_label": "View raw HTML",
+    "copy_html_cta": "Copy HTML",
+    "chars_chip": "{{count}} chars",
+    "bytes_chip": "{{bytes}} bytes"
+  },
+  "code_diff": {
+    "title": "Code Diff Viewer",
+    "description": "Compare two text blocks (source code, logs, config files — anything line-based) and see additions, deletions, and unchanged lines in a unified side-by-side gutter view. Uses an LCS algorithm (no external library) and color-codes additions green + removals rose. Toggle 'Ignore whitespace' to treat reformatted code as equivalent.",
+    "left_label": "Original (left)",
+    "left_placeholder": "Paste the original text here…",
+    "right_label": "Modified (right)",
+    "right_placeholder": "Paste the modified text here to compare against the left side…",
+    "ignore_ws_label": "Ignore whitespace",
+    "ignore_ws_help": "Treat lines that differ only in whitespace (indentation, trailing spaces, tab/space mix) as equal. Useful when comparing reformatted code.",
+    "run_cta": "Compute diff",
+    "copy_unified_cta": "Copy unified diff",
+    "added_chip": "+{{count}} added",
+    "removed_chip": "−{{count}} removed",
+    "unchanged_chip": "{{count}} unchanged"
+  },
+  "regex_to_english": {
+    "title": "Regex to Plain English",
+    "description": "Translate any JavaScript regular expression into a step-by-step plain-English breakdown. The token walker handles character classes (\\d, \\w, \\s), anchors (^ $), quantifiers (* + ? {n,m}), groups, alternation, and escape sequences. Useful for code reviews, debugging mystery regex from old codebases, and teaching regex syntax to teammates.",
+    "regex_label": "Regular expression",
+    "regex_placeholder": "^\\d{3}-\\d{4}$",
+    "regex_help": "Paste a regex pattern (without the surrounding slashes). Invalid regex syntax surfaces the JS engine error.",
+    "run_cta": "Explain",
+    "parts_heading": "Token-by-token breakdown",
+    "copy_cta": "Copy explanation",
+    "parts_chip": "{{count}} tokens"
+  },
+  "gitignore_generator": {
+    "title": ".gitignore Generator",
+    "description": "Generate a .gitignore file by checking the language stacks your project uses. Templates cover Node, Python, Java, Go, Rust, Ruby, Swift, and C# — each section adds the canonical ignore rules for that ecosystem (node_modules + .pnp for Node, __pycache__ + .venv for Python, etc.). Selections can be combined: a Node + Python polyglot project gets both sections concatenated.",
+    "languages_heading": "Language presets",
+    "languages_help": "Pick all stacks that apply. Sections are concatenated in selection order.",
+    "preset_node": "Node",
+    "preset_python": "Python",
+    "preset_java": "Java",
+    "preset_go": "Go",
+    "preset_rust": "Rust",
+    "preset_ruby": "Ruby",
+    "preset_swift": "Swift",
+    "preset_csharp": "C#",
+    "run_cta": "Generate .gitignore",
+    "no_selection_hint": "Pick at least one preset above.",
+    "content_aria": "Generated .gitignore content",
+    "download_cta": "Download .gitignore",
+    "unknown_title": "Unknown presets ignored",
+    "unknown_blurb": "These languages have no preset and were skipped: {{list}}"
+  },
+  "markdown_formatter": {
+    "title": "Markdown Formatter",
+    "description": "Normalize a Markdown document: convert setext (=== / ---) headings to ATX (# / ##), unify list bullet markers, and collapse long runs of blank lines. Useful before publishing or diffing.",
+    "markdown_label": "Markdown",
+    "markdown_placeholder": "# Heading\n\nBody text with - bullets",
+    "marker_label": "List marker",
+    "marker_options": {
+      "-": "- (hyphen)",
+      "*": "* (asterisk)",
+      "+": "+ (plus)"
+    },
+    "blanks_label": "Max consecutive blank lines",
+    "blanks_help": "Runs longer than this get collapsed to N blanks. Clamped to [0, 10]. Default 1.",
+    "lines_chip_one": "{{count}} line",
+    "lines_chip_other": "{{count}} lines",
+    "bytes_chip": "{{bytes}} bytes"
+  },
+  "html_to_jsx": {
+    "title": "HTML to JSX",
+    "description": "Rewrite HTML attribute names to their JSX-canonical equivalents so the markup compiles inside a React component. Maps class → className, for → htmlFor, tabindex → tabIndex, etc.",
+    "html_label": "HTML",
+    "html_placeholder": "<label for=\"name\" class=\"text-sm\">Name</label>",
+    "help": "Attribute names are mapped to React's camelCase conventions. Text content and tag structure are preserved verbatim. Boolean attributes (disabled, checked) and event handlers are left as-is."
+  },
+  "jsx_to_html": {
+    "title": "JSX to HTML",
+    "description": "Inverse of HTML to JSX. Rewrite JSX-canonical attribute names back to standard HTML so the markup can be embedded in a non-React context.",
+    "jsx_label": "JSX",
+    "jsx_placeholder": "<label htmlFor=\"name\" className=\"text-sm\">Name</label>",
+    "help": "Maps className → class, htmlFor → for, and other JSX-specific names back to their lowercase HTML equivalents."
+  },
+  "css_to_tailwind": {
+    "title": "CSS to Tailwind",
+    "description": "Approximate Tailwind utility classes for a block of CSS declarations. Uses the standard Tailwind v3 spacing scale, color palette, and canonical property names. Unmapped declarations are surfaced as a separate list so you can fall back to arbitrary-value classes.",
+    "css_label": "CSS",
+    "css_placeholder": ".btn {\n  padding: 8px 16px;\n  background-color: #3b82f6;\n  border-radius: 6px;\n}",
+    "help": "Best-effort heuristic — declarations matching the Tailwind scale are mapped to utility classes; everything else lands in the unmapped list.",
+    "classes_heading": "Tailwind classes",
+    "no_classes": "(no matched utility classes)",
+    "unmapped_heading": "Unmapped declarations",
+    "unmapped_help": "These CSS declarations don't have a 1-to-1 Tailwind utility. Use arbitrary-value classes (e.g. `bg-[#abc123]`) or extend your tailwind.config.js."
+  },
+  "curl_converter": {
+    "title": "cURL Converter",
+    "description": "Parse a cURL command and emit the equivalent code in JavaScript fetch / axios, Python requests, Go net/http, or PHP cURL. Supports -H, -d / --data, -X, -u, -F, and multi-line backslash-continued bash.",
+    "curl_label": "cURL command",
+    "curl_placeholder": "curl -X POST https://api.example.com/v1/users \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Nexvert\"}'",
+    "target_label": "Target language",
+    "target_options": {
+      "fetch": "JavaScript (fetch)",
+      "axios": "JavaScript (axios)",
+      "python": "Python (requests)",
+      "go": "Go (net/http)",
+      "php": "PHP (cURL)"
+    }
+  },
+  "cron_generator": {
+    "title": "Cron Expression Decoder",
+    "description": "Parse a 5-field cron expression (minute hour day-of-month month day-of-week) and describe what it does in plain English. Validates each field against the standard cron grammar (numbers, ranges, lists, step values, wildcards).",
+    "expression_label": "Cron expression",
+    "expression_placeholder": "*/15 * * * *",
+    "help": "Standard 5-field cron syntax. Examples: '0 0 * * *' = midnight daily; '*/15 * * * *' = every 15 minutes; '0 9 * * 1-5' = 9 AM weekdays.",
+    "field_labels": {
+      "minute": "Minute",
+      "hour": "Hour",
+      "day_of_month": "Day of month",
+      "month": "Month",
+      "day_of_week": "Day of week"
+    },
+    "copy_expression": "Copy expression"
+  },
+  "html_validate": {
+    "title": "HTML Validator",
+    "description": "Check HTML markup for structural errors: unclosed tags, mismatched closes, void elements with content, and orphan close tags. The runner is a fast pure-TS checker — not a full W3C HTML5 conformance pass.",
+    "html_label": "HTML",
+    "html_placeholder": "<div><p>Hello</div>",
+    "help": "Best-effort structural check. Validates tag balance and void-element rules but does NOT enforce content-model constraints (e.g. <ul> requiring <li> children) or attribute schemas.",
+    "valid_title": "Valid HTML",
+    "valid_blurb": "No structural errors detected. Tag nesting is balanced and void elements are well-formed.",
+    "invalid_title_one": "{{count}} error",
+    "invalid_title_other": "{{count}} errors",
+    "error_line": "Line {{line}}, col {{column}}:"
+  },
+  "csv_validate": {
+    "title": "CSV Validator",
+    "description": "Check CSV data for structural errors: rows with the wrong number of columns, unclosed quotes, and malformed escape sequences. Surfaces every issue with line numbers.",
+    "csv_label": "CSV",
+    "csv_placeholder": "name,age\nAlice,30\nBob,25,extra",
+    "delimiter_label": "Delimiter",
+    "delimiter_placeholder": ",",
+    "delimiter_help": "Field separator. Use '\\t' for tab.",
+    "valid_title": "Valid CSV",
+    "valid_blurb": "Parsed cleanly: {{rows}} rows × {{cols}} columns. Every row has the expected column count.",
+    "invalid_title_one": "{{count}} error",
+    "invalid_title_other": "{{count}} errors",
+    "error_line": "Line {{line}}:"
+  },
+  "docker_run_to_compose": {
+    "title": "Docker Run to Compose",
+    "description": "Convert a `docker run …` command line into an equivalent `docker-compose.yml` service definition. The parser handles the common flags — `-p` / `--publish` (ports), `-v` / `--volume` (volumes), `-e` / `--env` (environment), `--name` (container name), `--restart` (restart policy) — and emits a minimal Compose v3.8 service block ready to commit alongside your repository.",
+    "command_label": "docker run command",
+    "command_placeholder": "docker run -d --name redis -p 6379:6379 redis:7-alpine",
+    "command_help": "Paste the full `docker run` invocation including the image. Multi-line bashes (with trailing backslash continuations) are flattened first. Unknown flags are dropped silently; the image name must be present.",
+    "run_cta": "Convert to Compose",
+    "service_label": "Service",
+    "yaml_aria": "Generated docker-compose.yml output",
+    "download_cta": "Download docker-compose.yml"
+  },
+  "js_minify": {
+    "title": "JS Minifier",
+    "description": "Minify JavaScript code with terser — the industry-standard production minifier behind Webpack, Rollup, Parcel, and Vite. Strips comments, mangles variable names, dead-code-eliminates unreachable branches, folds constants, and shrinks the file to its smallest semantically-equivalent form. Tune the ECMAScript target (ES5 for legacy browser support up through ES2020 for modern targets) and toggle mangle/compress independently — useful when debugging mysterious production-only bugs.",
+    "code_label": "JavaScript source",
+    "code_placeholder": "const greeting = 'Hello';\nconsole.log(greeting);",
+    "code_help": "Any valid ES5–ES2020 JavaScript. Both module and script-mode syntax are accepted; parse errors surface terser's diagnostic with the offending line.",
+    "mangle_label": "Mangle names",
+    "mangle_help": "Rename variables and parameters to short single-letter identifiers. Saves significant bytes but makes minified stack traces harder to read — disable when shipping debuggable production code.",
+    "compress_label": "Compress",
+    "compress_help": "Apply terser's optimisation passes: dead-code elimination, constant folding, inlining, etc. Disable for the lightest-weight minification when you only want comments + whitespace removed.",
+    "ecma_label": "ECMAScript target",
+    "ecma_help": "Output syntax level. ES5 stays compatible with IE11 and ancient browsers; ES2020 lets terser keep modern features (optional chaining, nullish coalescing) inline rather than transpiling.",
+    "ecma_options": {
+      "5": "ES5 (IE11-safe)",
+      "2015": "ES2015 (ES6)",
+      "2016": "ES2016",
+      "2017": "ES2017 (async/await)",
+      "2018": "ES2018",
+      "2019": "ES2019",
+      "2020": "ES2020 (optional chaining)"
+    },
+    "run_cta": "Minify JS",
+    "code_aria": "Minified JavaScript output",
+    "download_cta": "Download JS",
+    "original_chip": "Original {{bytes}} bytes",
+    "minified_chip": "Minified {{bytes}} bytes",
+    "reduction_chip": "{{percent}}% smaller"
+  },
+  "hex_encode": {
+    "title": "Hex Encode",
+    "description": "UTF-8 encode any string and emit its bytes as 2-digit hex. The separator field accepts any literal string and is inserted between bytes — leave empty for a packed hex stream like ‘48656c6c6f’, or use a space for the conventional ‘48 65 6c 6c 6f’ form.",
+    "text_label": "Text",
+    "text_placeholder": "Hello",
+    "separator_label": "Byte separator",
+    "separator_placeholder": "(empty)",
+    "separator_help": "Inserted between every byte. Defaults to empty for a packed stream. Use ' ' (space) for the conventional grouped form, ':' for MAC-style, or '\\\\x' for C-style escapes."
+  },
+  "hex_decode": {
+    "title": "Hex Decode",
+    "description": "Parse a hex byte string and decode the bytes as UTF-8 text. Accepts packed hex (’48656c6c6f’), space-separated, colon-separated, or dash-separated. If the bytes aren't valid UTF-8, the runner falls back to a packed-hex dump with a note.",
+    "text_label": "Hex",
+    "text_placeholder": "48656c6c6f",
+    "help": "Whitespace, colons, dashes, and \\x/0x prefixes are stripped before parsing. Bytes that aren't valid UTF-8 surface as a packed hex dump rather than a validation error."
+  },
+  "ascii_to_hex": {
+    "title": "ASCII to Hex",
+    "description": "Strictly convert ASCII text (code points ≤ 127) to space-separated 2-digit hex bytes. Non-ASCII characters trigger a validation error with the exact position — use the Hex Encode tool for full Unicode support.",
+    "text_label": "ASCII text",
+    "text_placeholder": "Hello",
+    "help": "Strict ASCII only. The runner walks each character; any code point above 127 triggers a validation error pointing at the offending position. Use Hex Encode for general UTF-8 strings."
+  },
+  "morse_decode": {
+    "title": "Morse Decode",
+    "description": "Decode International Morse Code to plain text. Letter separator is whitespace; word separator is ‘ / ’ (slash with surrounding spaces). Unknown letter sequences are replaced with ‘?’.",
+    "morse_label": "Morse code",
+    "morse_placeholder": ".... . .-.. .-.. --- / .-- --- .-. .-.. -..",
+    "help": "Inverse of the Morse Encode tool. Unknown sequences become a literal ‘?’. The output is lowercased and joined with spaces between decoded words."
+  },
+  "rot13_cipher": {
+    "title": "ROT13 Cipher",
+    "description": "Apply the ROT13 substitution cipher — each Latin letter is shifted by 13 positions, wrapping at Z. ROT13 is self-inverse: encoding twice returns the original. Non-letters pass through unchanged. The shift field lets you pick any rotation between -25 and 25.",
+    "text_label": "Text",
+    "text_placeholder": "Hello, World!",
+    "shift_label": "Shift",
+    "shift_help": "Number of positions to rotate. Default 13 (canonical ROT13). Mod 26 internally so -1, 25, and 51 all produce the same output."
+  },
+  "caesar_cipher": {
+    "title": "Caesar Cipher",
+    "description": "Classic substitution cipher: every alphabetic character is shifted by a fixed offset. Choose encode or decode mode and any integer shift. Non-letters pass through unchanged. Note: easy to break by brute force — for actual security use AES.",
+    "text_label": "Text",
+    "text_placeholder": "Hello, World!",
+    "shift_label": "Shift",
+    "shift_help": "Number of positions to shift each letter. Default 3 (Julius Caesar's original). Negative shifts move backwards. Decoding with the same shift reverses the operation.",
+    "mode_label": "Mode",
+    "mode_options": {
+      "encode": "Encode",
+      "decode": "Decode"
+    }
+  },
+  "hex_to_rgb": {
+    "title": "Hex to RGB",
+    "description": "Convert a CSS hex color to its red / green / blue / alpha channel values. Accepts 3-digit (#abc), 6-digit (#aabbcc), and 8-digit (#aabbcc80) hex with optional ‘#’ prefix.",
+    "hex_label": "Hex color",
+    "hex_placeholder": "#3b82f6",
+    "help": "Channel values are 0–255 integers; alpha is 0–1 rounded to 3 decimals. The runner also emits the canonical CSS ‘rgb()’ string form.",
+    "copy_rgb": "Copy rgb()"
+  },
+  "rgb_to_hex": {
+    "title": "RGB to Hex",
+    "description": "Convert an RGB color to its CSS hex representation. Accepts the ‘rgb(r, g, b)’ functional form, the ‘rgba(r, g, b, a)’ form, or three comma- or space-separated numbers. Output uses 6-digit hex (or 8-digit when alpha < 1).",
+    "rgb_label": "RGB",
+    "rgb_placeholder": "rgb(59, 130, 246)",
+    "help": "Channels 0–255; alpha 0–1. The runner normalises whitespace and accepts both CSS function syntax and bare numbers.",
+    "copy_hex": "Copy hex"
+  },
+  "code_to_image": {
+    "title": "Code to Image",
+    "description": "Render any code snippet to a downloadable PNG screenshot — perfect for Twitter/X posts, blog hero images, documentation, and Slack code-share that survives rich-text auto-formatting. Pick a syntax theme, target language, font size 10–28 px, and padding 8–64 px. Real syntax highlighting via highlight.js: keywords, strings, numbers, comments, function names, etc. all get their own theme-mapped colors so the output looks like a real code-editor screenshot. The render happens in your browser via html2canvas-pro; the code never leaves your machine.",
+    "code_label": "Code",
+    "code_placeholder": "function greet(name) {\n  return `Hello, ${name}!`;\n}",
+    "code_help": "Whitespace and indentation are preserved verbatim. Syntax highlighting follows the language pick; unknown languages fall back to plain monochrome rendering.",
+    "theme_label": "Theme",
+    "theme_options": {
+      "github-dark": "GitHub Dark",
+      "github-light": "GitHub Light",
+      "monokai": "Monokai",
+      "dracula": "Dracula",
+      "nord": "Nord"
+    },
+    "language_label": "Language",
+    "font_size_label": "Font size (px)",
+    "padding_label": "Padding (px)",
+    "run_cta": "Render to PNG",
+    "preview_aria": "Rendered code snippet preview at {{width}} by {{height}} pixels",
+    "download_cta": "Download PNG",
+    "dimensions_chip": "{{width}}×{{height}} px",
+    "bytes_chip": "{{bytes}} bytes"
+  },
+  "hex_to_hsl": {
+    "title": "Hex to HSL",
+    "description": "Convert a CSS hex color to its HSL (hue / saturation / lightness / alpha) channels. Accepts 3-/6-/8-digit hex with optional ‘#’ prefix.",
+    "hex_label": "Hex color",
+    "hex_placeholder": "#3b82f6",
+    "help": "Hue is 0-359°, saturation and lightness are 0-100%, alpha is 0-1 rounded to 3 decimals. The runner also emits the canonical CSS ‘hsl()’ string form.",
+    "copy_hsl": "Copy hsl()"
+  },
+  "hsl_to_hex": {
+    "title": "HSL to Hex",
+    "description": "Convert an HSL color to a CSS hex code. Accepts the ‘hsl(h, s%, l%)’ functional form. Output uses 6-digit hex (8-digit when alpha < 1).",
+    "hsl_label": "HSL",
+    "hsl_placeholder": "hsl(217, 91%, 60%)",
+    "help": "Hue 0-359°, saturation/lightness 0-100%, alpha 0-1. The runner normalises whitespace and accepts the CSS function syntax.",
+    "copy_hex": "Copy hex"
+  },
+  "color_palette": {
+    "title": "Color Palette Generator",
+    "description": "Generate harmonious color palettes from a base color using classic color-theory schemes — complementary, analogous, triadic, tetradic, split-complementary, and monochromatic. Pick a count between 2 and 12 to control palette size.",
+    "color_label": "Base color",
+    "scheme_label": "Scheme",
+    "scheme_options": {
+      "complementary": "Complementary (180°)",
+      "analogous": "Analogous (±30°)",
+      "triadic": "Triadic (3 × 120°)",
+      "tetradic": "Tetradic (4 × 90°)",
+      "split-complementary": "Split-complementary",
+      "monochromatic": "Monochromatic"
+    },
+    "count_label": "Count",
+    "count_help": "Number of swatches. Clamped to [2, 12]."
+  },
+  "color_shade_generator": {
+    "title": "Color Shade Generator",
+    "description": "Generate a gradient strip of shades, tints, or tones from a base color. Shades darken (mix with black), tints lighten (mix with white), tones desaturate. Useful for design system steps and UI hover states.",
+    "color_label": "Base color",
+    "mode_label": "Mode",
+    "mode_options": {
+      "shades": "Shades (darker)",
+      "tints": "Tints (lighter)",
+      "tones": "Tones (desaturated)"
+    },
+    "mode_help": "Shades: lerp lightness toward 0. Tints: lerp toward 1. Tones: lerp saturation toward 0.",
+    "steps_label": "Steps",
+    "steps_help": "Number of swatches in the strip. Clamped to [3, 20]. Default 10."
+  },
+  "color_mixer": {
+    "title": "Color Mixer",
+    "description": "Blend two colors together at a given ratio. RGB mode does straight linear interpolation per channel; HSL mode interpolates in hue/saturation/lightness space (smoother for hue rotations between distant colors).",
+    "color1_label": "Color 1",
+    "color2_label": "Color 2",
+    "ratio_label": "Ratio",
+    "ratio_help": "0 = pure color 1, 1 = pure color 2, 0.5 = even mix. Clamped to [0, 1].",
+    "mode_label": "Mix in",
+    "mode_options": {
+      "rgb": "RGB space (linear per-channel)",
+      "hsl": "HSL space (hue rotation)"
+    },
+    "copy_hex": "Copy hex"
+  },
+  "color_blindness_sim": {
+    "title": "Color Blindness Simulator",
+    "description": "Simulate how a color appears to people with different forms of color vision deficiency (CVD). Uses standard linear-RGB transformation matrices for the 7 most common CVD types. Useful for accessibility audits of palette choices.",
+    "color_label": "Color",
+    "type_label": "Vision type",
+    "type_options": {
+      "protanopia": "Protanopia (no red cones)",
+      "deuteranopia": "Deuteranopia (no green cones)",
+      "tritanopia": "Tritanopia (no blue cones)",
+      "achromatopsia": "Achromatopsia (full)",
+      "protanomaly": "Protanomaly (red weakness)",
+      "deuteranomaly": "Deuteranomaly (green weakness)",
+      "tritanomaly": "Tritanomaly (blue weakness)"
+    },
+    "help": "Each type maps the original RGB through a 3×3 transform matrix derived from clinical color-vision research. The result approximates how the color appears to the corresponding CVD subject.",
+    "original_label": "Original",
+    "simulated_label": "Simulated",
+    "copy_simulated": "Copy simulated"
+  },
+  "random_color": {
+    "title": "Random Color Generator",
+    "description": "Generate one or more cryptographically-random colors in your choice of CSS format — hex, rgb(), or hsl(). Each Run produces a fresh batch.",
+    "count_label": "How many",
+    "count_help": "Number of random colors. Clamped to [1, 50]. Default 5.",
+    "type_label": "Output format",
+    "type_options": {
+      "hex": "Hex (#aabbcc)",
+      "rgb": "rgb(r, g, b)",
+      "hsl": "hsl(h, s%, l%)"
+    }
+  },
+  "color_picker": {
+    "title": "Color Picker",
+    "description": "Inspect any CSS color in every common notation — hex, rgb(), hsl(). Type a hex, rgb, hsl, or named CSS color and the picker shows the canonical form in every format with click-to-copy chips.",
+    "color_label": "Color",
+    "help": "Accepts any CSS color string the runner can parse: hex (3/6/8 digit), rgb()/rgba(), hsl()/hsla(), or one of the named CSS colors (red, dodgerblue, etc.). Defaults to a Nexvert-blue if left empty."
+  },
+  "tailwind_color_picker": {
+    "title": "Tailwind Color Picker",
+    "description": "Browse the entire Tailwind CSS v4 default palette — 22 hue families × 11 shades (50–950). Pick a (name, shade) to see hex / rgb / hsl with click-to-copy, OR paste any hex color to find the nearest Tailwind shade by RGB distance.",
+    "lookup_heading": "Find a Tailwind color",
+    "name_label": "Tailwind name",
+    "any_name": "Any color",
+    "shade_label": "Shade",
+    "any_shade": "All shades",
+    "hex_label": "OR pick a hex color",
+    "help": "Leave all fields empty to browse the full palette. Fill `name` alone → see all shades for that hue. Fill `name` + `shade` → see the exact color. Fill `hex` alone → nearest Tailwind match by RGB distance.",
+    "run_cta": "Look up",
+    "error_title": "Tailwind color lookup failed",
+    "palette_heading": "All hue families",
+    "placeholder": "Loading palette…",
+    "nearest_heading": "Nearest Tailwind shade",
+    "your_input": "Your input",
+    "nearest_match": "Nearest match",
+    "distance_chip": "RGB distance: {{distance}}"
+  },
+  "font_pair_finder": {
+    "title": "Google Fonts Pair Finder",
+    "description": "Browse curated heading + body Google Fonts combinations with style and vibe tags. Filter by style (serif / sans / display / mono) or search by font name. Each card previews the pair live and links to Google Fonts spec pages.",
+    "filter_heading": "Filter font pairs",
+    "style_label": "Style",
+    "any_style": "Any style",
+    "style_options": {
+      "serif": "Serif",
+      "sans": "Sans-serif",
+      "display": "Display",
+      "mono": "Monospace"
+    },
+    "font_label": "Search by font name",
+    "font_placeholder": "Inter, Playfair, Roboto…",
+    "run_cta": "Search",
+    "reset_cta": "Reset",
+    "error_title": "Font pair search failed",
+    "results_heading": "{{count}} pairs",
+    "no_results": "No font pairs matched the filter. Try a different style or font name."
+  },
+  "json_diff": {
+    "title": "JSON Diff",
+    "description": "Compare two JSON values and see every difference as a structural diff: additions, deletions, and replacements with their JSONPath (`$.user.name`, `$.items[2]`, etc.). Works on nested objects, arrays, and primitive values. Each row is color-coded (green = added, rose = removed, amber = changed). Useful for diffing API responses, fixture files, config snapshots, and migration outputs.",
+    "left_label": "JSON A (original)",
+    "left_placeholder": "{\n  \"name\": \"Alice\",\n  \"age\": 30\n}",
+    "right_label": "JSON B (compared)",
+    "right_placeholder": "{\n  \"name\": \"Alice\",\n  \"age\": 31,\n  \"email\": \"alice@example.com\"\n}",
+    "run_cta": "Compute diff",
+    "identical_badge": "Identical",
+    "additions": "added",
+    "deletions": "removed",
+    "changes": "changed",
+    "no_diff": "Inputs are identical — no diff to display.",
+    "col_op": "Op",
+    "col_path": "JSONPath",
+    "col_value": "Value",
+    "copy_cta": "Copy diff"
+  },
+  "json_tree_view": {
+    "title": "JSON Tree Viewer",
+    "description": "Render any JSON value as an interactive expandable tree. Objects and arrays show their child count with click-to-expand chevrons; scalar values show inline with type-coloured pills (string / number / boolean / null). Every node has a Copy button that puts its JSONPath on the clipboard — useful for building queries against the parsed structure.",
+    "json_label": "JSON",
+    "json_placeholder": "{\n  \"user\": {\n    \"name\": \"Alice\",\n    \"roles\": [\"admin\", \"editor\"]\n  }\n}",
+    "run_cta": "Build tree",
+    "expand_all": "Expand all",
+    "collapse_all": "Collapse all"
+  },
+  "border_radius_playground": {
+    "title": "Border Radius Playground",
+    "description": "Interactively design CSS border-radius — either as a uniform value for all four corners or with each corner controlled independently. Live preview shows the resulting shape with a gradient fill, and the output is the canonical CSS declaration ready to paste.",
+    "mode_label": "Mode",
+    "mode_options": {
+      "uniform": "Uniform (all 4 corners)",
+      "corners": "Per-corner"
+    },
+    "unit_label": "Unit",
+    "radius_label": "Radius",
+    "tl_label": "Top-left",
+    "tr_label": "Top-right",
+    "br_label": "Bottom-right",
+    "bl_label": "Bottom-left",
+    "preview_heading": "Preview"
+  },
+  "triangle_generator": {
+    "title": "CSS Triangle Generator",
+    "description": "Generate a pure-CSS triangle using the classic border-trick — zero-size box with three transparent borders and one colored. No SVG, no extra elements. Pick a direction, size, and color, and copy the resulting CSS into any selector.",
+    "direction_label": "Direction",
+    "direction_options": {
+      "up": "Up ▲",
+      "down": "Down ▼",
+      "left": "Left ◀",
+      "right": "Right ▶"
+    },
+    "size_label": "Size (px)",
+    "color_label": "Color",
+    "preview_heading": "Preview"
+  },
+  "glassmorphism": {
+    "title": "Glassmorphism Generator",
+    "description": "Generate the frosted-glass effect popularised by macOS Big Sur and modern web UIs. Combines a translucent tinted background with backdrop-filter blur, optional border, and optional drop shadow. The preview floats the glass card over a colorful gradient so you can read the contrast properly.",
+    "blur_label": "Blur (px)",
+    "opacity_label": "Opacity (0–1)",
+    "tint_label": "Tint color",
+    "radius_label": "Border radius (px)",
+    "border_label": "Show border",
+    "shadow_label": "Show shadow",
+    "preview_heading": "Preview"
+  },
+  "pattern_generator": {
+    "title": "CSS Pattern Generator",
+    "description": "Generate seamless background patterns using only CSS gradients — no images. Choose from stripes, checkered, polka dots, grid, or diagonal stripes. Pick two colors and a size, and get pure CSS that scales infinitely.",
+    "pattern_label": "Pattern",
+    "pattern_options": {
+      "stripes": "Stripes",
+      "checkered": "Checkered",
+      "dots": "Polka dots",
+      "grid": "Grid",
+      "diagonal": "Diagonal stripes"
+    },
+    "color_a_label": "Color A",
+    "color_b_label": "Color B",
+    "size_label": "Tile size (px)",
+    "preview_heading": "Preview"
+  },
+  "glitch_generator": {
+    "title": "Glitch Text Effect Generator",
+    "description": "Generate the popular RGB-split glitch text effect using pure CSS keyframe animations. Two colored ghost layers (typically magenta and cyan) animate around the base text creating a chromatic-aberration cyberpunk look — perfect for landing pages, 404 pages, and creative coding showcases.",
+    "text_label": "Text",
+    "color_a_label": "Channel A",
+    "color_b_label": "Channel B",
+    "duration_label": "Duration (s)",
+    "preview_heading": "Preview"
+  },
+  "checkbox_generator": {
+    "title": "Custom CSS Checkbox Generator",
+    "description": "Generate a fully-styled CSS checkbox replacement that hides the default browser checkbox and renders a clean custom indicator with a checkmark. Configurable size, accent color, border radius, and border color. Output is plain CSS — no Tailwind, no preprocessor, just two rules ready to paste into any project.",
+    "size_label": "Size (px)",
+    "radius_label": "Border radius (px)",
+    "color_label": "Accent color",
+    "border_color_label": "Border color (unchecked)",
+    "preview_heading": "Preview",
+    "unchecked_label": "Unchecked",
+    "checked_label": "Checked"
+  }
+}

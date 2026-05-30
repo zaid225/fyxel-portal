@@ -32,6 +32,7 @@ import { Button } from '@/components/ui/button';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { useAuthStore } from '@/stores/authStore';
 import { Logo } from './Logo';
+import { GlobalSearch } from './header/GlobalSearch';
 import { HeaderBell } from './header/HeaderBell';
 import { HeaderSkeleton } from './header/HeaderSkeleton';
 import { HeaderThemeButton } from './header/HeaderThemeButton';
@@ -43,9 +44,22 @@ import { cn } from '@/lib/utils';
 interface HeaderProps {
   onMenuClick?: () => void;
   showMenuButton?: boolean;
+  /**
+   * 2026-05-30 layout: when the desktop sidebar owns the brand mark
+   * (Logo + Nexvert wordmark moved to the sidebar's top rail), the
+   * Header should NOT render its own Logo or the Header would
+   * duplicate the brand. The mobile Header still passes `showLogo`
+   * (default `true`) because the mobile Sheet is closed by default
+   * and the user needs a brand mark in the always-visible top chrome.
+   */
+  showLogo?: boolean;
 }
 
-export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
+export function Header({
+  onMenuClick,
+  showMenuButton = false,
+  showLogo = true,
+}: HeaderProps) {
   const { t } = useTranslation(['nav']);
   const { isLoaded: clerkLoaded } = useClerkAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -57,7 +71,13 @@ export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
   // the shell would expose it). HeaderSkeleton forwards the burger props so
   // the Sidebar's mobile sheet stays reachable during boot.
   if (!clerkLoaded) {
-    return <HeaderSkeleton onMenuClick={onMenuClick} showMenuButton={showMenuButton} />;
+    return (
+      <HeaderSkeleton
+        onMenuClick={onMenuClick}
+        showMenuButton={showMenuButton}
+        showLogo={showLogo}
+      />
+    );
   }
 
   return (
@@ -67,23 +87,33 @@ export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
         'h-[var(--header-height)] flex-shrink-0',
       )}
     >
-      {/* Left: menu button (mobile) + logo */}
+      {/* Left: menu button (mobile) + optional logo */}
       <div className="flex items-center gap-2">
         {showMenuButton && onMenuClick && (
           <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label={t('nav:header.open_menu')} className="md:hidden">
             <Menu className="h-5 w-5" />
           </Button>
         )}
-        <Logo size="md" />
+        {showLogo && <Logo size="md" />}
       </div>
 
-      {/* Right: feedback + bell + theme + language + profile (PRD-17 §8.1 — picker sits next to ModeToggle) */}
+      {/* Center: global tool search (PRD §8). Inline on desktop; collapses to
+          an icon → full-screen modal on mobile via GlobalSearch's own
+          responsive switch. Authenticated + anonymous both get search. */}
+      <div className="flex flex-1 justify-center px-2 md:px-4">
+        <GlobalSearch />
+      </div>
+
+      {/* Right cluster — order locked by PRD-15 §6.2 (T-227):
+          Feedback · Notifications · LanguagePicker · ThemeSwitcher · ModeToggle · ProfileDropdown.
+          FeedbackButton has no PRD-15 slot; it sits at the leading edge (orthogonal to personalization chrome).
+          Global search lives in the CENTER (already mounted above). */}
       <div className="flex items-center gap-1">
         {isAuthenticated && <FeedbackButton />}
         {isAuthenticated && <HeaderBell />}
+        <LanguagePicker />
         <HeaderThemeButton />
         <HeaderModeButton />
-        <LanguagePicker />
         <UserMenu />
       </div>
     </header>

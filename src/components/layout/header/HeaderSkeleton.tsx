@@ -55,9 +55,15 @@ import { cn } from '@/lib/utils';
 interface HeaderSkeletonProps {
   onMenuClick?: () => void;
   showMenuButton?: boolean;
+  /** Mirrors `<Header showLogo>` — see Header.tsx for the rationale. */
+  showLogo?: boolean;
 }
 
-export function HeaderSkeleton({ onMenuClick, showMenuButton = false }: HeaderSkeletonProps) {
+export function HeaderSkeleton({
+  onMenuClick,
+  showMenuButton = false,
+  showLogo = true,
+}: HeaderSkeletonProps) {
   return (
     <header
       className={cn(
@@ -66,7 +72,7 @@ export function HeaderSkeleton({ onMenuClick, showMenuButton = false }: HeaderSk
       )}
       aria-busy="true"
     >
-      {/* Left: menu button (mobile) + logo — identical to <Header> */}
+      {/* Left: menu button (mobile) + optional logo — mirrors <Header>. */}
       <div className="flex items-center gap-2">
         {showMenuButton && onMenuClick && (
           <Button
@@ -79,7 +85,7 @@ export function HeaderSkeleton({ onMenuClick, showMenuButton = false }: HeaderSk
             <Menu className="h-5 w-5" />
           </Button>
         )}
-        <Logo size="md" />
+        {showLogo && <Logo size="md" />}
       </div>
 
       {/* Right: just a skeleton avatar circle per PRD-14 §8 row 1. */}

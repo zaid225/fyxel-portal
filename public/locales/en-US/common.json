@@ -154,5 +154,11 @@
     "admin_title": "Admin page error",
     "admin_description": "An error occurred in the admin panel. Please try again or return to the admin dashboard.",
     "admin_action_dashboard": "Admin dashboard"
+  },
+  "_template": {
+    "_comment": "Fixture keys for src/components/_template/Component.template.tsx (T-284 / PRD-19 §22.8). NEVER rendered in production — exist so the template file compiles cleanly and serves as a working reference for the five canonical i18n patterns (A–E). Do not consume these from product code; copy the template into a real component and use real namespaces (favorites, comments, tools.*, …) instead.",
+    "terms": "By continuing you agree to our <0>terms</0> and <1>privacy</1>.",
+    "favorites_count": "{count, plural, =0{No favorites yet} one{# favorite} other{# favorites}}",
+    "run_outcome": "{outcome, select, success{Conversion succeeded} failure{Conversion failed} cancelled{Conversion cancelled} other{Conversion status unknown}}"
   }
 }
