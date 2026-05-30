@@ -960,7 +960,6 @@ export interface NavResource {
   };
   primary_landmark: string;
   search: {
-    close: string;
     error_retry: string;
     error_title: string;
     group_count: string;
@@ -968,7 +967,6 @@ export interface NavResource {
     no_results: string;
     no_results_hint: string;
     placeholder: string;
-    placeholder_hint: string;
     results_status: string;
     scope_all: string;
     scope_label: string;
@@ -1027,7 +1025,6 @@ export type NavKey =
   | "item.tools_svg"
   | "item.tools_text"
   | "primary_landmark"
-  | "search.close"
   | "search.error_retry"
   | "search.error_title"
   | "search.group_count"
@@ -1035,7 +1032,6 @@ export type NavKey =
   | "search.no_results"
   | "search.no_results_hint"
   | "search.placeholder"
-  | "search.placeholder_hint"
   | "search.results_status"
   | "search.scope_all"
   | "search.scope_label"
@@ -1233,6 +1229,17 @@ export type SharingKey =
   | "toast.copy_failed_unknown";
 
 export interface ToolsResource {
+  add_line_numbers: {
+    description: string;
+    separator_help: string;
+    separator_label: string;
+    separator_placeholder: string;
+    start_help: string;
+    start_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
   base64_decode: {
     bytes: string;
     description: string;
@@ -1255,6 +1262,26 @@ export interface ToolsResource {
     title: string;
     url_safe_help: string;
     url_safe_label: string;
+  };
+  box_shadow_generator: {
+    add_layer_cta: string;
+    blur_label: string;
+    color_aria: string;
+    color_placeholder: string;
+    css_label: string;
+    description: string;
+    inset_label: string;
+    layer_count_chip: string;
+    layer_heading: string;
+    layer_remove_aria: string;
+    layers_counter: string;
+    layers_label: string;
+    preview_aria: string;
+    run_cta: string;
+    spread_label: string;
+    title: string;
+    x_label: string;
+    y_label: string;
   };
   case_converter: {
     description: string;
@@ -1285,6 +1312,52 @@ export interface ToolsResource {
     text_help: string;
     text_label: string;
     text_placeholder: string;
+    title: string;
+  };
+  color_converter: {
+    color_help: string;
+    color_label: string;
+    color_placeholder: string;
+    copy_aria: string;
+    description: string;
+    formats: {
+      cmyk: string;
+      hex: string;
+      hex_upper: string;
+      hsl: string;
+      hsv: string;
+      oklch: string;
+      rgb: string;
+    };
+    luminance: string;
+    run_cta: string;
+    swatch_aria: string;
+    title: string;
+  };
+  contrast_checker: {
+    background_hex: string;
+    background_label: string;
+    background_placeholder: string;
+    color_help: string;
+    description: string;
+    fail: string;
+    foreground_hex: string;
+    foreground_label: string;
+    foreground_placeholder: string;
+    pass: string;
+    preview_aria: string;
+    preview_large: string;
+    preview_normal: string;
+    ratio_label: string;
+    run_cta: string;
+    swap_cta: string;
+    tiers: {
+      aa_large: string;
+      aa_normal: string;
+      aaa_large: string;
+      aaa_normal: string;
+      ui: string;
+    };
     title: string;
   };
   css_beautify: {
@@ -1335,6 +1408,35 @@ export interface ToolsResource {
     text_label: string;
     text_placeholder: string;
     title: string;
+  };
+  gradient_generator: {
+    add_stop_cta: string;
+    angle_label: string;
+    css_label: string;
+    description: string;
+    position_help: string;
+    position_label: string;
+    position_placeholder: string;
+    preview_aria: string;
+    run_cta: string;
+    shape_label: string;
+    shapes: {
+      circle: string;
+      ellipse: string;
+    };
+    stop_color_aria: string;
+    stop_position_aria: string;
+    stop_position_placeholder: string;
+    stop_remove_aria: string;
+    stops_counter: string;
+    stops_label: string;
+    title: string;
+    type_label: string;
+    types: {
+      conic: string;
+      linear: string;
+      radial: string;
+    };
   };
   html_beautify: {
     bytes: string;
@@ -1539,6 +1641,39 @@ export interface ToolsResource {
     toggle_symbols: string;
     toggle_uppercase: string;
   };
+  qr_code_generator: {
+    bytes: string;
+    color_dark_help: string;
+    color_dark_label: string;
+    color_light_help: string;
+    color_light_label: string;
+    description: string;
+    download_cta: string;
+    ecc_chip: string;
+    ecc_help: string;
+    ecc_label: string;
+    ecc_options: {
+      H: string;
+      L: string;
+      M: string;
+      Q: string;
+    };
+    preview_aria: string;
+    run_cta: string;
+    size_chip: string;
+    size_help: string;
+    size_label: string;
+    size_options: {
+      "1024": string;
+      "128": string;
+      "256": string;
+      "512": string;
+    };
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
   regex_tester: {
     bytes: string;
     count: string;
@@ -1558,6 +1693,20 @@ export interface ToolsResource {
     regex_placeholder: string;
     run_cta: string;
     text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  remove_empty_lines: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  reverse_lines: {
+    description: string;
+    help: string;
     text_label: string;
     text_placeholder: string;
     title: string;
@@ -1627,6 +1776,19 @@ export interface ToolsResource {
     run_cta: string;
     running_cta: string;
   };
+  sort_lines: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      asc: string;
+      desc: string;
+    };
+    numeric_help: string;
+    numeric_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
   sql_format: {
     bytes: string;
     description: string;
@@ -1654,6 +1816,50 @@ export interface ToolsResource {
     sql_placeholder: string;
     title: string;
   };
+  svg_optimize: {
+    code_aria: string;
+    copy_cta: string;
+    description: string;
+    download_cta: string;
+    keep_comments_help: string;
+    keep_comments_label: string;
+    keep_editor_data_help: string;
+    keep_editor_data_label: string;
+    keep_namespaces_help: string;
+    keep_namespaces_label: string;
+    minified_chip: string;
+    original_chip: string;
+    reduction_chip: string;
+    run_cta: string;
+    savings_summary: string;
+    svg_help: string;
+    svg_label: string;
+    svg_placeholder: string;
+    title: string;
+  };
+  svg_to_png: {
+    background_help: string;
+    background_label: string;
+    background_placeholder: string;
+    bytes: string;
+    description: string;
+    dimensions_chip: string;
+    download_cta: string;
+    preview_aria: string;
+    run_cta: string;
+    scale_help: string;
+    scale_label: string;
+    scale_options: {
+      "1": string;
+      "2": string;
+      "3": string;
+      "4": string;
+    };
+    svg_help: string;
+    svg_label: string;
+    svg_placeholder: string;
+    title: string;
+  };
   text_diff: {
     copy_unified: string;
     description: string;
@@ -1667,6 +1873,41 @@ export interface ToolsResource {
     text_a_placeholder: string;
     text_b_label: string;
     text_b_placeholder: string;
+    title: string;
+  };
+  text_repeater: {
+    count_help: string;
+    count_label: string;
+    description: string;
+    separator_help: string;
+    separator_label: string;
+    separator_placeholder: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  text_reverser: {
+    description: string;
+    mode_help: string;
+    mode_label: string;
+    mode_options: {
+      char: string;
+      line: string;
+      word: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  text_splitter: {
+    count_chip: string;
+    delimiter_help: string;
+    delimiter_label: string;
+    delimiter_placeholder: string;
+    description: string;
+    parts_aria: string;
+    text_label: string;
+    text_placeholder: string;
     title: string;
   };
   text_to_slug: {
@@ -1710,6 +1951,19 @@ export interface ToolsResource {
     run_cta: string;
     title: string;
   };
+  whitespace_remover: {
+    description: string;
+    mode_help: string;
+    mode_label: string;
+    mode_options: {
+      all: string;
+      collapse: string;
+      trim: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
   word_counter: {
     copy_counts: string;
     counts: {
@@ -1726,6 +1980,35 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  yaml_formatter: {
+    action_help: string;
+    action_label: string;
+    action_options: {
+      format: string;
+      minify: string;
+      validate: string;
+    };
+    bytes: string;
+    description: string;
+    indent_help: string;
+    indent_label: string;
+    indent_options: {
+      "2": string;
+      "4": string;
+    };
+    result: {
+      invalid_title: string;
+      valid_blurb: string;
+      valid_title: string;
+    };
+    run_cta_format: string;
+    run_cta_minify: string;
+    run_cta_validate: string;
+    title: string;
+    yaml_help: string;
+    yaml_label: string;
+    yaml_placeholder: string;
+  };
   yaml_to_json: {
     description: string;
     run_cta: string;
@@ -1737,6 +2020,15 @@ export interface ToolsResource {
 }
 
 export type ToolsKey =
+  | "add_line_numbers.description"
+  | "add_line_numbers.separator_help"
+  | "add_line_numbers.separator_label"
+  | "add_line_numbers.separator_placeholder"
+  | "add_line_numbers.start_help"
+  | "add_line_numbers.start_label"
+  | "add_line_numbers.text_label"
+  | "add_line_numbers.text_placeholder"
+  | "add_line_numbers.title"
   | "base64_decode.bytes"
   | "base64_decode.description"
   | "base64_decode.encoding_hex_chip"
@@ -1756,6 +2048,24 @@ export type ToolsKey =
   | "base64_encode.title"
   | "base64_encode.url_safe_help"
   | "base64_encode.url_safe_label"
+  | "box_shadow_generator.add_layer_cta"
+  | "box_shadow_generator.blur_label"
+  | "box_shadow_generator.color_aria"
+  | "box_shadow_generator.color_placeholder"
+  | "box_shadow_generator.css_label"
+  | "box_shadow_generator.description"
+  | "box_shadow_generator.inset_label"
+  | "box_shadow_generator.layer_count_chip"
+  | "box_shadow_generator.layer_heading"
+  | "box_shadow_generator.layer_remove_aria"
+  | "box_shadow_generator.layers_counter"
+  | "box_shadow_generator.layers_label"
+  | "box_shadow_generator.preview_aria"
+  | "box_shadow_generator.run_cta"
+  | "box_shadow_generator.spread_label"
+  | "box_shadow_generator.title"
+  | "box_shadow_generator.x_label"
+  | "box_shadow_generator.y_label"
   | "case_converter.description"
   | "case_converter.format_help"
   | "case_converter.format_label"
@@ -1779,6 +2089,44 @@ export type ToolsKey =
   | "character_counter.text_label"
   | "character_counter.text_placeholder"
   | "character_counter.title"
+  | "color_converter.color_help"
+  | "color_converter.color_label"
+  | "color_converter.color_placeholder"
+  | "color_converter.copy_aria"
+  | "color_converter.description"
+  | "color_converter.formats.cmyk"
+  | "color_converter.formats.hex"
+  | "color_converter.formats.hex_upper"
+  | "color_converter.formats.hsl"
+  | "color_converter.formats.hsv"
+  | "color_converter.formats.oklch"
+  | "color_converter.formats.rgb"
+  | "color_converter.luminance"
+  | "color_converter.run_cta"
+  | "color_converter.swatch_aria"
+  | "color_converter.title"
+  | "contrast_checker.background_hex"
+  | "contrast_checker.background_label"
+  | "contrast_checker.background_placeholder"
+  | "contrast_checker.color_help"
+  | "contrast_checker.description"
+  | "contrast_checker.fail"
+  | "contrast_checker.foreground_hex"
+  | "contrast_checker.foreground_label"
+  | "contrast_checker.foreground_placeholder"
+  | "contrast_checker.pass"
+  | "contrast_checker.preview_aria"
+  | "contrast_checker.preview_large"
+  | "contrast_checker.preview_normal"
+  | "contrast_checker.ratio_label"
+  | "contrast_checker.run_cta"
+  | "contrast_checker.swap_cta"
+  | "contrast_checker.tiers.aa_large"
+  | "contrast_checker.tiers.aa_normal"
+  | "contrast_checker.tiers.aaa_large"
+  | "contrast_checker.tiers.aaa_normal"
+  | "contrast_checker.tiers.ui"
+  | "contrast_checker.title"
   | "css_beautify.bytes"
   | "css_beautify.css_help"
   | "css_beautify.css_label"
@@ -1818,6 +2166,29 @@ export type ToolsKey =
   | "find_replace.text_label"
   | "find_replace.text_placeholder"
   | "find_replace.title"
+  | "gradient_generator.add_stop_cta"
+  | "gradient_generator.angle_label"
+  | "gradient_generator.css_label"
+  | "gradient_generator.description"
+  | "gradient_generator.position_help"
+  | "gradient_generator.position_label"
+  | "gradient_generator.position_placeholder"
+  | "gradient_generator.preview_aria"
+  | "gradient_generator.run_cta"
+  | "gradient_generator.shape_label"
+  | "gradient_generator.shapes.circle"
+  | "gradient_generator.shapes.ellipse"
+  | "gradient_generator.stop_color_aria"
+  | "gradient_generator.stop_position_aria"
+  | "gradient_generator.stop_position_placeholder"
+  | "gradient_generator.stop_remove_aria"
+  | "gradient_generator.stops_counter"
+  | "gradient_generator.stops_label"
+  | "gradient_generator.title"
+  | "gradient_generator.type_label"
+  | "gradient_generator.types.conic"
+  | "gradient_generator.types.linear"
+  | "gradient_generator.types.radial"
   | "html_beautify.bytes"
   | "html_beautify.description"
   | "html_beautify.html_help"
@@ -1977,6 +2348,33 @@ export type ToolsKey =
   | "password_generator.toggle_numbers"
   | "password_generator.toggle_symbols"
   | "password_generator.toggle_uppercase"
+  | "qr_code_generator.bytes"
+  | "qr_code_generator.color_dark_help"
+  | "qr_code_generator.color_dark_label"
+  | "qr_code_generator.color_light_help"
+  | "qr_code_generator.color_light_label"
+  | "qr_code_generator.description"
+  | "qr_code_generator.download_cta"
+  | "qr_code_generator.ecc_chip"
+  | "qr_code_generator.ecc_help"
+  | "qr_code_generator.ecc_label"
+  | "qr_code_generator.ecc_options.H"
+  | "qr_code_generator.ecc_options.L"
+  | "qr_code_generator.ecc_options.M"
+  | "qr_code_generator.ecc_options.Q"
+  | "qr_code_generator.preview_aria"
+  | "qr_code_generator.run_cta"
+  | "qr_code_generator.size_chip"
+  | "qr_code_generator.size_help"
+  | "qr_code_generator.size_label"
+  | "qr_code_generator.size_options.1024"
+  | "qr_code_generator.size_options.128"
+  | "qr_code_generator.size_options.256"
+  | "qr_code_generator.size_options.512"
+  | "qr_code_generator.text_help"
+  | "qr_code_generator.text_label"
+  | "qr_code_generator.text_placeholder"
+  | "qr_code_generator.title"
   | "regex_tester.bytes"
   | "regex_tester.count"
   | "regex_tester.count_plural"
@@ -1998,6 +2396,16 @@ export type ToolsKey =
   | "regex_tester.text_label"
   | "regex_tester.text_placeholder"
   | "regex_tester.title"
+  | "remove_empty_lines.description"
+  | "remove_empty_lines.help"
+  | "remove_empty_lines.text_label"
+  | "remove_empty_lines.text_placeholder"
+  | "remove_empty_lines.title"
+  | "reverse_lines.description"
+  | "reverse_lines.help"
+  | "reverse_lines.text_label"
+  | "reverse_lines.text_placeholder"
+  | "reverse_lines.title"
   | "sha1_hash.bytes"
   | "sha1_hash.description"
   | "sha1_hash.format_help"
@@ -2049,6 +2457,15 @@ export type ToolsKey =
   | "shell.reset"
   | "shell.run_cta"
   | "shell.running_cta"
+  | "sort_lines.description"
+  | "sort_lines.mode_label"
+  | "sort_lines.mode_options.asc"
+  | "sort_lines.mode_options.desc"
+  | "sort_lines.numeric_help"
+  | "sort_lines.numeric_label"
+  | "sort_lines.text_label"
+  | "sort_lines.text_placeholder"
+  | "sort_lines.title"
   | "sql_format.bytes"
   | "sql_format.description"
   | "sql_format.dialect_chip"
@@ -2070,6 +2487,44 @@ export type ToolsKey =
   | "sql_format.sql_label"
   | "sql_format.sql_placeholder"
   | "sql_format.title"
+  | "svg_optimize.code_aria"
+  | "svg_optimize.copy_cta"
+  | "svg_optimize.description"
+  | "svg_optimize.download_cta"
+  | "svg_optimize.keep_comments_help"
+  | "svg_optimize.keep_comments_label"
+  | "svg_optimize.keep_editor_data_help"
+  | "svg_optimize.keep_editor_data_label"
+  | "svg_optimize.keep_namespaces_help"
+  | "svg_optimize.keep_namespaces_label"
+  | "svg_optimize.minified_chip"
+  | "svg_optimize.original_chip"
+  | "svg_optimize.reduction_chip"
+  | "svg_optimize.run_cta"
+  | "svg_optimize.savings_summary"
+  | "svg_optimize.svg_help"
+  | "svg_optimize.svg_label"
+  | "svg_optimize.svg_placeholder"
+  | "svg_optimize.title"
+  | "svg_to_png.background_help"
+  | "svg_to_png.background_label"
+  | "svg_to_png.background_placeholder"
+  | "svg_to_png.bytes"
+  | "svg_to_png.description"
+  | "svg_to_png.dimensions_chip"
+  | "svg_to_png.download_cta"
+  | "svg_to_png.preview_aria"
+  | "svg_to_png.run_cta"
+  | "svg_to_png.scale_help"
+  | "svg_to_png.scale_label"
+  | "svg_to_png.scale_options.1"
+  | "svg_to_png.scale_options.2"
+  | "svg_to_png.scale_options.3"
+  | "svg_to_png.scale_options.4"
+  | "svg_to_png.svg_help"
+  | "svg_to_png.svg_label"
+  | "svg_to_png.svg_placeholder"
+  | "svg_to_png.title"
   | "text_diff.copy_unified"
   | "text_diff.description"
   | "text_diff.help"
@@ -2081,6 +2536,33 @@ export type ToolsKey =
   | "text_diff.text_b_label"
   | "text_diff.text_b_placeholder"
   | "text_diff.title"
+  | "text_repeater.count_help"
+  | "text_repeater.count_label"
+  | "text_repeater.description"
+  | "text_repeater.separator_help"
+  | "text_repeater.separator_label"
+  | "text_repeater.separator_placeholder"
+  | "text_repeater.text_label"
+  | "text_repeater.text_placeholder"
+  | "text_repeater.title"
+  | "text_reverser.description"
+  | "text_reverser.mode_help"
+  | "text_reverser.mode_label"
+  | "text_reverser.mode_options.char"
+  | "text_reverser.mode_options.line"
+  | "text_reverser.mode_options.word"
+  | "text_reverser.text_label"
+  | "text_reverser.text_placeholder"
+  | "text_reverser.title"
+  | "text_splitter.count_chip"
+  | "text_splitter.delimiter_help"
+  | "text_splitter.delimiter_label"
+  | "text_splitter.delimiter_placeholder"
+  | "text_splitter.description"
+  | "text_splitter.parts_aria"
+  | "text_splitter.text_label"
+  | "text_splitter.text_placeholder"
+  | "text_splitter.title"
   | "text_to_slug.description"
   | "text_to_slug.help"
   | "text_to_slug.separator_help"
@@ -2112,6 +2594,15 @@ export type ToolsKey =
   | "uuid_v4_generator.description"
   | "uuid_v4_generator.run_cta"
   | "uuid_v4_generator.title"
+  | "whitespace_remover.description"
+  | "whitespace_remover.mode_help"
+  | "whitespace_remover.mode_label"
+  | "whitespace_remover.mode_options.all"
+  | "whitespace_remover.mode_options.collapse"
+  | "whitespace_remover.mode_options.trim"
+  | "whitespace_remover.text_label"
+  | "whitespace_remover.text_placeholder"
+  | "whitespace_remover.title"
   | "word_counter.copy_counts"
   | "word_counter.counts.characters"
   | "word_counter.counts.characters_no_spaces"
@@ -2124,6 +2615,27 @@ export type ToolsKey =
   | "word_counter.text_label"
   | "word_counter.text_placeholder"
   | "word_counter.title"
+  | "yaml_formatter.action_help"
+  | "yaml_formatter.action_label"
+  | "yaml_formatter.action_options.format"
+  | "yaml_formatter.action_options.minify"
+  | "yaml_formatter.action_options.validate"
+  | "yaml_formatter.bytes"
+  | "yaml_formatter.description"
+  | "yaml_formatter.indent_help"
+  | "yaml_formatter.indent_label"
+  | "yaml_formatter.indent_options.2"
+  | "yaml_formatter.indent_options.4"
+  | "yaml_formatter.result.invalid_title"
+  | "yaml_formatter.result.valid_blurb"
+  | "yaml_formatter.result.valid_title"
+  | "yaml_formatter.run_cta_format"
+  | "yaml_formatter.run_cta_minify"
+  | "yaml_formatter.run_cta_validate"
+  | "yaml_formatter.title"
+  | "yaml_formatter.yaml_help"
+  | "yaml_formatter.yaml_label"
+  | "yaml_formatter.yaml_placeholder"
   | "yaml_to_json.description"
   | "yaml_to_json.run_cta"
   | "yaml_to_json.title"
