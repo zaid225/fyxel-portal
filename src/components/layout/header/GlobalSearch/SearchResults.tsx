@@ -61,7 +61,7 @@ export function SearchResults({ state, onSelect }: SearchResultsProps) {
                   key={c.id}
                   type="button"
                   className="rounded-full border border-border px-3 py-1 text-xs hover:bg-accent"
-                  onClick={() => navigate(`/tools`)}
+                  onClick={() => navigate(`/tools/${c.categorySlug}`)}
                 >
                   {c.name}
                 </button>
@@ -75,6 +75,11 @@ export function SearchResults({ state, onSelect }: SearchResultsProps) {
 
   return (
     <>
+      {state.isSearching && state.groups.length > 0 ? (
+        <div className="sr-only" role="status" aria-live="polite">
+          {t('nav:search.results_status', { defaultValue: '{{count}} results', count: state.groups.reduce((n, g) => n + g.totalCount, 0) })}
+        </div>
+      ) : null}
       {state.groups.map((group) => {
         const GroupIcon = resolveIcon(group.categoryIcon);
         return (

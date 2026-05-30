@@ -20,6 +20,7 @@ export interface CategoryOption {
   id: string;
   name: string;
   icon: string | null;
+  categorySlug: string;
 }
 
 export interface GlobalSearchResult {
@@ -52,7 +53,7 @@ export function useGlobalSearch(): GlobalSearchResult {
   const categoryOptions = useMemo<CategoryOption[]>(() => {
     const seen = new Map<string, CategoryOption>();
     for (const t of tools) {
-      if (!seen.has(t.categoryId)) seen.set(t.categoryId, { id: t.categoryId, name: t.categoryName, icon: t.icon ?? null });
+      if (!seen.has(t.categoryId)) seen.set(t.categoryId, { id: t.categoryId, name: t.categoryName, icon: t.icon ?? null, categorySlug: t.categorySlug });
     }
     return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [tools]);

@@ -34,8 +34,8 @@ vi.mock('react-i18next', () => ({
 }));
 
 const options = [
-  { id: 'c1', name: 'JSON & Data', icon: null },
-  { id: 'c2', name: 'Text', icon: null },
+  { id: 'c1', name: 'JSON & Data', icon: null, categorySlug: 'json-data' },
+  { id: 'c2', name: 'Text', icon: null, categorySlug: 'text' },
 ];
 
 describe('CategoryScopeSelect', () => {

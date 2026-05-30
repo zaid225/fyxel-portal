@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Command, CommandList } from '@/components/ui/command';
 import { SearchResults } from '@/components/layout/header/GlobalSearch/SearchResults';
@@ -7,9 +7,16 @@ import type { GlobalSearchResult } from '@/hooks/useGlobalSearch';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_k: string, o?: any) => o?.defaultValue ?? _k }) }));
 
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async (orig) => {
+  const actual = await orig<typeof import('react-router-dom')>();
+  return { ...actual, useNavigate: () => mockNavigate };
+});
+
 beforeEach(() => {
   window.ResizeObserver = class { observe(){} unobserve(){} disconnect(){} };
   Element.prototype.scrollIntoView = vi.fn();
+  mockNavigate.mockClear();
 });
 
 function baseState(over: Partial<GlobalSearchResult> = {}): GlobalSearchResult {
@@ -47,8 +54,13 @@ describe('SearchResults', () => {
     expect(screen.getByRole('option', { name: /View all tools/i })).toBeInTheDocument();
   });
   it('shows the zero-match copy when searching with no groups', () => {
-    renderResults(baseState({ isSearching: true, query: 'zzz', groups: [], suggestions: [{ id: 'c1', name: 'JSON & Data', icon: null }] }));
+    renderResults(baseState({ isSearching: true, query: 'zzz', groups: [], suggestions: [{ id: 'c1', name: 'JSON & Data', icon: null, categorySlug: 'json-data' }] }));
     expect(screen.getByText(/No tools match/)).toBeInTheDocument();
     expect(screen.getByText('JSON & Data')).toBeInTheDocument();
+  });
+  it('suggestion chip navigates to the category route', () => {
+    renderResults(baseState({ isSearching: true, query: 'zzz', groups: [], suggestions: [{ id: 'c1', name: 'JSON & Data', icon: null, categorySlug: 'json-data' }] }));
+    fireEvent.click(screen.getByText('JSON & Data'));
+    expect(mockNavigate).toHaveBeenCalledWith('/tools/json-data');
   });
 });
