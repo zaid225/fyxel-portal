@@ -108,7 +108,10 @@ function emitInterfaceBody(obj, indent = '  ') {
 }
 
 function pascalCase(s) {
-  return s.replace(/(^|[-_])([a-z])/g, (_m, _sep, ch) => ch.toUpperCase());
+  // Dotted namespace filenames (e.g. `integrations.drive.json` → namespace
+  // `integrations.drive`) need the `.` collapsed so the emitted TS identifier
+  // (`IntegrationsDriveResource`) is syntactically valid. Per PRD-34h §1 + §5.
+  return s.replace(/(^|[-_.])([a-z])/g, (_m, _sep, ch) => ch.toUpperCase());
 }
 
 async function main() {

@@ -1394,6 +1394,15 @@ export interface ToolsResource {
     run_cta: string;
     title: string;
   };
+  dedupe_lines: {
+    case_sensitive_help: string;
+    case_sensitive_label: string;
+    description: string;
+    removed_chip: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
   find_replace: {
     case_sensitive_label: string;
     description: string;
@@ -2153,6 +2162,13 @@ export type ToolsKey =
   | "csv_to_json.meta"
   | "csv_to_json.run_cta"
   | "csv_to_json.title"
+  | "dedupe_lines.case_sensitive_help"
+  | "dedupe_lines.case_sensitive_label"
+  | "dedupe_lines.description"
+  | "dedupe_lines.removed_chip"
+  | "dedupe_lines.text_label"
+  | "dedupe_lines.text_placeholder"
+  | "dedupe_lines.title"
   | "find_replace.case_sensitive_label"
   | "find_replace.description"
   | "find_replace.find_label"

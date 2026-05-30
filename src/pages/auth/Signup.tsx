@@ -1,13 +1,20 @@
-// Signup page (T-42).
+// Signup page (T-42 + AUTH-INIT-05/06).
 //
 // Two-step flow: collect name + email + password → email verification via
-// 6-digit code. On success we redirect to /dashboard; the Clerk webhook
-// (T-22) provisions the user row + default role server-side, so the FE
-// doesn't need to call /api/me here.
+// 6-digit code. On success we:
+//   1. setActive the Clerk session.
+//   2. POST /api/users/initialize (AUTH-INIT-03) with the real email + names
+//      so the local users row is created with accurate data — instead of
+//      waiting for the Clerk webhook (which can lag, or never fire in dev
+//      without a public tunnel).
+//   3. Navigate to /dashboard.
+// If the initialize call fails, we still navigate — the auth middleware
+// has a JIT fallback that will provision a minimal row on the next
+// authenticated request, so the user is never locked out.
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useSignUp, useUser } from '@clerk/clerk-react';
+import { useAuth, useSignUp, useUser } from '@clerk/clerk-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -26,6 +33,7 @@ import { Logo } from '@/components/layout/Logo';
 import { GoogleIcon } from '@/components/auth/GoogleIcon';
 import { FeatureStrip } from '@/components/auth/FeatureStrip';
 import { useFromOrDashboard } from '@/hooks/useFromOrDashboard';
+import { useOtpCooldown } from '@/hooks/useOtpCooldown';
 
 type Step = 'form' | 'verify';
 
@@ -34,11 +42,25 @@ export default function Signup() {
   const fromOrDashboard = useFromOrDashboard();
   const { signUp, isLoaded: signUpLoaded, setActive } = useSignUp();
   const { isLoaded: userLoaded, isSignedIn } = useUser();
+  // useAuth().getToken() — used after setActive() to mint a JWT for the
+  // /api/users/initialize call. getToken() is only valid for the active
+  // session, so it MUST run after setActive succeeded.
+  const { getToken } = useAuth();
 
   const [step, setStep] = useState<Step>('form');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [userEmail, setUserEmail] = useState('');
+  // Held across the form → verify step transition so the initialize POST
+  // sends the real names + company the user typed (the react-hook-form
+  // values are scoped to the form step and not accessible during verify).
+  const [pendingFirstName, setPendingFirstName] = useState<string>('');
+  const [pendingLastName, setPendingLastName] = useState<string>('');
+  const [pendingCompany, setPendingCompany] = useState<string>('');
+  // PRD-15 §AUTH-INIT-09 — 60s resend cooldown shared with the password-reset
+  // OTP flow on /reset-password (both use `useOtpCooldown` so the UX nudge is
+  // identical and the two flows can't be spammed independently).
+  const resendCooldown = useOtpCooldown(60);
 
   // If we're already signed in (e.g. existing tab), kick to dashboard (or back
   // to whatever the user was trying to reach before they were bounced here).
@@ -53,7 +75,7 @@ export default function Signup() {
     watch,
   } = useForm<SignupFormData>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' },
+    defaultValues: { firstName: '', lastName: '', company: '', email: '', password: '', confirmPassword: '' },
   });
   const password = watch('password');
 
@@ -81,6 +103,11 @@ export default function Signup() {
       });
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       setUserEmail(data.email);
+      // Persist names + company so onVerifyCode can include them in the
+      // /api/users/initialize body after Clerk completes verification.
+      setPendingFirstName(data.firstName);
+      setPendingLastName(data.lastName);
+      setPendingCompany((data.company ?? '').trim());
       setStep('verify');
     } catch (err) {
       setError(parseClerkError(err, 'Could not create your account. Try again.').message);
@@ -97,7 +124,41 @@ export default function Signup() {
       const result = await signUp.attemptEmailAddressVerification({ code: data.code });
       if (result.status === 'complete') {
         await setActive({ session: result.createdSessionId });
-        // Backend webhook (T-22) creates the users row + default role.
+
+        // AUTH-INIT-03: provision the local users row immediately so the
+        // first authenticated request (usePermissions → /api/me) finds a
+        // real row with the user's actual email + names. Without this,
+        // the auth middleware's JIT fallback would still create a row
+        // but with a placeholder `<id>@clerk.user` email until the Clerk
+        // webhook eventually catches up. We never block navigation on
+        // this call — on failure the middleware fallback covers correctness.
+        try {
+          const token = await getToken();
+          if (token && result.createdUserId) {
+            const res = await fetch('/api/users/initialize', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                userId: result.createdUserId,
+                email: userEmail,
+                firstName: pendingFirstName || null,
+                lastName: pendingLastName || null,
+                companyName: pendingCompany || null,
+              }),
+            });
+            if (!res.ok) {
+              // Non-fatal — log + proceed. The auth middleware's JIT
+              // fallback will provision on the next authenticated request.
+              console.warn('[signup] /api/users/initialize failed (status %s); middleware JIT will cover.', res.status);
+            }
+          }
+        } catch (initErr) {
+          console.warn('[signup] /api/users/initialize threw — middleware JIT will cover:', initErr);
+        }
+
         // Front-end honors the preserved deep-link from `location.state.from`
         // (PRD-13 §7.1) and falls back to /dashboard; usePermissions will
         // fetch /api/me on landing.
@@ -113,11 +174,12 @@ export default function Signup() {
   };
 
   const handleResend = async () => {
-    if (!signUpLoaded || !signUp) return;
+    if (!signUpLoaded || !signUp || !resendCooldown.canResend) return;
     setIsLoading(true);
     setError(null);
     try {
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      resendCooldown.start();
       toast.success('Verification code sent. Check your inbox.');
     } catch (err) {
       setError(parseClerkError(err, 'Could not resend the code.').message);
@@ -134,7 +196,15 @@ export default function Signup() {
       await signUp.authenticateWithRedirect({
         strategy: 'oauth_google',
         redirectUrl: `${window.location.origin}/sso-callback`,
-        redirectUrlComplete: `${window.location.origin}/dashboard`,
+        // AUTH-INIT-08 — land at /verify-user, which reads Clerk's
+        // OAuth-provided user data (name, email, picture) and calls
+        // /api/users/initialize to provision the local row before
+        // bouncing to /dashboard. Without this intercept, OAuth users
+        // would land at /dashboard, the middleware JIT would create a
+        // row with placeholder `<id>@clerk.user` email, and the real
+        // Google email/name would only land later when the Clerk
+        // webhook fires (which may never happen in dev).
+        redirectUrlComplete: `${window.location.origin}/verify-user`,
       });
     } catch (err) {
       setError(parseClerkError(err, 'Could not start Google sign-up.').message);
@@ -204,10 +274,12 @@ export default function Signup() {
                   type="button"
                   variant="link"
                   onClick={handleResend}
-                  disabled={isLoading}
+                  disabled={isLoading || !resendCooldown.canResend}
                   className="h-auto p-0 text-primary"
                 >
-                  Resend verification code
+                  {resendCooldown.canResend
+                    ? 'Resend verification code'
+                    : `Resend in ${resendCooldown.remaining}s`}
                 </Button>
               </div>
 
@@ -303,6 +375,23 @@ export default function Signup() {
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="company">
+                  Organization <span className="text-xs text-muted-foreground">(optional)</span>
+                </Label>
+                <Input
+                  id="company"
+                  placeholder="Acme Inc."
+                  autoComplete="organization"
+                  disabled={isLoading}
+                  className={errors.company ? 'border-destructive' : ''}
+                  {...register('company')}
+                />
+                {errors.company && (
+                  <p className="text-xs text-destructive font-medium">{errors.company.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
@@ -338,6 +427,7 @@ export default function Signup() {
                 <Input
                   id="confirmPassword"
                   type="password"
+                  placeholder="Re-enter your password"
                   autoComplete="new-password"
                   disabled={isLoading}
                   className={errors.confirmPassword ? 'border-destructive' : ''}

@@ -6,6 +6,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Nexvert — all-in-one converter platform for files, images, text, JSON, code, SVG, and AI tools." />
 
+    <!--
+      First-paint hydration (T-224 — PRD-15 §6.3 / §16.1).
+
+      Synchronous, exception-safe IIFE that runs *before* the React bundle
+      loads so the page paints with the user's persisted theme / mode /
+      language. Without this, dark-mode users would see a flash of the
+      default light palette while React mounts and `useThemeStore` rehydrates.
+
+      The same logic is duplicated in `src/i18n/preFetch.ts` for unit
+      testability + re-use from the React entry-point as a safety net.
+      Keep the two in lock-step — if you change one, update both.
+
+      Key invariants:
+        - NEVER throw. The script wraps every storage / matchMedia call in
+          try/catch; a failure must not block React mount.
+        - Idempotent. Reloading runs the migration once; subsequent calls
+          read the already-unified key and skip the legacy seed.
+        - Does NOT delete legacy keys. `useThemeStore` / `useSidebarStore`
+          still depend on `nexvert-theme` / `nexvert-sidebar`. The follow-up
+          pass that folds those stores into preferencesStore owns deletion.
+    -->
+    <script>
+      (function () {
+        try {
+          var storage;
+          try { storage = window.localStorage; } catch (e) { storage = null; }
+          var doc = document.documentElement;
+          if (!doc) return;
+
+          var UNIFIED_KEY = 'nexvert.preferences';
+          var LEGACY_THEME = 'nexvert-theme';
+          var LEGACY_LANG = 'nexvert.lang';
+          var DEFAULT_PRESET = '__nexvert_seed__';
+          var VALID_MODES = ['light', 'dark', 'system'];
+          var VALID_DENSITY = ['comfortable', 'compact'];
+          var VALID_LANGS = ['en-US', 'es-ES', 'hi-IN'];
+
+          var defaults = {
+            theme_preset: DEFAULT_PRESET,
+            theme_mode: 'system',
+            language: 'en-US',
+            density: 'comfortable',
+            sidebar_collapsed: false,
+            sidebar_show_coming_soon: false
+          };
+
+          function safeGet(key) {
+            if (!storage) return null;
+            try { return storage.getItem(key); } catch (e) { return null; }
+          }
+
+          function safeSet(key, value) {
+            if (!storage) return;
+            try { storage.setItem(key, value); } catch (e) { /* quota / private mode */ }
+          }
+
+          function sanitize(raw) {
+            if (!raw || typeof raw !== 'object') return {};
+            var out = {};
+            if (typeof raw.theme_preset === 'string' && raw.theme_preset.length > 0 && raw.theme_preset.length <= 64) {
+              out.theme_preset = raw.theme_preset;
+            }
+            if (typeof raw.theme_mode === 'string' && VALID_MODES.indexOf(raw.theme_mode) !== -1) {
+              out.theme_mode = raw.theme_mode;
+            }
+            if (typeof raw.language === 'string' && VALID_LANGS.indexOf(raw.language) !== -1) {
+              out.language = raw.language;
+            }
+            if (typeof raw.density === 'string' && VALID_DENSITY.indexOf(raw.density) !== -1) {
+              out.density = raw.density;
+            }
+            if (typeof raw.sidebar_collapsed === 'boolean') {
+              out.sidebar_collapsed = raw.sidebar_collapsed;
+            }
+            if (typeof raw.sidebar_show_coming_soon === 'boolean') {
+              out.sidebar_show_coming_soon = raw.sidebar_show_coming_soon;
+            }
+            return out;
+          }
+
+          function readUnified() {
+            var raw = safeGet(UNIFIED_KEY);
+            if (!raw) return null;
+            try {
+              var parsed = JSON.parse(raw);
+              var clean = sanitize(parsed && parsed.state);
+              for (var k in clean) { if (Object.prototype.hasOwnProperty.call(clean, k)) return clean; }
+              return null;
+            } catch (e) { return null; }
+          }
+
+          function readLegacy() {
+            var out = {};
+            var themeRaw = safeGet(LEGACY_THEME);
+            if (themeRaw) {
+              try {
+                var parsed = JSON.parse(themeRaw);
+                var s = parsed && parsed.state;
+                if (s && (s.mode === 'light' || s.mode === 'dark')) {
+                  out.theme_mode = s.mode;
+                }
+                if (s && typeof s.themeId === 'string' && s.themeId.length > 0 && s.themeId.length <= 64) {
+                  out.theme_preset = s.themeId;
+                }
+              } catch (e) { /* malformed envelope */ }
+            }
+            var lang = safeGet(LEGACY_LANG);
+            if (lang && VALID_LANGS.indexOf(lang) !== -1) {
+              out.language = lang;
+            }
+            return out;
+          }
+
+          function migrateLegacy() {
+            if (safeGet(UNIFIED_KEY) !== null) return null;
+            var legacy = readLegacy();
+            var hasAny = false;
+            for (var k in legacy) { if (Object.prototype.hasOwnProperty.call(legacy, k)) { hasAny = true; break; } }
+            if (!hasAny) return null;
+            var merged = {};
+            for (var d in defaults) { if (Object.prototype.hasOwnProperty.call(defaults, d)) merged[d] = defaults[d]; }
+            for (var l in legacy) { if (Object.prototype.hasOwnProperty.call(legacy, l)) merged[l] = legacy[l]; }
+            safeSet(UNIFIED_KEY, JSON.stringify({ state: merged, version: 1 }));
+            return legacy;
+          }
+
+          function resolveMode(mode) {
+            if (mode === 'light' || mode === 'dark') return mode;
+            try {
+              if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+            } catch (e) { /* matchMedia missing */ }
+            return 'light';
+          }
+
+          // Run migration if the unified key is absent, then read whatever's there.
+          migrateLegacy();
+          var persisted = readUnified() || {};
+          var applied = {};
+          for (var dk in defaults) { if (Object.prototype.hasOwnProperty.call(defaults, dk)) applied[dk] = defaults[dk]; }
+          for (var pk in persisted) { if (Object.prototype.hasOwnProperty.call(persisted, pk)) applied[pk] = persisted[pk]; }
+
+          var effective = resolveMode(applied.theme_mode);
+          if (effective === 'dark') {
+            doc.classList.add('dark');
+          } else {
+            doc.classList.remove('dark');
+          }
+          if (applied.theme_preset && applied.theme_preset !== DEFAULT_PRESET) {
+            doc.setAttribute('data-theme', applied.theme_preset);
+          } else {
+            doc.removeAttribute('data-theme');
+          }
+          if (applied.language) {
+            doc.setAttribute('lang', applied.language);
+          }
+        } catch (e) {
+          // First-paint hydration must never block React mount.
+        }
+      })();
+    </script>
+
     <!-- Google Fonts: Poppins (default UI), Lora (serif), Fira Code (mono).
          Loaded once at first paint so tweakcn themes can apply font-* vars
          without a flash. preconnect to gstatic for performance. -->

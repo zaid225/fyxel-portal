@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "namespace": "sharing",
+    "locale": "hi-IN",
+    "description": "STUB locale — values are identical to en-US so i18next fallback is a no-op until a translator pass (post-SHARING-01 backend) lands. Mirrors the T-GDRIVE-81 stub strategy from PRD-34h §5 + PRD-17 §11.3. Hindi note: CLDR exposes a third plural form (`few`) — none of the current sharing keys use ICU plurals, so no plural restructure is needed during the translator pass. Per-locale pending-key inventory lives in `public/locales/hi-IN/sharing._meta.json`.",
+    "task": "SHARING-01",
+    "stubOf": "en-US",
+    "__pending_translation": true,
+    "next_task": "SHARING-TRANSLATE-01"
+  },
+  "actions": {
+    "share": "Share",
+    "copy_link": "Copy link",
+    "copy_link_short": "Copy",
+    "open_embed_modal": "Embed",
+    "close_embed_modal": "Close",
+    "copy_snippet": "Copy snippet"
+  },
+  "channels": {
+    "twitter": "Share on Twitter",
+    "linkedin": "Share on LinkedIn",
+    "whatsapp": "Share on WhatsApp",
+    "facebook": "Share on Facebook",
+    "reddit": "Share on Reddit",
+    "email": "Share via email",
+    "embed_iframe": "Embed as iframe"
+  },
+  "toast": {
+    "copied": "Link copied to clipboard",
+    "copied_snippet": "Embed snippet copied to clipboard",
+    "copy_failed_no_clipboard": "Your browser blocked clipboard access. Copy the link manually.",
+    "copy_failed_denied": "Clipboard permission was denied. Copy the link manually.",
+    "copy_failed_unknown": "Couldn't copy automatically. Copy the link manually."
+  },
+  "embed_modal": {
+    "title": "Embed this share",
+    "description": "Paste this snippet into your site to embed the result. The iframe respects the share's privacy mode — private shares stay private.",
+    "snippet_label": "Embed snippet"
+  }
+}

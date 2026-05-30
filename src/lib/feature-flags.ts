@@ -23,18 +23,27 @@
 // --------------------------------------------------------------------------
 // Default-values map
 // --------------------------------------------------------------------------
-// `FLAG_DEFAULTS` is the source of truth for the FE's "what does this flag
-// resolve to BEFORE PRD-30 lands the real evaluator?" question. Phase 4 of
-// PRD-16 flips `'nx.orgs.enabled'` to `true` in the backend's flag table —
-// at that point this map continues to ship `false` because the runtime
-// evaluator (added in PRD-30) overrides the static default.
+// `FLAG_DEFAULTS` is the FE's static fallback layer. As of T-413 the FE
+// SDK (`hooks/useFlag.ts`) issues a bulk TanStack Query against
+// `GET /api/me/flags` and OVERLAYS the runtime evaluator answers on top of
+// this map. Resolution order per call site:
 //
-// Until PRD-30 ships:
-//   - `useFlag('nx.orgs.enabled')` returns `false` everywhere.
-//   - Org-pillar UI surfaces (Workspace switcher, CreateOrgDialog, the
-//     `/orgs/*` routes scaffolded by T-ORG-07) MUST guard themselves on
-//     `useFlag('nx.orgs.enabled')`. Routes still render their Placeholder
-//     because the route reservation itself is a no-op contract.
+//   1. Runtime evaluator answer if the bulk query returned it.
+//   2. `FLAG_DEFAULTS[key]` (this map).
+//   3. Caller-supplied `defaultValue` argument (defaults to `false`).
+//
+// While the PRD-30 backend evaluator + admin CRUD UI are still in flight
+// (the FE bulk query 404s gracefully and falls through to this map), this
+// map remains the SOLE answer for every flag in the registry. Once the
+// backend lands, individual keys can be flipped via the admin UI without
+// changing this file — admin writes WIN over these defaults.
+//
+// Anonymous users (signed-out visitors) NEVER hit the network — the bulk
+// query is gated on `isAuthenticated`. Their flag values are answered
+// exclusively from this map. Per PRD-30 §6, anonymous-targeted rules
+// (`country` + `percentage`) are served via the per-key
+// `/api/flags/:key` endpoint, which is not consumed by the FE SDK
+// (every flagged surface in Nexvert is itself signed-in-only today).
 
 export const FEATURE_FLAGS = {
   // --- product pillars (cross-cutting gates) ----------------------------
@@ -74,9 +83,11 @@ export const ALL_FEATURE_FLAG_KEYS: readonly FeatureFlagKey[] = Object.values(FE
  * Static default values for the FE registry.
  *
  * These are the "what the user sees before the runtime evaluator answers"
- * values. PRD-30's `evaluateFlag()` (backend) + `useFlag()` (FE) replace
- * these with cached evaluations once the flag infrastructure lands. Until
- * then, every reference to a flag from FE code resolves through this map.
+ * values. PRD-30's `evaluateFlag()` (backend) overlays cached evaluations
+ * on top of this map once the flag infrastructure lands. The FE SDK
+ * (`useFlag()` / `useFlags()` in `hooks/useFlag.ts`) is already wired to
+ * `/api/me/flags` and falls back to this map when the endpoint is missing
+ * (current state) or absent of the requested key (steady state).
  *
  * Rules:
  *   - Every key in `FEATURE_FLAGS` MUST appear here (the const-assertion

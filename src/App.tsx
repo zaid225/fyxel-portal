@@ -4,14 +4,18 @@
 // initial bundle small. Layouts and route guards from T-36 / T-40 wrap
 // the protected tree.
 //
-// Public routes:   /, /login, /signup, /forgot-password, /reset-password,
+// Public routes:   /, /login, /signup, /register, /verify-email,
+//                  /forgot-password, /reset-password,
 //                  /sso-callback, /privacy, /terms, /invites/:token
 //                  (T-ORG-07 — invite landing must be public so signed-out
 //                  invitees can hit the signup-then-accept path; PRD-16 §7.4),
 //                  /tools, /tools/:category, /tools/:category/:slug
 //                  (T-69 — public tool catalog; ui-architecture-prd §3.1)
 // Protected:       /dashboard, /settings, /settings/profile,
-//                  /settings/account, /billing,
+//                  /settings/account, /settings/notifications,
+//                  (T-400 portal slice — email preferences;
+//                  PRD-17 §6) /settings/preferences (T-226 —
+//                  appearance/language/sidebar; PRD-15 §6.1) /billing,
 //                  /verify-email-required (T-AUTH-08 — landing for the
 //                  VerifiedEmailGate redirect; auth-required, but it is
 //                  itself NOT VerifiedEmailGated, by design)
@@ -39,20 +43,56 @@ import { PublicRoute } from '@/routes/PublicRoute';
 import { VerifiedEmailGate } from '@/routes/VerifiedEmailGate';
 import { Placeholder } from '@/pages/Placeholder';
 
-const Login = lazy(() => import('@/pages/auth/Login'));
+const Login = lazy(() => import('@/pages/login'));
 const Signup = lazy(() => import('@/pages/auth/Signup'));
+// /register (AUTH-INIT-05) — Sitewarming-pattern sign-up gateway that
+// hands off to /verify-email (AUTH-INIT-06) for the 6-digit OTP step.
+// Coexists with /signup (in-place 2-step flow) until AUTH-INIT-14 chooses
+// the canonical path. captureAttributionFromUrl runs on mount to persist
+// first-touch UTM data into localStorage for /api/users/initialize.
+const Register = lazy(() => import('@/pages/register'));
+// /verify-email (AUTH-INIT-06) — 6-digit OTP entry that finishes the
+// /register → email-code → /dashboard chain (signup_verification branch)
+// AND the /forgot-password → email-code → /reset-password chain
+// (password_reset branch). Reads `email`, `firstName`, `lastName`,
+// `organizationName`, and `type` from search params; signup branch
+// fires useInitializeUser() with first-touch attribution after
+// setActive succeeds.
+const VerifyEmail = lazy(() => import('@/pages/verify-email'));
 const SSOCallback = lazy(() => import('@/pages/auth/SSOCallback'));
+const VerifyUser = lazy(() => import('@/pages/auth/VerifyUser'));
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 const VerifyEmailRequired = lazy(() => import('@/pages/auth/VerifyEmailRequired'));
 const SettingsAccount = lazy(() => import('@/pages/settings/Account'));
 const SettingsProfile = lazy(() => import('@/pages/settings/Profile'));
+// /settings/notifications — portal slice of T-400 (PRD-17 §6). Wires the
+// existing UserMenu link (currently gated by `SHOW_NOTIFICATIONS=false`)
+// so the page exists at the route ahead of the backend rollout. When
+// PRD-23 (in-app notifications) lands, this same route gains a tabbed
+// layout — see header comment in the page itself.
+const SettingsNotifications = lazy(() => import('@/pages/settings/notifications'));
+// /settings/preferences — appearance/language/sidebar preferences page
+// (T-226 — PRD-15 §6.1). Protected but NOT VerifiedEmailGated: matches the
+// /settings/account + /settings/notifications posture so unverified users
+// can still configure how the UI behaves. The page binds the existing
+// preferencesStore (T-223) via a form-local pattern with a Save button
+// (PRD-15 §6.4); the header ThemeSwitcher (T-225) commits directly, and
+// changes from either surface propagate to the other within the same tab.
+const SettingsPreferences = lazy(() => import('@/pages/settings/preferences'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 // Public tool catalog (T-69; ui-architecture-prd §3.1 + §9). Anonymous-friendly,
 // so these routes live OUTSIDE ProtectedRoute. Real runners land in Batch 04.
 const ToolsCatalog = lazy(() => import('@/pages/tools'));
 const ToolsCategory = lazy(() => import('@/pages/tools/[category]'));
 const ToolDetail = lazy(() => import('@/pages/tools/[category]/[slug]'));
+// Drafts (T-130; PRD-08 §6.4). Protected — drafts require sign-in per
+// PRD-08 §6.1. Not VerifiedEmailGated; viewing your own working state
+// should not require a verified email.
+const Drafts = lazy(() => import('@/pages/drafts'));
+// Run history (T-131; PRD-08 §6.6). Protected — runs are user-private.
+// Not VerifiedEmailGated; mirrors the /drafts contract.
+const History = lazy(() => import('@/pages/history'));
 
 function PageSpinner() {
   return (
@@ -83,9 +123,16 @@ function App() {
       <Route element={<PublicRoute />}>
         <Route element={<S><Login /></S>} path="/login" />
         <Route element={<S><Signup /></S>} path="/signup" />
+        <Route element={<S><Register /></S>} path="/register" />
+        <Route element={<S><VerifyEmail /></S>} path="/verify-email" />
         <Route element={<S><ForgotPassword /></S>} path="/forgot-password" />
         <Route element={<S><ResetPassword /></S>} path="/reset-password" />
         <Route element={<S><SSOCallback /></S>} path="/sso-callback" />
+        {/* Post-OAuth landing (AUTH-INIT-08) — verifies the Clerk session,
+            probes /api/users/check-user-status, calls /api/users/initialize
+            with Google-provided data when needed, then bounces to /dashboard
+            (or the preserved deep-link). */}
+        <Route element={<S><VerifyUser /></S>} path="/verify-user" />
       </Route>
 
       {/* Public static */}
@@ -164,6 +211,37 @@ function App() {
           }
           path="/settings"
         />
+        {/* /drafts — user's saved tool drafts (T-130; PRD-08 §6.4).
+            Protected (drafts require sign-in per PRD-08 §6.1) but NOT
+            VerifiedEmailGated. Share-link generation/revoke endpoints
+            land with SHARING-01 (phase-2c universal share-link primitive);
+            the UI surfaces the read-only state today. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <Drafts />
+              </S>
+            </Layout>
+          }
+          path="/drafts"
+        />
+        {/* /history — full paginated run history across all tools (T-131;
+            PRD-08 §6.6). Protected (runs are user-private) but NOT
+            VerifiedEmailGated. Re-run is a route deep-link
+            (`/tools/:category/:slug?fromRun=…`); output download requires
+            a presigned-URL surface that lands when the runner SDK ships
+            (Batch 04 / PRD-12). */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <History />
+              </S>
+            </Layout>
+          }
+          path="/history"
+        />
         {/* /settings/profile — Nexvert-DB profile fields shell (T-PROF-AUG-03;
             PRD-10 §6.2). Protected but NOT VerifiedEmailGated — profile editing
             stays available for unverified users (PRD-10 Q-PROF-AUG-04 default).
@@ -192,6 +270,41 @@ function App() {
             </Layout>
           }
           path="/settings/account"
+        />
+        {/* /settings/notifications — email preferences (T-400 portal slice;
+            PRD-17 §6). Protected but NOT VerifiedEmailGated: managing email
+            preferences (esp. category-level opt-outs) must remain reachable
+            for unverified users — same posture as /settings/account, since a
+            user who can't verify their email also can't be locked out of
+            adjusting which emails Nexvert sends them. The UserMenu link
+            stays gated by `SHOW_NOTIFICATIONS = false` until the backend
+            half of T-400 ships; users can still reach the page by typing
+            the URL or following a deep-link from an email footer. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <SettingsNotifications />
+              </S>
+            </Layout>
+          }
+          path="/settings/notifications"
+        />
+        {/* /settings/preferences — appearance/language/sidebar (T-226;
+            PRD-15 §6.1). Protected but NOT VerifiedEmailGated: matches
+            /settings/account + /settings/notifications. The page form
+            commits to preferencesStore on Save; cross-tab + DOM apply +
+            i18next sync are handled by the store middleware (T-223 /
+            T-225). Cross-device sync via /api/me lands with T-222. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <SettingsPreferences />
+              </S>
+            </Layout>
+          }
+          path="/settings/preferences"
         />
         <Route
           element={

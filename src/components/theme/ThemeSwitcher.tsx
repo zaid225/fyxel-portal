@@ -1,18 +1,33 @@
-// ThemeSwitcher.
+// ThemeSwitcher (T-27 scaffold; T-225 completes the deferral by routing
+// reads/writes through the unified `preferencesStore` via the `themeStore`
+// facade — PRD-15 §5.3).
 //
-// Dropdown that swaps the active theme at runtime. Reads the catalogue from
-// `@/lib/themes`, persists the selection in `useThemeStore`, and shows a tiny
-// 4-swatch preview per theme so users can pick by feel.
+// Dropdown that swaps the active tweakcn preset at runtime. Reads the
+// catalogue from `@/lib/themes`, persists the selection in the
+// unified preferencesStore (under the `theme_preset` key — see
+// `nexvert.preferences` localStorage entry), and shows a tiny 4-swatch
+// preview per theme so users can pick by feel. The selection is the same
+// dimension surfaced on `/settings/preferences` (T-226), so a change made
+// here propagates to the settings page form and vice versa within the
+// same tab. Cross-tab + cross-device propagation is handled by
+// preferencesStore (storage events; future `/api/me` poll).
 //
 // Independent from ModeToggle (light/dark) — both can be applied in any
 // combination.
 //
-// Performance: the catalogue can hold 200+ themes, so we render in pages
-// of `PAGE_SIZE` and grow the visible window via IntersectionObserver as
-// the user scrolls toward the end. Resets when the search query changes
-// or the dropdown reopens.
+// Catalog size: ~260 themes. We render the full filtered list eagerly inside
+// a scrollable dropdown — IntersectionObserver paging was previously used
+// but was unreliable inside Radix's portalled DropdownMenuContent (scroll
+// events were occasionally captured by the portal, leaving the sentinel
+// continuously intersecting without re-firing). At ~260 lightweight rows the
+// DOM cost is negligible and the eager render eliminates the bug class.
+//
+// Implementation note (T-225): the component still imports `useThemeStore`
+// + `DEFAULT_THEME_ID` for backwards-compatible call shape — the underlying
+// store is now a thin selector facade that delegates to preferencesStore.
+// No call-site changes were needed in this component.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, Palette, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,8 +41,6 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useThemeStore, DEFAULT_THEME_ID } from '@/stores/themeStore';
 import { getAllThemes, type Theme } from '@/lib/themes';
-
-const PAGE_SIZE = 30;
 
 interface Swatch {
   primary: string;
@@ -75,7 +88,6 @@ export function ThemeSwitcher() {
   const setTheme = useThemeStore((s) => s.setTheme);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const themes: Theme[] = useMemo(() => getAllThemes(), []);
 
@@ -84,60 +96,6 @@ export function ThemeSwitcher() {
     if (!q) return themes;
     return themes.filter((t) => t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q));
   }, [themes, query]);
-
-  // Reset paging window on every filter change or whenever the dropdown
-  // opens. Also keeps the currently-active theme reachable on first open
-  // (we ensure its index <= visibleCount further below).
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [query, open]);
-
-  // If the active theme sits below the initial window, expand the window
-  // just enough to include it so the checkmark is visible on open.
-  useEffect(() => {
-    if (!open) return;
-    const idx = filtered.findIndex((t) => t.id === themeId);
-    if (idx >= 0 && idx + 1 > visibleCount) {
-      const aligned = Math.ceil((idx + 1) / PAGE_SIZE) * PAGE_SIZE;
-      setVisibleCount(aligned);
-    }
-  }, [open, themeId, filtered, visibleCount]);
-
-  const visible = filtered.slice(0, visibleCount);
-  const hasMore = visibleCount < filtered.length;
-
-  // IntersectionObserver-driven "load more" when the sentinel scrolls
-  // into the scroll container.
-  //
-  // NOTE: `visibleCount` is in the dep array on purpose. After each
-  // increment new items render ABOVE the sentinel (the sentinel stays at
-  // the bottom of the list). The DOM node never leaves the viewport, so
-  // IntersectionObserver does NOT re-fire on subsequent pages — it only
-  // fires on transitions. Re-attaching the observer (via dep change)
-  // forces a fresh callback if the sentinel is still intersecting, which
-  // is what lets the user keep paging without scrolling further.
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open || !hasMore) return;
-    const sentinel = sentinelRef.current;
-    const root = scrollRef.current;
-    if (!sentinel || !root) return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            setVisibleCount((n) => Math.min(n + PAGE_SIZE, filtered.length));
-          }
-        }
-      },
-      { root, rootMargin: '120px 0px', threshold: 0 },
-    );
-    io.observe(sentinel);
-    return () => io.disconnect();
-  }, [open, hasMore, filtered.length, visibleCount]);
 
   const activeTheme = themes.find((t) => t.id === themeId);
   const activeSwatch: Swatch =
@@ -174,7 +132,6 @@ export function ThemeSwitcher() {
         <DropdownMenuSeparator />
 
         <div
-          ref={scrollRef}
           className="flex-1 overflow-y-auto overscroll-contain p-1"
           data-radix-scroll-area-bypass="true"
         >
@@ -185,7 +142,7 @@ export function ThemeSwitcher() {
             active={themeId === DEFAULT_THEME_ID}
             onPick={setTheme}
           />
-          {visible.map((t) => (
+          {filtered.map((t) => (
             <ThemeRow
               key={t.id}
               id={t.id}
@@ -197,15 +154,6 @@ export function ThemeSwitcher() {
           ))}
           {filtered.length === 0 && (
             <p className="px-2 py-4 text-xs text-center text-muted-foreground">No themes match.</p>
-          )}
-
-          {hasMore && (
-            <div ref={sentinelRef} className="py-3 text-center" aria-hidden="true">
-              <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="h-1 w-1 rounded-full bg-muted-foreground/40 animate-pulse" />
-                Loading more…
-              </div>
-            </div>
           )}
         </div>
 

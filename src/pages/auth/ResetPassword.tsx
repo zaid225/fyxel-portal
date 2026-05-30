@@ -35,6 +35,7 @@ import { resetPasswordSchema, type ResetPasswordFormData } from '@/lib/schemas/a
 import { parseClerkError } from '@/lib/clerk-errors';
 import { evaluatePassword } from '@/lib/validation';
 import { Logo } from '@/components/layout/Logo';
+import { useOtpCooldown } from '@/hooks/useOtpCooldown';
 
 type Step = 'code' | 'password';
 
@@ -51,6 +52,10 @@ export default function ResetPassword() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  // PRD-15 §AUTH-INIT-09 — 60s resend cooldown shared with the signup OTP page
+  // (same hook keeps the UX nudge identical and prevents Clerk rate-limit hits
+  // from spam-clicking the resend control).
+  const resendCooldown = useOtpCooldown(60);
 
   const {
     register,
@@ -76,6 +81,42 @@ export default function ResetPassword() {
     }
     setError(null);
     setStep('password');
+  };
+
+  // PRD-15 §AUTH-INIT-09 — in-place resend. Re-creates the signIn attempt
+  // with the same email rather than bouncing back to /forgot-password (the
+  // previous UX). Mirrors the sitewarming-user-portal pattern of keeping the
+  // user on the code-entry surface while a fresh code is dispatched. If the
+  // ?email= query param is missing we fall back to the link-out (Clerk
+  // requires the identifier here — we don't keep it in component state).
+  const handleResendCode = async () => {
+    if (!signInLoaded || !signIn || !resendCooldown.canResend) return;
+    if (!emailFromUrl) {
+      navigate('/forgot-password');
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
+    try {
+      await signIn.create({
+        strategy: 'reset_password_email_code',
+        identifier: emailFromUrl,
+      });
+      resendCooldown.start();
+      setCode('');
+      toast.success('A new code is on its way.');
+    } catch (err) {
+      const parsed = parseClerkError(err, 'Could not resend the code.');
+      // Don't leak account existence — restart the cooldown either way.
+      if (parsed.code === 'form_identifier_not_found') {
+        resendCooldown.start();
+        toast.success('A new code is on its way.');
+      } else {
+        setError(parsed.message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const onSubmitNewPassword = async (data: ResetPasswordFormData) => {
@@ -213,10 +254,19 @@ export default function ResetPassword() {
                   Continue
                 </Button>
 
-                <div className="text-center">
-                  <Link to="/forgot-password" className="text-xs text-primary hover:underline font-medium">
-                    Didn't get the code? Resend
-                  </Link>
+                <div className="text-center space-y-1">
+                  <p className="text-xs text-muted-foreground">Didn't get the code?</p>
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={handleResendCode}
+                    disabled={isLoading || !resendCooldown.canResend}
+                    className="h-auto p-0 text-xs text-primary font-medium"
+                  >
+                    {resendCooldown.canResend
+                      ? 'Resend code'
+                      : `Resend in ${resendCooldown.remaining}s`}
+                  </Button>
                 </div>
               </div>
             ) : (

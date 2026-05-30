@@ -31,10 +31,21 @@ export const loginSchema = z.object({
 });
 export type LoginFormData = z.infer<typeof loginSchema>;
 
+// Free-form company / organization name — stored on `users.company_name`
+// (varchar(200) per backend schema). Optional at signup. Consumers (the
+// signup form) trim + null-coalesce before sending. No transform here so
+// the RHF form's input + output types stay aligned (avoids SignupFormData
+// drift between `z.input` and `z.output`).
+const companyField = z
+  .string()
+  .max(200, 'Organization name is too long')
+  .optional();
+
 export const signupSchema = z
   .object({
     firstName: nameField,
     lastName: nameField,
+    company: companyField,
     email: emailField,
     password: passwordField,
     confirmPassword: z.string().min(1, 'Confirm your password'),
@@ -44,6 +55,47 @@ export const signupSchema = z
     path: ['confirmPassword'],
   });
 export type SignupFormData = z.infer<typeof signupSchema>;
+
+// /register form (AUTH-INIT-05).
+//
+// Sibling to `signupSchema`. Diverges in two ways:
+//   - `organizationName` is REQUIRED (vs. signup's optional `company`)
+//     because the /register → /verify-email → /api/users/initialize flow
+//     forwards organizationName into the worker's user-provisioning call
+//     where it lands on `users.company_name` with NOT NULL semantics at
+//     v1. We keep it free-form (no slug coercion, no uniqueness check);
+//     the backend resolves duplicates as additional `user_organizations`
+//     rows pointing at the existing org.
+//   - No `confirmPassword` field. The /register page exists as a thin
+//     gateway into the /verify-email OTP step; password mistakes are
+//     caught at the next sign-in attempt and surface via Clerk's
+//     `form_password_incorrect` error. Skipping confirmPassword keeps
+//     the form short for the high-intent visitor coming off a marketing
+//     landing page (`captureAttributionFromUrl` runs on mount).
+//
+// The `agreeToTerms` checkbox MUST be true. Zod's `.refine` produces a
+// field-level error on the checkbox label so the user sees a single
+// inline "Please accept the Terms" hint instead of a generic form error.
+const termsField = z.boolean().refine((v) => v === true, {
+  message: 'Please accept the Terms of Service and Privacy Policy',
+});
+
+// organizationName: free-form, max 200 chars (matches users.company_name).
+// Trim happens at the page boundary so the schema sees a real value.
+const organizationNameField = z
+  .string()
+  .min(1, 'Organization name is required')
+  .max(200, 'Organization name is too long');
+
+export const registerSchema = z.object({
+  firstName: nameField,
+  lastName: nameField,
+  organizationName: organizationNameField,
+  email: emailField,
+  password: passwordField,
+  agreeToTerms: termsField,
+});
+export type RegisterFormData = z.infer<typeof registerSchema>;
 
 export const otpSchema = z.object({
   code: z

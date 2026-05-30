@@ -26,8 +26,8 @@
 //     The cross-link target also bypasses verification by design.
 
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
-import { Placeholder } from '@/pages/Placeholder';
 import {
   Card,
   CardContent,
@@ -37,6 +37,8 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
+import { AvatarEditor } from '@/components/settings/AvatarEditor';
+import { ProfileForm } from '@/components/settings/ProfileForm';
 
 /** Deep-link target for the linked-accounts card. Centralised so future
  *  callers (header dropdown deep-links, support runbooks) can import the
@@ -45,35 +47,31 @@ export const ACCOUNT_IDENTITY_TAB_HREF =
   '/settings/account?tab=identity' as const;
 
 export default function Profile() {
+  const { t } = useTranslation('profile');
+
   return (
     <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
       <header className="mb-6">
         <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
-          Profile
+          {t('heading')}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Your public Nexvert identity — display name, bio, avatar, and
-          timezone preferences.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('subheading')}</p>
       </header>
 
-      {/* Profile form slot (PRD-10 §6.2 — separate follow-up epic).
-          Renders a Placeholder today so reviewers see the slot is
-          intentional, not missing. When the form lands it replaces this
-          block in-place; the linked-accounts card below is untouched. */}
+      {/* Profile details (PRD-10 §6.2 — T-PROF-AUG-06).
+          Avatar editor (Clerk-direct) sits above the RHF + Zod form for the
+          Nexvert-owned fields. The linked-accounts + danger-zone cards below
+          are untouched (T-PROF-AUG-03 / T-PROF-AUG-04). */}
       <section
         aria-labelledby="profile-form-heading"
-        className="mb-8"
+        className="mb-8 space-y-8"
         data-testid="profile-form-slot"
       >
         <h2 id="profile-form-heading" className="sr-only">
-          Profile details
+          {t('heading')}
         </h2>
-        <Placeholder
-          title="Profile details"
-          description="Display name, bio, timezone, and avatar editor."
-          upcomingIn="Phase 2a (PRD-10 §6.2 — RHF + Zod form)"
-        />
+        <AvatarEditor />
+        <ProfileForm />
       </section>
 
       {/* Linked accounts — T-PROF-AUG-03.
@@ -95,11 +93,9 @@ export default function Profile() {
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="flex-1">
-              <CardTitle>Linked accounts &amp; sign-in</CardTitle>
+              <CardTitle>{t('linked_accounts.title')}</CardTitle>
               <CardDescription className="mt-1">
-                Manage your email addresses, password, two-factor
-                authentication, active sessions, and connected OAuth
-                providers (Google, GitHub, &hellip;).
+                {t('linked_accounts.description')}
               </CardDescription>
             </div>
           </div>
@@ -107,7 +103,7 @@ export default function Profile() {
         <CardContent>
           <Button asChild variant="outline">
             <Link to={ACCOUNT_IDENTITY_TAB_HREF}>
-              Open account &amp; security
+              {t('linked_accounts.open')}
               <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>
@@ -130,7 +126,7 @@ export default function Profile() {
           id="profile-danger-zone-heading"
           className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
         >
-          Danger zone
+          {t('danger_zone.heading')}
         </h2>
         <DangerZoneCard />
       </section>

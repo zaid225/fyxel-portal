@@ -100,3 +100,58 @@ This scaffold renders a single "Nexvert" placeholder at `/`. Everything else is 
 Most code is lifted from `sketch-portal`. Source attribution and decisions live in `planning/000-foundation/reuse-map.md` §4–§5 and `planning/000-foundation/implementation-order.md`.
 
 When copying from sketch-portal, **strip aggressively** — many components reference `sketchStore`, `chatStore`, `useSubjects`, `ModerationWarningBanner`, etc. Delete those imports outright (reuse-map risk #3).
+
+## i18n governance (PRD-19)
+
+This repo implements the cross-repo i18n governance defined in [`planning/003-batch-03-engagement-i18n/prd-19-shared-ui-copy-governance.md`](../planning/003-batch-03-engagement-i18n/prd-19-shared-ui-copy-governance.md) — read it before adding any new UI surface. Portal is the **public-facing** surface so all three locales (`en-US`, `es-ES`, `hi-IN`) are first-class from day one (unlike admin, which is English-only at MVP per OQ-18a).
+
+**The hard rule**: no JSX text node or display-text prop may contain a string literal meant for human reading. Every user-visible string flows through `react-i18next` (`t('namespace.key')`) or `<Trans>`.
+
+**Where keys live**:
+
+- `public/locales/<locale>/<namespace>.json` — one file per UI surface (e.g. `catalog.json`, `tool-runner.json`, `comments.json`, `favorites.json`, `reports.json`, `auth.json`, `errors.json`).
+- `en-US` is the source-of-truth baseline. `es-ES` and `hi-IN` are **first-class at MVP** — new keys must be mirrored to all three locales in the same PR (verbatim English is acceptable as a placeholder; the translator picks it up via the missing-key telemetry surface from PRD-17 §7.2).
+- `_meta.json` files paired with each namespace track `pendingKeys` + `nextOwner` for the translator handoff.
+- `nav.json` is eager-loaded so first-paint chrome (header, sidebar, tab labels) resolves correctly; everything else is loaded by namespace via `i18next-http-backend`.
+
+**60-second workflow for a new string** (PRD-19 §6.1):
+
+1. Find / pick a namespace. Tool-runner copy lives under `tool-runner.<tool-slug>.*`; catalog copy under `catalog.*`; engagement under `comments.*` / `favorites.*` / `reports.*`.
+2. Add the key to `public/locales/en-US/<namespace>.json`.
+3. Mirror to `es-ES` + `hi-IN` (verbatim English is fine as a placeholder; update the matching `*._meta.json` `pendingKeys` list).
+4. Consume via `const { t } = useTranslation('<namespace>')` → `t('foo.bar')`.
+5. Run `pnpm gen:i18n-types` if codegen is wired locally; otherwise CI runs it.
+
+**Shared-component contract** (PRD-19 §5):
+
+- Any prop named `*Key`, `*Title`, `*Description`, `*Label`, `*Placeholder`, `*HelperText`, `*ErrorMessage` is reserved for i18n keys — the component calls `t()` internally.
+- Pre-resolved strings (`<EmptyState title={t('…')}/>`) are acceptable when the caller already has a `t()` in scope.
+- Concatenated translations (`t('hi') + ' ' + name`) are forbidden — always interpolate (`t('greeting.hi', { name })`).
+- Pluralization uses ICU (`{count, plural, one {…} other {…}}`) — never `count === 1 ? 'item' : 'items'` in JSX.
+
+**Backend-driven error copy** (PRD-19 §8.1):
+
+- Backend returns `{ success: false, error: '<CODE>' }` (e.g. `PAYLOAD_TOO_LARGE`, `RATE_LIMIT_EXCEEDED`, `TOOL_RUN_FAILED`).
+- FE renders `t('errors.<CODE>', { defaultValue: '<CODE>' })`. Never handwrite the user-facing message in the hook or in the tool-runner failure UI.
+- An untranslated error still tells the user *what* failed, via the canonical code.
+
+**a11y strings count as display copy** (PRD-19 §20):
+
+- `aria-label`, `aria-description`, `aria-roledescription` all come from `t()`. Skip-links, screen-reader-only announcements, and the `ScreenReaderAnnouncerProvider` channel all consume i18n keys — never literal strings.
+- Tool-runner status announcements ("Conversion started", "Conversion complete", "Conversion failed") use `t('tool-runner.status.<state>')` and are queued through the announcer so non-English screen-reader users get the same coverage.
+
+**CI guardrails** (PRD-19 §9 — backend-owned, frontend-consumed):
+
+- `pnpm lint:i18n` (T-281, lives in `nexvert-backend/scripts/lint-i18n.ts`) scans `src/**/*.tsx` for hardcoded English in display surfaces, JSX text, and known display-text props (`label`, `description`, `placeholder`, `title`, `tooltip`, `helperText`, `errorMessage`, `aria-label`, `aria-description`).
+- Inline allowlist comment: `// i18n-allow: <reason>` for unavoidable cases.
+- File-level allowlist lives in `nexvert-backend/scripts/lint-i18n.allow.json`. **No new entries** may be added after T-281 ships; existing entries shrink monotonically.
+
+**PR review checklist** (PRD-19 §7) — also embedded in [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md):
+
+1. No string literals in display surfaces (JSX text, display-text props).
+2. New shared components follow the `*Key` prop pattern or call `useTranslation()` internally.
+3. Form validation messages reference i18n keys, not literal strings.
+4. Backend error codes are rendered via `t('errors.<CODE>')` lookups.
+5. `pnpm lint:i18n` passes (and the diff doesn't lean on a new allowlist entry).
+
+**Tool-safety contract** (PRD-19 §25): the per-tool runner surfaces must always render `tool.slug` somewhere accessible — the URL (`/tools/<category>/<slug>`), a "Copy link" affordance, or a small slug chip near the tool title — so users can identify the tool regardless of the locale they happen to be running. Saved drafts persist `tool_slug` + `version_id`; restoring a draft cross-language is identical. Telemetry events in tool UIs use canonical event names (`tool.view`, `tool.run.started`, `tool.run.completed`) — never localized event names.

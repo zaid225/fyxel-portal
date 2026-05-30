@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "namespace": "sharing",
+    "description": "Universal share-link primitive — <SharingActions> button labels + accessibility text + clipboard toast copy + embed modal strings. Per SHARING-01 portal slice (ui-architecture-prd.md §34.5 / §34.4). Lazy-loaded by the component (NOT in i18n EAGER_NAMESPACES).",
+    "task": "SHARING-01"
+  },
+  "actions": {
+    "share": "Share",
+    "copy_link": "Copy link",
+    "copy_link_short": "Copy",
+    "open_embed_modal": "Embed",
+    "close_embed_modal": "Close",
+    "copy_snippet": "Copy snippet"
+  },
+  "channels": {
+    "twitter": "Share on Twitter",
+    "linkedin": "Share on LinkedIn",
+    "whatsapp": "Share on WhatsApp",
+    "facebook": "Share on Facebook",
+    "reddit": "Share on Reddit",
+    "email": "Share via email",
+    "embed_iframe": "Embed as iframe"
+  },
+  "toast": {
+    "copied": "Link copied to clipboard",
+    "copied_snippet": "Embed snippet copied to clipboard",
+    "copy_failed_no_clipboard": "Your browser blocked clipboard access. Copy the link manually.",
+    "copy_failed_denied": "Clipboard permission was denied. Copy the link manually.",
+    "copy_failed_unknown": "Couldn't copy automatically. Copy the link manually."
+  },
+  "embed_modal": {
+    "title": "Embed this share",
+    "description": "Paste this snippet into your site to embed the result. The iframe respects the share's privacy mode — private shares stay private.",
+    "snippet_label": "Embed snippet"
+  }
+}

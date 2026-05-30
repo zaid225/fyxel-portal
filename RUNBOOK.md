@@ -78,3 +78,76 @@ Bump `themeStore`'s `PERSIST_VERSION` when changing the persisted shape.
 | `/api/*` 401 with "User not provisioned" | Backend up but Clerk webhook hasn't fired | Sign out → sign in again to retrigger webhook; check backend logs |
 | `/api/*` CORS error | Backend CORS allow-list missing this origin | Update `ALLOWED_ORIGINS` in `backend/src/index.ts` |
 | Light/dark mode resets on reload | `themeStore` persist version bumped | Expected — clears stale persisted state. User just re-toggles. |
+
+## Production deploy (T-76 / Batch 13)
+
+The MVP launch order is **backend → app → admin**. App is FE-only and
+depends on the backend's `/api/*` endpoints being live, so always ship
+the Worker first.
+
+```bash
+# 1. Pre-flight
+wrangler pages project list                    # confirm nexvert-app-prod
+wrangler pages project view nexvert-app-prod   # check VITE_* vars
+
+# 2. Build (pnpm build runs: i18n:keys → tsc -b → vite build)
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm build
+
+# 3. Deploy
+wrangler pages deploy dist \
+  --project-name nexvert-app-prod \
+  --branch main \
+  --commit-dirty=false
+```
+
+### Required production env vars
+
+| Var | Required | Notes |
+|---|---|---|
+| `VITE_CLERK_PUBLISHABLE_KEY` | yes | `pk_live_…` for prod, `pk_test_…` for dev/staging |
+| `VITE_API_BASE_URL` | yes (prod) | e.g. `https://api.nexvert.dev` — must be in the backend CORS allow-list (reuse-map risk #13) |
+| `VITE_POSTHOG_KEY` | optional | Only if PostHog product telemetry is wired |
+| `VITE_SENTRY_DSN` | optional | Frontend error capture |
+
+### Post-deploy smoke (app slice)
+
+The Worker owns the HTTP smoke suite — `nexvert-backend/tests/smoke/`
+(`/health`, `/api/me`, `POST /api/tools/:slug/run`). Once it passes,
+run the manual app smoke against the deployed URL:
+
+1. Open `https://app.nexvert.dev/` → landing renders, no console errors.
+2. Sign up as a fresh user → email verification → land on `/dashboard`.
+3. Navigate `/tools` → category list renders with ≥ 21 categories.
+4. Open `/tools/json-data/json-format` → run a sample formatter → output
+   downloads correctly (same flow for image-convert, base64, url-encode,
+   markdown-to-html — the 5 MVP runners).
+5. Open browser devtools → no 4xx/5xx in Network tab on cold load.
+
+If any step fails, **do not promote the build** — rollback via the Pages
+dashboard or redeploy a known-good commit.
+
+## Monitoring + alerts
+
+The backend owns alerting infrastructure; the app is a passive consumer.
+Reference: `nexvert-backend/RUNBOOK.md` § Alerts.
+
+- **DLQ writes** → Slack `#nexvert-alerts` via
+  `nexvert-backend/src/services/slack-alert.ts` (T-76).
+- **5xx error spikes** → same channel, threshold defined in
+  `nexvert-backend/src/index.ts`.
+- **Frontend errors** → if `VITE_SENTRY_DSN` is set, captured in
+  Sentry. Otherwise, browser console + Pages tail logs:
+  ```bash
+  wrangler pages deployment tail --project-name nexvert-app-prod
+  ```
+
+## Launch-readiness checklist (T-76)
+
+- [ ] `pnpm typecheck` clean on the release commit.
+- [ ] `pnpm build` produces a `dist/` (no Vite warnings about unresolved imports).
+- [ ] All `VITE_*` env vars in the Pages **Production** scope match the table above.
+- [ ] Backend smoke suite (`nexvert-backend/tests/smoke/`) passes against the prod Worker.
+- [ ] Manual app smoke (above) passes against the new deployment URL.
+- [ ] Last-good deployment id recorded for rollback.

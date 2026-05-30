@@ -1,12 +1,36 @@
-// Login page (T-42).
+// Login page (AUTH-INIT-07).
 //
-// Custom Nexvert-branded sign-in: email/password (Clerk useSignIn) +
-// optional Google OAuth. If a user signs in but their email isn't verified,
-// we surface a "resend verification code" affordance so they can recover.
+// Refactored from the Batch 01 stub at `pages/auth/Login.tsx`. Promoted
+// to the canonical AUTH-INIT-07 target path. The behavioural delta vs
+// the stub is the OAuth-vs-email branch on `isSignedIn`:
+//
+//   - OAuth (user.externalAccounts.length > 0):
+//       Clerk has finalized the session, but our DB may not have a row
+//       yet (signup-only flow — only /signup mints the row). Call
+//       useCheckUser to verify `/api/me` returns a user; if not,
+//       signOut + show a "no account, sign up first" error. This guard
+//       is what prevents an OAuth-only signed-in caller from accessing
+//       /dashboard with a 401-shaped backend.
+//
+//   - Email/password (user.externalAccounts.length === 0):
+//       The only way to obtain an email/password session is to have
+//       gone through /signup, which already provisioned the DB row.
+//       Trust the Clerk session and navigate to `returnUrl || /dashboard`.
+//
+// To make the OAuth branch reachable, `signIn.authenticateWithRedirect`
+// uses `redirectUrlComplete: /login` (not /dashboard) so Clerk drops
+// the user back here after the OAuth round-trip. The `oauth_initiated_from`
+// sessionStorage flag scopes the DB-existence gate to "we just came back
+// from OAuth on /login" — so an already-signed-in user who navigates to
+// /login (e.g. by clicking back) doesn't trigger the signOut path.
+//
+// Source: sitewarming-user-portal/src/pages/login/index.tsx — adapted
+// for Nexvert (RHF + Zod form, Clerk error mapping, FeatureStrip).
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useSignIn, useUser } from '@clerk/clerk-react';
+import { useClerk, useSignIn, useUser } from '@clerk/clerk-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Eye, EyeOff, Loader2, LogIn, Mail } from 'lucide-react';
@@ -16,18 +40,31 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
-import { loginSchema, type LoginFormData } from '@/lib/schemas/auth';
+import { loginSchema, type LoginFormData } from './schema';
 import { parseClerkError } from '@/lib/clerk-errors';
 import { Logo } from '@/components/layout/Logo';
 import { GoogleIcon } from '@/components/auth/GoogleIcon';
 import { FeatureStrip } from '@/components/auth/FeatureStrip';
+import { useCheckUser } from '@/hooks/useCheckUser';
 import { useFromOrDashboard } from '@/hooks/useFromOrDashboard';
+
+// sessionStorage key the OAuth flow uses to mark "we initiated this from /login"
+// so an already-signed-in user landing on /login doesn't accidentally trigger
+// the DB-existence gate. Cleared as soon as the gate has decided.
+const OAUTH_SOURCE_KEY = 'nexvert.oauth_initiated_from';
 
 export default function Login() {
   const navigate = useNavigate();
   const fromOrDashboard = useFromOrDashboard();
+  const queryClient = useQueryClient();
   const { signIn, isLoaded: signInLoaded, setActive } = useSignIn();
-  const { isLoaded: userLoaded, isSignedIn } = useUser();
+  const { isLoaded: userLoaded, isSignedIn, user } = useUser();
+  const { signOut } = useClerk();
+
+  // OAuth-path DB-existence probe. Only enabled when we actually have a
+  // signed-in Clerk user (the hook itself short-circuits on undefined id,
+  // but the explicit guard keeps the queryKey stable).
+  const { data: checkUser, isLoading: isCheckingUser } = useCheckUser(user?.id);
 
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -42,12 +79,61 @@ export default function Login() {
     return () => clearTimeout(id);
   }, [resendCooldown]);
 
-  // Bounce signed-in users off the login page.
+  // Post-sign-in routing. Runs on every Clerk identity change.
+  //
+  // The branching here is the AUTH-INIT-07 contract:
+  //   - OAuth (externalAccounts > 0) AND we came back from a /login-initiated
+  //     OAuth round-trip → wait for useCheckUser to settle. If exists ⇒ navigate.
+  //     If not exists ⇒ signOut + show "no account" error.
+  //   - OAuth (externalAccounts > 0) but no OAUTH_SOURCE_KEY flag → the user is
+  //     already signed in and just navigated to /login; trust the session and
+  //     bounce them off (no DB-existence gate; that would be jarring UX).
+  //   - Email/password (externalAccounts === 0) → trust Clerk + navigate.
   useEffect(() => {
-    if (userLoaded && isSignedIn) {
-      navigate(fromOrDashboard, { replace: true });
+    if (!userLoaded || !isSignedIn || !user) return;
+
+    const externalAccounts = user.externalAccounts ?? [];
+    const oauthSource = typeof window !== 'undefined' ? sessionStorage.getItem(OAUTH_SOURCE_KEY) : null;
+
+    if (externalAccounts.length > 0 && oauthSource === 'login') {
+      // OAuth path — wait for useCheckUser to settle.
+      if (isCheckingUser || checkUser === undefined) return;
+
+      sessionStorage.removeItem(OAUTH_SOURCE_KEY);
+
+      if (checkUser.exists) {
+        // Fresh-fetch the post-login profile data.
+        queryClient.invalidateQueries({ queryKey: ['me'] });
+        navigate(fromOrDashboard, { replace: true });
+      } else {
+        // Clerk session is valid but our DB has no row — by policy, OAuth users
+        // must sign up first (/signup is the only path that mints the row).
+        signOut()
+          .catch(() => {
+            // Best-effort signOut. The error UI below still gates access.
+          })
+          .finally(() => {
+            setError('No Nexvert account found for that Google sign-in. Please sign up first.');
+          });
+      }
+      return;
     }
-  }, [userLoaded, isSignedIn, navigate, fromOrDashboard]);
+
+    // Email/password path — trust the Clerk session.
+    // (Also: already-signed-in user navigating to /login without an active
+    // OAuth round-trip — same disposition: bounce them to dashboard / from.)
+    navigate(fromOrDashboard, { replace: true });
+  }, [
+    userLoaded,
+    isSignedIn,
+    user,
+    checkUser,
+    isCheckingUser,
+    navigate,
+    fromOrDashboard,
+    queryClient,
+    signOut,
+  ]);
 
   const {
     register,
@@ -68,7 +154,9 @@ export default function Login() {
       const result = await signIn.create({ identifier: data.email, password: data.password });
       if (result.status === 'complete') {
         await setActive({ session: result.createdSessionId });
-        navigate(fromOrDashboard, { replace: true });
+        // The useEffect above will pick this up via isSignedIn flip and
+        // route to fromOrDashboard. Direct navigate here would race the
+        // useUser hook's identity refresh.
       } else {
         setError('Additional verification required. Please contact support.');
       }
@@ -111,12 +199,18 @@ export default function Login() {
     setIsLoading(true);
     setError(null);
     try {
+      sessionStorage.setItem(OAUTH_SOURCE_KEY, 'login');
       await signIn.authenticateWithRedirect({
         strategy: 'oauth_google',
         redirectUrl: `${window.location.origin}/sso-callback`,
-        redirectUrlComplete: `${window.location.origin}/dashboard`,
+        // Land back at /login (NOT /dashboard) so the useEffect above can
+        // run the useCheckUser DB-existence gate. Without this, an OAuth-only
+        // user would slip past the gate and hit /dashboard with a 401-shaped
+        // backend on /api/me.
+        redirectUrlComplete: `${window.location.origin}/login`,
       });
     } catch (err) {
+      sessionStorage.removeItem(OAUTH_SOURCE_KEY);
       setError(parseClerkError(err, 'Could not start Google sign-in.').message);
       setIsLoading(false);
     }

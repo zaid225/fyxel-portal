@@ -46,6 +46,7 @@ import { clerkAppearance } from '@/lib/clerk-appearance';
 import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
 import { EmailVerificationSection } from '@/components/settings/EmailVerificationSection';
 import { MfaSection } from '@/components/settings/MfaSection';
+import { PasswordChangeForm } from '@/components/settings/PasswordChangeForm';
 import { SessionsList } from '@/components/settings/SessionsList';
 
 /** Allowed `?tab=` values. Source of truth for cross-link callers too. */
@@ -148,14 +149,16 @@ export default function Account() {
           {/* Security tab body (PRD-15 §7.1) — composed of independent
               section cards so each can be owned by its own epic without
               re-laying out the page:
-                · Password section          → T-SEC-08  (component built,
-                                              mount deferred to its own epic)
+                · Password section          → T-SEC-08  (mounted below)
                 · Email verification        → T-SEC-09  (mounted below)
                 · MFA section               → T-SEC-10  (mounted below)
-              Sessions lives in its OWN tab (#sessions) per the existing
-              page shell — see T-SEC-07. The aria-labelledby + section
-              chrome lives here (page shell pattern from T-SEC-07) so
-              component files stay embeddable elsewhere. */}
+              Mount order matches the user mental model: password (most
+              fundamental credential) → email verification (proof of
+              identity) → MFA (additional factor). Sessions lives in its
+              OWN tab (#sessions) per the existing page shell — see
+              T-SEC-07. The aria-labelledby + section chrome lives here
+              (page shell pattern from T-SEC-07) so component files stay
+              embeddable elsewhere. */}
           <section
             aria-labelledby="account-security-heading"
             data-testid="account-security-slot"
@@ -172,6 +175,7 @@ export default function Account() {
                 Manage how you sign in and verify your identity.
               </p>
             </div>
+            <PasswordChangeForm />
             <EmailVerificationSection />
             <MfaSection />
           </section>

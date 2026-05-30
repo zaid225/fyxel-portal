@@ -1,26 +1,31 @@
-// Sidebar store (T-68).
+// Sidebar store (T-68 → sidebar PRD gap-closure rewrite; T-NAV-03 v5 bump).
 //
-// Cross-session persistence of which category accordions are expanded in
-// the registry-driven Sidebar. Per planning/sidebar-navigation-prd.md v2
-// §6.5 + §8 the expand state survives reloads, deploys, and tab restarts
-// so a user's working set is preserved.
+// Cross-session persistence of:
+//   1. Which category accordions are expanded in the registry-driven Sidebar.
+//   2. Whether the desktop sidebar is collapsed to an icon-only rail.
 //
-// Persisted shape:
-//   { expandedCategorySlugs: string[] }
+// Per planning/sidebar-navigation-prd.md v2 §6.5 + §8 the expand state
+// survives reloads, deploys, and tab restarts so a user's working set is
+// preserved. Per planning/002-batch-02-core-platform/prds/prd-17-app-shell-sidebar-rail-and-collapse.md
+// §7 the desktop collapse state is persisted under the same store with a
+// migrator that salvages prior expand state on v-bump.
 //
-// Storage: localStorage, key 'nexvert-sidebar', version 1.
+// Persisted shape (v5):
+//   { expandedCategorySlugs: string[], desktopCollapsed: boolean }
 //
-// The sidebar PRD calls out a future storage name `nexvert-sidebar-v4`
-// once pinned-tools / expanded-suites / per-suite-color-token caches land
-// (sidebar-navigation-prd.md §6.5). For the T-68 scope we ship only the
-// expanded-categories slice; later epics bump the version + name and add
-// migration logic. Until then `version: 1` is the version buster the
-// acceptance criterion requires — any malformed hydrate resets cleanly
-// (reuse-map risk #7).
+// Storage: localStorage, key 'nexvert-sidebar-v5', version 5.
 //
-// Auto-expand-on-navigation is intentionally NOT wired here. The current
-// Sidebar component handles it as an additive `useEffect` so the store
-// stays a pure data layer (no router coupling at the store level).
+// The `migrate` callback salvages the `expandedCategorySlugs` slice from
+// any older persisted payload (v1–v4) so users who already expanded
+// categories don't lose their working set on upgrade, and drops every
+// unknown field. New `desktopCollapsed` defaults to `false` (visible).
+// The defensive `merge` is a second line of defence against a malformed
+// payload (manual tampering, schema rev mid-deploy, partial sibling-tab
+// write — reuse-map risk #7): hydration must never crash.
+//
+// Auto-expand-on-navigation is intentionally NOT wired here. The Sidebar
+// components handle it as an additive `useEffect` so the store stays a pure
+// data layer (no router coupling at the store level).
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -28,6 +33,8 @@ import { persist } from 'zustand/middleware';
 interface SidebarState {
   /** Slugs of categories currently expanded by the user. Order is irrelevant. */
   expandedCategorySlugs: string[];
+  /** Desktop-only icon-rail mode. `false` = full expanded sidebar, `true` = icon rail. */
+  desktopCollapsed: boolean;
   /** Toggle a category's expanded state. */
   toggleCategory: (slug: string) => void;
   /** Idempotently add a category to the expanded set (used by auto-expand). */
@@ -36,15 +43,33 @@ interface SidebarState {
   collapseCategory: (slug: string) => void;
   /** Replace the entire expanded set (e.g., "collapse all" affordance later). */
   setExpanded: (slugs: string[]) => void;
+  /** Flip the desktop icon-rail / full-sidebar state. */
+  toggleDesktopCollapsed: () => void;
+  /** Explicit setter for keyboard shortcuts and click-to-expand-from-rail flows. */
+  setDesktopCollapsed: (collapsed: boolean) => void;
 }
 
-const STORAGE_KEY = 'nexvert-sidebar';
-const PERSIST_VERSION = 1;
+const STORAGE_KEY = 'nexvert-sidebar-v5';
+const PERSIST_VERSION = 5;
+
+/** Pull a clean `string[]` of expanded slugs out of any unknown payload. */
+function salvageSlugs(payload: unknown): string[] {
+  const slugs = (payload as { expandedCategorySlugs?: unknown } | null)?.expandedCategorySlugs;
+  if (!Array.isArray(slugs)) return [];
+  return slugs.filter((s): s is string => typeof s === 'string');
+}
+
+/** Pull a clean boolean for `desktopCollapsed` out of any unknown payload (defaults false). */
+function salvageDesktopCollapsed(payload: unknown): boolean {
+  const value = (payload as { desktopCollapsed?: unknown } | null)?.desktopCollapsed;
+  return typeof value === 'boolean' ? value : false;
+}
 
 export const useSidebarStore = create<SidebarState>()(
   persist(
     (set) => ({
       expandedCategorySlugs: [],
+      desktopCollapsed: false,
 
       toggleCategory: (slug) =>
         set((s) =>
@@ -66,13 +91,33 @@ export const useSidebarStore = create<SidebarState>()(
         })),
 
       setExpanded: (slugs) => set({ expandedCategorySlugs: [...new Set(slugs)] }),
+
+      toggleDesktopCollapsed: () =>
+        set((s) => ({ desktopCollapsed: !s.desktopCollapsed })),
+
+      setDesktopCollapsed: (collapsed) => set({ desktopCollapsed: collapsed }),
     }),
     {
       name: STORAGE_KEY,
       version: PERSIST_VERSION,
-      partialize: (state) => ({ expandedCategorySlugs: state.expandedCategorySlugs }),
+      partialize: (state) => ({
+        expandedCategorySlugs: state.expandedCategorySlugs,
+        desktopCollapsed: state.desktopCollapsed,
+      }),
+      // Migrate any older-versioned payload (v1–v4) forward: keep ONLY the
+      // expandedCategorySlugs slice (salvaged + string-filtered) and the
+      // desktopCollapsed boolean (default false for pre-v5 payloads which
+      // lacked it). Drops every unknown field. Returns the partialized
+      // shape; `merge` then folds it onto the live store (which carries
+      // the action functions).
+      migrate: (persisted) => ({
+        expandedCategorySlugs: salvageSlugs(persisted),
+        desktopCollapsed: salvageDesktopCollapsed(persisted),
+      }),
       // Defensive merge: if the persisted payload is malformed (manual
-      // tampering, schema rev mid-deploy), drop it rather than crash.
+      // tampering, schema rev mid-deploy), drop it rather than crash. We
+      // re-validate here (not only in migrate) because same-version
+      // hydration skips `migrate` entirely.
       merge: (persisted, current) => {
         const slugs = (persisted as { expandedCategorySlugs?: unknown } | null)
           ?.expandedCategorySlugs;
@@ -80,6 +125,7 @@ export const useSidebarStore = create<SidebarState>()(
         return {
           ...current,
           expandedCategorySlugs: slugs.filter((s): s is string => typeof s === 'string'),
+          desktopCollapsed: salvageDesktopCollapsed(persisted),
         };
       },
     },

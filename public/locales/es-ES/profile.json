@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "namespace": "profile",
+    "description": "Spanish (es-ES) translation of the profile namespace (/settings/profile form + avatar editor). Authored under PRD-17 §18.3 / task T-205. PRD-10 §6.2.",
+    "task": "T-205"
+  },
+  "heading": "Perfil",
+  "subheading": "Tu identidad pública en Nexvert: nombre visible, biografía, foto y zona horaria.",
+  "avatar": {
+    "heading": "Foto",
+    "alt": "Tu foto de perfil",
+    "change": "Cambiar foto",
+    "remove": "Quitar foto",
+    "uploading": "Subiendo…",
+    "removing": "Quitando…",
+    "constraints": "JPG, PNG o WebP. Hasta {{max}}.",
+    "confirm_remove_title": "¿Quitar tu foto?",
+    "confirm_remove_body": "Tu avatar volverá a mostrar tus iniciales. Puedes subir una foto nueva cuando quieras.",
+    "confirm_remove_cancel": "Cancelar",
+    "confirm_remove_confirm": "Quitar foto"
+  },
+  "fields": {
+    "first_name": {
+      "label": "Nombre",
+      "placeholder": "Ada"
+    },
+    "last_name": {
+      "label": "Apellidos",
+      "placeholder": "Lovelace"
+    },
+    "display_name": {
+      "label": "Nombre visible",
+      "description": "Visible para los demás. Se genera a partir de tu nombre y apellidos.",
+      "empty": "Sin definir"
+    },
+    "email": {
+      "label": "Correo electrónico",
+      "description": "Para cambiar tu correo, ve a",
+      "manage_link": "Cuenta y seguridad"
+    },
+    "bio": {
+      "label": "Biografía",
+      "placeholder": "Cuéntales algo sobre ti.",
+      "counter": "{{current}}/{{max}}"
+    },
+    "timezone": {
+      "label": "Zona horaria",
+      "description": "Se usa para mostrar fechas y horas en Nexvert.",
+      "placeholder": "Selecciona una zona horaria",
+      "search_placeholder": "Buscar zonas horarias…",
+      "empty": "No se encontró ninguna zona horaria."
+    }
+  },
+  "actions": {
+    "save": "Guardar cambios",
+    "saving": "Guardando…"
+  },
+  "toasts": {
+    "saved": "Perfil actualizado.",
+    "save_failed": "No se pudo guardar tu perfil. Inténtalo de nuevo.",
+    "avatar_updated": "Foto actualizada.",
+    "avatar_removed": "Foto eliminada.",
+    "avatar_failed": "No se pudo actualizar tu foto. Inténtalo de nuevo.",
+    "avatar_invalid_type": "Elige una imagen JPG, PNG o WebP.",
+    "avatar_too_large": "La imagen debe ser de {{max}} o menos."
+  },
+  "errors": {
+    "load_failed": "No se pudo cargar tu perfil.",
+    "load_retry": "Reintentar"
+  },
+  "linked_accounts": {
+    "title": "Cuentas vinculadas e inicio de sesión",
+    "description": "Gestiona tus correos electrónicos, contraseña, autenticación de dos factores, sesiones activas y proveedores OAuth conectados (Google, GitHub, …).",
+    "open": "Abrir cuenta y seguridad"
+  },
+  "danger_zone": {
+    "heading": "Zona de peligro"
+  }
+}

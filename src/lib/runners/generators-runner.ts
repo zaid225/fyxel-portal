@@ -1,0 +1,772 @@
+// Generators category runner (RUNNER-generators-runner — phase-5-tool-runners).
+//
+// Responsibilities
+// ────────────────────────────────────────────────────────────────────────
+// Dispatches the 7 generators-category tools tracked as TOOL-* tasks
+// against this runner (per `master-prd.json depends_on=['RUNNER-generators-runner']`):
+//   - generators.qr_code_generator
+//   - generators.wifi_qr_generator
+//   - generators.barcode_generator
+//   - generators.list_randomizer
+//   - generators.lorem_picsum
+//   - generators.markdown_table_generator
+//   - generators.random_color_utility
+//
+// Other generators-category tools intentionally route to OTHER runners:
+//   - generators.random_number / generators.random_emoji → `random-data`
+//     runner (RUNNER-random-data, separate phase-5 task). Do NOT add handlers
+//     for those here — the dispatcher resolves by `tools.runner_key`, and
+//     mirroring them would create silent precedence drift between runners.
+//
+// Live tools (4 — zero-dep, deterministic where applicable)
+// ────────────────────────────────────────────────────────────────────────
+//   - `generators.list_randomizer` — Fisher–Yates shuffle over a textarea-
+//     parsed line list. Splits on `\r?\n`, trims empties unless `keep_empty`,
+//     emits the shuffled list + line count + preserved-vs-changed counts.
+//     Optional `seed` makes the shuffle reproducible via a tiny mulberry32
+//     PRNG; absent seed uses `crypto.getRandomValues` (or `Math.random` in
+//     stripped environments).
+//   - `generators.lorem_picsum` — pure URL string builder for the public
+//     Lorem Picsum image service (https://picsum.photos). Honors
+//     `width`/`height`, optional `seed`, `grayscale`, and `blur` (1..10).
+//     No network access — the runner emits the URL; the UI host loads it
+//     in an `<img>` or proxies it client-side.
+//   - `generators.markdown_table_generator` — emits a CommonMark / GFM
+//     pipe table from a headers array + 2D rows. Supports per-column
+//     alignment (left|center|right|default), automatic column-width
+//     padding (toggleable via `compact`), and pipe-character escaping
+//     in cell content. Validates column-count parity across rows.
+//   - `generators.random_color_utility` — random color in hex / rgb / hsl
+//     (per `format`), with optional `count` (1..50). Uses `crypto.getRandomValues`
+//     when present, otherwise `Math.random`. Mirrors `color.random_color`
+//     from `color-converter-runner` but defaults to a single-color emit
+//     and a `colors[]` array shape so the generators-tab UI can render
+//     swatch grids without an additional API normalization step.
+//   - `generators.wifi_qr_generator` — emits the canonical Wi-Fi Alliance
+//     "WIFI:" config-string (the payload that QR scanners join networks
+//     from) plus a parsed echo of the inputs. The actual QR-rendered PNG
+//     output is library-gated (see below); the LIVE part returns the
+//     `wifi_config_string` so the per-tool UI can either render the QR
+//     itself after wiring `qrcode`, or copy the join string to clipboard
+//     today.
+//
+// Library-gated tools (3 — NOT_IMPLEMENTED on entry)
+// ────────────────────────────────────────────────────────────────────────
+//   - `generators.qr_code_generator` — requires `qrcode` (~50 KB) or
+//     `@nuintun/qrcode`. Reed–Solomon error correction + format-info
+//     masking is non-trivial; a naive impl silently produces unscannable
+//     QR for high-error-correction levels. TOOL-generators.qr_code_generator
+//     owns the pnpm-add + lazy-import wiring.
+//   - `generators.barcode_generator` — requires `jsbarcode` (~30 KB) +
+//     a canvas-renderer or a pure-SVG bridge. Different barcode symbologies
+//     (CODE128, EAN-13, UPC, CODE39) each have their own check-digit
+//     calculations and quiet-zone rules; reimplementing is error-prone.
+//     TOOL-generators.barcode_generator owns the lib wiring.
+//   - `generators.wifi_qr_generator` (image branch only) — when called
+//     with `format: 'image'`, the runner surfaces NOT_IMPLEMENTED for
+//     the SAME reason as qr_code_generator. The default `format: 'string'`
+//     branch ships LIVE today.
+//
+// Telemetry contract
+// ────────────────────────────────────────────────────────────────────────
+// `run()` emits exactly one pair of PRD-09 events per call:
+// `tool.run.started` at entry + `tool.run.completed` OR `tool.run.failed`
+// at exit. Mirror of svg-client-runner / color-converter-runner.
+
+import { telemetry } from '@/lib/telemetry';
+import type {
+  RunFailure,
+  RunOptions,
+  RunResult,
+  RunSuccess,
+  RunnerModule,
+  RunInputs,
+  RunOutputs,
+} from './types';
+
+// ────────────────────────────────────────────────────────────────────────
+// Error sentinels.
+// ────────────────────────────────────────────────────────────────────────
+
+class ValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+class NotImplementedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NotImplementedError';
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// Input narrowing helpers — boundary guards.
+// ────────────────────────────────────────────────────────────────────────
+
+function asString(v: unknown, fallback = ''): string {
+  return typeof v === 'string' ? v : fallback;
+}
+
+function asNumber(v: unknown, fallback: number): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+  }
+  return fallback;
+}
+
+function asBool(v: unknown, fallback = false): boolean {
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'string') return v === 'true' || v === '1' || v === 'on';
+  return fallback;
+}
+
+function asArray<T = unknown>(v: unknown): T[] | null {
+  return Array.isArray(v) ? (v as T[]) : null;
+}
+
+function clamp(n: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, n));
+}
+
+function requireString(inputs: RunInputs, key: string): string {
+  const v = inputs[key];
+  if (typeof v !== 'string' || v.length === 0) {
+    throw new ValidationError(`Required input '${key}' must be a non-empty string`);
+  }
+  return v;
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// Deterministic + crypto-backed RNG helpers.
+//
+// `mulberry32` is the standard tiny seedable PRNG (Tommy Ettinger). 32-bit
+// state, ~2^32 period — fine for shuffles and small color generation,
+// terrible for cryptography. When the caller passes a `seed` we use it;
+// when they don't, we fall back to `crypto.getRandomValues` (or
+// `Math.random` if crypto isn't available, e.g., stripped test envs).
+// ────────────────────────────────────────────────────────────────────────
+
+function hashSeed(seed: string): number {
+  // Tiny FNV-1a 32-bit so a string seed maps to a deterministic uint32
+  // for mulberry32 init. We don't need cryptographic-quality dispersion;
+  // we just need "different strings → different streams".
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeRng(seed?: string | null): () => number {
+  if (seed && seed.length > 0) {
+    return mulberry32(hashSeed(seed));
+  }
+  const g = globalThis as { crypto?: { getRandomValues?: (b: Uint32Array) => Uint32Array } };
+  if (g.crypto?.getRandomValues) {
+    return function () {
+      const buf = new Uint32Array(1);
+      g.crypto!.getRandomValues!(buf);
+      return buf[0]! / 4294967296;
+    };
+  }
+  return Math.random;
+}
+
+function randomByte(rng: () => number): number {
+  return Math.floor(rng() * 256);
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 1. generators.list_randomizer  (LIVE — Fisher–Yates)
+// ────────────────────────────────────────────────────────────────────────
+
+function fisherYates<T>(arr: T[], rng: () => number): T[] {
+  const out = arr.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+function listRandomizer(inputs: RunInputs): RunOutputs {
+  // Accepts either an `items` array OR a textarea `items` string. The
+  // inventory spec lists the textarea form (`one per line`); we also
+  // honor explicit arrays so a future programmatic-API caller can pass
+  // pre-tokenized rows without reserializing.
+  let items: string[];
+  const raw = inputs.items;
+  if (typeof raw === 'string') {
+    const keepEmpty = asBool(inputs.keep_empty, false);
+    items = raw.split(/\r?\n/);
+    if (!keepEmpty) items = items.filter((s) => s.trim().length > 0);
+  } else if (Array.isArray(raw)) {
+    items = (raw as unknown[]).map((v) => (typeof v === 'string' ? v : String(v)));
+  } else {
+    throw new ValidationError(
+      `Required input 'items' must be a string (one per line) or an array of strings`,
+    );
+  }
+
+  if (items.length === 0) {
+    throw new ValidationError(`Input 'items' must contain at least one item`);
+  }
+
+  const seed = asString(inputs.seed, '');
+  const rng = makeRng(seed || null);
+  const shuffled = fisherYates(items, rng);
+
+  let unchanged = 0;
+  for (let i = 0; i < items.length; i++) if (items[i] === shuffled[i]) unchanged++;
+
+  return {
+    count: shuffled.length,
+    items: shuffled,
+    text: shuffled.join('\n'),
+    unchanged_positions: unchanged,
+    seeded: seed.length > 0,
+  };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 2. generators.lorem_picsum  (LIVE — URL builder)
+// ────────────────────────────────────────────────────────────────────────
+
+function loremPicsum(inputs: RunInputs): RunOutputs {
+  // Defaults match the Lorem Picsum docs (square 200x200) so anonymous
+  // form-less invocations still produce a working URL.
+  const width = clamp(Math.round(asNumber(inputs.width, 200)), 1, 5000);
+  const height = clamp(Math.round(asNumber(inputs.height, 200)), 1, 5000);
+  const seed = asString(inputs.seed, '').trim();
+  const grayscale = asBool(inputs.grayscale, false);
+  const blur = clamp(Math.round(asNumber(inputs.blur, 0)), 0, 10);
+  const randomEach = asBool(inputs.random_each_load, false);
+
+  // Lorem Picsum URL forms:
+  //   https://picsum.photos/{w}/{h}
+  //   https://picsum.photos/seed/{seed}/{w}/{h}
+  //   ?grayscale  ?blur=N  ?random=N
+  let path = `https://picsum.photos`;
+  if (seed) path += `/seed/${encodeURIComponent(seed)}`;
+  path += `/${width}/${height}`;
+
+  const params: string[] = [];
+  if (grayscale) params.push('grayscale');
+  if (blur > 0) params.push(`blur=${blur}`);
+  if (randomEach && !seed) {
+    // Picsum's `?random=N` cache-busts so each load fetches a fresh image.
+    params.push(`random=${Date.now() % 1000000}`);
+  }
+
+  const url = params.length > 0 ? `${path}?${params.join('&')}` : path;
+
+  return {
+    url,
+    width,
+    height,
+    seed: seed || null,
+    grayscale,
+    blur,
+    markdown: `![Lorem Picsum image](${url})`,
+    html: `<img src="${url}" alt="Lorem Picsum image" width="${width}" height="${height}" />`,
+  };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 3. generators.markdown_table_generator  (LIVE — GFM pipe table)
+// ────────────────────────────────────────────────────────────────────────
+
+type Align = 'left' | 'center' | 'right' | 'default';
+
+function normalizeAlign(v: unknown): Align {
+  const s = asString(v, '').toLowerCase();
+  if (s === 'left' || s === 'l') return 'left';
+  if (s === 'center' || s === 'centre' || s === 'c') return 'center';
+  if (s === 'right' || s === 'r') return 'right';
+  return 'default';
+}
+
+function alignmentRow(align: Align, width: number): string {
+  // GFM alignment row: ---, :---, ---:, :---:
+  const w = Math.max(3, width); // pad to at least three dashes
+  if (align === 'left') return ':' + '-'.repeat(w - 1);
+  if (align === 'right') return '-'.repeat(w - 1) + ':';
+  if (align === 'center') return ':' + '-'.repeat(w - 2) + ':';
+  return '-'.repeat(w);
+}
+
+function escapeCell(s: string): string {
+  // Escape pipes in cell content; newlines collapse to spaces (pipe
+  // tables don't support multi-line cells without `<br>`).
+  return s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
+function markdownTableGenerator(inputs: RunInputs): RunOutputs {
+  // Accept three input shapes:
+  //   1) `headers: string[]`  + `rows: string[][]`           (canonical)
+  //   2) `csv: string`                                       (paste-from-spreadsheet)
+  //   3) `tsv: string`                                       (paste-from-spreadsheet, tab-separated)
+  let headers: string[] | null = null;
+  let rows: string[][] = [];
+
+  const csv = asString(inputs.csv, '').trim();
+  const tsv = asString(inputs.tsv, '').trim();
+  const headersIn = asArray<string>(inputs.headers);
+  const rowsIn = asArray<unknown>(inputs.rows);
+
+  if (csv || tsv) {
+    const sep = tsv ? '\t' : ',';
+    const text = tsv || csv;
+    const lines = text.split(/\r?\n/).filter((l) => l.length > 0);
+    if (lines.length === 0) {
+      throw new ValidationError(`Input '${tsv ? 'tsv' : 'csv'}' must contain at least one row`);
+    }
+    headers = lines[0]!.split(sep).map((s) => s.trim());
+    rows = lines.slice(1).map((l) => l.split(sep).map((s) => s.trim()));
+  } else if (headersIn && rowsIn) {
+    headers = headersIn.map((s) => String(s));
+    rows = rowsIn.map((r) => {
+      if (!Array.isArray(r)) {
+        throw new ValidationError(`Each entry in 'rows' must be an array of strings`);
+      }
+      return (r as unknown[]).map((c) => (c == null ? '' : String(c)));
+    });
+  } else {
+    throw new ValidationError(
+      `Provide either {headers, rows} arrays or a 'csv'/'tsv' string`,
+    );
+  }
+
+  if (headers.length === 0) {
+    throw new ValidationError(`Headers must contain at least one column`);
+  }
+
+  // Column-count parity check (pad or fail per `strict`).
+  const strict = asBool(inputs.strict, false);
+  const colCount = headers.length;
+  rows = rows.map((row, idx) => {
+    if (row.length === colCount) return row;
+    if (strict) {
+      throw new ValidationError(
+        `Row ${idx + 1} has ${row.length} cells but header has ${colCount}`,
+      );
+    }
+    if (row.length < colCount) {
+      return [...row, ...Array(colCount - row.length).fill('')];
+    }
+    return row.slice(0, colCount);
+  });
+
+  // Alignment array — one per column, defaulting to 'default'.
+  const alignRaw = asArray<unknown>(inputs.alignments) ?? [];
+  const alignments: Align[] = headers.map((_, i) => normalizeAlign(alignRaw[i]));
+
+  // Column widths for prettification (skipped when compact=true).
+  const compact = asBool(inputs.compact, false);
+  const escapedHeaders = headers.map(escapeCell);
+  const escapedRows = rows.map((row) => row.map(escapeCell));
+
+  const colWidths = headers.map((_, i) => {
+    if (compact) return 1;
+    let w = escapedHeaders[i]!.length;
+    for (const row of escapedRows) w = Math.max(w, row[i]!.length);
+    return w;
+  });
+
+  function padCell(cell: string, width: number, align: Align): string {
+    if (compact) return cell;
+    const pad = width - cell.length;
+    if (pad <= 0) return cell;
+    if (align === 'right') return ' '.repeat(pad) + cell;
+    if (align === 'center') {
+      const left = Math.floor(pad / 2);
+      return ' '.repeat(left) + cell + ' '.repeat(pad - left);
+    }
+    return cell + ' '.repeat(pad);
+  }
+
+  const headerLine = `| ${escapedHeaders.map((h, i) => padCell(h, colWidths[i]!, alignments[i]!)).join(' | ')} |`;
+  const sepLine = `| ${alignments.map((a, i) => alignmentRow(a, Math.max(3, colWidths[i]!))).join(' | ')} |`;
+  const bodyLines = escapedRows.map(
+    (row) => `| ${row.map((c, i) => padCell(c, colWidths[i]!, alignments[i]!)).join(' | ')} |`,
+  );
+
+  const table = [headerLine, sepLine, ...bodyLines].join('\n');
+
+  return {
+    table,
+    headers,
+    row_count: rows.length,
+    column_count: headers.length,
+    alignments,
+  };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 4. generators.random_color_utility  (LIVE — random hex/rgb/hsl)
+// ────────────────────────────────────────────────────────────────────────
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const h = (n: number) => n.toString(16).padStart(2, '0');
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
+
+function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
+  const R = r / 255;
+  const G = g / 255;
+  const B = b / 255;
+  const max = Math.max(R, G, B);
+  const min = Math.min(R, G, B);
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === R) h = (G - B) / d + (G < B ? 6 : 0);
+    else if (max === G) h = (B - R) / d + 2;
+    else h = (R - G) / d + 4;
+    h *= 60;
+  }
+  return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+function randomColorUtility(inputs: RunInputs): RunOutputs {
+  const format = asString(inputs.format, 'hex').toLowerCase();
+  if (!['hex', 'rgb', 'hsl', 'all'].includes(format)) {
+    throw new ValidationError(`Unknown format '${format}' — expected hex|rgb|hsl|all`);
+  }
+  const count = clamp(Math.round(asNumber(inputs.count, 1)), 1, 50);
+  const seed = asString(inputs.seed, '');
+  const rng = makeRng(seed || null);
+
+  type ColorEntry = { hex: string; rgb: string; hsl: string };
+  const entries: ColorEntry[] = [];
+  for (let i = 0; i < count; i++) {
+    const r = randomByte(rng);
+    const g = randomByte(rng);
+    const b = randomByte(rng);
+    const hex = rgbToHex(r, g, b);
+    const rgbStr = `rgb(${r}, ${g}, ${b})`;
+    const hsl = rgbToHsl(r, g, b);
+    const hslStr = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+    entries.push({ hex, rgb: rgbStr, hsl: hslStr });
+  }
+
+  // Top-level shape: when format !== 'all' we expose a flat `colors[]`
+  // string list for swatch grids, plus a structured `entries[]` so the
+  // future GenerationDetail UI can render multi-format swatches without
+  // an extra runner call.
+  const colors =
+    format === 'all'
+      ? entries.map((e) => e.hex)
+      : entries.map((e) => (format === 'hex' ? e.hex : format === 'rgb' ? e.rgb : e.hsl));
+
+  return {
+    format,
+    count: entries.length,
+    seeded: seed.length > 0,
+    colors,
+    entries,
+  };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 5. generators.wifi_qr_generator  (LIVE — config string; image NOT_IMPLEMENTED)
+// ────────────────────────────────────────────────────────────────────────
+
+const WIFI_SECURITY = ['WPA', 'WPA2', 'WPA3', 'WEP', 'none', 'nopass'] as const;
+
+function escapeWifiField(s: string): string {
+  // Per Wi-Fi Alliance QR spec: backslash-escape `;`, `,`, `"`, `:`, `\`
+  // within field values. (Some scanners also tolerate raw chars, but
+  // Apple's iOS scanner is strict.)
+  return s.replace(/[\\;",:]/g, (c) => `\\${c}`);
+}
+
+function wifiQrGenerator(inputs: RunInputs): RunOutputs {
+  const ssid = requireString(inputs, 'ssid');
+  const securityRaw = asString(inputs.security, 'WPA');
+  const security = (
+    WIFI_SECURITY.includes(securityRaw as (typeof WIFI_SECURITY)[number])
+      ? securityRaw
+      : 'WPA'
+  ) as (typeof WIFI_SECURITY)[number];
+
+  // Password is required for WPA/WEP, optional/none for `nopass`/`none`.
+  const isOpen = security === 'none' || security === 'nopass';
+  const password = isOpen ? '' : requireString(inputs, 'password');
+  const hidden = asBool(inputs.hidden, false);
+
+  // Normalize the security tag for the QR payload.
+  const secTag = isOpen ? 'nopass' : security === 'WEP' ? 'WEP' : 'WPA';
+
+  // WIFI:T:<sec>;S:<ssid>;P:<password>;H:<hidden>;;
+  const parts: string[] = [`T:${secTag}`];
+  parts.push(`S:${escapeWifiField(ssid)}`);
+  if (!isOpen) parts.push(`P:${escapeWifiField(password)}`);
+  if (hidden) parts.push(`H:true`);
+  const wifiConfigString = `WIFI:${parts.join(';')};;`;
+
+  const format = asString(inputs.format, 'string').toLowerCase();
+  if (format === 'image' || format === 'png' || format === 'svg') {
+    throw new NotImplementedError(
+      `generators.wifi_qr_generator image output requires the 'qrcode' library ` +
+        `(~50 KB). TOOL-generators.wifi_qr_generator owns the pnpm-add + ` +
+        `lazy-import wiring. The wifi_config_string in the inputs echo can be ` +
+        `rendered by any QR library or 3rd-party tool today.`,
+    );
+  }
+
+  return {
+    wifi_config_string: wifiConfigString,
+    ssid,
+    security: secTag,
+    has_password: !isOpen,
+    hidden,
+  };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 6. generators.qr_code_generator  (LIVE — lazy-imports `qrcode` ~50 KB)
+//
+// Inventory contract: required `text: string`; optional `size: number`
+// (default 256, in px). We additionally expose `error_correction` (L/M/Q/H,
+// default 'M'), `margin` (px-equivalent of the quiet-zone modules, default
+// 4 — qrcode's own default), and `color_dark` / `color_light` (hex, default
+// '#000000' / '#ffffff') so the page can tune output without re-implementing
+// the library. Output shape: { png_data_url, size, error_correction, margin,
+// color_dark, color_light, byte_size }. byte_size is the raw bytes of the
+// decoded PNG payload (computed off the base64 length), useful for the page's
+// status chip and for analytics on QR payload size.
+// ────────────────────────────────────────────────────────────────────────
+
+const QR_ECC_LEVELS = ['L', 'M', 'Q', 'H'] as const;
+type QrEccLevel = (typeof QR_ECC_LEVELS)[number];
+
+function asEccLevel(v: unknown, fallback: QrEccLevel = 'M'): QrEccLevel {
+  const s = asString(v, '').toUpperCase();
+  return (QR_ECC_LEVELS as readonly string[]).includes(s) ? (s as QrEccLevel) : fallback;
+}
+
+function asHexColor(v: unknown, fallback: string): string {
+  const s = asString(v, '').trim();
+  // qrcode accepts 3/4/6/8-digit hex with leading '#'. Be liberal in what we
+  // pass through — qrcode itself raises on truly malformed inputs and the
+  // dispatcher surfaces that as HANDLER_THREW.
+  return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : fallback;
+}
+
+function dataUrlByteSize(dataUrl: string): number {
+  // `data:image/png;base64,XXXXX...` → the bytes are the decoded payload.
+  // base64 length × 3/4 minus pad chars. Avoids allocating a Buffer.
+  const idx = dataUrl.indexOf(',');
+  if (idx < 0) return 0;
+  const b64 = dataUrl.slice(idx + 1);
+  const pad = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
+  return Math.max(0, Math.floor((b64.length * 3) / 4) - pad);
+}
+
+async function qrCodeGenerator(inputs: RunInputs): Promise<RunOutputs> {
+  const text = requireString(inputs, 'text');
+  const size = clamp(Math.round(asNumber(inputs.size, 256)), 64, 2048);
+  const errorCorrection = asEccLevel(inputs.error_correction, 'M');
+  const margin = clamp(Math.round(asNumber(inputs.margin, 4)), 0, 16);
+  const colorDark = asHexColor(inputs.color_dark, '#000000');
+  const colorLight = asHexColor(inputs.color_light, '#ffffff');
+
+  // Lazy import — `qrcode` (~50 KB) lives in its own async chunk so other
+  // generators pages stay light. Same precedent as `js_beautify` in
+  // code-formatter.
+  const mod = await import('qrcode');
+  const QRCode = (mod as { default?: unknown }).default ?? mod;
+  const toDataURL = (QRCode as {
+    toDataURL?: (text: string, opts: Record<string, unknown>) => Promise<string>;
+  }).toDataURL;
+  if (typeof toDataURL !== 'function') {
+    throw new NotImplementedError(
+      `'qrcode' module did not expose a 'toDataURL' function; check the install ` +
+        `(got keys: ${Object.keys(mod).join(', ')})`,
+    );
+  }
+
+  const pngDataUrl = await toDataURL(text, {
+    errorCorrectionLevel: errorCorrection,
+    margin,
+    width: size,
+    color: { dark: colorDark, light: colorLight },
+    type: 'image/png',
+  });
+
+  return {
+    png_data_url: pngDataUrl,
+    size,
+    error_correction: errorCorrection,
+    margin,
+    color_dark: colorDark,
+    color_light: colorLight,
+    byte_size: dataUrlByteSize(pngDataUrl),
+  };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 7. generators.barcode_generator  (NOT_IMPLEMENTED — needs `jsbarcode`)
+// ────────────────────────────────────────────────────────────────────────
+
+function barcodeGenerator(inputs: RunInputs): RunOutputs {
+  requireString(inputs, 'text');
+  throw new NotImplementedError(
+    `generators.barcode_generator requires the 'jsbarcode' library (~30 KB) ` +
+      `plus a canvas/SVG renderer. Each symbology (CODE128, EAN-13, UPC, ` +
+      `CODE39) has dedicated check-digit and quiet-zone rules that the ` +
+      `library handles. TOOL-generators.barcode_generator owns the lib wiring.`,
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// Tool dispatch map.
+// ────────────────────────────────────────────────────────────────────────
+
+type ToolHandler = (inputs: RunInputs) => RunOutputs | Promise<RunOutputs>;
+
+const HANDLERS: Record<string, ToolHandler> = {
+  'generators.list_randomizer': listRandomizer,
+  'generators.lorem_picsum': loremPicsum,
+  'generators.markdown_table_generator': markdownTableGenerator,
+  'generators.random_color_utility': randomColorUtility,
+  'generators.wifi_qr_generator': wifiQrGenerator,
+  'generators.qr_code_generator': qrCodeGenerator,
+  'generators.barcode_generator': barcodeGenerator,
+};
+
+/** Inventory `tool_id`s this runner is responsible for. Used by tests to
+ *  detect drift against TOOLS_INVENTORY.json. */
+export const GENERATORS_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(
+  Object.keys(HANDLERS),
+);
+
+// ────────────────────────────────────────────────────────────────────────
+// Public dispatch entrypoint.
+// ────────────────────────────────────────────────────────────────────────
+
+function utf8ByteLength(value: unknown): number {
+  try {
+    const s = typeof value === 'string' ? value : JSON.stringify(value ?? null);
+    return new TextEncoder().encode(s).length;
+  } catch {
+    return 0;
+  }
+}
+
+function makeRunId(): string {
+  const g = globalThis as { crypto?: { randomUUID?: () => string } };
+  if (g.crypto?.randomUUID) return g.crypto.randomUUID();
+  return `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const RUNNER_KEY = 'generators-runner';
+
+export async function run(opts: RunOptions): Promise<RunResult> {
+  const start = performance.now();
+  const runId = opts.runId ?? makeRunId();
+  const toolId = opts.toolId;
+  const toolSlug = opts.toolSlug ?? '';
+  const userId = opts.userId ?? null;
+  const isAnonymous = opts.isAnonymous ?? userId === null;
+  const inputByteSize = utf8ByteLength(opts.inputs);
+
+  telemetry.toolRunStarted({
+    runId,
+    toolId,
+    toolSlug,
+    userId,
+    isAnonymous,
+    inputByteSize,
+    runnerKey: RUNNER_KEY,
+  });
+
+  const handler = HANDLERS[toolId];
+  if (!handler) {
+    const result: RunFailure = {
+      ok: false,
+      errorCode: 'UNKNOWN_TOOL',
+      errorMessage: `generators-runner does not handle tool '${toolId}'`,
+      durationMs: performance.now() - start,
+    };
+    telemetry.toolRunFailed({
+      runId,
+      toolId,
+      toolSlug,
+      userId,
+      isAnonymous,
+      durationMs: result.durationMs,
+      errorCode: result.errorCode,
+      errorMessage: result.errorMessage,
+    });
+    return result;
+  }
+
+  try {
+    const outputs = await handler(opts.inputs);
+    const durationMs = performance.now() - start;
+    const outputByteSize = utf8ByteLength(outputs);
+    const result: RunSuccess = { ok: true, outputs, durationMs, outputByteSize };
+    telemetry.toolRunCompleted({
+      runId,
+      toolId,
+      toolSlug,
+      userId,
+      isAnonymous,
+      durationMs,
+      outputByteSize,
+      outputStorageStrategy: 'inline',
+    });
+    return result;
+  } catch (err) {
+    const durationMs = performance.now() - start;
+    const errorCode =
+      err instanceof ValidationError
+        ? 'VALIDATION_FAILED'
+        : err instanceof NotImplementedError
+          ? 'NOT_IMPLEMENTED'
+          : 'HANDLER_THREW';
+    const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
+    const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };
+    telemetry.toolRunFailed({
+      runId,
+      toolId,
+      toolSlug,
+      userId,
+      isAnonymous,
+      durationMs,
+      errorCode,
+      errorMessage,
+    });
+    return result;
+  }
+}
+
+export const generatorsRunner: RunnerModule = {
+  key: RUNNER_KEY,
+  categories: Object.freeze(['generators']),
+  run,
+};
+
+export default generatorsRunner;
