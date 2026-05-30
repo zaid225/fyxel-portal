@@ -32,6 +32,7 @@ import { Button } from '@/components/ui/button';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { useAuthStore } from '@/stores/authStore';
 import { Logo } from './Logo';
+import { GlobalSearch } from './header/GlobalSearch';
 import { HeaderBell } from './header/HeaderBell';
 import { HeaderSkeleton } from './header/HeaderSkeleton';
 import { HeaderThemeButton } from './header/HeaderThemeButton';
@@ -77,13 +78,23 @@ export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
         <Logo size="md" />
       </div>
 
-      {/* Right: feedback + bell + theme + language + profile (PRD-17 §8.1 — picker sits next to ModeToggle) */}
+      {/* Center: global tool search (PRD §8). Inline on desktop; collapses to
+          an icon → full-screen modal on mobile via GlobalSearch's own
+          responsive switch. Authenticated + anonymous both get search. */}
+      <div className="flex flex-1 justify-center px-2 md:px-4">
+        <GlobalSearch />
+      </div>
+
+      {/* Right cluster — order locked by PRD-15 §6.2 (T-227):
+          SearchInput · Notifications · LanguagePicker · ThemeSwitcher · ModeToggle · ProfileDropdown.
+          FeedbackButton has no PRD-15 slot; it sits at the leading edge (orthogonal to personalization chrome).
+          SearchInput is still deferred. */}
       <div className="flex items-center gap-1">
         {isAuthenticated && <FeedbackButton />}
         {isAuthenticated && <HeaderBell />}
+        <LanguagePicker />
         <HeaderThemeButton />
         <HeaderModeButton />
-        <LanguagePicker />
         <UserMenu />
       </div>
     </header>
