@@ -86,9 +86,9 @@ export function Header({ onMenuClick, showMenuButton = false }: HeaderProps) {
       </div>
 
       {/* Right cluster — order locked by PRD-15 §6.2 (T-227):
-          SearchInput · Notifications · LanguagePicker · ThemeSwitcher · ModeToggle · ProfileDropdown.
+          Feedback · Notifications · LanguagePicker · ThemeSwitcher · ModeToggle · ProfileDropdown.
           FeedbackButton has no PRD-15 slot; it sits at the leading edge (orthogonal to personalization chrome).
-          SearchInput is still deferred. */}
+          Global search lives in the CENTER (already mounted above). */}
       <div className="flex items-center gap-1">
         {isAuthenticated && <FeedbackButton />}
         {isAuthenticated && <HeaderBell />}
