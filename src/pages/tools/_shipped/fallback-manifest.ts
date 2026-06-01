@@ -232,6 +232,33 @@ const CATEGORY_META: Readonly<
       'Convert between text-based formats: .env → JSON, CSV/JSON → HTML tables, TSV → CSV or JSON. Library-bound conversions (docx/xlsx/pdf/ico) live in a server-side runner.',
     sort_order: 140,
   },
+  image: {
+    id: 'cat_image',
+    slug: 'image',
+    name: 'Image',
+    icon: 'Image',
+    description:
+      'Client-side image manipulation via Canvas API: resize, crop, rotate, flip, watermark, palette extraction, color picker, favicon generator, base64 round-trip. No upload.',
+    sort_order: 20,
+  },
+  pdf: {
+    id: 'cat_pdf',
+    slug: 'pdf',
+    name: 'PDF',
+    icon: 'FileText',
+    description:
+      'Client-side PDF manipulation via pdf-lib: merge, split, rotate, extract pages, add watermark, convert images and SVG to PDF. OCR / compression / docx conversion stay server-bound.',
+    sort_order: 25,
+  },
+  ai: {
+    id: 'cat_ai',
+    slug: 'ai',
+    name: 'AI',
+    icon: 'Sparkles',
+    description:
+      'AI-powered text generation, rewriting, translation, and code explanation. Backend proxies to OpenRouter with free-model-first routing and Gemini 3.x fallback. Token counter and timezone convert run locally.',
+    sort_order: 5,
+  },
 });
 
 /**

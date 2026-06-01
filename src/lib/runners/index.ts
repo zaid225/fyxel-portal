@@ -36,10 +36,13 @@ import { hashGeneratorRunner } from './hash-generator';
 import { jsonDataRunner } from './json_data-runner';
 import { jsonToCodeRunner } from './json-to-code';
 import { randomDataRunner } from './random-data';
+import { aiRunner } from './ai-runner';
 import { fileConversionRunner } from './file-conversion-runner';
+import { imageCanvasRunner } from './image-canvas-runner';
 import { indiaRunner } from './india-runner';
 import { mathRunner } from './math-runner';
 import { networkingRunner } from './networking-runner';
+import { pdfRunner } from './pdf-runner';
 import { seoRunner } from './seo-runner';
 import { socialMediaRunner } from './social-media-runner';
 import { stringEscapeRunner } from './string-escape';
@@ -77,6 +80,9 @@ export const RUNNERS: Readonly<Record<string, RunnerModule>> = Object.freeze({
   [indiaRunner.key]: indiaRunner,
   [seoRunner.key]: seoRunner,
   [fileConversionRunner.key]: fileConversionRunner,
+  [imageCanvasRunner.key]: imageCanvasRunner,
+  [pdfRunner.key]: pdfRunner,
+  [aiRunner.key]: aiRunner,
 });
 
 /**
@@ -110,4 +116,7 @@ export {
   indiaRunner,
   seoRunner,
   fileConversionRunner,
+  imageCanvasRunner,
+  pdfRunner,
+  aiRunner,
 };

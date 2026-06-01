@@ -193,15 +193,97 @@ function gstValidator(inputs: RunInputs): RunOutputs {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// 4. IFSC Lookup — uses ifsc.razorpay.com (public, free, no auth, CORS-friendly).
+// ──────────────────────────────────────────────────────────────────────
+const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+async function ifscLookup(inputs: RunInputs): Promise<RunOutputs> {
+  const ifsc = requireString(inputs, 'ifsc').toUpperCase().trim();
+  if (!IFSC_REGEX.test(ifsc)) {
+    throw new ValidationError(`IFSC must be 4 letters + '0' + 6 alphanumeric (e.g., HDFC0001234). Got '${ifsc}'.`);
+  }
+  let res: Response;
+  try { res = await fetch(`https://ifsc.razorpay.com/${ifsc}`); }
+  catch (e) { throw new ValidationError(`IFSC lookup failed: ${e instanceof Error ? e.message : String(e)}`); }
+  if (res.status === 404) throw new ValidationError(`No bank record for IFSC '${ifsc}' (may be inactive or invalid)`);
+  if (!res.ok) throw new ValidationError(`IFSC lookup returned HTTP ${res.status}`);
+  const data = (await res.json()) as Record<string, unknown>;
+  return {
+    ifsc,
+    bank: typeof data.BANK === 'string' ? data.BANK : null,
+    branch: typeof data.BRANCH === 'string' ? data.BRANCH : null,
+    address: typeof data.ADDRESS === 'string' ? data.ADDRESS : null,
+    city: typeof data.CITY === 'string' ? data.CITY : null,
+    district: typeof data.DISTRICT === 'string' ? data.DISTRICT : null,
+    state: typeof data.STATE === 'string' ? data.STATE : null,
+    centre: typeof data.CENTRE === 'string' ? data.CENTRE : null,
+    contact: typeof data.CONTACT === 'string' ? data.CONTACT : null,
+    micr: typeof data.MICR === 'string' ? data.MICR : null,
+    swift: typeof data.SWIFT === 'string' ? data.SWIFT : null,
+    iso3166: typeof data.ISO3166 === 'string' ? data.ISO3166 : null,
+    upi: data.UPI === true,
+    neft: data.NEFT === true,
+    imps: data.IMPS === true,
+    rtgs: data.RTGS === true,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 5. PIN Code Lookup — uses api.postalpincode.in (public, no auth, CORS-friendly).
+// ──────────────────────────────────────────────────────────────────────
+const PIN_REGEX = /^[1-9]\d{5}$/;
+interface PostOffice {
+  Name?: string; Description?: string | null; BranchType?: string; DeliveryStatus?: string;
+  Circle?: string; District?: string; Division?: string; Region?: string;
+  Block?: string; State?: string; Country?: string; Pincode?: string;
+}
+async function pinCodeLookup(inputs: RunInputs): Promise<RunOutputs> {
+  const pin = requireString(inputs, 'pin').trim();
+  if (!PIN_REGEX.test(pin)) {
+    throw new ValidationError(`PIN code must be 6 digits and not start with 0. Got '${pin}'.`);
+  }
+  let res: Response;
+  try { res = await fetch(`https://api.postalpincode.in/pincode/${pin}`); }
+  catch (e) { throw new ValidationError(`PIN lookup failed: ${e instanceof Error ? e.message : String(e)}`); }
+  if (!res.ok) throw new ValidationError(`PIN lookup returned HTTP ${res.status}`);
+  const data = (await res.json()) as Array<{ Message?: string; Status?: string; PostOffice?: PostOffice[] | null }>;
+  if (!Array.isArray(data) || data.length === 0) throw new ValidationError(`Unexpected response shape`);
+  const first = data[0]!;
+  if (first.Status !== 'Success' || !Array.isArray(first.PostOffice) || first.PostOffice.length === 0) {
+    throw new ValidationError(first.Message ?? `No post offices found for PIN ${pin}`);
+  }
+  const offices = first.PostOffice.map((po) => ({
+    name: po.Name ?? null,
+    branch_type: po.BranchType ?? null,
+    delivery_status: po.DeliveryStatus ?? null,
+    district: po.District ?? null,
+    division: po.Division ?? null,
+    region: po.Region ?? null,
+    circle: po.Circle ?? null,
+    state: po.State ?? null,
+    country: po.Country ?? null,
+    pincode: po.Pincode ?? null,
+  }));
+  return {
+    pin,
+    count: offices.length,
+    state: offices[0]?.state ?? null,
+    district: offices[0]?.district ?? null,
+    offices,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
-type ToolHandler = (inputs: RunInputs) => RunOutputs;
+type ToolHandler = (inputs: RunInputs) => RunOutputs | Promise<RunOutputs>;
 
 const HANDLERS: Record<string, ToolHandler> = {
   'india.pan_validator': panValidator,
   'india.aadhaar_format_validator': aadhaarFormatValidator,
   'india.gst_validator': gstValidator,
+  'india.ifsc_lookup': ifscLookup,
+  'india.pin_code_lookup': pinCodeLookup,
 };
 
 export const INDIA_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));
@@ -240,7 +322,7 @@ export async function run(opts: RunOptions): Promise<RunResult> {
     return result;
   }
   try {
-    const outputs = handler(opts.inputs);
+    const outputs = await handler(opts.inputs);
     const durationMs = performance.now() - start;
     const outputByteSize = utf8ByteLength(outputs);
     const result: RunSuccess = { ok: true, outputs, durationMs, outputByteSize };

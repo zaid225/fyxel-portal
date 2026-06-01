@@ -19,6 +19,9 @@ import type {
 class ValidationError extends Error {
   constructor(message: string) { super(message); this.name = 'ValidationError'; }
 }
+class NotImplementedError extends Error {
+  constructor(message: string) { super(message); this.name = 'NotImplementedError'; }
+}
 
 function asString(v: unknown, dflt: string): string { return typeof v === 'string' ? v : dflt; }
 function requireString(inputs: RunInputs, key: string): string {
@@ -258,6 +261,178 @@ function whatsappChatGenerator(inputs: RunInputs): RunOutputs {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// 7. youtube_thumbnail_grabber — URL builder for img.youtube.com.
+// ──────────────────────────────────────────────────────────────────────
+const YT_PATTERNS = [
+  /youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/,
+  /youtu\.be\/([A-Za-z0-9_-]{11})/,
+  /youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/,
+  /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/,
+];
+function youtubeThumbnailGrabber(inputs: RunInputs): RunOutputs {
+  const input = requireString(inputs, 'url').trim();
+  let videoId: string | null = null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(input)) videoId = input;
+  else {
+    for (const rx of YT_PATTERNS) {
+      const m = input.match(rx);
+      if (m) { videoId = m[1]!; break; }
+    }
+  }
+  if (!videoId) throw new ValidationError(`Could not extract YouTube video ID from '${input}'. Provide a youtube.com / youtu.be / shorts URL or an 11-character video ID.`);
+  return {
+    video_id: videoId,
+    thumbnails: {
+      maxres: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+      hq: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+      mq: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+      sd: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+      default: `https://img.youtube.com/vi/${videoId}/default.jpg`,
+    },
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 8. social_image_resizer — emit platform-preset spec table.
+//    Pure metadata (the actual canvas resize happens in the page UI
+//    which lazy-loads the image-canvas-runner's image_resize handler).
+// ──────────────────────────────────────────────────────────────────────
+interface SocialPreset { platform: string; aspect: string; width: number; height: number; }
+const SOCIAL_PRESETS: SocialPreset[] = [
+  { platform: 'Instagram Post (square)', aspect: '1:1', width: 1080, height: 1080 },
+  { platform: 'Instagram Portrait', aspect: '4:5', width: 1080, height: 1350 },
+  { platform: 'Instagram Story', aspect: '9:16', width: 1080, height: 1920 },
+  { platform: 'Twitter / X In-Stream', aspect: '16:9', width: 1200, height: 675 },
+  { platform: 'Twitter / X Header', aspect: '3:1', width: 1500, height: 500 },
+  { platform: 'Facebook Post', aspect: '1.91:1', width: 1200, height: 630 },
+  { platform: 'Facebook Cover', aspect: '2.7:1', width: 820, height: 312 },
+  { platform: 'LinkedIn Post', aspect: '1.91:1', width: 1200, height: 627 },
+  { platform: 'LinkedIn Cover', aspect: '4:1', width: 1584, height: 396 },
+  { platform: 'YouTube Thumbnail', aspect: '16:9', width: 1280, height: 720 },
+  { platform: 'TikTok Video', aspect: '9:16', width: 1080, height: 1920 },
+  { platform: 'Pinterest Pin', aspect: '2:3', width: 1000, height: 1500 },
+];
+function socialImageResizer(_inputs: RunInputs): RunOutputs {
+  return { presets: SOCIAL_PRESETS, count: SOCIAL_PRESETS.length };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 9. instagram_post_generator / 10. instagram_story_generator
+//
+// Canvas card with title + subtitle + background color. Width × height
+// match the platform spec. Returns PNG data URL.
+// ──────────────────────────────────────────────────────────────────────
+function buildSocialCard(opts: {
+  width: number; height: number;
+  title: string; subtitle: string; footer?: string;
+  bg: string; fg: string;
+}): string {
+  if (typeof document === 'undefined') {
+    throw new NotImplementedError(`Canvas-based social card requires a browser.`);
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = opts.width;
+  canvas.height = opts.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error(`Canvas 2D unavailable`);
+  ctx.fillStyle = opts.bg;
+  ctx.fillRect(0, 0, opts.width, opts.height);
+  // Title — wrap to fit width.
+  ctx.fillStyle = opts.fg;
+  ctx.textAlign = 'center';
+  const padding = opts.width * 0.08;
+  const maxWidth = opts.width - padding * 2;
+  const titleSize = Math.floor(opts.width * 0.075);
+  const subtitleSize = Math.floor(opts.width * 0.04);
+  const footerSize = Math.floor(opts.width * 0.028);
+  // Word-wrap title.
+  function wrap(text: string, font: string, max: number): string[] {
+    ctx!.font = font;
+    const words = text.split(/\s+/);
+    const lines: string[] = [];
+    let line = '';
+    for (const w of words) {
+      const candidate = line ? `${line} ${w}` : w;
+      if (ctx!.measureText(candidate).width > max && line) {
+        lines.push(line);
+        line = w;
+      } else line = candidate;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  const titleLines = wrap(opts.title, `bold ${titleSize}px sans-serif`, maxWidth);
+  const subtitleLines = wrap(opts.subtitle, `${subtitleSize}px sans-serif`, maxWidth);
+  // Compute total block height.
+  const titleBlockH = titleLines.length * (titleSize * 1.2);
+  const subtitleBlockH = subtitleLines.length * (subtitleSize * 1.3);
+  const gap = opts.height * 0.04;
+  const totalH = titleBlockH + (subtitleLines.length > 0 ? gap + subtitleBlockH : 0);
+  let y = (opts.height - totalH) / 2 + titleSize;
+  ctx.font = `bold ${titleSize}px sans-serif`;
+  for (const line of titleLines) {
+    ctx.fillText(line, opts.width / 2, y);
+    y += titleSize * 1.2;
+  }
+  if (subtitleLines.length > 0) {
+    y += gap - titleSize * 0.2;
+    ctx.font = `${subtitleSize}px sans-serif`;
+    ctx.globalAlpha = 0.85;
+    for (const line of subtitleLines) {
+      ctx.fillText(line, opts.width / 2, y);
+      y += subtitleSize * 1.3;
+    }
+    ctx.globalAlpha = 1;
+  }
+  // Footer at bottom.
+  if (opts.footer) {
+    ctx.font = `${footerSize}px sans-serif`;
+    ctx.globalAlpha = 0.6;
+    ctx.fillText(opts.footer, opts.width / 2, opts.height - footerSize * 1.5);
+    ctx.globalAlpha = 1;
+  }
+  return canvas.toDataURL('image/png');
+}
+function instagramPostGenerator(inputs: RunInputs): RunOutputs {
+  const title = requireString(inputs, 'title');
+  const subtitle = asString(inputs.subtitle, '');
+  const footer = asString(inputs.footer, '');
+  const bg = asString(inputs.bg, '#1f2937');
+  const fg = asString(inputs.fg, '#ffffff');
+  const dataUrl = buildSocialCard({ width: 1080, height: 1080, title, subtitle, footer, bg, fg });
+  return { png_data_url: dataUrl, width: 1080, height: 1080, platform: 'Instagram Post (1:1)' };
+}
+function instagramStoryGenerator(inputs: RunInputs): RunOutputs {
+  const title = requireString(inputs, 'title');
+  const subtitle = asString(inputs.subtitle, '');
+  const footer = asString(inputs.footer, '');
+  const bg = asString(inputs.bg, '#1f2937');
+  const fg = asString(inputs.fg, '#ffffff');
+  const dataUrl = buildSocialCard({ width: 1080, height: 1920, title, subtitle, footer, bg, fg });
+  return { png_data_url: dataUrl, width: 1080, height: 1920, platform: 'Instagram Story (9:16)' };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 11. og_multi_platform_preview — echo OG inputs + emit per-platform
+//     spec dimensions so the page can render three side-by-side card mocks.
+// ──────────────────────────────────────────────────────────────────────
+function ogMultiPlatformPreview(inputs: RunInputs): RunOutputs {
+  const title = asString(inputs.title, '').trim();
+  const description = asString(inputs.description, '').trim();
+  const url = asString(inputs.url, '').trim();
+  const image = asString(inputs.image, '').trim();
+  return {
+    title, description, url, image,
+    platforms: [
+      { name: 'Facebook', card_aspect: '1.91:1', max_title_chars: 88, max_description_chars: 200 },
+      { name: 'Twitter / X', card_aspect: '1.91:1', max_title_chars: 70, max_description_chars: 200 },
+      { name: 'LinkedIn', card_aspect: '1.91:1', max_title_chars: 70, max_description_chars: 200 },
+      { name: 'Slack', card_aspect: 'compact', max_title_chars: 200, max_description_chars: 200 },
+    ],
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
@@ -270,6 +445,11 @@ const HANDLERS: Record<string, ToolHandler> = {
   'social_media.linkedin_unicode_formatter': linkedinUnicodeFormatter,
   'social_media.tweet_generator': tweetGenerator,
   'social_media.whatsapp_chat_generator': whatsappChatGenerator,
+  'social_media.youtube_thumbnail_grabber': youtubeThumbnailGrabber,
+  'social_media.social_image_resizer': socialImageResizer,
+  'social_media.instagram_post_generator': instagramPostGenerator,
+  'social_media.instagram_story_generator': instagramStoryGenerator,
+  'social_media.og_multi_platform_preview': ogMultiPlatformPreview,
 };
 
 export const SOCIAL_MEDIA_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));
@@ -316,7 +496,8 @@ export async function run(opts: RunOptions): Promise<RunResult> {
     return result;
   } catch (err) {
     const durationMs = performance.now() - start;
-    const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED' : 'HANDLER_THREW';
+    const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED'
+      : err instanceof NotImplementedError ? 'NOT_IMPLEMENTED' : 'HANDLER_THREW';
     const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
     const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };
     telemetry.toolRunFailed({ runId, toolId, toolSlug, userId, isAnonymous, durationMs, errorCode, errorMessage });

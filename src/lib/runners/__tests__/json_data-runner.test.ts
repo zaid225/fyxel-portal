@@ -305,15 +305,15 @@ describe('json_data-runner — error paths', () => {
     expect((result.outputs as { text: string }).text).toBe('{\n  "a": 1\n}');
   });
 
-  it('returns NOT_IMPLEMENTED for library-gated XML tool', async () => {
+  it('xml_to_json now wired via fast-xml-parser — returns ok with JSON text', async () => {
     const result = await run({
       toolId: 'json_data.xml_to_json',
-      inputs: { xml: '<a/>' },
+      inputs: { text: '<root><a>1</a></root>' },
     });
-    expect(result.ok).toBe(false);
-    if (result.ok) throw new Error('expected ok=false');
-    expect(result.errorCode).toBe('NOT_IMPLEMENTED');
-    expect(result.errorMessage).toMatch(/fast-xml-parser/);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error('expected ok=true');
+    expect(typeof (result.outputs as { text: string }).text).toBe('string');
+    expect((result.outputs as { text: string }).text).toContain('"root"');
   });
 });
 
@@ -383,11 +383,9 @@ describe('json_data-runner — telemetry emit', () => {
     );
   });
 
-  it('emits NOT_IMPLEMENTED failure for library-gated tools', async () => {
-    await run({ toolId: 'json_data.toml_to_json', inputs: { toml: 'a = 1' } });
-    expect(captureMock.mock.calls[1]![1]).toEqual(
-      expect.objectContaining({ errorCode: 'NOT_IMPLEMENTED' }),
-    );
+  it('toml_to_json now wired via smol-toml — emits success telemetry', async () => {
+    await run({ toolId: 'json_data.toml_to_json', inputs: { text: 'a = 1' } });
+    expect(captureMock.mock.calls[1]![0]).toBe('tool.run.completed');
   });
 
   it('treats null userId as anonymous', async () => {

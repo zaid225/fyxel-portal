@@ -194,10 +194,219 @@ function ipv4ToIpv6(inputs: RunInputs): RunOutputs {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// 7. dns_lookup — DNS over HTTPS via Cloudflare's 1.1.1.1 DoH endpoint.
+//    Works on Workers (fetch-only, no UDP socket).
+// ──────────────────────────────────────────────────────────────────────
+const DNS_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA', 'CAA', 'SRV'] as const;
+type DnsType = (typeof DNS_TYPES)[number];
+
+interface DohAnswer { name: string; type: number; TTL: number; data: string; }
+interface DohResponse { Status: number; Answer?: DohAnswer[]; Authority?: DohAnswer[]; Question?: Array<{ name: string; type: number }>; }
+const DNS_TYPE_CODES: Record<DnsType, number> = {
+  A: 1, NS: 2, CNAME: 5, SOA: 6, MX: 15, TXT: 16, AAAA: 28, SRV: 33, CAA: 257,
+};
+const DNS_TYPE_NAMES: Record<number, string> = Object.fromEntries(
+  Object.entries(DNS_TYPE_CODES).map(([k, v]) => [v, k]),
+);
+
+async function dnsLookup(inputs: RunInputs): Promise<RunOutputs> {
+  const name = requireString(inputs, 'name').trim().toLowerCase();
+  if (!/^[a-z0-9._-]+$/.test(name)) {
+    throw new ValidationError(`Invalid hostname '${name}' — only letters, digits, dot, dash, underscore allowed`);
+  }
+  const typeRaw = asString(inputs.type, 'A').toUpperCase();
+  const type = (DNS_TYPES as readonly string[]).includes(typeRaw) ? (typeRaw as DnsType) : 'A';
+
+  let dohRes: Response;
+  try {
+    dohRes = await fetch(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,
+      { headers: { 'Accept': 'application/dns-json' } },
+    );
+  } catch (e) {
+    throw new ValidationError(`DoH fetch failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (!dohRes.ok) throw new ValidationError(`DoH returned HTTP ${dohRes.status}`);
+  const json = (await dohRes.json()) as DohResponse;
+  if (json.Status !== 0) {
+    // RFC 8484 status codes: 3 = NXDOMAIN, 2 = SERVFAIL, etc.
+    const statusNames: Record<number, string> = { 1: 'FORMERR', 2: 'SERVFAIL', 3: 'NXDOMAIN', 4: 'NOTIMP', 5: 'REFUSED' };
+    throw new ValidationError(`DNS query failed: ${statusNames[json.Status] ?? `status ${json.Status}`}`);
+  }
+  const answers = (json.Answer ?? []).map((a) => ({
+    name: a.name,
+    type: DNS_TYPE_NAMES[a.type] ?? String(a.type),
+    ttl: a.TTL,
+    data: a.data,
+  }));
+  return {
+    query: name,
+    query_type: type,
+    answers,
+    count: answers.length,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 8. whois_lookup — RDAP (Registration Data Access Protocol).
+//
+// rdap.org auto-bootstraps via IANA so a single endpoint covers .com,
+// .net, .io, country TLDs, etc. Returns RFC 7483 JSON with `events`,
+// `entities`, `nameservers`, `status`.
+// ──────────────────────────────────────────────────────────────────────
+interface RdapEvent { eventAction: string; eventDate: string; }
+interface RdapEntity { roles?: string[]; vcardArray?: unknown; handle?: string; }
+interface RdapNameserver { ldhName?: string; }
+interface RdapResponse {
+  ldhName?: string;
+  handle?: string;
+  status?: string[];
+  events?: RdapEvent[];
+  entities?: RdapEntity[];
+  nameservers?: RdapNameserver[];
+  notices?: Array<{ title?: string; description?: string[] }>;
+  errorCode?: number;
+  title?: string;
+  description?: string[];
+}
+
+// Extract a flat field from vCard4 array (RFC 6350 — wire format used
+// inside RDAP entities). The array looks like:
+//   ['vcard', [['version', {}, 'text', '4.0'], ['fn', {}, 'text', 'NAME'], …]]
+function vcardField(vcardArray: unknown, name: string): string | null {
+  if (!Array.isArray(vcardArray) || vcardArray.length < 2) return null;
+  const props = vcardArray[1];
+  if (!Array.isArray(props)) return null;
+  for (const p of props) {
+    if (!Array.isArray(p) || p.length < 4) continue;
+    if (p[0] === name) return String(p[3]);
+  }
+  return null;
+}
+
+async function whoisLookup(inputs: RunInputs): Promise<RunOutputs> {
+  const domain = requireString(inputs, 'domain').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) {
+    throw new ValidationError(`Invalid domain '${domain}' — expected something like example.com`);
+  }
+  let res: Response;
+  try {
+    res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
+      headers: { 'Accept': 'application/rdap+json' },
+    });
+  } catch (e) {
+    throw new ValidationError(`RDAP fetch failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (res.status === 404) throw new ValidationError(`Domain '${domain}' not found in any RDAP registry`);
+  if (!res.ok) throw new ValidationError(`RDAP returned HTTP ${res.status}`);
+  const json = (await res.json()) as RdapResponse;
+
+  // Flatten common fields the UI cares about.
+  const events: Record<string, string> = {};
+  for (const e of json.events ?? []) {
+    if (e.eventAction && e.eventDate) events[e.eventAction] = e.eventDate;
+  }
+  const registrant: Record<string, string | null> = {};
+  const registrar: Record<string, string | null> = {};
+  for (const ent of json.entities ?? []) {
+    const roles = ent.roles ?? [];
+    if (roles.includes('registrant')) {
+      registrant.name = vcardField(ent.vcardArray, 'fn');
+      registrant.org = vcardField(ent.vcardArray, 'org');
+      registrant.email = vcardField(ent.vcardArray, 'email');
+      registrant.handle = ent.handle ?? null;
+    }
+    if (roles.includes('registrar')) {
+      registrar.name = vcardField(ent.vcardArray, 'fn');
+      registrar.handle = ent.handle ?? null;
+    }
+  }
+  const nameservers = (json.nameservers ?? [])
+    .map((ns) => ns.ldhName)
+    .filter((s): s is string => typeof s === 'string')
+    .map((s) => s.toLowerCase());
+
+  return {
+    domain: json.ldhName ?? domain,
+    handle: json.handle ?? null,
+    status: json.status ?? [],
+    events,
+    registrant: Object.values(registrant).some((v) => v) ? registrant : null,
+    registrar: Object.values(registrar).some((v) => v) ? registrar : null,
+    nameservers,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 9. ip_lookup — RDAP for IP addresses (routes to ARIN/RIPE/APNIC/etc).
+// ──────────────────────────────────────────────────────────────────────
+interface RdapIpResponse {
+  startAddress?: string;
+  endAddress?: string;
+  handle?: string;
+  name?: string;
+  country?: string;
+  type?: string;
+  cidr0_cidrs?: Array<{ v4prefix?: string; v6prefix?: string; length: number }>;
+  ipVersion?: string;
+  status?: string[];
+  events?: RdapEvent[];
+  entities?: RdapEntity[];
+  notices?: Array<{ title?: string }>;
+}
+
+async function ipLookup(inputs: RunInputs): Promise<RunOutputs> {
+  const ip = requireString(inputs, 'ip').trim();
+  // Lenient validation — IPv4 dotted-quad or IPv6 (contains ':') accepted.
+  const isIpv4 = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(ip);
+  const isIpv6 = /:/.test(ip) && /^[0-9a-fA-F:]+$/.test(ip.replace(/::/, ':'));
+  if (!isIpv4 && !isIpv6) throw new ValidationError(`'${ip}' is not a valid IPv4 or IPv6 address`);
+  let res: Response;
+  try {
+    res = await fetch(`https://rdap.org/ip/${encodeURIComponent(ip)}`, {
+      headers: { 'Accept': 'application/rdap+json' },
+    });
+  } catch (e) {
+    throw new ValidationError(`RDAP fetch failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (res.status === 404) throw new ValidationError(`No RDAP record for '${ip}'`);
+  if (!res.ok) throw new ValidationError(`RDAP returned HTTP ${res.status}`);
+  const json = (await res.json()) as RdapIpResponse;
+
+  const events: Record<string, string> = {};
+  for (const e of json.events ?? []) {
+    if (e.eventAction && e.eventDate) events[e.eventAction] = e.eventDate;
+  }
+  // Pick a primary entity (registrant or admin) for org name.
+  let orgName: string | null = null;
+  for (const ent of json.entities ?? []) {
+    const fn = vcardField(ent.vcardArray, 'fn');
+    if (fn && !orgName) orgName = fn;
+  }
+  const cidrs = (json.cidr0_cidrs ?? [])
+    .map((c) => c.v4prefix ? `${c.v4prefix}/${c.length}` : c.v6prefix ? `${c.v6prefix}/${c.length}` : null)
+    .filter((s): s is string => typeof s === 'string');
+  return {
+    ip,
+    start_address: json.startAddress ?? null,
+    end_address: json.endAddress ?? null,
+    handle: json.handle ?? null,
+    name: json.name ?? null,
+    country: json.country ?? null,
+    type: json.type ?? null,
+    ip_version: json.ipVersion ?? (isIpv4 ? 'v4' : 'v6'),
+    status: json.status ?? [],
+    events,
+    cidrs,
+    organization: orgName,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
-type ToolHandler = (inputs: RunInputs) => RunOutputs;
+type ToolHandler = (inputs: RunInputs) => RunOutputs | Promise<RunOutputs>;
 
 const HANDLERS: Record<string, ToolHandler> = {
   'networking.url_parser': urlParser,
@@ -206,6 +415,9 @@ const HANDLERS: Record<string, ToolHandler> = {
   'networking.url_extractor': urlExtractor,
   'networking.subnet_calculator': subnetCalculator,
   'networking.ipv4_to_ipv6': ipv4ToIpv6,
+  'networking.dns_lookup': dnsLookup,
+  'networking.whois_lookup': whoisLookup,
+  'networking.ip_lookup': ipLookup,
 };
 
 export const NETWORKING_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));
@@ -244,7 +456,7 @@ export async function run(opts: RunOptions): Promise<RunResult> {
     return result;
   }
   try {
-    const outputs = handler(opts.inputs);
+    const outputs = await handler(opts.inputs);
     const durationMs = performance.now() - start;
     const outputByteSize = utf8ByteLength(outputs);
     const result: RunSuccess = { ok: true, outputs, durationMs, outputByteSize };

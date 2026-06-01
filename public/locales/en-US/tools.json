@@ -2032,6 +2032,58 @@
     "run_cta": "Generate schema",
     "download_cta": "Download .json"
   },
+  "json_to_xml": {
+    "title": "JSON → XML",
+    "description": "Convert a JSON value into pretty-printed XML using fast-xml-parser. Object keys become elements, arrays become repeated elements, and the whole tree is wrapped in a configurable root element. Useful for legacy SOAP integrations, RSS scaffolding, and migrating data into XML-native systems.",
+    "json_label": "JSON",
+    "root_name_label": "Root element name"
+  },
+  "xml_to_json": {
+    "title": "XML → JSON",
+    "description": "Parse XML into a JSON object via fast-xml-parser. Element attributes are exposed under `@_<name>` keys; repeated child elements collapse into arrays. Useful for piping legacy XML responses into modern JS/TS toolchains without a separate parser.",
+    "xml_label": "XML",
+    "xml_help": "Attributes get `@_` prefix; text nodes auto-typed (numbers + booleans where unambiguous)."
+  },
+  "xml_format": {
+    "title": "XML Format",
+    "description": "Pretty-print XML — preserves attribute order, preserves whitespace inside CDATA sections, and indents nested elements with two spaces. Round-trips minified one-line XML into readable form for code review and debugging.",
+    "xml_label": "XML"
+  },
+  "xml_to_csv": {
+    "title": "XML → CSV",
+    "description": "Find the first repeating row element inside an XML document and emit it as RFC-4180 CSV. Column headers come from the union of all child element names across rows. Handles missing fields (emits empty cell) and embedded commas/quotes/newlines (auto-quotes).",
+    "xml_label": "XML",
+    "xml_help": "Expects a structure like <root><row><field>...</field></row><row>...</row></root>.",
+    "rows_chip": "{n} rows",
+    "cols_chip": "{n} columns"
+  },
+  "toml_to_json": {
+    "title": "TOML → JSON",
+    "description": "Convert TOML (Tom's Obvious Minimal Language — the format used by Cargo, pyproject.toml, hugo.toml) into JSON via smol-toml. Handles tables, inline tables, arrays of tables, RFC-3339 datetimes, and array literals.",
+    "toml_label": "TOML"
+  },
+  "json_to_toml": {
+    "title": "JSON → TOML",
+    "description": "Convert a JSON object into TOML via smol-toml. Root must be an object (TOML's only valid top-level form is a table). Nested objects become `[section]` headers; arrays of objects become `[[array_of_tables]]`. Dates round-trip as RFC-3339 datetime literals.",
+    "json_label": "JSON",
+    "json_help": "Root must be a JSON object — arrays and scalars at root aren't valid TOML."
+  },
+  "jsonpath_tester": {
+    "title": "JSONPath Tester",
+    "description": "Query JSON with JSONPath (the JSON analog of XPath) via jsonpath-plus. Supports the full Goessner syntax: $ root, .name property, [n] index, [*] wildcard, .. recursive descent, [?(@.x > 5)] filter expressions, [::n] slice. Returns the matched subtree as a JSON array.",
+    "json_label": "JSON",
+    "path_label": "JSONPath expression",
+    "path_help": "Examples: $..book[*].title (all book titles), $..book[?(@.price<10)] (cheap books), $..* (everything).",
+    "count_chip": "{n} matches"
+  },
+  "json_schema_validate": {
+    "title": "JSON Schema Validate",
+    "description": "Validate JSON data against a JSON Schema (draft-07 / 2019-09 / 2020-12 supported) via Ajv. Returns valid/invalid plus a structured error list — each error has `instancePath` (where in the data), `keyword` (which constraint failed), and a human message. Tests stay strict-mode-off so unknown formats don't fail compilation.",
+    "schema_label": "JSON Schema",
+    "data_label": "Data to validate",
+    "valid_label": "Data is valid",
+    "invalid_label": "Validation failed"
+  },
   "bcrypt_hash": {
     "title": "Bcrypt Hash Generator",
     "description": "Hash any password with bcrypt — the canonical password-hashing algorithm used by Rails, Django, Spring Security, and Node.js applications since 1999. Cost factor controls the iteration count (2^cost rounds) — 10 is the modern default, 12+ for high-value secrets, 4 for low-stakes test fixtures. bcrypt is intentionally slow to resist brute-force attacks: at cost=12 a single hash takes ~300ms in the browser, and higher costs scale exponentially.",
@@ -2416,6 +2468,36 @@
     "mapped_decimal_label": "Decimal form",
     "six_to_four_label": "6to4 prefix"
   },
+  "dns_lookup": {
+    "title": "DNS Lookup",
+    "description": "Resolve any DNS record type (A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV) for a domain via Cloudflare's 1.1.1.1 DNS-over-HTTPS endpoint. Returns the live answer set with TTLs — useful for verifying name-server propagation, MX configuration before a migration, SPF/DKIM TXT records, or CAA pin-checks.",
+    "name_label": "Hostname",
+    "type_label": "Record type",
+    "help": "Resolves via Cloudflare's public DoH endpoint (cloudflare-dns.com). No DNS server credentials needed.",
+    "col_type": "Type",
+    "col_name": "Name",
+    "col_ttl": "TTL",
+    "col_data": "Value",
+    "count_chip": "{n} records",
+    "empty": "No {type} records found for {name}."
+  },
+  "whois_lookup": {
+    "title": "WHOIS Lookup",
+    "description": "Look up registration details for any domain via RDAP (the modern HTTPS-based successor to classic WHOIS, mandated by ICANN). Returns registrant + registrar info, status flags, nameservers, and lifecycle dates (registration, expiry, last-change). Routes through rdap.org which auto-bootstraps to the authoritative TLD registry for every domain.",
+    "domain_label": "Domain",
+    "help": "Format: example.com. Subdomain prefixes and protocol schemes are stripped automatically.",
+    "registrar_heading": "Registrar",
+    "registrant_heading": "Registrant",
+    "nameservers_heading": "Nameservers",
+    "handle_chip": "Handle: {handle}"
+  },
+  "ip_lookup": {
+    "title": "IP Lookup",
+    "description": "Resolve any IPv4 or IPv6 address to its assigned netblock, owning organisation, country, and CIDR ranges via RDAP. Auto-bootstraps to the regional registry (ARIN, RIPE, APNIC, LACNIC, AFRINIC) — works for any globally-routable IP.",
+    "ip_label": "IP address",
+    "help": "Accepts IPv4 dotted-quad (1.1.1.1) or IPv6 (2606:4700::1111). RDAP looks up the regional internet registry that owns the netblock.",
+    "cidrs_heading": "Netblock CIDRs"
+  },
   "twitter_character_counter": {
     "title": "Twitter Character Counter",
     "description": "Count tweet characters with the same weighted scheme Twitter / X uses: URLs always count as 23 chars (regardless of actual length, thanks to t.co wrapping), and CJK / wide Unicode glyphs count as 2. The plain code-point count, raw JS string length, and weighted total are all shown side-by-side so you can see exactly where the budget went.",
@@ -2467,6 +2549,71 @@
     "text_placeholder": "Message text",
     "add_cta": "Add message"
   },
+  "youtube_thumbnail_grabber": {
+    "title": "YouTube Thumbnail Grabber",
+    "description": "Extract the high-resolution thumbnail for any YouTube video by URL or video ID. Returns maxres (1280×720) through default (120×90) — every size YouTube serves at img.youtube.com. Works with watch URLs, youtu.be short links, shorts, and embed URLs.",
+    "url_label": "YouTube URL or video ID",
+    "help": "Accepts youtube.com/watch?v=…, youtu.be/…, /shorts/…, /embed/…, or a bare 11-character video ID."
+  },
+  "social_image_resizer": {
+    "title": "Social Image Resizer",
+    "description": "Resize any image to fit the standard image dimensions of every major social platform — Instagram (post / portrait / story), Twitter, Facebook, LinkedIn, YouTube thumbnail, TikTok, Pinterest. One click per preset; PNG output stays local.",
+    "image_label": "Source image",
+    "help": "Upload once. Click a preset to render that platform's spec. Aspect ratios are letterboxed, not cropped.",
+    "presets_heading": "Platform presets",
+    "resize_cta": "Resize"
+  },
+  "instagram_post_generator": {
+    "title": "Instagram Post Generator",
+    "description": "Build a 1080×1080 Instagram post card with title + subtitle + footer. Word-wrapped, centered, with configurable background and text colors. Output is a PNG ready to upload — no Canva account needed.",
+    "title_label": "Title",
+    "subtitle_label": "Subtitle (optional)",
+    "footer_label": "Footer (e.g. @handle)",
+    "bg_label": "Background",
+    "fg_label": "Text color",
+    "download_cta": "Download 1080×1080 PNG"
+  },
+  "instagram_story_generator": {
+    "title": "Instagram Story Generator",
+    "description": "Build a 1080×1920 (9:16) Instagram story card with title + subtitle + footer. Same engine as the post generator, just sized for stories. PNG output ready to upload.",
+    "title_label": "Title",
+    "subtitle_label": "Subtitle (optional)",
+    "footer_label": "Footer (e.g. @handle)",
+    "bg_label": "Background",
+    "fg_label": "Text color",
+    "download_cta": "Download 1080×1920 PNG"
+  },
+  "og_multi_platform_preview": {
+    "title": "OG Multi-Platform Preview",
+    "description": "See how an Open Graph card will render across Facebook, Twitter/X, LinkedIn, and Slack — all in one side-by-side preview. The cards share the same 1.91:1 image aspect but each platform truncates title/description at different limits, which this preview surfaces.",
+    "title_label": "Title (og:title)",
+    "description_label": "Description (og:description)",
+    "url_label": "URL (og:url)",
+    "image_label": "Image (og:image)"
+  },
+  "barcode_generator": {
+    "title": "Barcode Generator",
+    "description": "Generate barcodes in 9 industry-standard symbologies (CODE128, CODE39, EAN-13, EAN-8, UPC, ITF-14, MSI, pharmacode, codabar) via jsbarcode. Each format enforces its own check-digit and length rules — EAN-13 requires 12-13 digits, UPC requires 11-12, etc. PNG output is print-ready.",
+    "text_label": "Barcode value",
+    "format_label": "Symbology",
+    "display_value_label": "Show value below bars",
+    "help": "Format determines the allowed input. EAN-13 needs 12 digits + checksum digit. CODE128 accepts any printable ASCII."
+  },
+  "fc_yaml_to_json": {
+    "title": "YAML → JSON",
+    "description": "Convert YAML configuration files into JSON via js-yaml. Handles anchors, multi-line strings, nested maps, and YAML 1.2 boolean coercion. Same engine as the json_data YAML tool — exposed under file_conversion for discovery.",
+    "yaml_label": "YAML"
+  },
+  "fc_json_to_yaml": {
+    "title": "JSON → YAML",
+    "description": "Convert JSON to YAML via js-yaml. Output uses 2-space indentation and disables anchors (noRefs: true) so duplicate references stay inline. Same engine as the json_data JSON-to-YAML tool — exposed under file_conversion for discovery.",
+    "json_label": "JSON"
+  },
+  "fc_toml_to_json": {
+    "title": "TOML → JSON",
+    "description": "Convert TOML config files (Cargo.toml, pyproject.toml, hugo.toml) into JSON via smol-toml. Same engine as the json_data TOML tool — exposed under file_conversion for discovery.",
+    "toml_label": "TOML"
+  },
   "pan_validator": {
     "title": "PAN Validator",
     "description": "Validate the format of an Indian PAN (Permanent Account Number) and identify the entity type from the 4th character. The structure is 5 letters + 4 digits + 1 letter (e.g. ABCPK1234E). The 4th letter is a deterministic entity-type code: P = individual, C = company, F = firm, H = HUF, T = trust, and so on. No network call — purely structural validation.",
@@ -2490,6 +2637,141 @@
     "input_help": "15 characters. Case-insensitive; the validator uppercases automatically.",
     "valid_label": "Valid GSTIN",
     "invalid_label": "Invalid GSTIN"
+  },
+  "ifsc_lookup": {
+    "title": "IFSC Lookup",
+    "description": "Look up Indian bank details from an IFSC code via Razorpay's free public IFSC API. Returns bank name, branch, address, city, district, state, MICR, SWIFT, and the supported payment rails (UPI, NEFT, IMPS, RTGS). No API key needed.",
+    "ifsc_label": "IFSC code",
+    "help": "4 letters + 0 + 6 alphanumeric (e.g., HDFC0000001). Case-insensitive."
+  },
+  "pin_code_lookup": {
+    "title": "PIN Code Lookup",
+    "description": "Look up Indian postal area details from a 6-digit PIN code via the open postalpincode.in API. Returns every post office sharing the PIN with branch type, delivery status, district, division, region, circle, and state. No API key required.",
+    "pin_label": "PIN code",
+    "help": "6 digits, cannot start with 0. Example: 110001 (Connaught Place, New Delhi).",
+    "state_label": "State",
+    "district_label": "District",
+    "count_label": "Post offices"
+  },
+  "txt_to_pdf": {
+    "title": "Text → PDF",
+    "description": "Convert a plain text document to a multi-page PDF with configurable font size (8–24 pt) and page size (A4 / US Letter). Word-wraps each line to fit the page width via pdf-lib's font metrics, paginates automatically.",
+    "text_label": "Text",
+    "font_size_label": "Font size (pt)",
+    "page_size_label": "Page size",
+    "download_cta": "Download PDF",
+    "pages_chip": "{n} pages"
+  },
+  "markdown_to_pdf": {
+    "title": "Markdown → PDF",
+    "description": "Render a Markdown document to PDF using pdf-lib. Supports H1/H2/H3 headings, paragraphs, bullet and numbered lists, and fenced code blocks. Pure client-side — no server, no external CSS engine.",
+    "markdown_label": "Markdown",
+    "help": "Lightweight renderer: headings, paragraphs, bullet/numbered lists, fenced code blocks (```). Inline emphasis is not styled in this pass — use the dedicated Markdown-to-HTML tool when you need bold/italic.",
+    "page_size_label": "Page size",
+    "download_cta": "Download PDF",
+    "pages_chip": "{n} pages"
+  },
+  "image_compress": {
+    "title": "Image Compress",
+    "description": "Compress JPEG / WebP images via Canvas with adjustable quality (0.1 to 1.0). Surfaces before/after byte sizes and the reduction percentage so you can find the quality sweet spot for your use case. PNG is lossless and excluded — use the JPEG/WebP route for lossy compression.",
+    "image_label": "Source image",
+    "quality_label": "Quality (0.1 to 1.0)",
+    "format_label": "Output format",
+    "help": "Lower quality = smaller file but more visible artifacts. 0.7 is a good default for web. PNG cannot be lossily compressed — convert first if needed.",
+    "original_chip": "Original",
+    "compressed_chip": "Compressed",
+    "reduction_chip": "Reduction"
+  },
+  "image_convert": {
+    "title": "Image Convert",
+    "description": "Convert between PNG, JPEG, and WebP image formats via Canvas. JPEG conversion paints a white background under transparent pixels (no alpha support). HEIC is not supported in this client-side path — needs a server runner with libheif.",
+    "image_label": "Source image",
+    "format_label": "Target format",
+    "quality_label": "Quality (JPEG/WebP only)",
+    "help": "PNG preserves transparency; JPEG/WebP do lossy compression. Quality applies only to JPEG/WebP — PNG ignores it."
+  },
+  "exif_viewer": {
+    "title": "EXIF Viewer",
+    "description": "Read EXIF, IPTC, XMP, GPS, and file metadata from JPEG / TIFF / HEIC / WebP / AVIF / PNG / GIF images via ExifReader. Surfaces camera make/model, exposure settings, GPS coordinates, copyright tags, and more — useful for forensics, photography audits, and privacy stripping prep.",
+    "image_label": "Image",
+    "help": "Reads all standard metadata tags. GPS coordinates appear only when the source camera/app recorded them.",
+    "group_exif": "EXIF",
+    "group_iptc": "IPTC",
+    "group_xmp": "XMP",
+    "group_gps": "GPS",
+    "group_file": "File"
+  },
+  "heic_to_jpg": {
+    "title": "HEIC → JPG",
+    "description": "Convert Apple HEIC / HEIF photos to JPEG via heic2any (lazy-loaded WebAssembly). HEIC is the default format for iPhone photos but most desktop apps and web platforms can't read it — this tool decodes it locally without uploading the image anywhere.",
+    "image_label": "HEIC / HEIF image",
+    "pick_cta": "Choose HEIC",
+    "replace_cta": "Replace",
+    "clear_cta": "Clear",
+    "drop_help": "Drop a .heic or .heif file here, or click to choose. Conversion runs locally — no upload.",
+    "quality_label": "JPEG quality (0.1 to 1.0)",
+    "download_cta": "Download JPEG"
+  },
+  "pdf_to_text": {
+    "title": "PDF → Text",
+    "description": "Extract every text run from a PDF via pdf.js. Approximates line breaks by grouping text items at the same y-coordinate, then joins pages with a `--- Page Break ---` separator. Best for born-digital PDFs — scanned PDFs need the OCR tool.",
+    "pdf_label": "PDF",
+    "help": "Born-digital PDFs only. Scanned image PDFs need OCR (separate tool, server-bound).",
+    "pages_chip": "{n} pages",
+    "words_chip": "{n} words",
+    "chars_chip": "{n} chars"
+  },
+  "pdf_to_images": {
+    "title": "PDF → Images",
+    "description": "Render every page of a PDF as a high-resolution PNG via pdf.js + Canvas. Scale factor (0.5 to 4×) controls output resolution — higher = sharper but larger files. Each page is downloadable individually.",
+    "pdf_label": "PDF",
+    "scale_label": "Scale factor",
+    "scale_help": "1.0 = 72 DPI native. 2.0 = 144 DPI (default, retina-sharp). 4.0 = 288 DPI (print-quality, slow)."
+  },
+  "pdf_compress": {
+    "title": "PDF Compress",
+    "description": "Reduce PDF file size by re-saving with packed object streams via pdf-lib. Effective for PDFs with bloated xref tables, comment trails, or excessive metadata. Cannot re-compress embedded images — for image-heavy PDFs, run image_compress on the source images first.",
+    "pdf_label": "PDF",
+    "help": "Re-packs the PDF structure for smaller xref + object streams. Embedded images and fonts are preserved as-is.",
+    "original_chip": "Original",
+    "compressed_chip": "Compressed",
+    "reduction_chip": "Reduction"
+  },
+  "xlsx_to_csv": {
+    "title": "XLSX → CSV",
+    "description": "Extract one worksheet from an XLSX (or legacy XLS) file as CSV via SheetJS. Multi-sheet workbooks expose a dropdown so you can pick the target sheet. Runs entirely in your browser — your spreadsheet never leaves your machine.",
+    "pick_cta": "Choose spreadsheet",
+    "replace_cta": "Replace",
+    "clear_cta": "Clear",
+    "drop_help": "Drop an .xlsx or .xls file here, or click to choose.",
+    "sheet_label": "Worksheet",
+    "rows_chip": "{n} rows",
+    "download_cta": "Download CSV"
+  },
+  "csv_to_xlsx": {
+    "title": "CSV → XLSX",
+    "description": "Wrap a CSV blob into a single-sheet Excel workbook via SheetJS. Useful for handing data to non-technical reviewers who prefer .xlsx over .csv.",
+    "csv_label": "CSV",
+    "sheet_label": "Sheet name",
+    "download_cta": "Download XLSX"
+  },
+  "ico_to_png": {
+    "title": "ICO → PNG",
+    "description": "Extract the largest frame from a multi-resolution Windows ICO file as a PNG. PNG-encoded frames are extracted directly; BMP-encoded 32-bit BGRA frames are decoded via Canvas. Paletted or compressed BMP frames need server-side conversion.",
+    "ico_label": "ICO file",
+    "pick_cta": "Choose ICO",
+    "replace_cta": "Replace",
+    "clear_cta": "Clear",
+    "drop_help": "Drop a .ico file here, or click to choose.",
+    "frames_chip": "{n} frames in source",
+    "download_cta": "Download PNG"
+  },
+  "png_to_ico": {
+    "title": "PNG → ICO",
+    "description": "Wrap a PNG image into a Vista+ compatible ICO container. Source image is auto-resized to ≤256×256 (the ICO frame size cap) while preserving aspect ratio. Output is a single-frame ICO ready to drop into `favicon.ico` for a website.",
+    "image_label": "PNG source",
+    "help": "PNG is auto-resized to ≤256×256 px (ICO's per-frame size cap). Source is rendered at high quality via Canvas before wrapping.",
+    "download_cta": "Download .ico"
   },
   "meta_tag_generator": {
     "title": "Meta Tag Generator",
@@ -2628,6 +2910,179 @@
     "header_label": "First row is header",
     "rows_chip": "{n} rows",
     "cols_chip": "{n} columns"
+  },
+  "image_input": {
+    "preview_alt": "Image preview",
+    "pick_cta": "Choose image",
+    "replace_cta": "Replace",
+    "clear_cta": "Clear",
+    "drop_help": "Drop a file here, or click to choose. Max 8 MB. PNG / JPEG / GIF / WebP / SVG.",
+    "error_too_large": "File is larger than the allowed size ({bytes} bytes).",
+    "error_not_image": "Selected file is not an image."
+  },
+  "image_to_base64": {
+    "title": "Image → Base64",
+    "description": "Encode any image as a base64 data URL ready to embed in HTML, CSS, JSON, or `<img src=\"data:...\">`. Runs entirely in your browser — the image never leaves your machine. Surfaces dimensions and decoded byte size so you can sanity-check the payload before pasting it into your build.",
+    "image_label": "Image",
+    "bytes_chip": "{bytes} bytes"
+  },
+  "base64_to_image": {
+    "title": "Base64 → Image",
+    "description": "Decode a base64 data URL back into a viewable, downloadable image. Accepts a full `data:image/...;base64,...` URI or a bare base64 payload (defaults to PNG MIME type). Useful for inspecting payloads pasted from API responses, JSON dumps, or `<img src>` attributes.",
+    "base64_label": "Base64 / data URL",
+    "help": "Accepts the full `data:image/...;base64,XXXX` form or a bare base64 string (assumed PNG).",
+    "download_cta": "Download image"
+  },
+  "image_resize": {
+    "title": "Image Resize",
+    "description": "Resize any image with explicit width × height, picking the output format (PNG / JPEG / WebP). Setting one dimension to 0 preserves aspect ratio relative to the other. JPEG and WebP get a default quality of 0.92. Runs locally via Canvas — no upload.",
+    "image_label": "Image",
+    "width_label": "Width (px, 0 = auto)",
+    "height_label": "Height (px, 0 = auto)",
+    "format_label": "Format",
+    "help": "Set one dimension to 0 to auto-derive from the other while preserving aspect ratio."
+  },
+  "image_crop": {
+    "title": "Image Crop",
+    "description": "Crop a rectangular region from any image. Provide pixel coordinates (x, y) for the top-left corner and the desired width / height. The crop runs on a local Canvas — no upload — and emits a PNG ready to download.",
+    "image_label": "Image",
+    "x_label": "X (px)",
+    "y_label": "Y (px)",
+    "width_label": "Width (px)",
+    "height_label": "Height (px)"
+  },
+  "image_rotate": {
+    "title": "Image Rotate",
+    "description": "Rotate an image by any angle (positive = clockwise). Quick-pick 90° / 180° / 270° preset buttons cover the common cases. Output canvas auto-sizes to fit the rotated bounding box so corners don't get clipped.",
+    "image_label": "Image",
+    "degrees_label": "Degrees (clockwise)"
+  },
+  "image_flip": {
+    "title": "Image Flip",
+    "description": "Mirror an image horizontally, vertically, or both. Runs via Canvas transform — no library, no upload. Output preserves the original dimensions and format.",
+    "image_label": "Image",
+    "direction_label": "Direction",
+    "direction_options": {
+      "horizontal": "Horizontal (mirror left↔right)",
+      "vertical": "Vertical (flip top↔bottom)",
+      "both": "Both (180° rotation)"
+    }
+  },
+  "image_color_picker": {
+    "title": "Image Color Picker",
+    "description": "Pick the exact RGBA color at any pixel coordinate in an image. Click anywhere in the preview to sample, or type X / Y coordinates manually. Returns hex, rgba(), and individual R/G/B/A channel values.",
+    "image_label": "Image",
+    "click_help": "Click anywhere on the image to sample the pixel color.",
+    "x_label": "X (px)",
+    "y_label": "Y (px)"
+  },
+  "image_dominant_color": {
+    "title": "Image Dominant Color",
+    "description": "Find the single most prevalent color in an image. Quantises pixels into 4-bit-per-channel buckets and returns the heaviest one. Useful for picking accent colors for UIs, matching backgrounds to product photos, or seeding a brand palette.",
+    "image_label": "Image"
+  },
+  "image_palette": {
+    "title": "Image Palette",
+    "description": "Extract the top-N dominant colors from an image as a swatch palette. Quantises pixels into 4-bit buckets, sorts by count, and returns the N most common — useful for matching brand colors, generating accessibility-aware design tokens, or seeding chart palettes.",
+    "image_label": "Image",
+    "count_label": "Palette size (2–16)"
+  },
+  "image_watermark_add": {
+    "title": "Image Watermark",
+    "description": "Add a text watermark to an image at any of five positions (corners + center) with configurable opacity and font color. The watermark is rendered onto a Canvas with a subtle drop shadow for legibility on busy backgrounds, then exported as PNG.",
+    "image_label": "Image",
+    "text_label": "Watermark text",
+    "position_label": "Position",
+    "position_options": {
+      "top-left": "Top-left",
+      "top-right": "Top-right",
+      "bottom-left": "Bottom-left",
+      "bottom-right": "Bottom-right",
+      "center": "Center"
+    },
+    "opacity_label": "Opacity (0–1)",
+    "color_label": "Color"
+  },
+  "favicon_generator": {
+    "title": "Favicon Generator",
+    "description": "Generate a complete favicon set (16 / 32 / 48 / 64 / 128 / 192 px) from any image. Each size is rendered on a Canvas at high quality so logos stay sharp even at 16×16. Download each PNG individually — name them `favicon-16.png` etc. and wire them up via `<link rel=\"icon\" sizes=\"16x16\" href=\"…\">`.",
+    "image_label": "Source image",
+    "help": "Square images work best. Sub-32px sizes are typically used for browser tabs; 192px is the standard PWA touch-icon size."
+  },
+  "pdf_input": {
+    "pick_cta": "Choose PDF",
+    "replace_cta": "Replace",
+    "clear_cta": "Clear",
+    "drop_help": "Drop a PDF here, or click to choose. Max 25 MB.",
+    "unnamed": "PDF document",
+    "error_too_large": "PDF is larger than the allowed size ({bytes} bytes).",
+    "error_not_pdf": "Selected file is not a PDF."
+  },
+  "pdf_merger": {
+    "title": "PDF Merger",
+    "description": "Combine 2 or more PDFs into a single file, in your chosen order. Pages are concatenated in the order added; use the up/down arrows to reorder before merging. Runs entirely in your browser via pdf-lib.",
+    "add_cta": "Add PDFs",
+    "help": "Drag files or click Add PDFs. Use ↑/↓ to reorder. Minimum 2 PDFs required.",
+    "download_cta": "Download merged PDF",
+    "pages_chip": "{n} pages"
+  },
+  "pdf_splitter": {
+    "title": "PDF Splitter",
+    "description": "Extract specific pages or ranges from a PDF into a new file. Supports single pages (`5`), ranges (`3-7`), and comma-separated lists (`1-3,5,7-9`).",
+    "pdf_label": "PDF",
+    "ranges_label": "Page ranges",
+    "ranges_help": "Comma-separated. Examples: `1-3` (first 3), `5` (page 5), `1-3,5,7-9` (mixed).",
+    "download_cta": "Download split PDF",
+    "pages_chip": "{n} pages extracted"
+  },
+  "pdf_rotate": {
+    "title": "PDF Rotate",
+    "description": "Rotate every page of a PDF by 90/180/270 degrees, or limit to specific pages via the optional range. Useful when scanned pages come out upside-down.",
+    "pdf_label": "PDF",
+    "degrees_label": "Rotation",
+    "ranges_label": "Pages (optional)",
+    "ranges_placeholder": "Leave blank for all pages",
+    "download_cta": "Download rotated PDF"
+  },
+  "pdf_page_extract": {
+    "title": "PDF Page Extract",
+    "description": "Extract single pages or specific ranges from a PDF into a new document.",
+    "pdf_label": "PDF",
+    "ranges_label": "Pages",
+    "ranges_help": "Single pages or ranges. Examples: `1`, `5,10,15`.",
+    "download_cta": "Download extracted pages",
+    "pages_chip": "{n} pages"
+  },
+  "pdf_watermark": {
+    "title": "PDF Watermark",
+    "description": "Add a text watermark across every page — centered, rotated 45° by default, with configurable opacity and font size.",
+    "pdf_label": "PDF",
+    "text_label": "Watermark text",
+    "opacity_label": "Opacity (0–1)",
+    "size_label": "Font size (pt)",
+    "rotation_label": "Rotation (°)",
+    "download_cta": "Download watermarked PDF"
+  },
+  "image_to_pdf": {
+    "title": "Images → PDF",
+    "description": "Pack JPEG/PNG images into a single PDF, one image per page. `auto` sizes each page to image dimensions; `a4`/`letter` fit images inside a standard page.",
+    "add_cta": "Add images",
+    "help": "Add 1 or more JPEG / PNG images. Each becomes one PDF page.",
+    "page_size_label": "Page size",
+    "page_size_options": {
+      "auto": "Auto (use image dimensions)",
+      "a4": "A4 (595×842 pt)",
+      "letter": "US Letter (612×792 pt)"
+    },
+    "download_cta": "Download PDF",
+    "pages_chip": "{n} pages"
+  },
+  "svg_to_pdf": {
+    "title": "SVG → PDF",
+    "description": "Convert an SVG document into a single-page PDF. The SVG is rasterised to PNG via Canvas, then embedded.",
+    "svg_label": "SVG source",
+    "help": "Provide a complete `<svg ... width=... height=...>`. Output page matches the SVG dimensions.",
+    "download_cta": "Download PDF"
   },
   "string_escape": {
     "title": "String Escape / Unescape",
@@ -2802,5 +3257,153 @@
     "scalar_label": "Scalar result",
     "nodes_label": "Matched nodes",
     "no_matches": "The expression evaluated successfully but matched no nodes."
+  },
+  "prime_checker": {
+    "title": "Prime Checker",
+    "description": "Check whether any integer is prime using a 6k±1 trial-division wheel — fast for any number you can hold in a 64-bit safe integer. Composite numbers come back with their full prime factorization. The next and previous primes are surfaced too, so you can walk the prime number line without re-running the tool.",
+    "number_label": "Number",
+    "number_placeholder": "17",
+    "help": "Any positive integer up to Number.MAX_SAFE_INTEGER (~9 quadrillion). Negative numbers, decimals, and zero are rejected — primality is only defined for positive integers ≥ 2.",
+    "run_cta": "Check",
+    "verdict_prime": "Prime ✓",
+    "verdict_not_prime": "Composite",
+    "prev_label": "Previous prime",
+    "next_label": "Next prime",
+    "factors_label": "Prime factorization"
+  },
+  "fibonacci_sequence": {
+    "title": "Fibonacci Sequence",
+    "description": "Generate any range of the Fibonacci sequence (F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)) with arbitrary precision via BigInt — values past F(78) are exact, not floating-point approximations. Specify both how many terms to show and which index to start from, so you can jump straight to F(100), F(500), or F(1000) without scrolling through the early values.",
+    "count_label": "Number of terms",
+    "count_help": "How many sequential Fibonacci numbers to generate (1–200).",
+    "start_label": "Start index",
+    "start_help": "Which F(n) to begin at (0–1000). 0 = F(0)=0; 1 = F(1)=1; …",
+    "run_cta": "Generate",
+    "range_chip": "F({start}) → F({end})"
+  },
+  "radians_degrees_converter": {
+    "title": "Radians ↔ Degrees Converter",
+    "description": "Bidirectional conversion between radians and degrees with the sine, cosine, and tangent of the angle thrown in for free. Useful for trig homework, game math, CSS rotations, and signal processing. Values are rounded to 6 decimal places for clean display while preserving full precision under the hood.",
+    "value_label": "Value",
+    "from_label": "Input unit",
+    "from_options": {
+      "degrees": "Degrees (°)",
+      "radians": "Radians (rad)"
+    },
+    "swap_aria": "Swap input unit",
+    "run_cta": "Convert",
+    "degrees_label": "Degrees",
+    "radians_label": "Radians",
+    "trig_label": "Trigonometric values"
+  },
+  "text_summarizer": {
+    "title": "AI Text Summarizer",
+    "description": "Condense long-form text into a tight summary. Pick a target sentence count and the model keeps only the most important points.",
+    "text_label": "Text to summarize",
+    "text_placeholder": "Paste an article, transcript, or document…",
+    "text_help": "Works best with 200+ words.",
+    "length_label": "Summary length",
+    "length_options": {
+      "1": "1 sentence",
+      "3": "3 sentences",
+      "5": "5 sentences",
+      "10": "10 sentences"
+    }
+  },
+  "text_rewriter": {
+    "title": "AI Text Rewriter",
+    "description": "Rewrite any passage in a different tone — professional, casual, friendly, formal, persuasive, humorous, concise, or academic.",
+    "text_label": "Text to rewrite",
+    "text_placeholder": "Paste the text you want rewritten…",
+    "tone_label": "Target tone",
+    "tone_options": {
+      "professional": "Professional",
+      "casual": "Casual",
+      "friendly": "Friendly",
+      "formal": "Formal",
+      "persuasive": "Persuasive",
+      "humorous": "Humorous",
+      "concise": "Concise",
+      "academic": "Academic"
+    }
+  },
+  "code_explainer": {
+    "title": "AI Code Explainer",
+    "description": "Paste a snippet and get a plain-English walkthrough of what the code does, line by line. Great for code reviews, onboarding, and learning unfamiliar codebases.",
+    "code_label": "Code",
+    "code_placeholder": "Paste your code here…",
+    "code_help": "Any language. The model auto-detects."
+  },
+  "regex_generator": {
+    "title": "AI Regex Generator",
+    "description": "Describe the pattern you want to match in plain English and get a working regular expression back — with notes on edge cases.",
+    "description_label": "What should the regex match?",
+    "description_placeholder": "e.g. Match valid US phone numbers in (555) 123-4567 format",
+    "flavor_label": "Regex flavor"
+  },
+  "translator": {
+    "title": "AI Translator",
+    "description": "Translate text into 13 target languages with context-aware phrasing. The model preserves tone and idiom rather than translating word-by-word.",
+    "text_label": "Text to translate",
+    "text_placeholder": "Paste the text…",
+    "target_label": "Translate to"
+  },
+  "essay_writer": {
+    "title": "AI Essay Writer",
+    "description": "Draft a structured essay on any topic, sized to a target word count. Useful for outlines, study aids, and first-draft scaffolding.",
+    "topic_label": "Essay topic",
+    "topic_placeholder": "e.g. The ethical implications of large language models",
+    "topic_help": "Give the model enough context to take a clear angle.",
+    "word_count_label": "Target word count"
+  },
+  "paraphrasing_tool": {
+    "title": "AI Paraphrasing Tool",
+    "description": "Rephrase any passage while keeping the original meaning intact. Useful for avoiding repetition, improving clarity, or producing a fresh phrasing.",
+    "text_label": "Text to paraphrase",
+    "text_placeholder": "Paste the text you want paraphrased…",
+    "text_help": "Best with single paragraphs."
+  },
+  "script_writer": {
+    "title": "AI Script Writer",
+    "description": "Generate a script for YouTube, TikTok, Reels, podcasts, ads, or explainer videos — sized to your target duration.",
+    "topic_label": "Script topic or idea",
+    "topic_placeholder": "e.g. A 60-second explainer on quantum computing for beginners",
+    "format_label": "Format",
+    "duration_label": "Target duration",
+    "format_options": {
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "reels": "Reels / Shorts",
+      "podcast": "Podcast",
+      "ad": "Ad",
+      "explainer": "Explainer"
+    }
+  },
+  "content_improver": {
+    "title": "AI Content Improver",
+    "description": "Polish any draft for clarity, flow, and engagement without changing your voice or core message.",
+    "text_label": "Content to improve",
+    "text_placeholder": "Paste your draft here…",
+    "text_help": "Works on paragraphs, essays, posts, and product copy."
+  },
+  "token_counter": {
+    "title": "Token Counter",
+    "description": "Count tokens, characters, and words for any text using OpenAI's GPT tokenizer — see exactly how a prompt will be billed before you send it.",
+    "text_label": "Text",
+    "model_label": "Tokenizer model",
+    "model_help": "All listed models use GPT-style BPE; counts are a close estimate for non-GPT models.",
+    "tokens_label": "Tokens",
+    "chars_label": "Characters",
+    "words_label": "Words",
+    "cpt_label": "Chars / token"
+  },
+  "ai_timezone_convert": {
+    "title": "Timezone Converter",
+    "description": "Convert any date and time between IANA timezones with offset display — uses the browser's Intl API so DST transitions are always correct.",
+    "time_label": "Date & time",
+    "from_label": "From timezone",
+    "to_label": "To timezone",
+    "help": "Use IANA names like UTC, America/New_York, Asia/Kolkata, Europe/London.",
+    "offset_label": "UTC offset"
   }
 }

@@ -62,6 +62,10 @@
 // never sees a started-without-terminal orphan. Mirrors `text-runner`.
 
 import yaml from 'js-yaml';
+import { XMLParser, XMLBuilder } from 'fast-xml-parser';
+import * as smolToml from 'smol-toml';
+import { JSONPath } from 'jsonpath-plus';
+import Ajv from 'ajv';
 
 import { telemetry } from '@/lib/telemetry';
 import type {
@@ -1075,52 +1079,196 @@ function yamlToJson(inputs: RunInputs): RunOutputs {
   return { text: JSON.stringify(value, null, 2) };
 }
 
-function jsonToXml(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.json_to_xml needs 'fast-xml-parser'. Wire in the TOOL-json_data-json_to_xml iteration.",
-  );
+// ────────────────────────────────────────────────────────────────────────
+// XML family — wired via fast-xml-parser (5.8.0).
+// ────────────────────────────────────────────────────────────────────────
+
+function jsonToXml(inputs: RunInputs): RunOutputs {
+  const jsonText = typeof inputs.text === 'string' ? inputs.text : typeof inputs.json === 'string' ? inputs.json : null;
+  if (jsonText === null) throw new ValidationError(`Input 'text' (JSON string) is required`);
+  const rootName = typeof inputs.root_name === 'string' && inputs.root_name ? inputs.root_name : 'root';
+  let value: unknown;
+  try { value = JSON.parse(jsonText); }
+  catch (e) { throw new ValidationError(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  // Wrap in { [rootName]: value } so we always emit a single root element.
+  const wrapped = { [rootName]: value };
+  // Lazy require to avoid bundling cost when this tool isn't loaded.
+  const builder = new XMLBuilder({
+    format: true,
+    indentBy: '  ',
+    ignoreAttributes: false,
+    suppressEmptyNode: true,
+  });
+  const body = builder.build(wrapped) as string;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${body.replace(/\n$/, '')}`;
+  return { text: xml };
 }
 
-function xmlToJson(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.xml_to_json needs 'fast-xml-parser'. Wire in the TOOL-json_data-xml_to_json iteration.",
-  );
+function xmlToJson(inputs: RunInputs): RunOutputs {
+  const xml = typeof inputs.text === 'string' ? inputs.text : typeof inputs.xml === 'string' ? inputs.xml : null;
+  if (xml === null) throw new ValidationError(`Input 'text' (XML string) is required`);
+  const parser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+    parseTagValue: true,
+    parseAttributeValue: true,
+    trimValues: true,
+  });
+  let value: unknown;
+  try { value = parser.parse(xml); }
+  catch (e) { throw new ValidationError(`Invalid XML: ${e instanceof Error ? e.message : String(e)}`); }
+  return { text: JSON.stringify(value, null, 2) };
 }
 
-function xmlFormat(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.xml_format needs 'fast-xml-parser'. Wire in the TOOL-json_data-xml_format iteration.",
-  );
+function xmlFormat(inputs: RunInputs): RunOutputs {
+  const xml = typeof inputs.text === 'string' ? inputs.text : typeof inputs.xml === 'string' ? inputs.xml : null;
+  if (xml === null) throw new ValidationError(`Input 'text' (XML string) is required`);
+  const parser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+    preserveOrder: true,
+    parseTagValue: false,
+    parseAttributeValue: false,
+    trimValues: true,
+  });
+  let parsed: unknown;
+  try { parsed = parser.parse(xml); }
+  catch (e) { throw new ValidationError(`Invalid XML: ${e instanceof Error ? e.message : String(e)}`); }
+  const builder = new XMLBuilder({
+    format: true,
+    indentBy: '  ',
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+    preserveOrder: true,
+    suppressEmptyNode: true,
+  });
+  const out = builder.build(parsed) as string;
+  return { text: out };
 }
 
-function xmlToCsv(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.xml_to_csv needs 'fast-xml-parser'. Wire in the TOOL-json_data-xml_to_csv iteration.",
-  );
+function xmlToCsv(inputs: RunInputs): RunOutputs {
+  const xml = typeof inputs.text === 'string' ? inputs.text : typeof inputs.xml === 'string' ? inputs.xml : null;
+  if (xml === null) throw new ValidationError(`Input 'text' (XML string) is required`);
+  const parser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+    parseTagValue: true,
+    parseAttributeValue: true,
+    trimValues: true,
+  });
+  let value: unknown;
+  try { value = parser.parse(xml); }
+  catch (e) { throw new ValidationError(`Invalid XML: ${e instanceof Error ? e.message : String(e)}`); }
+  // Find the first array of objects inside the parsed tree. That's the
+  // canonical "rows" shape XML→CSV expects (e.g. <root><row>...</row><row>...</row></root>).
+  function findRows(v: unknown): Array<Record<string, unknown>> | null {
+    if (Array.isArray(v)) {
+      if (v.every((x) => x !== null && typeof x === 'object' && !Array.isArray(x))) return v as Array<Record<string, unknown>>;
+      return null;
+    }
+    if (v !== null && typeof v === 'object') {
+      for (const child of Object.values(v as Record<string, unknown>)) {
+        const found = findRows(child);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+  const rows = findRows(value);
+  if (!rows || rows.length === 0) throw new ValidationError(`Could not locate a repeating row element inside the XML. Expected something like <root><row><field>...</field></row><row>...</row></root>.`);
+  // Compute union of keys across all rows.
+  const keySet = new Set<string>();
+  for (const r of rows) for (const k of Object.keys(r)) keySet.add(k);
+  const keys = [...keySet];
+  const escapeCsv = (s: string): string =>
+    /[,"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const header = keys.map(escapeCsv).join(',');
+  const body = rows.map((r) => keys.map((k) => {
+    const v = r[k];
+    if (v === undefined || v === null) return '';
+    const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    return escapeCsv(s);
+  }).join(',')).join('\n');
+  return { text: `${header}\n${body}`, row_count: rows.length, column_count: keys.length };
 }
 
-function tomlToJson(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.toml_to_json needs 'smol-toml'. Wire in the TOOL-json_data-toml_to_json iteration.",
-  );
+// ────────────────────────────────────────────────────────────────────────
+// TOML family — wired via smol-toml (1.6.1).
+// ────────────────────────────────────────────────────────────────────────
+
+function tomlToJson(inputs: RunInputs): RunOutputs {
+  const toml = typeof inputs.text === 'string' ? inputs.text : typeof inputs.toml === 'string' ? inputs.toml : null;
+  if (toml === null) throw new ValidationError(`Input 'text' (TOML string) is required`);
+  let parsed: unknown;
+  try { parsed = smolToml.parse(toml); }
+  catch (e) { throw new ValidationError(`Invalid TOML: ${e instanceof Error ? e.message : String(e)}`); }
+  return { text: JSON.stringify(parsed, null, 2) };
 }
 
-function jsonToToml(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.json_to_toml needs 'smol-toml'. Wire in the TOOL-json_data-json_to_toml iteration.",
-  );
+function jsonToToml(inputs: RunInputs): RunOutputs {
+  const jsonText = typeof inputs.text === 'string' ? inputs.text : typeof inputs.json === 'string' ? inputs.json : null;
+  if (jsonText === null) throw new ValidationError(`Input 'text' (JSON string) is required`);
+  let value: unknown;
+  try { value = JSON.parse(jsonText); }
+  catch (e) { throw new ValidationError(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new ValidationError(`TOML requires a root object/table. Got ${Array.isArray(value) ? 'array' : typeof value}.`);
+  }
+  let toml: string;
+  try { toml = smolToml.stringify(value as Record<string, unknown>); }
+  catch (e) { throw new ValidationError(`Cannot stringify to TOML: ${e instanceof Error ? e.message : String(e)}`); }
+  return { text: toml };
 }
 
-function jsonPathTester(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.jsonpath_tester needs 'jsonpath-plus'. Wire in the TOOL-json_data-jsonpath_tester iteration.",
-  );
+// ────────────────────────────────────────────────────────────────────────
+// JSONPath — wired via jsonpath-plus (10.4.0).
+// ────────────────────────────────────────────────────────────────────────
+
+function jsonPathTester(inputs: RunInputs): RunOutputs {
+  const jsonText = typeof inputs.json === 'string' ? inputs.json : typeof inputs.text === 'string' ? inputs.text : null;
+  if (jsonText === null) throw new ValidationError(`Input 'json' is required`);
+  const path = typeof inputs.path === 'string' ? inputs.path : null;
+  if (!path) throw new ValidationError(`Input 'path' (JSONPath expression) is required`);
+  let value: unknown;
+  try { value = JSON.parse(jsonText); }
+  catch (e) { throw new ValidationError(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  let results: unknown;
+  try { results = JSONPath({ path, json: value as object, wrap: true }); }
+  catch (e) { throw new ValidationError(`Invalid JSONPath: ${e instanceof Error ? e.message : String(e)}`); }
+  const matches = Array.isArray(results) ? results : [];
+  return {
+    matches,
+    count: matches.length,
+    text: JSON.stringify(matches, null, 2),
+  };
 }
 
-function jsonSchemaValidate(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "json_data.json_schema_validate needs 'ajv'. Wire in the TOOL-json_data-json_schema_validate iteration.",
-  );
+// ────────────────────────────────────────────────────────────────────────
+// JSON Schema validate — wired via ajv (8.20.0).
+// ────────────────────────────────────────────────────────────────────────
+
+function jsonSchemaValidate(inputs: RunInputs): RunOutputs {
+  const dataText = typeof inputs.data === 'string' ? inputs.data : typeof inputs.json === 'string' ? inputs.json : null;
+  if (dataText === null) throw new ValidationError(`Input 'data' (JSON string) is required`);
+  const schemaText = typeof inputs.schema === 'string' ? inputs.schema : null;
+  if (schemaText === null) throw new ValidationError(`Input 'schema' (JSON Schema string) is required`);
+  let data: unknown;
+  let schema: unknown;
+  try { data = JSON.parse(dataText); }
+  catch (e) { throw new ValidationError(`Invalid data JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  try { schema = JSON.parse(schemaText); }
+  catch (e) { throw new ValidationError(`Invalid schema JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  const ajv = new Ajv({ allErrors: true, strict: false });
+  let validate: ReturnType<typeof ajv.compile>;
+  try { validate = ajv.compile(schema as object); }
+  catch (e) { throw new ValidationError(`Invalid JSON Schema: ${e instanceof Error ? e.message : String(e)}`); }
+  const valid = validate(data);
+  const errors = validate.errors ?? [];
+  return {
+    valid: valid === true,
+    errors,
+    error_count: errors.length,
+  };
 }
 
 // ────────────────────────────────────────────────────────────────────────

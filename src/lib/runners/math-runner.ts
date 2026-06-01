@@ -449,6 +449,136 @@ function discountCalculator(inputs: RunInputs): RunOutputs {
 }
 
 // ───────────────────────────────────────────────────────────────────────
+// 17. prime_checker — primality test + nearest primes
+//
+// For values up to ~2^53 (Number.MAX_SAFE_INTEGER) we do trial division
+// to sqrt(n) with a 6k±1 wheel, which is fast enough for any UI-bound
+// number. The handler also returns the next prime above n and the
+// previous prime below n (when n > 2) so users can navigate the prime
+// space without re-submitting.
+// ───────────────────────────────────────────────────────────────────────
+
+function isPrime(n: number): boolean {
+  if (!Number.isInteger(n) || n < 2) return false;
+  if (n < 4) return true; // 2, 3
+  if (n % 2 === 0 || n % 3 === 0) return false;
+  const lim = Math.floor(Math.sqrt(n));
+  for (let i = 5; i <= lim; i += 6) {
+    if (n % i === 0 || n % (i + 2) === 0) return false;
+  }
+  return true;
+}
+
+function nextPrime(n: number): number {
+  let c = n + 1;
+  while (!isPrime(c)) c += 1;
+  return c;
+}
+
+function prevPrime(n: number): number | null {
+  if (n <= 2) return null;
+  let c = n - 1;
+  while (c >= 2 && !isPrime(c)) c -= 1;
+  return c >= 2 ? c : null;
+}
+
+function primeChecker(inputs: RunInputs): RunOutputs {
+  const n = requireNumber(inputs, 'number');
+  if (!Number.isInteger(n)) {
+    throw new ValidationError(`'number' must be an integer; got ${n}`);
+  }
+  if (n > Number.MAX_SAFE_INTEGER) {
+    throw new ValidationError(`'number' exceeds Number.MAX_SAFE_INTEGER (${Number.MAX_SAFE_INTEGER})`);
+  }
+  const prime = isPrime(n);
+  const factors: number[] = [];
+  if (!prime && n > 1) {
+    let m = n;
+    for (let p = 2; p * p <= m; p += 1) {
+      while (m % p === 0) { factors.push(p); m = m / p; }
+    }
+    if (m > 1) factors.push(m);
+  }
+  return {
+    number: n,
+    is_prime: prime,
+    next_prime: nextPrime(n),
+    previous_prime: prevPrime(n),
+    factors,
+  };
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// 18. fibonacci_sequence — F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2).
+//
+// Returns the first `count` terms as a string array (so values past
+// Number.MAX_SAFE_INTEGER survive without precision loss — uses BigInt
+// internally). Default count=10, max=200 to keep page rendering snappy.
+// ───────────────────────────────────────────────────────────────────────
+
+function fibonacciSequence(inputs: RunInputs): RunOutputs {
+  const count = Math.floor(asNumber(inputs.count, 10));
+  if (!Number.isFinite(count) || count < 1 || count > 200) {
+    throw new ValidationError(`'count' must be an integer in [1, 200]; got ${count}`);
+  }
+  const startIndex = Math.floor(asNumber(inputs.start_index, 0));
+  if (!Number.isFinite(startIndex) || startIndex < 0 || startIndex > 1000) {
+    throw new ValidationError(`'start_index' must be in [0, 1000]; got ${startIndex}`);
+  }
+
+  // Compute F(start_index)..F(start_index + count - 1).
+  // Use BigInt to preserve precision past F(78).
+  let a = 0n, b = 1n;
+  for (let i = 0; i < startIndex; i += 1) {
+    const next = a + b;
+    a = b;
+    b = next;
+  }
+  const sequence: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    sequence.push(a.toString());
+    const next = a + b;
+    a = b;
+    b = next;
+  }
+  return {
+    sequence,
+    count,
+    start_index: startIndex,
+    last_index: startIndex + count - 1,
+  };
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// 19. radians_degrees_converter — bidirectional radian↔degree conversion.
+// ───────────────────────────────────────────────────────────────────────
+
+function radiansDegreesConverter(inputs: RunInputs): RunOutputs {
+  const value = requireNumber(inputs, 'value');
+  const from = asString(inputs.from, 'degrees').toLowerCase();
+  if (from !== 'degrees' && from !== 'radians') {
+    throw new ValidationError(`'from' must be 'degrees' or 'radians'; got '${from}'`);
+  }
+  let degrees: number, radians: number;
+  if (from === 'degrees') {
+    degrees = value;
+    radians = (value * Math.PI) / 180;
+  } else {
+    radians = value;
+    degrees = (value * 180) / Math.PI;
+  }
+  // Useful trig values at the same angle — sin/cos/tan computed from radians.
+  return {
+    degrees: round(degrees, 6),
+    radians: round(radians, 6),
+    from,
+    sin: round(Math.sin(radians), 6),
+    cos: round(Math.cos(radians), 6),
+    tan: round(Math.tan(radians), 6),
+  };
+}
+
+// ───────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ───────────────────────────────────────────────────────────────────────
 
@@ -471,6 +601,9 @@ const HANDLERS: Record<string, ToolHandler> = {
   'math.compound_interest_calculator': compoundInterestCalculator,
   'math.loan_calculator': loanCalculator,
   'math.discount_calculator': discountCalculator,
+  'math.prime_checker': primeChecker,
+  'math.fibonacci_sequence': fibonacciSequence,
+  'math.radians_degrees_converter': radiansDegreesConverter,
 };
 
 export const MATH_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));

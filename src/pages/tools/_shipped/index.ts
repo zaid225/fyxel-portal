@@ -526,6 +526,73 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
         '@/pages/tools/json-data/json-schema-generator/JsonSchemaGeneratorPage'
       ),
   ),
+  // XML/TOML/JSONPath/JSON-Schema — wired via fast-xml-parser, smol-toml, jsonpath-plus, ajv.
+  'json_data.json_to_xml': lazy(
+    () => import('@/pages/tools/json-data/json-to-xml/JsonToXmlPage'),
+  ),
+  'json_data.xml_to_json': lazy(
+    () => import('@/pages/tools/json-data/xml-to-json/XmlToJsonPage'),
+  ),
+  'json_data.xml_format': lazy(
+    () => import('@/pages/tools/json-data/xml-format/XmlFormatPage'),
+  ),
+  'json_data.xml_to_csv': lazy(
+    () => import('@/pages/tools/json-data/xml-to-csv/XmlToCsvPage'),
+  ),
+  'json_data.toml_to_json': lazy(
+    () => import('@/pages/tools/json-data/toml-to-json/TomlToJsonPage'),
+  ),
+  'json_data.json_to_toml': lazy(
+    () => import('@/pages/tools/json-data/json-to-toml/JsonToTomlPage'),
+  ),
+  'json_data.jsonpath_tester': lazy(
+    () => import('@/pages/tools/json-data/jsonpath-tester/JsonpathTesterPage'),
+  ),
+  'json_data.json_schema_validate': lazy(
+    () => import('@/pages/tools/json-data/json-schema-validate/JsonSchemaValidatePage'),
+  ),
+  // Image canvas — 11 client-side tools via image-canvas-runner.
+  'image.image_to_base64': lazy(
+    () => import('@/pages/tools/image/image-to-base64/ImageToBase64Page'),
+  ),
+  'image.base64_to_image': lazy(
+    () => import('@/pages/tools/image/base64-to-image/Base64ToImagePage'),
+  ),
+  'image.image_resize': lazy(
+    () => import('@/pages/tools/image/image-resize/ImageResizePage'),
+  ),
+  'image.image_crop': lazy(
+    () => import('@/pages/tools/image/image-crop/ImageCropPage'),
+  ),
+  'image.image_rotate': lazy(
+    () => import('@/pages/tools/image/image-rotate/ImageRotatePage'),
+  ),
+  'image.image_flip': lazy(
+    () => import('@/pages/tools/image/image-flip/ImageFlipPage'),
+  ),
+  'image.image_color_picker': lazy(
+    () => import('@/pages/tools/image/image-color-picker/ImageColorPickerPage'),
+  ),
+  'image.image_dominant_color': lazy(
+    () => import('@/pages/tools/image/image-dominant-color/ImageDominantColorPage'),
+  ),
+  'image.image_palette': lazy(
+    () => import('@/pages/tools/image/image-palette/ImagePalettePage'),
+  ),
+  'image.image_watermark_add': lazy(
+    () => import('@/pages/tools/image/image-watermark-add/ImageWatermarkAddPage'),
+  ),
+  'image.favicon_generator': lazy(
+    () => import('@/pages/tools/image/favicon-generator/FaviconGeneratorPage'),
+  ),
+  // PDF + image_to_pdf + svg_to_pdf — pdf-lib batch.
+  'pdf.merger': lazy(() => import('@/pages/tools/pdf/merger/PdfMergerPage')),
+  'pdf.splitter': lazy(() => import('@/pages/tools/pdf/splitter/PdfSplitterPage')),
+  'pdf.rotate': lazy(() => import('@/pages/tools/pdf/rotate/PdfRotatePage')),
+  'pdf.page_extract': lazy(() => import('@/pages/tools/pdf/page-extract/PdfPageExtractPage')),
+  'pdf.watermark': lazy(() => import('@/pages/tools/pdf/watermark/PdfWatermarkPage')),
+  'image.image_to_pdf': lazy(() => import('@/pages/tools/image/image-to-pdf/ImageToPdfPage')),
+  'svg.svg_to_pdf': lazy(() => import('@/pages/tools/svg/svg-to-pdf/SvgToPdfPage')),
   'json_data.json_size_analyzer': lazy(
     () =>
       import('@/pages/tools/json-data/json-size-analyzer/JsonSizeAnalyzerPage'),
@@ -605,6 +672,18 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'math.discount_calculator': lazy(
     () => import('@/pages/tools/math/discount-calculator/DiscountCalculatorPage'),
   ),
+  'math.prime_checker': lazy(
+    () => import('@/pages/tools/math/prime-checker/PrimeCheckerPage'),
+  ),
+  'math.fibonacci_sequence': lazy(
+    () => import('@/pages/tools/math/fibonacci-sequence/FibonacciSequencePage'),
+  ),
+  'math.radians_degrees_converter': lazy(
+    () =>
+      import(
+        '@/pages/tools/math/radians-degrees-converter/RadiansDegreesConverterPage'
+      ),
+  ),
   // Time & date — 9 tools via time-date-runner + UI-only widgets.
   'time_date.unix_timestamp_converter': lazy(
     () => import('@/pages/tools/time-date/unix-timestamp-converter/UnixTimestampConverterPage'),
@@ -652,6 +731,16 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'networking.ipv4_to_ipv6': lazy(
     () => import('@/pages/tools/networking/ipv4-to-ipv6/Ipv4ToIpv6Page'),
   ),
+  // Networking RDAP/DoH — 3 fetch-based tools.
+  'networking.dns_lookup': lazy(
+    () => import('@/pages/tools/networking/dns-lookup/DnsLookupPage'),
+  ),
+  'networking.whois_lookup': lazy(
+    () => import('@/pages/tools/networking/whois-lookup/WhoisLookupPage'),
+  ),
+  'networking.ip_lookup': lazy(
+    () => import('@/pages/tools/networking/ip-lookup/IpLookupPage'),
+  ),
   // Social media — 6 pure-JS tools via social-media-runner.
   'social_media.twitter_character_counter': lazy(
     () => import('@/pages/tools/social-media/twitter-character-counter/TwitterCharacterCounterPage'),
@@ -671,6 +760,36 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'social_media.whatsapp_chat_generator': lazy(
     () => import('@/pages/tools/social-media/whatsapp-chat-generator/WhatsappChatGeneratorPage'),
   ),
+  // Social media canvas / fetch tools.
+  'social_media.youtube_thumbnail_grabber': lazy(
+    () => import('@/pages/tools/social-media/youtube-thumbnail-grabber/YoutubeThumbnailGrabberPage'),
+  ),
+  'social_media.social_image_resizer': lazy(
+    () => import('@/pages/tools/social-media/social-image-resizer/SocialImageResizerPage'),
+  ),
+  'social_media.instagram_post_generator': lazy(
+    () => import('@/pages/tools/social-media/instagram-post-generator/InstagramPostGeneratorPage'),
+  ),
+  'social_media.instagram_story_generator': lazy(
+    () => import('@/pages/tools/social-media/instagram-story-generator/InstagramStoryGeneratorPage'),
+  ),
+  'social_media.og_multi_platform_preview': lazy(
+    () => import('@/pages/tools/social-media/og-multi-platform-preview/OgMultiPlatformPreviewPage'),
+  ),
+  // Generators — barcode (jsbarcode).
+  'generators.barcode_generator': lazy(
+    () => import('@/pages/tools/generators/barcode-generator/BarcodeGeneratorPage'),
+  ),
+  // File conversion mirrors of yaml/json/toml.
+  'file_conversion.yaml_to_json': lazy(
+    () => import('@/pages/tools/file-conversion/yaml-to-json/YamlToJsonPage'),
+  ),
+  'file_conversion.json_to_yaml': lazy(
+    () => import('@/pages/tools/file-conversion/json-to-yaml/JsonToYamlPage'),
+  ),
+  'file_conversion.toml_to_json': lazy(
+    () => import('@/pages/tools/file-conversion/toml-to-json/TomlToJsonPage'),
+  ),
   // India — 3 validator tools via india-runner.
   'india.pan_validator': lazy(
     () => import('@/pages/tools/india/pan-validator/PanValidatorPage'),
@@ -680,6 +799,88 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   ),
   'india.gst_validator': lazy(
     () => import('@/pages/tools/india/gst-validator/GstValidatorPage'),
+  ),
+  // India lookups — public APIs (ifsc.razorpay.com + postalpincode.in).
+  'india.ifsc_lookup': lazy(
+    () => import('@/pages/tools/india/ifsc-lookup/IfscLookupPage'),
+  ),
+  'india.pin_code_lookup': lazy(
+    () => import('@/pages/tools/india/pin-code-lookup/PinCodeLookupPage'),
+  ),
+  // File conversion — text → PDF batch.
+  'file_conversion.txt_to_pdf': lazy(
+    () => import('@/pages/tools/file-conversion/txt-to-pdf/TxtToPdfPage'),
+  ),
+  'file_conversion.markdown_to_pdf': lazy(
+    () => import('@/pages/tools/file-conversion/markdown-to-pdf/MarkdownToPdfPage'),
+  ),
+  // Image — compress / convert / exif (canvas + exifreader).
+  'image.image_compress': lazy(
+    () => import('@/pages/tools/image/image-compress/ImageCompressPage'),
+  ),
+  'image.image_convert': lazy(
+    () => import('@/pages/tools/image/image-convert/ImageConvertPage'),
+  ),
+  'image.exif_viewer': lazy(
+    () => import('@/pages/tools/image/exif-viewer/ExifViewerPage'),
+  ),
+  'image.heic_to_jpg': lazy(
+    () => import('@/pages/tools/image/heic-to-jpg/HeicToJpgPage'),
+  ),
+  // PDF — pdfjs-dist + pdf-lib batch.
+  'pdf.to_text': lazy(
+    () => import('@/pages/tools/pdf/to-text/PdfToTextPage'),
+  ),
+  'pdf.to_images': lazy(
+    () => import('@/pages/tools/pdf/to-images/PdfToImagesPage'),
+  ),
+  'pdf.compress': lazy(
+    () => import('@/pages/tools/pdf/compress/PdfCompressPage'),
+  ),
+  // File conversion — XLSX (SheetJS) + ICO (custom codec).
+  'file_conversion.xlsx_to_csv': lazy(
+    () => import('@/pages/tools/file-conversion/xlsx-to-csv/XlsxToCsvPage'),
+  ),
+  'file_conversion.csv_to_xlsx': lazy(
+    () => import('@/pages/tools/file-conversion/csv-to-xlsx/CsvToXlsxPage'),
+  ),
+  'file_conversion.ico_to_png': lazy(
+    () => import('@/pages/tools/file-conversion/ico-to-png/IcoToPngPage'),
+  ),
+  'file_conversion.png_to_ico': lazy(
+    () => import('@/pages/tools/file-conversion/png-to-ico/PngToIcoPage'),
+  ),
+  // AI — 9 LLM-backed tools via ai-runner (FE→backend proxy) + 2 local handlers.
+  'ai.text_summarizer': lazy(
+    () => import('@/pages/tools/ai/text-summarizer/TextSummarizerPage'),
+  ),
+  'ai.text_rewriter': lazy(
+    () => import('@/pages/tools/ai/text-rewriter/TextRewriterPage'),
+  ),
+  'ai.code_explainer': lazy(
+    () => import('@/pages/tools/ai/code-explainer/CodeExplainerPage'),
+  ),
+  'ai.regex_generator': lazy(
+    () => import('@/pages/tools/ai/regex-generator/RegexGeneratorPage'),
+  ),
+  'ai.translator': lazy(() => import('@/pages/tools/ai/translator/TranslatorPage')),
+  'ai.essay_writer': lazy(
+    () => import('@/pages/tools/ai/essay-writer/EssayWriterPage'),
+  ),
+  'ai.paraphrasing_tool': lazy(
+    () => import('@/pages/tools/ai/paraphrasing-tool/ParaphrasingToolPage'),
+  ),
+  'ai.script_writer': lazy(
+    () => import('@/pages/tools/ai/script-writer/ScriptWriterPage'),
+  ),
+  'ai.content_improver': lazy(
+    () => import('@/pages/tools/ai/content-improver/ContentImproverPage'),
+  ),
+  'ai.token_counter': lazy(
+    () => import('@/pages/tools/ai/token-counter/TokenCounterPage'),
+  ),
+  'ai.timezone_convert': lazy(
+    () => import('@/pages/tools/ai/timezone-convert/TimezoneConvertPage'),
   ),
   // SEO — 9 pure-JS tools via seo-runner.
   'seo.meta_tag_generator': lazy(

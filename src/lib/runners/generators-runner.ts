@@ -627,17 +627,47 @@ async function qrCodeGenerator(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // ────────────────────────────────────────────────────────────────────────
-// 7. generators.barcode_generator  (NOT_IMPLEMENTED — needs `jsbarcode`)
+// 7. generators.barcode_generator — wired via jsbarcode (3.12.3).
 // ────────────────────────────────────────────────────────────────────────
 
+const BARCODE_FORMATS = ['CODE128', 'CODE39', 'EAN13', 'EAN8', 'UPC', 'ITF14', 'MSI', 'pharmacode', 'codabar'] as const;
+type BarcodeFormat = (typeof BARCODE_FORMATS)[number];
+
 function barcodeGenerator(inputs: RunInputs): RunOutputs {
-  requireString(inputs, 'text');
-  throw new NotImplementedError(
-    `generators.barcode_generator requires the 'jsbarcode' library (~30 KB) ` +
-      `plus a canvas/SVG renderer. Each symbology (CODE128, EAN-13, UPC, ` +
-      `CODE39) has dedicated check-digit and quiet-zone rules that the ` +
-      `library handles. TOOL-generators.barcode_generator owns the lib wiring.`,
-  );
+  const text = requireString(inputs, 'text');
+  const rawFormat = asString(inputs.format, 'CODE128').toUpperCase();
+  // jsbarcode is case-sensitive: CODE128/CODE39/EAN13/UPC use uppercase, pharmacode/codabar lowercase.
+  const formatMap: Record<string, BarcodeFormat> = {
+    CODE128: 'CODE128', CODE39: 'CODE39', EAN13: 'EAN13', EAN8: 'EAN8',
+    UPC: 'UPC', ITF14: 'ITF14', MSI: 'MSI', PHARMACODE: 'pharmacode', CODABAR: 'codabar',
+  };
+  const format = formatMap[rawFormat] ?? 'CODE128';
+  if (typeof document === 'undefined') {
+    throw new NotImplementedError(`barcode_generator requires a browser (canvas).`);
+  }
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const JsBarcode = (require('jsbarcode') as { default?: unknown } as { default: unknown }).default ?? require('jsbarcode');
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  const canvas = document.createElement('canvas');
+  try {
+    (JsBarcode as (canvas: HTMLCanvasElement, text: string, opts: Record<string, unknown>) => void)(canvas, text, {
+      format,
+      displayValue: asBool(inputs.display_value, true),
+      width: clamp(Math.round(asNumber(inputs.bar_width, 2)), 1, 4),
+      height: clamp(Math.round(asNumber(inputs.height, 100)), 20, 400),
+      margin: 10,
+    });
+  } catch (e) {
+    throw new ValidationError(`Barcode generation failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  const dataUrl = canvas.toDataURL('image/png');
+  return {
+    png_data_url: dataUrl,
+    format,
+    width: canvas.width,
+    height: canvas.height,
+    byte_size: dataUrlByteSize(dataUrl),
+  };
 }
 
 // ────────────────────────────────────────────────────────────────────────
