@@ -252,26 +252,31 @@ describe('encoding_security-runner — error paths', () => {
   // implementation; this runner no longer registers the handler at all.
   // See `__tests__/hash-generator.test.ts` for the live-MD5 conformance vectors.
 
-  it('returns NOT_IMPLEMENTED for bcrypt_hash with bcryptjs sentinel', async () => {
+  // bcrypt_hash + uuid_v5_generator + bip39_passphrase all promoted from
+  // NOT_IMPLEMENTED → LIVE on 2026-05-30 (lazy-import bcryptjs / uuid / bip39
+  // respectively). The remaining NOT_IMPLEMENTED handler in this runner is
+  // `pdf_signature_check` (gated until a pdf-signing library wire-in).
+  it('bcrypt_hash returns a $2a$ bcrypt hash with the right cost prefix', async () => {
     const result = await run({
       toolId: 'encoding_security.bcrypt_hash',
-      inputs: { password: 'p', rounds: 10 },
+      inputs: { password: 'hunter2', cost: 4 }, // cost=4 keeps the test fast
     });
-    expect(result.ok).toBe(false);
-    if (result.ok) throw new Error('expected ok=false');
-    expect(result.errorCode).toBe('NOT_IMPLEMENTED');
-    expect(result.errorMessage).toMatch(/bcryptjs/);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error('expected ok=true');
+    expect(result.outputs.hash as string).toMatch(/^\$2[axyb]\$04\$/);
+    expect(result.outputs.cost).toBe(4);
+    expect(result.outputs.rounds).toBe(16);
   });
 
-  it('returns NOT_IMPLEMENTED for uuid_v5_generator with uuid sentinel', async () => {
+  it('uuid_v5_generator emits a deterministic v5 UUID for URL namespace', async () => {
     const result = await run({
       toolId: 'encoding_security.uuid_v5_generator',
-      inputs: { namespace: '6ba7b810-9dad-11d1-80b4-00c04fd430c8', name: 'example' },
+      inputs: { namespace: 'URL', name: 'https://nexvert.dev' },
     });
-    expect(result.ok).toBe(false);
-    if (result.ok) throw new Error('expected ok=false');
-    expect(result.errorCode).toBe('NOT_IMPLEMENTED');
-    expect(result.errorMessage).toMatch(/uuid/);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error('expected ok=true');
+    expect(result.outputs.uuid as string).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(result.outputs.count).toBe(1);
   });
 });
 
@@ -337,9 +342,11 @@ describe('encoding_security-runner — telemetry emit', () => {
   });
 
   it('stamps errorCode=NOT_IMPLEMENTED on the failed telemetry payload', async () => {
+    // Sentinel swap: bip39_passphrase promoted 2026-05-30 (lazy-import bip39).
+    // `pdf_signature_check` is the remaining NOT_IMPLEMENTED handler.
     await run({
-      toolId: 'encoding_security.bip39_passphrase',
-      inputs: { strength: '128' },
+      toolId: 'encoding_security.pdf_signature_check',
+      inputs: { pdf_base64: '' },
     });
     expect(captureMock).toHaveBeenCalledTimes(2);
     const [failedName, failedPayload] = captureMock.mock.calls[1]!;

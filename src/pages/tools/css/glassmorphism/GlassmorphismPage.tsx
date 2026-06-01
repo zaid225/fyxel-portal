@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { cssRunner } from '@/lib/runners/css-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -102,10 +103,7 @@ function Body({ toolFullSlug }: BodyProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="gm-tint">{t('glassmorphism.tint_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="gm-tint" data-testid="gm-tint" type="text" value={tint} onChange={(e) => setTint(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: tint }} />
-              </div>
+              <ColorInput id="gm-tint" data-testid="gm-tint" value={tint} onChange={setTint} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="gm-radius">{t('glassmorphism.radius_label')}</Label>

@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
+import ICU from 'i18next-icu';
 
 import RandomWordGeneratorPage from '@/pages/tools/text/random-word-generator/RandomWordGeneratorPage';
 import { SHIPPED_TOOL_PAGES, SHIPPED_TOOL_COUNT, getShippedToolPage } from '@/pages/tools/_shipped';
@@ -15,7 +16,7 @@ import toolsEn from '../../../../../../public/locales/en-US/tools.json';
 
 function makeI18n(): I18nInstance {
   const i18n = i18next.createInstance();
-  void i18n.use(initReactI18next).init({
+  void i18n.use(ICU).use(initReactI18next).init({
     lng: 'en-US', fallbackLng: 'en-US', ns: ['tools'], defaultNS: 'tools',
     resources: { 'en-US': { tools: toolsEn } },
     interpolation: { escapeValue: false }, react: { useSuspense: false },
@@ -147,7 +148,7 @@ describe('RandomWordGeneratorPage — locale parity', () => {
   it('exposes leaf keys + ICU plural chip', () => {
     const block = (toolsEn as Record<string, unknown>).random_word_generator as Record<string, unknown>;
     expect(block).toBeDefined();
-    for (const k of ['title', 'description', 'count_label', 'count_help', 'words_chip_one', 'words_chip_other']) {
+    for (const k of ['title', 'description', 'count_label', 'count_help', 'words_chip', ]) {
       expect(block).toHaveProperty(k);
     }
   });

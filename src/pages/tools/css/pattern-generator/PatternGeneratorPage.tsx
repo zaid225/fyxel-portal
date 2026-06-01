@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { cssRunner } from '@/lib/runners/css-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -105,17 +106,11 @@ function Body({ toolFullSlug }: BodyProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="pg-color-a">{t('pattern_generator.color_a_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="pg-color-a" data-testid="pg-color-a" type="text" value={colorA} onChange={(e) => setColorA(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: colorA }} />
-              </div>
+              <ColorInput id="pg-color-a" data-testid="pg-color-a" value={colorA} onChange={setColorA} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="pg-color-b">{t('pattern_generator.color_b_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="pg-color-b" data-testid="pg-color-b" type="text" value={colorB} onChange={(e) => setColorB(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: colorB }} />
-              </div>
+              <ColorInput id="pg-color-b" data-testid="pg-color-b" value={colorB} onChange={setColorB} />
             </div>
           </div>
           <div>

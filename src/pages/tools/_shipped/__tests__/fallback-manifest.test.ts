@@ -136,9 +136,13 @@ describe('findShippedToolFallback — null cases', () => {
     //     wiring turndown lazy-import)
     //   - ascii-art-generator (shipped 2026-05-30 via TOOL-text.ascii_art_generator
     //     with built-in 5×5 Block font — closes text P1 100%)
-    //   - cubic-bezier (current, css category). Pulled out of the text
-    //     category since all 18 text P1 tools now ship.
-    const fb = findShippedToolFallback('css', 'cubic-bezier');
+    //   - cubic-bezier (css category — shipped 2026-05-30 with the css
+    //     batch 2 ship of TOOL-css.cubic_bezier)
+    //   - preprocessor-converter (current, css category). Runner is
+    //     NOT_IMPLEMENTED for all non-trivial language pairs (less/scss
+    //     wire-ins pending), so this slug stays unshipped until the
+    //     library wire-in tasks ship.
+    const fb = findShippedToolFallback('css', 'preprocessor-converter');
     expect(fb).toBeNull();
   });
 });

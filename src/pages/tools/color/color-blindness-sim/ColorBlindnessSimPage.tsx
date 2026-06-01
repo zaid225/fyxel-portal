@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { colorConverterRunner } from '@/lib/runners/color-converter-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -87,9 +88,8 @@ function Body({ toolFullSlug }: BodyProps) {
         <CardContent className="space-y-4">
           <div className="space-y-2 sm:w-1/2">
             <Label htmlFor="color-blindness-sim-color">{t('color_blindness_sim.color_label')}</Label>
-            <Input id="color-blindness-sim-color" data-testid="color-blindness-sim-color" type="text"
-              value={color} onChange={(e) => setColor(e.target.value)}
-              placeholder="#3b82f6" className="font-mono" />
+            <ColorInput id="color-blindness-sim-color" data-testid="color-blindness-sim-color"
+              value={color} onChange={setColor} placeholder="#3b82f6" />
           </div>
           <div className="space-y-2 sm:w-1/2">
             <Label htmlFor="color-blindness-sim-type">{t('color_blindness_sim.type_label')}</Label>

@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { cssRunner } from '@/lib/runners/css-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -113,17 +114,11 @@ function Body({ toolFullSlug }: BodyProps) {
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="gg-color-a">{t('glitch_generator.color_a_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="gg-color-a" data-testid="gg-color-a" type="text" value={colorA} onChange={(e) => setColorA(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: colorA }} />
-              </div>
+              <ColorInput id="gg-color-a" data-testid="gg-color-a" value={colorA} onChange={setColorA} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="gg-color-b">{t('glitch_generator.color_b_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="gg-color-b" data-testid="gg-color-b" type="text" value={colorB} onChange={(e) => setColorB(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: colorB }} />
-              </div>
+              <ColorInput id="gg-color-b" data-testid="gg-color-b" value={colorB} onChange={setColorB} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="gg-duration">{t('glitch_generator.duration_label')}</Label>

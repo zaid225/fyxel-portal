@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { colorConverterRunner } from '@/lib/runners/color-converter-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -84,9 +85,8 @@ function Body({ toolFullSlug }: BodyProps) {
         <CardContent className="space-y-4">
           <div className="space-y-2 sm:w-1/2">
             <Label htmlFor="hex-to-rgb-hex">{t('hex_to_rgb.hex_label')}</Label>
-            <Input id="hex-to-rgb-hex" data-testid="hex-to-rgb-hex" type="text"
-              value={hex} onChange={(e) => setHex(e.target.value)}
-              placeholder={t('hex_to_rgb.hex_placeholder')} className="font-mono" />
+            <ColorInput id="hex-to-rgb-hex" data-testid="hex-to-rgb-hex"
+              value={hex} onChange={setHex} placeholder={t('hex_to_rgb.hex_placeholder')} />
             <p className="text-xs text-muted-foreground">{t('hex_to_rgb.help')}</p>
           </div>
           <div>
