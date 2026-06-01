@@ -1,0 +1,381 @@
+// Time & date runner (RUNNER-time-date-runner).
+//
+// Dispatches the deterministic / stateless time-date tools. UI-stateful
+// tools (stopwatch, countdown_timer, world_time_clock) don't have runner
+// handlers — they live entirely in React state in their pages.
+//
+// Tools shipped via runner:
+//   1. time_date.unix_timestamp_converter
+//   2. time_date.timezone_converter
+//   3. time_date.date_difference
+//   4. time_date.iso_date_formatter
+//   5. time_date.age_calculator
+//   6. time_date.cron_explain
+
+import { telemetry } from '@/lib/telemetry';
+import type {
+  RunFailure, RunOptions, RunResult, RunSuccess, RunnerModule, RunInputs, RunOutputs,
+} from './types';
+
+class ValidationError extends Error {
+  constructor(message: string) { super(message); this.name = 'ValidationError'; }
+}
+
+function asString(v: unknown, dflt: string): string {
+  return typeof v === 'string' ? v : dflt;
+}
+function requireString(inputs: RunInputs, key: string): string {
+  const v = inputs[key];
+  if (typeof v !== 'string' || v.length === 0) throw new ValidationError(`Input '${key}' must be a non-empty string`);
+  return v;
+}
+function asNumber(v: unknown, dflt: number): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+  }
+  return dflt;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 1. unix_timestamp_converter
+//    direction = 'to_iso' | 'to_unix'
+// ──────────────────────────────────────────────────────────────────────
+function unixTimestampConverter(inputs: RunInputs): RunOutputs {
+  const direction = asString(inputs.direction, 'to_iso');
+  if (direction === 'to_iso') {
+    const ts = asNumber(inputs.timestamp, Number.NaN);
+    if (!Number.isFinite(ts)) throw new ValidationError(`Input 'timestamp' must be a number (seconds or ms since epoch)`);
+    // Heuristic: timestamps > 1e12 are milliseconds; otherwise seconds.
+    const ms = Math.abs(ts) > 1e12 ? ts : ts * 1000;
+    const d = new Date(ms);
+    if (isNaN(d.getTime())) throw new ValidationError(`Timestamp ${ts} is out of range`);
+    return {
+      iso: d.toISOString(),
+      local: d.toString(),
+      utc: d.toUTCString(),
+      timestamp: ts,
+    };
+  }
+  if (direction === 'to_unix') {
+    const iso = requireString(inputs, 'iso');
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) throw new ValidationError(`'${iso}' is not a valid date string`);
+    return {
+      timestamp_seconds: Math.floor(d.getTime() / 1000),
+      timestamp_ms: d.getTime(),
+      iso: d.toISOString(),
+    };
+  }
+  throw new ValidationError(`Unknown direction '${direction}'. Use 'to_iso' or 'to_unix'.`);
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 2. timezone_converter
+//    inputs: datetime (ISO), from_tz (IANA), to_tz (IANA)
+//
+// Strategy: parse the input as a wall-clock time in `from_tz`, render
+// the same instant in `to_tz`. Uses Intl.DateTimeFormat for both. The
+// "interpret wall-clock as TZ A" step requires reverse-engineering UTC
+// from the wall-clock + the TZ's offset at that wall-clock.
+// ──────────────────────────────────────────────────────────────────────
+function getTzOffsetMs(date: Date, tz: string): number {
+  // Returns the offset of `tz` from UTC at `date`, in milliseconds.
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    hour12: false,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  });
+  const parts = dtf.formatToParts(date);
+  const map: Record<string, string> = {};
+  for (const p of parts) if (p.type !== 'literal') map[p.type] = p.value;
+  const tzMs = Date.UTC(
+    Number(map.year), Number(map.month) - 1, Number(map.day),
+    Number(map.hour === '24' ? '0' : map.hour), Number(map.minute), Number(map.second),
+  );
+  return tzMs - date.getTime();
+}
+function parseWallClockInTz(isoLocal: string, tz: string): Date {
+  // Treat `isoLocal` as a wall-clock value in `tz` (no Z, no offset).
+  // Iteratively refine the offset (DST edge cases need 2 passes).
+  const naive = new Date(isoLocal.replace(/Z$/i, ''));
+  if (isNaN(naive.getTime())) throw new ValidationError(`Invalid datetime '${isoLocal}'`);
+  let utc = naive.getTime();
+  for (let i = 0; i < 2; i++) {
+    const offset = getTzOffsetMs(new Date(utc), tz);
+    utc = naive.getTime() - offset;
+  }
+  return new Date(utc);
+}
+function formatInTz(d: Date, tz: string): string {
+  const dtf = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: tz, hour12: false,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  });
+  // sv-SE locale formats ISO-like "YYYY-MM-DD HH:MM:SS"
+  return dtf.format(d).replace(' ', 'T');
+}
+function timezoneConverter(inputs: RunInputs): RunOutputs {
+  const datetime = requireString(inputs, 'datetime');
+  const fromTz = asString(inputs.from_tz, 'UTC');
+  const toTz = asString(inputs.to_tz, 'UTC');
+  try {
+    const utcDate = parseWallClockInTz(datetime, fromTz);
+    const result = formatInTz(utcDate, toTz);
+    return {
+      converted: result,
+      utc: utcDate.toISOString(),
+      from_tz: fromTz,
+      to_tz: toTz,
+      input: datetime,
+    };
+  } catch (err) {
+    if (err instanceof ValidationError) throw err;
+    throw new ValidationError(`Failed to convert: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 3. date_difference
+//    inputs: start, end (ISO strings) → difference in years/months/days/hours/minutes/seconds.
+// ──────────────────────────────────────────────────────────────────────
+function dateDifference(inputs: RunInputs): RunOutputs {
+  const startStr = requireString(inputs, 'start');
+  const endStr = requireString(inputs, 'end');
+  const start = new Date(startStr);
+  const end = new Date(endStr);
+  if (isNaN(start.getTime())) throw new ValidationError(`'start' is not a valid date`);
+  if (isNaN(end.getTime())) throw new ValidationError(`'end' is not a valid date`);
+  const diffMs = end.getTime() - start.getTime();
+  const absMs = Math.abs(diffMs);
+  const seconds = Math.floor(absMs / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  // Calendar-aware breakdown for years/months/days
+  let y = end.getUTCFullYear() - start.getUTCFullYear();
+  let m = end.getUTCMonth() - start.getUTCMonth();
+  let d = end.getUTCDate() - start.getUTCDate();
+  if (d < 0) {
+    const prevMonthLen = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 0)).getUTCDate();
+    d += prevMonthLen;
+    m -= 1;
+  }
+  if (m < 0) { m += 12; y -= 1; }
+  const sign = diffMs < 0 ? -1 : 1;
+
+  return {
+    years: y * sign,
+    months: m * sign,
+    days_remainder: d * sign,
+    total_days: days * sign,
+    total_hours: hours * sign,
+    total_minutes: minutes * sign,
+    total_seconds: seconds * sign,
+    total_ms: diffMs,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 4. iso_date_formatter — reformat between ISO 8601 variants.
+//    formats: iso, iso_date_only, iso_no_ms, iso_compact, rfc2822, unix_seconds, unix_ms
+// ──────────────────────────────────────────────────────────────────────
+function isoDateFormatter(inputs: RunInputs): RunOutputs {
+  const input = requireString(inputs, 'datetime');
+  const format = asString(inputs.format, 'iso');
+  const d = new Date(input);
+  if (isNaN(d.getTime())) throw new ValidationError(`'${input}' is not a valid date`);
+  let formatted: string;
+  switch (format) {
+    case 'iso':
+      formatted = d.toISOString(); break;
+    case 'iso_date_only':
+      formatted = d.toISOString().slice(0, 10); break;
+    case 'iso_no_ms':
+      formatted = d.toISOString().replace(/\.\d{3}Z$/, 'Z'); break;
+    case 'iso_compact':
+      formatted = d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); break;
+    case 'rfc2822':
+      formatted = d.toUTCString(); break;
+    case 'unix_seconds':
+      formatted = String(Math.floor(d.getTime() / 1000)); break;
+    case 'unix_ms':
+      formatted = String(d.getTime()); break;
+    default:
+      throw new ValidationError(`Unknown format '${format}'`);
+  }
+  return { formatted, format, input };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 5. age_calculator — birthdate + reference date → years/months/days.
+// ──────────────────────────────────────────────────────────────────────
+function ageCalculator(inputs: RunInputs): RunOutputs {
+  const birthStr = requireString(inputs, 'birth_date');
+  const refStr = asString(inputs.reference_date, '');
+  const birth = new Date(birthStr);
+  if (isNaN(birth.getTime())) throw new ValidationError(`'birth_date' is invalid`);
+  const ref = refStr === '' ? new Date() : new Date(refStr);
+  if (isNaN(ref.getTime())) throw new ValidationError(`'reference_date' is invalid`);
+  if (ref < birth) throw new ValidationError(`Reference date cannot be earlier than birth date`);
+
+  let y = ref.getUTCFullYear() - birth.getUTCFullYear();
+  let m = ref.getUTCMonth() - birth.getUTCMonth();
+  let d = ref.getUTCDate() - birth.getUTCDate();
+  if (d < 0) {
+    const prevMonthLen = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), 0)).getUTCDate();
+    d += prevMonthLen;
+    m -= 1;
+  }
+  if (m < 0) { m += 12; y -= 1; }
+  const totalDays = Math.floor((ref.getTime() - birth.getTime()) / 86400000);
+  return {
+    years: y, months: m, days: d,
+    total_days: totalDays,
+    birth_date: birth.toISOString().slice(0, 10),
+    reference_date: ref.toISOString().slice(0, 10),
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 6. cron_explain — produce a plain-English summary of a cron expression.
+//
+// Supports the standard 5-field cron (minute, hour, day-of-month, month,
+// day-of-week). Wildcards (*), step (*/n), ranges (a-b), and lists (a,b)
+// are all explained.
+// ──────────────────────────────────────────────────────────────────────
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DOW_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function explainField(field: string, kind: 'minute' | 'hour' | 'dom' | 'month' | 'dow'): string {
+  if (field === '*') return '';
+  if (field.startsWith('*/')) {
+    const step = field.slice(2);
+    if (kind === 'minute') return `every ${step} minutes`;
+    if (kind === 'hour') return `every ${step} hours`;
+    if (kind === 'dom') return `every ${step} days of the month`;
+    if (kind === 'month') return `every ${step} months`;
+    if (kind === 'dow') return `every ${step} days of the week`;
+  }
+  if (field.includes(',')) {
+    const parts = field.split(',');
+    if (kind === 'month') return `in ${parts.map(p => MONTH_NAMES[Number(p) - 1] ?? p).join(', ')}`;
+    if (kind === 'dow') return `on ${parts.map(p => DOW_NAMES[Number(p) % 7] ?? p).join(', ')}`;
+    return `at ${kind} ${parts.join(', ')}`;
+  }
+  if (field.includes('-')) {
+    const [a, b] = field.split('-');
+    return `between ${kind} ${a} and ${b}`;
+  }
+  // Plain number
+  if (kind === 'minute') return `at minute ${field}`;
+  if (kind === 'hour') return `at hour ${field}`;
+  if (kind === 'dom') return `on day ${field} of the month`;
+  if (kind === 'month') return `in ${MONTH_NAMES[Number(field) - 1] ?? field}`;
+  if (kind === 'dow') return `on ${DOW_NAMES[Number(field) % 7] ?? field}`;
+  return field;
+}
+function cronExplain(inputs: RunInputs): RunOutputs {
+  const expr = requireString(inputs, 'expression').trim();
+  const fields = expr.split(/\s+/);
+  if (fields.length !== 5) {
+    throw new ValidationError(`Expected 5 space-separated fields (minute hour day-of-month month day-of-week), got ${fields.length}`);
+  }
+  const [minute, hour, dom, month, dow] = fields;
+  const parts: string[] = [];
+  if (minute === '*' && hour === '*') parts.push('Every minute');
+  else if (minute !== '*' && hour === '*') parts.push(`At minute ${minute} of every hour`);
+  else if (minute === '0' && hour !== '*') parts.push(`At ${hour}:00`);
+  else if (minute !== '*' && hour !== '*') parts.push(`At ${hour}:${minute.padStart(2, '0')}`);
+  else parts.push(explainField(hour!, 'hour'));
+
+  if (dom !== '*') parts.push(explainField(dom!, 'dom'));
+  if (month !== '*') parts.push(explainField(month!, 'month'));
+  if (dow !== '*') parts.push(explainField(dow!, 'dow'));
+
+  const summary = parts.filter(Boolean).join(', ');
+  return {
+    summary,
+    fields: { minute, hour, day_of_month: dom, month, day_of_week: dow },
+    expression: expr,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Dispatch.
+// ──────────────────────────────────────────────────────────────────────
+
+type ToolHandler = (inputs: RunInputs) => RunOutputs;
+
+const HANDLERS: Record<string, ToolHandler> = {
+  'time_date.unix_timestamp_converter': unixTimestampConverter,
+  'time_date.timezone_converter': timezoneConverter,
+  'time_date.date_difference': dateDifference,
+  'time_date.iso_date_formatter': isoDateFormatter,
+  'time_date.age_calculator': ageCalculator,
+  'time_date.cron_explain': cronExplain,
+};
+
+export const TIME_DATE_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));
+
+function utf8ByteLength(value: unknown): number {
+  try { return new TextEncoder().encode(typeof value === 'string' ? value : JSON.stringify(value ?? null)).length; }
+  catch { return 0; }
+}
+function makeRunId(): string {
+  const g = globalThis as { crypto?: { randomUUID?: () => string } };
+  if (g.crypto?.randomUUID) return g.crypto.randomUUID();
+  return `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const RUNNER_KEY = 'time-date-runner';
+
+export async function run(opts: RunOptions): Promise<RunResult> {
+  const start = performance.now();
+  const runId = opts.runId ?? makeRunId();
+  const toolId = opts.toolId;
+  const toolSlug = opts.toolSlug ?? '';
+  const userId = opts.userId ?? null;
+  const isAnonymous = opts.isAnonymous ?? userId === null;
+  const inputByteSize = utf8ByteLength(opts.inputs);
+
+  telemetry.toolRunStarted({ runId, toolId, toolSlug, userId, isAnonymous, inputByteSize, runnerKey: RUNNER_KEY });
+
+  const handler = HANDLERS[toolId];
+  if (!handler) {
+    const result: RunFailure = {
+      ok: false, errorCode: 'UNKNOWN_TOOL',
+      errorMessage: `time-date-runner does not handle tool '${toolId}'`,
+      durationMs: performance.now() - start,
+    };
+    telemetry.toolRunFailed({ runId, toolId, toolSlug, userId, isAnonymous, durationMs: result.durationMs, errorCode: result.errorCode, errorMessage: result.errorMessage });
+    return result;
+  }
+  try {
+    const outputs = handler(opts.inputs);
+    const durationMs = performance.now() - start;
+    const outputByteSize = utf8ByteLength(outputs);
+    const result: RunSuccess = { ok: true, outputs, durationMs, outputByteSize };
+    telemetry.toolRunCompleted({ runId, toolId, toolSlug, userId, isAnonymous, durationMs, outputByteSize, outputStorageStrategy: 'inline' });
+    return result;
+  } catch (err) {
+    const durationMs = performance.now() - start;
+    const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED' : 'HANDLER_THREW';
+    const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
+    const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };
+    telemetry.toolRunFailed({ runId, toolId, toolSlug, userId, isAnonymous, durationMs, errorCode, errorMessage });
+    return result;
+  }
+}
+
+export const timeDateRunner: RunnerModule = {
+  key: RUNNER_KEY,
+  categories: Object.freeze(['time_date']),
+  run,
+};
+
+export default timeDateRunner;

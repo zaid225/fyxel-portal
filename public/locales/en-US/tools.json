@@ -81,8 +81,7 @@
     "regex_label": "Use regular expression",
     "case_sensitive_label": "Case sensitive",
     "help": "Toggle regex to treat Find as a JavaScript pattern (\\d, \\s, capture groups). Turn case sensitivity off to match regardless of letter case.",
-    "replacements_made_one": "{{count}} replacement made",
-    "replacements_made_other": "{{count}} replacements made"
+    "replacements_made": "{count, plural, one {# replacement made} other {# replacements made}}"
   },
   "text_diff": {
     "title": "Text Diff",
@@ -112,7 +111,7 @@
     "title": "Lorem Ipsum Generator",
     "description": "Generate placeholder paragraphs, sentences, or words for mockups, wireframes, and content drafts.",
     "count_label": "How many",
-    "count_help": "Pick a value between {{min}} and {{max}}.",
+    "count_help": "Pick a value between {min} and {max}.",
     "type_label": "Output type",
     "type_help": "Choose what unit of text the count refers to.",
     "type_options": {
@@ -144,7 +143,7 @@
     "json_placeholder": "Paste pretty-printed JSON here…",
     "json_help": "Output is structurally identical to the input — only whitespace between tokens is removed.",
     "run_cta": "Minify",
-    "bytes_saved": "Saved {{saved}} bytes ({{pct}}%)"
+    "bytes_saved": "Saved {saved} bytes ({pct}%)"
   },
   "json_validate": {
     "title": "JSON Validator",
@@ -157,7 +156,7 @@
       "valid_title": "Valid JSON",
       "valid_blurb": "The input parses as a strict JSON value.",
       "invalid_title": "Invalid JSON",
-      "location": "Line {{line}}, column {{column}}"
+      "location": "Line {line}, column {column}"
     }
   },
   "json_to_csv": {
@@ -167,7 +166,7 @@
     "json_placeholder": "Paste a JSON array of objects here, e.g. [{\"name\":\"Alice\",\"age\":30}]…",
     "json_help": "Input must be a top-level JSON array. Each element should be an object — the union of keys becomes the CSV header row.",
     "run_cta": "Convert",
-    "meta": "{{rows}} rows · {{cols}} columns"
+    "meta": "{rows} rows · {cols} columns"
   },
   "json_to_yaml": {
     "title": "JSON to YAML",
@@ -198,7 +197,7 @@
     },
     "has_header_label": "Has header row",
     "run_cta": "Convert",
-    "meta": "{{rows}} rows · {{cols}} columns"
+    "meta": "{rows} rows · {cols} columns"
   },
   "base64_encode": {
     "title": "Base64 Encode",
@@ -209,7 +208,7 @@
     "url_safe_label": "URL-safe alphabet",
     "url_safe_help": "Use \"-\" and \"_\" instead of \"+\" and \"/\", and strip trailing \"=\" padding. Suitable for URLs, filenames, and JWT-style tokens.",
     "run_cta": "Encode",
-    "bytes": "Encoded {{bytes}} bytes"
+    "bytes": "Encoded {bytes} bytes"
   },
   "base64_decode": {
     "title": "Base64 Decode",
@@ -218,7 +217,7 @@
     "text_placeholder": "Paste the base64 string you want to decode…",
     "text_help": "Standard and URL-safe alphabets are both accepted. Whitespace is ignored and missing padding is tolerated.",
     "run_cta": "Decode",
-    "bytes": "Decoded {{bytes}} bytes",
+    "bytes": "Decoded {bytes} bytes",
     "encoding_hex_chip": "hex",
     "hex_fallback_title": "Decoded as hex",
     "hex_fallback_description": "The decoded bytes are not valid UTF-8 text. Showing the raw bytes as a hex string instead."
@@ -236,7 +235,7 @@
       "uri": "URI (keep \":/?#&=\" unencoded)"
     },
     "run_cta": "Encode",
-    "length": "{{chars}} characters"
+    "length": "{chars} characters"
   },
   "url_decode": {
     "title": "URL Decode",
@@ -245,7 +244,7 @@
     "text_placeholder": "Paste the URL-encoded text you want to decode…",
     "text_help": "Inputs from either encoding mode (component or URI) decode the same way. Malformed sequences like a lone \"%\" or non-hex \"%ZZ\" will report a validation error.",
     "run_cta": "Decode",
-    "length": "{{chars}} characters"
+    "length": "{chars} characters"
   },
   "jwt_decode": {
     "title": "JWT Decoder",
@@ -261,8 +260,8 @@
       "title": "Signature is NOT verified",
       "description": "This tool decodes the header and payload for inspection only. It does NOT verify the cryptographic signature. Do not trust the contents for authentication decisions."
     },
-    "lines_header": "{{lines}} lines",
-    "lines_payload": "{{lines}} lines"
+    "lines_header": "{lines} lines",
+    "lines_payload": "{lines} lines"
   },
   "html_entities_encode": {
     "title": "HTML Entities Encode",
@@ -271,7 +270,7 @@
     "text_placeholder": "Paste or type the text you want to escape as HTML entities…",
     "text_help": "Replaces & → &amp;, < → &lt;, > → &gt;, \" → &quot;, ' → &#39;. All other characters pass through unchanged. Numeric &#39; is used for the apostrophe rather than &apos; because &apos; is XML-only and breaks in older HTML parsers.",
     "run_cta": "Encode",
-    "length": "{{chars}} characters"
+    "length": "{chars} characters"
   },
   "html_entities_decode": {
     "title": "HTML Entities Decode",
@@ -280,14 +279,14 @@
     "text_placeholder": "Paste HTML-encoded text such as &lt;a href=&quot;…&quot;&gt;…&lt;/a&gt;…",
     "text_help": "Decodes the common named entities (amp, lt, gt, quot, apos, nbsp) plus decimal (&#NN;) and hex (&#xNN;) numeric references. Unknown entities and out-of-range codepoints pass through unchanged so mixed content stays intact.",
     "run_cta": "Decode",
-    "length": "{{chars}} characters"
+    "length": "{chars} characters"
   },
   "markdown_to_html": {
     "title": "Markdown to HTML",
     "description": "Render Markdown to sanitized HTML. Supports GitHub Flavored Markdown (tables, task lists, autolinks, strikethrough). Output is sanitized with DOMPurify by default so it's safe to paste into a page.",
     "text_label": "Markdown",
     "text_placeholder": "# Hello\n\nType or paste Markdown here…",
-    "text_help": "Up to {{max}} characters. Code blocks, tables, lists, links, and inline HTML are all supported.",
+    "text_help": "Up to {max} characters. Code blocks, tables, lists, links, and inline HTML are all supported.",
     "gfm_label": "GitHub Flavored Markdown",
     "gfm_help": "Enables tables, task lists, strikethrough, and autolinks.",
     "breaks_label": "Convert single line breaks to <br>",
@@ -298,21 +297,21 @@
     "preview_heading": "Preview",
     "source_heading": "HTML source",
     "copy_html": "Copy HTML",
-    "length": "{{chars}} characters"
+    "length": "{chars} characters"
   },
   "uuid_v4_generator": {
     "title": "UUID v4 Generator",
     "description": "Generate cryptographically secure RFC 4122 v4 UUIDs (universally unique identifiers). Bulk mode produces up to 1,000 IDs at once, one per line, ready to copy into seeds, fixtures, or production payloads.",
     "count_label": "How many",
-    "count_help": "Generate between {{min}} and {{max}} UUIDs per run.",
+    "count_help": "Generate between {min} and {max} UUIDs per run.",
     "run_cta": "Generate",
-    "count_chip": "{{count}} UUIDs"
+    "count_chip": "{count} UUIDs"
   },
   "password_generator": {
     "title": "Password Generator",
     "description": "Generate a cryptographically secure random password. Lowercase letters are always included; toggle uppercase, numbers, and symbols on or off. Length is configurable from 4 to 256 characters. Each generation uses crypto.getRandomValues with unbiased rejection sampling.",
     "length_label": "Length",
-    "length_help": "Choose a length between {{min}} and {{max}} characters. 16+ is recommended for general use; 24+ for high-value accounts.",
+    "length_help": "Choose a length between {min} and {max} characters. 16+ is recommended for general use; 24+ for high-value accounts.",
     "charset_label": "Character classes",
     "toggle_uppercase": "Uppercase (A–Z)",
     "toggle_numbers": "Numbers (0–9)",
@@ -322,7 +321,7 @@
     "run_cta": "Generate password",
     "show_cta": "Show",
     "hide_cta": "Hide",
-    "entropy_chip": "~{{bits}} bits of entropy"
+    "entropy_chip": "~{bits} bits of entropy"
   },
   "md5_hash": {
     "title": "MD5 Hash",
@@ -337,7 +336,7 @@
       "base64": "Base64 (24 characters)"
     },
     "run_cta": "Compute MD5",
-    "bytes": "Hashed {{bytes}} bytes",
+    "bytes": "Hashed {bytes} bytes",
     "weak_warning_title": "MD5 is cryptographically broken",
     "weak_warning_description": "MD5 is unsafe for passwords, integrity checks against intentional tampering, or any new security use. Use it only for legacy compatibility (e.g. matching an existing checksum) — pick SHA-256 or stronger for new work."
   },
@@ -354,7 +353,7 @@
       "base64": "Base64 (28 characters)"
     },
     "run_cta": "Compute SHA-1",
-    "bytes": "Hashed {{bytes}} bytes",
+    "bytes": "Hashed {bytes} bytes",
     "weak_warning_title": "SHA-1 is broken for collision resistance",
     "weak_warning_description": "Since the SHAttered attack (2017), SHA-1 cannot be trusted to uniquely identify content under an adversary's control — avoid it for signatures, certificates, or deduplicating untrusted uploads. Pre-image resistance still holds, so verifying legacy checksums you produced yourself is generally safe. Choose SHA-256 or stronger for any new work."
   },
@@ -371,7 +370,7 @@
       "base64": "Base64 (44 characters)"
     },
     "run_cta": "Compute SHA-256",
-    "bytes": "Hashed {{bytes}} bytes"
+    "bytes": "Hashed {bytes} bytes"
   },
   "sha512_hash": {
     "title": "SHA-512 Hash",
@@ -386,7 +385,7 @@
       "base64": "Base64 (88 characters)"
     },
     "run_cta": "Compute SHA-512",
-    "bytes": "Hashed {{bytes}} bytes"
+    "bytes": "Hashed {bytes} bytes"
   },
   "yaml_to_json": {
     "title": "YAML to JSON",
@@ -410,8 +409,8 @@
       "tab": "Tab"
     },
     "run_cta": "Beautify",
-    "lines": "{{lines}} lines",
-    "bytes": "{{bytes}} bytes"
+    "lines": "{lines} lines",
+    "bytes": "{bytes} bytes"
   },
   "css_beautify": {
     "title": "CSS Beautifier",
@@ -427,8 +426,8 @@
       "tab": "Tab"
     },
     "run_cta": "Beautify",
-    "rules": "{{rules}} rules",
-    "bytes": "{{bytes}} bytes"
+    "rules": "{rules} rules",
+    "bytes": "{bytes} bytes"
   },
   "sql_format": {
     "title": "SQL Formatter",
@@ -453,9 +452,9 @@
       "tab": "Tab"
     },
     "run_cta": "Format",
-    "dialect_chip": "Dialect: {{dialect}}",
-    "lines": "{{lines}} lines",
-    "bytes": "{{bytes}} bytes"
+    "dialect_chip": "Dialect: {dialect}",
+    "lines": "{lines} lines",
+    "bytes": "{bytes} bytes"
   },
   "regex_tester": {
     "title": "Regex Tester",
@@ -470,11 +469,11 @@
     "text_placeholder": "Paste the text you want to test the pattern against…",
     "text_help": "The pattern is run against this string. Each match row shows the match text, position, and any positional / named capture groups.",
     "run_cta": "Test",
-    "count": "{{count}} match",
-    "count_plural": "{{count}} matches",
-    "flags_chip": "Flags: {{flags}}",
-    "bytes": "{{bytes}} bytes",
-    "match_index": "Index {{index}}",
+    "count": "{count} match",
+    "count_plural": "{count} matches",
+    "flags_chip": "Flags: {flags}",
+    "bytes": "{bytes} bytes",
+    "match_index": "Index {index}",
     "groups_label": "Capture groups",
     "named_label": "Named groups",
     "group_undefined": "(undefined)",
@@ -502,8 +501,8 @@
       "none": "None"
     },
     "run_cta": "Beautify",
-    "lines": "{{lines}} lines",
-    "bytes": "{{bytes}} bytes"
+    "lines": "{lines} lines",
+    "bytes": "{bytes} bytes"
   },
   "color_converter": {
     "title": "Color Converter",
@@ -521,9 +520,9 @@
       "oklch": "OKLCH",
       "cmyk": "CMYK"
     },
-    "luminance": "Relative luminance: {{value}}",
-    "swatch_aria": "Color preview for {{color}}",
-    "copy_aria": "Copy {{format}} value"
+    "luminance": "Relative luminance: {value}",
+    "swatch_aria": "Color preview for {color}",
+    "copy_aria": "Copy {format} value"
   },
   "contrast_checker": {
     "title": "Contrast Checker",
@@ -536,11 +535,11 @@
     "run_cta": "Check Contrast",
     "swap_cta": "Swap Colors",
     "ratio_label": "Contrast ratio",
-    "foreground_hex": "Foreground: {{hex}}",
-    "background_hex": "Background: {{hex}}",
+    "foreground_hex": "Foreground: {hex}",
+    "background_hex": "Background: {hex}",
     "preview_large": "Large text preview — 18pt or 14pt bold.",
     "preview_normal": "Normal text preview — body copy size. Quick brown fox 1234567890.",
-    "preview_aria": "Preview of {{foreground}} text on {{background}} background",
+    "preview_aria": "Preview of {foreground} text on {background} background",
     "pass": "Pass",
     "fail": "Fail",
     "tiers": {
@@ -570,11 +569,11 @@
     "position_placeholder": "center, top left, 50% 50%, …",
     "position_help": "Any CSS background-position value. Keywords (top / right / bottom / left / center) and percentage pairs both work.",
     "stops_label": "Color stops",
-    "stops_counter": "{{count}} of {{max}} stops",
-    "stop_color_aria": "Color value for stop {{index}}",
-    "stop_position_aria": "Position percentage for stop {{index}} (optional)",
+    "stops_counter": "{count} of {max} stops",
+    "stop_color_aria": "Color value for stop {index}",
+    "stop_position_aria": "Position percentage for stop {index} (optional)",
     "stop_position_placeholder": "auto",
-    "stop_remove_aria": "Remove stop {{index}}",
+    "stop_remove_aria": "Remove stop {index}",
     "add_stop_cta": "Add color stop",
     "run_cta": "Generate Gradient",
     "preview_aria": "Live preview of the generated gradient",
@@ -584,21 +583,21 @@
     "title": "CSS Box Shadow Generator",
     "description": "Stack up to 8 box-shadow layers — offset, blur, spread, color, and outset/inset — then copy the full box-shadow CSS declaration. Supports hex, rgb()/rgba(), hsl()/hsla(), and CSS named colors. Compose subtle drop shadows, neumorphic dual-light setups, or multi-layer inset glows directly in the live preview before pasting into your stylesheet, Tailwind class, or inline style.",
     "layers_label": "Shadow layers",
-    "layers_counter": "{{count}} of {{max}} layers",
-    "layer_heading": "Layer {{index}}",
-    "layer_remove_aria": "Remove layer {{index}}",
+    "layers_counter": "{count} of {max} layers",
+    "layer_heading": "Layer {index}",
+    "layer_remove_aria": "Remove layer {index}",
     "x_label": "X (px)",
     "y_label": "Y (px)",
     "blur_label": "Blur (px)",
     "spread_label": "Spread (px)",
-    "color_aria": "Shadow color for layer {{index}}",
+    "color_aria": "Shadow color for layer {index}",
     "color_placeholder": "rgba(0, 0, 0, 0.25)",
     "inset_label": "Inset (paint the shadow inside the box)",
     "add_layer_cta": "Add shadow layer",
     "run_cta": "Generate Box Shadow",
     "preview_aria": "Live preview of the generated box shadow",
     "css_label": "box-shadow",
-    "layer_count_chip": "{{count}} layer(s)"
+    "layer_count_chip": "{count} layer(s)"
   },
   "yaml_formatter": {
     "title": "YAML Formatter",
@@ -622,11 +621,11 @@
     "run_cta_format": "Format YAML",
     "run_cta_minify": "Minify YAML",
     "run_cta_validate": "Validate YAML",
-    "bytes": "{{bytes}} bytes",
+    "bytes": "{bytes} bytes",
     "result": {
       "valid_title": "Valid YAML",
       "valid_blurb": "No structural issues detected. The document parses cleanly under common YAML rules.",
-      "invalid_title": "Invalid YAML — {{count}} issue(s) found"
+      "invalid_title": "Invalid YAML — {count} issue(s) found"
     }
   },
   "svg_to_png": {
@@ -647,10 +646,10 @@
     "background_help": "CSS color painted before the SVG is drawn — use 'transparent' to keep the alpha channel.",
     "background_placeholder": "transparent",
     "run_cta": "Render PNG",
-    "preview_aria": "Rendered PNG preview at {{width}} by {{height}} pixels",
+    "preview_aria": "Rendered PNG preview at {width} by {height} pixels",
     "download_cta": "Download PNG",
-    "dimensions_chip": "{{width}}×{{height}} px",
-    "bytes": "{{bytes}} bytes"
+    "dimensions_chip": "{width}×{height} px",
+    "bytes": "{bytes} bytes"
   },
   "svg_optimize": {
     "title": "SVG Optimizer",
@@ -668,10 +667,218 @@
     "code_aria": "Optimized SVG output",
     "copy_cta": "Copy SVG",
     "download_cta": "Download SVG",
-    "original_chip": "Original {{bytes}} bytes",
-    "minified_chip": "Optimized {{bytes}} bytes",
-    "reduction_chip": "{{percent}}% smaller",
-    "savings_summary": "Saved {{saved}} bytes ({{percent}}% reduction)."
+    "original_chip": "Original {bytes} bytes",
+    "minified_chip": "Optimized {bytes} bytes",
+    "reduction_chip": "{percent}% smaller",
+    "savings_summary": "Saved {saved} bytes ({percent}% reduction)."
+  },
+  "svg_blob_generator": {
+    "title": "SVG Blob Generator",
+    "description": "Generate organic, randomized SVG blob shapes from a deterministic seed — perfect for hero-section background art, mascot silhouettes, and clip-path masks. Tweak the point count to control angularity, dial randomness for jitter, and lock in a memorable seed string so a teammate (or your future self) can re-derive the exact same blob without storing the path. Everything renders in your browser via a closed Catmull-Rom Bezier loop, so the output is plain inline SVG — no fonts, no scripts, no external assets.",
+    "points_label": "Points",
+    "randomness_label": "Randomness",
+    "size_label": "Size (px)",
+    "seed_label": "Seed",
+    "fill_label": "Fill color",
+    "stroke_label": "Stroke color",
+    "regenerate_cta": "Regenerate",
+    "preview_heading": "Preview",
+    "download_cta": "Download SVG",
+    "bytes_chip": "{bytes} bytes"
+  },
+  "svg_pattern_generator": {
+    "title": "SVG Pattern Generator",
+    "description": "Build tiled SVG background patterns (dots, grid, diagonals, waves, triangles) with full color control and a configurable canvas size. The output is a single self-contained SVG using <pattern patternUnits=\"userSpaceOnUse\"> — drop it into any HTML page or import it as a CSS background-image. Perfect for landing-page hero strips, empty-state illustrations, or low-contrast decorative fills that respect prefers-reduced-motion (no animations).",
+    "kind_label": "Pattern",
+    "kind_options": {
+      "dots": "Dots",
+      "grid": "Grid",
+      "diagonals": "Diagonals",
+      "waves": "Waves",
+      "triangles": "Triangles"
+    },
+    "tile_label": "Tile size (px)",
+    "foreground_label": "Foreground",
+    "background_label": "Background",
+    "width_label": "Canvas width (px)",
+    "height_label": "Canvas height (px)",
+    "preview_heading": "Preview",
+    "download_cta": "Download SVG",
+    "bytes_chip": "{bytes} bytes"
+  },
+  "svg_sprite_generator": {
+    "title": "SVG Sprite Generator",
+    "description": "Combine multiple SVG icons into a single sprite sheet using <symbol> + <use> — the canonical icon distribution pattern that minimizes HTTP requests and lets every consumer override stroke/fill via CSS currentColor. Provide your icons as a JSON array of { id, svg } entries; the runner extracts each <svg>'s viewBox + inner markup and folds them into one wrapped, aria-hidden sprite element ready to paste at the top of <body>. Each icon stays addressable via #id from anywhere on the page.",
+    "items_label": "Icons (JSON)",
+    "items_help": "JSON array of { id, svg } entries — id defaults to icon-N if omitted. The SVGs can be any standalone document; only the inner markup and viewBox are kept.",
+    "sprite_id_label": "Sprite id",
+    "hidden_label": "Hide sprite root (aria-hidden + zero-size)",
+    "usage_heading": "Usage snippet",
+    "copy_usage_cta": "Copy usage",
+    "download_cta": "Download sprite",
+    "bytes_chip": "{bytes} bytes"
+  },
+  "svg_to_jsx": {
+    "title": "SVG to JSX",
+    "description": "Convert raw SVG markup into a React component (or JSX fragment) ready to paste into a .tsx/.jsx file. The runner rewrites every reserved attribute (class → className, stroke-width → strokeWidth, xlink:href → xlinkHref, …), converts inline style strings to JSX style objects, and spreads {...props} onto the root <svg> so the consumer can override width/height/className without forking the source. Choose 'component' mode for a named export with optional TypeScript SVGProps, or 'fragment' mode when you want the raw JSX block to compose elsewhere.",
+    "svg_label": "SVG source",
+    "svg_placeholder": "<svg viewBox=\"0 0 24 24\">…</svg>",
+    "mode_label": "Mode",
+    "mode_options": {
+      "component": "React component",
+      "fragment": "JSX fragment"
+    },
+    "name_label": "Component name",
+    "typescript_label": "TypeScript",
+    "bytes_chip": "{bytes} bytes"
+  },
+  "svg_view": {
+    "title": "SVG Viewer",
+    "description": "Paste any SVG source and get a sanitized live preview alongside a quick-stats card — width, height, viewBox, byte size, and per-tag counts (how many <path>, <circle>, <rect> elements live inside). The preview is filtered through DOMPurify's SVG profile so embedded <script> tags, on* event handlers, and javascript: URLs are stripped before they touch your DOM. Everything runs locally; the SVG never leaves your machine.",
+    "svg_label": "SVG source",
+    "svg_placeholder": "<svg viewBox=\"0 0 24 24\">…</svg>",
+    "preview_heading": "Preview",
+    "stats_heading": "Stats",
+    "width_label": "Width",
+    "height_label": "Height",
+    "viewbox_label": "viewBox",
+    "tag_counts_label": "Element counts",
+    "bytes_chip": "{bytes} bytes"
+  },
+  "svg_path_simplify": {
+    "title": "SVG Path Simplify",
+    "description": "Reduce the point count of every <path> in an SVG using the Ramer–Douglas–Peucker algorithm on linear segments (M / L runs). Curve commands (C, S, Q, T, A) are preserved verbatim because linear simplification deforms Beziers. Tune the tolerance: higher values drop more points (smaller file, choppier shapes), lower values preserve more detail. Great for trimming traced raster outlines or condensing exported design-tool polygons.",
+    "svg_label": "SVG source",
+    "svg_placeholder": "Paste an SVG with one or more <path d=\"…\"/> elements",
+    "tolerance_label": "Tolerance",
+    "tolerance_help": "Higher = fewer points (more aggressive). Try 0.5 for fine detail, 2.0+ for chunky outlines.",
+    "download_cta": "Download SVG",
+    "paths_chip": "{n} paths processed",
+    "points_chip": "Points: {before} → {after}",
+    "bytes_chip": "{bytes} bytes"
+  },
+  "hmac_generator": {
+    "title": "HMAC Generator",
+    "description": "Compute an HMAC (Hash-based Message Authentication Code) over a message + secret using Web Crypto. HMAC proves both authenticity (the sender knew the secret) and integrity (the message hasn't been tampered with) in a single hex digest — widely used for signing API requests, webhook payloads (GitHub, Stripe, Slack), and JWT-HS256 tokens. Pick the underlying hash: SHA-256 is the modern default; SHA-1 only for legacy compat. Everything runs locally — the secret never leaves your browser.",
+    "text_label": "Message",
+    "text_placeholder": "Message to authenticate…",
+    "secret_label": "Secret key",
+    "secret_help": "Shared between sender and verifier. Treated as opaque bytes (UTF-8 encoded).",
+    "algorithm_label": "Algorithm"
+  },
+  "ulid_generator": {
+    "title": "ULID Generator",
+    "description": "Generate ULIDs — Universally Unique Lexicographically Sortable IDs (RFC draft). 26-character Crockford-base32 strings combining a 48-bit timestamp prefix with 80 bits of randomness, so they sort by creation time AND remain globally unique. A drop-in replacement for UUID v4 when you want lexicographically ordered IDs for cursor pagination or natural index locality — without the time-leaking concerns of UUID v1. Bulk mode generates up to 1000 at a time.",
+    "count_label": "Count",
+    "count_help": "How many ULIDs to generate (1 – 1000).",
+    "count_chip": "{n} generated"
+  },
+  "password_strength_checker": {
+    "title": "Password Strength Checker",
+    "description": "Score password strength using a fast, dependency-free heuristic: rewards length, character-class diversity (lowercase, uppercase, digits, symbols), and entropy estimate; penalises common patterns (repeating chars, simple substitutions, dictionary words). Returns a 0–5 score with actionable feedback. Everything runs locally — your password never hits a network. (For zxcvbn-tier scoring with full dictionary corpora, a follow-up TOOL- swaps in the heavier library.)",
+    "password_label": "Password",
+    "password_placeholder": "Type or paste a password…",
+    "password_help": "Stays in your browser. No analytics, no logging, no network roundtrip."
+  },
+  "binary_to_text": {
+    "title": "Binary ↔ Text",
+    "description": "Encode text to space-delimited 8-bit binary, or decode binary back to UTF-8 text. The encoder treats input as UTF-8 bytes (so emoji and non-Latin scripts round-trip cleanly). The decoder enforces strict 8-bit alignment and rejects non-0/1 characters — bytes that don't decode as UTF-8 fall back to a hex echo so the data isn't lost.",
+    "mode_label": "Direction",
+    "mode_options": {
+      "encode": "Text → Binary",
+      "decode": "Binary → Text"
+    },
+    "text_label": "Text",
+    "text_placeholder": "Type or paste text…",
+    "binary_label": "Binary",
+    "binary_placeholder": "01001000 01101001…"
+  },
+  "aes_encrypt": {
+    "title": "AES Encrypt",
+    "description": "Encrypt text with AES-GCM-256 — the modern authenticated-encryption mode that combines confidentiality and integrity in one step. The runner derives the key from your password with PBKDF2-SHA256 at 100,000 iterations (matches OWASP's 2026 minimum), generates a fresh 16-byte salt and 12-byte IV per call, and emits a base64 envelope of salt|iv|ciphertext+tag — everything needed to decrypt later. The password never leaves your browser; Web Crypto handles the cryptography natively.",
+    "text_label": "Plaintext",
+    "text_placeholder": "Text to encrypt…",
+    "key_label": "Password",
+    "key_help": "Used to derive the AES key via PBKDF2 (100k iterations). Choose a strong passphrase.",
+    "run_cta": "Encrypt"
+  },
+  "aes_decrypt": {
+    "title": "AES Decrypt",
+    "description": "Reverse aes_encrypt — base64 envelope (salt|iv|ciphertext+tag) + the same password → original plaintext. The runner re-derives the AES key with PBKDF2 (100k iterations of SHA-256, matching the encryption pass) and runs AES-GCM verification before returning a single character. A wrong password or tampered ciphertext fails fast with a clear validation error.",
+    "ciphertext_label": "Base64 ciphertext",
+    "ciphertext_placeholder": "Paste the base64 envelope from aes_encrypt…",
+    "key_label": "Password",
+    "run_cta": "Decrypt"
+  },
+  "otp_generator": {
+    "title": "OTP Generator (TOTP / HOTP)",
+    "description": "Compute one-time passwords compatible with Google Authenticator, Authy, 1Password, etc. TOTP (RFC 6238) uses the current time; HOTP (RFC 4226) uses an explicit counter. Secret is base32-encoded (the format every QR-provisioning page emits). All HMAC math runs in your browser via Web Crypto — your secret never hits a network.",
+    "secret_label": "Base32 secret",
+    "secret_placeholder": "JBSWY3DPEHPK3PXP",
+    "secret_help": "Same secret you'd paste into Google Authenticator. Spaces are stripped.",
+    "type_label": "Type",
+    "digits_label": "Digits",
+    "period_label": "Period (s)",
+    "counter_label": "Counter (HOTP)",
+    "refresh_cta": "Refresh",
+    "window_chip": "Refreshes in {seconds}s",
+    "counter_chip": "counter={n}"
+  },
+  "random_color_utility": {
+    "title": "Random Color Utility",
+    "description": "Generate random colors in hex, rgb, hsl, or all three formats simultaneously. Bulk mode produces up to 50 swatches in one click; a seed string makes the palette reproducible so a teammate (or your future self) can regenerate the same colors deterministically. Each swatch shows the chosen format prominently with a one-click copy button.",
+    "format_label": "Format",
+    "format_options": {
+      "hex": "Hex (#abcdef)",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "all": "All formats"
+    },
+    "count_label": "Count",
+    "seed_label": "Seed",
+    "seed_placeholder": "Optional — for reproducible palettes"
+  },
+  "random_number": {
+    "title": "Random Number Generator",
+    "description": "Pick random integers (or floats) from a configurable range, bulk-mode up to 1000 numbers per click. Backed by Web Crypto's getRandomValues — cryptographically strong, not Math.random. Use it for raffle picks, A/B test bucket assignments, deterministic-but-fair tie-breakers, or quick stats sampling.",
+    "min_label": "Minimum",
+    "max_label": "Maximum",
+    "count_label": "Count",
+    "float_label": "Floating point",
+    "count_chip": "{n} numbers"
+  },
+  "json_to_go": {
+    "title": "JSON to Go Struct",
+    "description": "Convert a JSON sample to idiomatic Go `type … struct` definitions. Field names are PascalCased, every column is aligned for hand-written readability, and json tags map to the original key. Nested objects produce sibling struct definitions. Default root type is `Root`; rename it for a more domain-meaningful API.",
+    "json_label": "JSON sample",
+    "json_placeholder": "{ \"id\": 1, \"name\": \"Alice\" }",
+    "root_name_label": "Root type name",
+    "root_name_help": "PascalCased. Defaults to `Root` when blank.",
+    "run_cta": "Generate Go"
+  },
+  "json_to_python": {
+    "title": "JSON to Python TypedDict",
+    "description": "Generate Python `class … (TypedDict)` definitions from a JSON sample. Type hints use the modern typing module (`Optional`, `List`, `Any`) with imports inserted automatically. Keys that aren't valid Python identifiers (reserved words, hyphenated names) trigger the functional TypedDict fallback to stay compilable.",
+    "json_label": "JSON sample",
+    "json_placeholder": "{ \"id\": 1, \"name\": \"Alice\" }",
+    "root_name_label": "Root class name",
+    "root_name_help": "PascalCased. Defaults to `Root` when blank.",
+    "run_cta": "Generate Python"
+  },
+  "wifi_qr_generator": {
+    "title": "WiFi QR Generator",
+    "description": "Build the canonical WIFI: provisioning string for a wireless network — SSID, security type (WPA/WEP/open), password, and optional hidden flag — that any QR generator can render into a scannable code. Modern phones automatically join the network when the camera recognises the format. Special characters (semicolons, backslashes, quotes) are escaped per the Wi-Fi QR provisioning spec so Apple's strict scanner works alongside Android's. Image rendering ships in a follow-up when the qrcode library is wired.",
+    "ssid_label": "Network name (SSID)",
+    "ssid_placeholder": "My WiFi Network",
+    "security_label": "Security",
+    "security_options": {
+      "WPA": "WPA / WPA2",
+      "WEP": "WEP (legacy)",
+      "nopass": "Open / no password"
+    },
+    "password_label": "Password",
+    "hidden_label": "Hidden network",
+    "help": "Paste this string into any QR generator to produce a scannable code. Mobile cameras auto-recognise the WIFI: prefix and offer to join the network."
   },
   "qr_code_generator": {
     "title": "QR Code Generator",
@@ -700,11 +907,11 @@
     "color_light_label": "Background color",
     "color_light_help": "Hex color behind the modules. Pure white maximises contrast; light tints are usually fine.",
     "run_cta": "Generate QR Code",
-    "preview_aria": "QR code preview at {{size}} pixels square",
+    "preview_aria": "QR code preview at {size} pixels square",
     "download_cta": "Download PNG",
-    "size_chip": "{{size}}×{{size}} px",
-    "ecc_chip": "ECC {{level}}",
-    "bytes": "{{bytes}} bytes"
+    "size_chip": "{size}×{size} px",
+    "ecc_chip": "ECC {level}",
+    "bytes": "{bytes} bytes"
   },
   "text_reverser": {
     "title": "Text Reverser",
@@ -725,7 +932,7 @@
     "text_label": "Text to repeat",
     "text_placeholder": "Paste or type the text you want to repeat…",
     "count_label": "Repetitions",
-    "count_help": "How many copies to produce. Capped at {{max}} to keep the browser responsive.",
+    "count_help": "How many copies to produce. Capped at {max} to keep the browser responsive.",
     "separator_label": "Separator",
     "separator_placeholder": "\\n",
     "separator_help": "Inserted between every repetition. Use \\n for newline, \\t for tab, or any literal string."
@@ -790,7 +997,7 @@
     "delimiter_placeholder": "\\n",
     "delimiter_help": "Character or string to split on. Use \\n for newline, \\t for tab, or any literal string. Must not be empty.",
     "parts_aria": "Splitter parts output",
-    "count_chip": "{{count}} parts"
+    "count_chip": "{count} parts"
   },
   "dedupe_lines": {
     "title": "Duplicate Line Remover",
@@ -799,7 +1006,7 @@
     "text_placeholder": "Paste lines that may contain duplicates…",
     "case_sensitive_label": "Case sensitive",
     "case_sensitive_help": "When on, 'Hello' and 'hello' are treated as different lines. When off, the comparison is lowercased so casing differences collapse to a single entry.",
-    "removed_chip": "{{count}} duplicates removed"
+    "removed_chip": "{count} duplicates removed"
   },
   "prefix_suffix_lines": {
     "title": "Prefix / Suffix Lines",
@@ -833,9 +1040,8 @@
     "title": "Random Word Generator",
     "description": "Pick a configurable number of words at random from a 30-word English bank. Useful for brainstorming, prompt seeds, and dummy data. Each Run produces a fresh sample.",
     "count_label": "How many words",
-    "count_help": "Pick a value between {{min}} and {{max}}.",
-    "words_chip_one": "{{count}} word",
-    "words_chip_other": "{{count}} words"
+    "count_help": "Pick a value between {min} and {max}.",
+    "words_chip": "{count, plural, one {# word} other {# words}}"
   },
   "comma_separator": {
     "title": "Comma Separator",
@@ -845,8 +1051,7 @@
     "separator_label": "Separator",
     "separator_placeholder": ", ",
     "separator_help": "Inserted between items. Defaults to ', ' (comma + space). Use any literal string.",
-    "items_chip_one": "{{count}} item",
-    "items_chip_other": "{{count}} items"
+    "items_chip": "{count, plural, one {# item} other {# items}}"
   },
   "string_length": {
     "title": "String Length",
@@ -873,7 +1078,7 @@
       "space_to_tab": "Spaces → tabs"
     },
     "width_label": "Tab width (spaces)",
-    "width_help": "How many spaces equal one tab. Clamped to [{{min}}, {{max}}]."
+    "width_help": "How many spaces equal one tab. Clamped to [{min}, {max}]."
   },
   "html_to_markdown": {
     "title": "HTML to Markdown",
@@ -901,8 +1106,8 @@
       "indented": "Indented (4 spaces)"
     },
     "output_aria": "Converted Markdown output",
-    "chars_chip": "{{count}} chars",
-    "bytes_chip": "{{bytes}} bytes"
+    "chars_chip": "{count} chars",
+    "bytes_chip": "{bytes} bytes"
   },
   "ascii_art_generator": {
     "title": "ASCII Art Generator",
@@ -911,8 +1116,8 @@
     "text_placeholder": "HELLO",
     "text_help": "Keep it short — block ASCII art is wide. 8–12 characters fits most terminals at the default spacing.",
     "spacing_label": "Spacing between characters",
-    "spacing_help": "Number of blank columns between each glyph. Clamped to [{{min}}, {{max}}]. Default 1.",
-    "dimensions_chip": "{{width}} × {{height}}"
+    "spacing_help": "Number of blank columns between each glyph. Clamped to [{min}, {max}]. Default 1.",
+    "dimensions_chip": "{width} × {height}"
   },
   "html_minify": {
     "title": "HTML Minifier",
@@ -927,9 +1132,9 @@
     "run_cta": "Minify HTML",
     "code_aria": "Minified HTML output",
     "download_cta": "Download HTML",
-    "original_chip": "Original {{bytes}} bytes",
-    "minified_chip": "Minified {{bytes}} bytes",
-    "reduction_chip": "{{percent}}% smaller"
+    "original_chip": "Original {bytes} bytes",
+    "minified_chip": "Minified {bytes} bytes",
+    "reduction_chip": "{percent}% smaller"
   },
   "css_minify": {
     "title": "CSS Minifier",
@@ -944,9 +1149,9 @@
     "run_cta": "Minify CSS",
     "code_aria": "Minified CSS output",
     "download_cta": "Download CSS",
-    "original_chip": "Original {{bytes}} bytes",
-    "minified_chip": "Minified {{bytes}} bytes",
-    "reduction_chip": "{{percent}}% smaller"
+    "original_chip": "Original {bytes} bytes",
+    "minified_chip": "Minified {bytes} bytes",
+    "reduction_chip": "{percent}% smaller"
   },
   "sql_minify": {
     "title": "SQL Minifier",
@@ -959,9 +1164,9 @@
     "run_cta": "Minify SQL",
     "code_aria": "Minified SQL output",
     "download_cta": "Download SQL",
-    "original_chip": "Original {{bytes}} bytes",
-    "minified_chip": "Minified {{bytes}} bytes",
-    "reduction_chip": "{{percent}}% smaller"
+    "original_chip": "Original {bytes} bytes",
+    "minified_chip": "Minified {bytes} bytes",
+    "reduction_chip": "{percent}% smaller"
   },
   "chmod_calculator": {
     "title": "Chmod Calculator",
@@ -1046,8 +1251,7 @@
     "json_label": "JSON",
     "json_placeholder": "{\"a\":{\"b\":1,\"c\":[2,3]}}",
     "help": "Object children join with '.'; array children use '[N]' suffixes. Empty objects render as {}; primitives become their dot-pathed value.",
-    "keys_chip_one": "{{count}} key",
-    "keys_chip_other": "{{count}} keys"
+    "keys_chip": "{count, plural, one {# key} other {# keys}}"
   },
   "json_stringify": {
     "title": "JSON Stringify / Parse",
@@ -1092,8 +1296,7 @@
     "tsv_label": "TSV",
     "tsv_placeholder": "name\tage\tcity\nAlice\t30\tNYC",
     "help": "Parses the input as TSV (tab delimiter, no header assumed) and serializes as CSV with commas. Cells containing the new delimiter or quotes are wrapped in double-quotes and inner quotes are doubled.",
-    "rows_chip_one": "{{count}} row",
-    "rows_chip_other": "{{count}} rows"
+    "rows_chip": "{count, plural, one {# row} other {# rows}}"
   },
   "tsv_to_json": {
     "title": "TSV to JSON",
@@ -1102,8 +1305,7 @@
     "tsv_placeholder": "name\tage\nAlice\t30\nBob\t25",
     "has_header_label": "First row is a header",
     "has_header_help": "When on, the first row becomes the object keys for every subsequent row. When off, the output is a 2D array of strings.",
-    "rows_chip_one": "{{count}} row",
-    "rows_chip_other": "{{count}} rows"
+    "rows_chip": "{count, plural, one {# row} other {# rows}}"
   },
   "http_status_reference": {
     "title": "HTTP Status Code Reference",
@@ -1175,8 +1377,8 @@
     "rendered_aria": "Sanitized rendered HTML output",
     "view_html_label": "View raw HTML",
     "copy_html_cta": "Copy HTML",
-    "chars_chip": "{{count}} chars",
-    "bytes_chip": "{{bytes}} bytes"
+    "chars_chip": "{count} chars",
+    "bytes_chip": "{bytes} bytes"
   },
   "code_diff": {
     "title": "Code Diff Viewer",
@@ -1189,9 +1391,9 @@
     "ignore_ws_help": "Treat lines that differ only in whitespace (indentation, trailing spaces, tab/space mix) as equal. Useful when comparing reformatted code.",
     "run_cta": "Compute diff",
     "copy_unified_cta": "Copy unified diff",
-    "added_chip": "+{{count}} added",
-    "removed_chip": "−{{count}} removed",
-    "unchanged_chip": "{{count}} unchanged"
+    "added_chip": "+{count} added",
+    "removed_chip": "−{count} removed",
+    "unchanged_chip": "{count} unchanged"
   },
   "regex_to_english": {
     "title": "Regex to Plain English",
@@ -1202,7 +1404,7 @@
     "run_cta": "Explain",
     "parts_heading": "Token-by-token breakdown",
     "copy_cta": "Copy explanation",
-    "parts_chip": "{{count}} tokens"
+    "parts_chip": "{count} tokens"
   },
   "gitignore_generator": {
     "title": ".gitignore Generator",
@@ -1222,7 +1424,7 @@
     "content_aria": "Generated .gitignore content",
     "download_cta": "Download .gitignore",
     "unknown_title": "Unknown presets ignored",
-    "unknown_blurb": "These languages have no preset and were skipped: {{list}}"
+    "unknown_blurb": "These languages have no preset and were skipped: {list}"
   },
   "markdown_formatter": {
     "title": "Markdown Formatter",
@@ -1237,9 +1439,8 @@
     },
     "blanks_label": "Max consecutive blank lines",
     "blanks_help": "Runs longer than this get collapsed to N blanks. Clamped to [0, 10]. Default 1.",
-    "lines_chip_one": "{{count}} line",
-    "lines_chip_other": "{{count}} lines",
-    "bytes_chip": "{{bytes}} bytes"
+    "lines_chip": "{count, plural, one {# line} other {# lines}}",
+    "bytes_chip": "{bytes} bytes"
   },
   "html_to_jsx": {
     "title": "HTML to JSX",
@@ -1303,9 +1504,8 @@
     "help": "Best-effort structural check. Validates tag balance and void-element rules but does NOT enforce content-model constraints (e.g. <ul> requiring <li> children) or attribute schemas.",
     "valid_title": "Valid HTML",
     "valid_blurb": "No structural errors detected. Tag nesting is balanced and void elements are well-formed.",
-    "invalid_title_one": "{{count}} error",
-    "invalid_title_other": "{{count}} errors",
-    "error_line": "Line {{line}}, col {{column}}:"
+    "invalid_title": "{count, plural, one {# error} other {# errors}}",
+    "error_line": "Line {line}, col {column}:"
   },
   "csv_validate": {
     "title": "CSV Validator",
@@ -1316,10 +1516,9 @@
     "delimiter_placeholder": ",",
     "delimiter_help": "Field separator. Use '\\t' for tab.",
     "valid_title": "Valid CSV",
-    "valid_blurb": "Parsed cleanly: {{rows}} rows × {{cols}} columns. Every row has the expected column count.",
-    "invalid_title_one": "{{count}} error",
-    "invalid_title_other": "{{count}} errors",
-    "error_line": "Line {{line}}:"
+    "valid_blurb": "Parsed cleanly: {rows} rows × {cols} columns. Every row has the expected column count.",
+    "invalid_title": "{count, plural, one {# error} other {# errors}}",
+    "error_line": "Line {line}:"
   },
   "docker_run_to_compose": {
     "title": "Docker Run to Compose",
@@ -1356,9 +1555,9 @@
     "run_cta": "Minify JS",
     "code_aria": "Minified JavaScript output",
     "download_cta": "Download JS",
-    "original_chip": "Original {{bytes}} bytes",
-    "minified_chip": "Minified {{bytes}} bytes",
-    "reduction_chip": "{{percent}}% smaller"
+    "original_chip": "Original {bytes} bytes",
+    "minified_chip": "Minified {bytes} bytes",
+    "reduction_chip": "{percent}% smaller"
   },
   "hex_encode": {
     "title": "Hex Encode",
@@ -1445,10 +1644,10 @@
     "font_size_label": "Font size (px)",
     "padding_label": "Padding (px)",
     "run_cta": "Render to PNG",
-    "preview_aria": "Rendered code snippet preview at {{width}} by {{height}} pixels",
+    "preview_aria": "Rendered code snippet preview at {width} by {height} pixels",
     "download_cta": "Download PNG",
-    "dimensions_chip": "{{width}}×{{height}} px",
-    "bytes_chip": "{{bytes}} bytes"
+    "dimensions_chip": "{width}×{height} px",
+    "bytes_chip": "{bytes} bytes"
   },
   "hex_to_hsl": {
     "title": "Hex to HSL",
@@ -1564,7 +1763,7 @@
     "nearest_heading": "Nearest Tailwind shade",
     "your_input": "Your input",
     "nearest_match": "Nearest match",
-    "distance_chip": "RGB distance: {{distance}}"
+    "distance_chip": "RGB distance: {distance}"
   },
   "font_pair_finder": {
     "title": "Google Fonts Pair Finder",
@@ -1583,7 +1782,7 @@
     "run_cta": "Search",
     "reset_cta": "Reset",
     "error_title": "Font pair search failed",
-    "results_heading": "{{count}} pairs",
+    "results_heading": "{count} pairs",
     "no_results": "No font pairs matched the filter. Try a different style or font name."
   },
   "json_diff": {
@@ -1689,5 +1888,919 @@
     "preview_heading": "Preview",
     "unchecked_label": "Unchecked",
     "checked_label": "Checked"
+  },
+  "loader_generator": {
+    "title": "CSS Loader / Spinner Generator",
+    "description": "Generate pure-CSS loading spinners — no SVG, no images. 8 popular variants: spinner, dual-ring, bouncing dots, pulse, bars, ripple, ellipsis, fading circle. Configurable size, color, and animation duration. Copy the CSS and paste into any project.",
+    "variant_label": "Variant",
+    "variant_options": {
+      "spinner": "Spinner (border-trick)",
+      "dual_ring": "Dual ring",
+      "dots_bounce": "Bouncing dots",
+      "pulse": "Pulse",
+      "bars": "Bars",
+      "ripple": "Ripple",
+      "ellipsis": "Ellipsis",
+      "fading_circle": "Fading circle"
+    },
+    "size_label": "Size (px)",
+    "color_label": "Accent color",
+    "duration_label": "Animation duration (s)",
+    "preview_heading": "Preview"
+  },
+  "switch_generator": {
+    "title": "CSS Toggle Switch Generator",
+    "description": "Generate a fully-styled CSS toggle switch (iOS-style) — built on top of a real <input type=\"checkbox\"> so it's accessible and form-compatible. Pick width, height, on-color, and off-color, and copy the resulting CSS into any project.",
+    "width_label": "Width (px)",
+    "height_label": "Height (px)",
+    "color_on_label": "On color",
+    "color_off_label": "Off color",
+    "preview_heading": "Preview",
+    "on_label": "On",
+    "off_label": "Off"
+  },
+  "flexbox_generator": {
+    "title": "Flexbox Generator",
+    "description": "Visually configure a CSS Flexbox container — direction, wrap, justify-content, align-items, align-content, and gap. Live preview shows 5 colored children inside the flex container so you can see how each property changes layout in real time.",
+    "direction_label": "flex-direction",
+    "wrap_label": "flex-wrap",
+    "justify_label": "justify-content",
+    "align_label": "align-items",
+    "align_content_label": "align-content",
+    "gap_label": "gap (px)",
+    "preview_heading": "Preview"
+  },
+  "grid_generator": {
+    "title": "CSS Grid Generator",
+    "description": "Visually configure a CSS Grid container — columns, rows, column/row gaps, and item alignment. Live preview shows colored grid items in the resulting layout. Output uses `repeat(N, minmax(0, 1fr))` so the grid stays responsive.",
+    "columns_label": "Columns",
+    "rows_label": "Rows (0 = auto)",
+    "column_gap_label": "Column gap (px)",
+    "row_gap_label": "Row gap (px)",
+    "justify_label": "justify-items",
+    "align_label": "align-items",
+    "preview_heading": "Preview"
+  },
+  "clippath_generator": {
+    "title": "Clip-Path Generator",
+    "description": "Generate CSS clip-path polygons from 10 preset shapes — triangle, trapezoid, parallelogram, rhombus, pentagon, hexagon, star, arrow, speech bubble, and zigzag. The output is a self-contained polygon() value you can paste into any selector.",
+    "preset_label": "Shape preset",
+    "preset_options": {
+      "triangle": "Triangle",
+      "trapezoid": "Trapezoid",
+      "parallelogram": "Parallelogram",
+      "rhombus": "Rhombus",
+      "pentagon": "Pentagon",
+      "hexagon": "Hexagon",
+      "star": "Star",
+      "arrow": "Arrow",
+      "speech_bubble": "Speech bubble",
+      "zigzag": "Zigzag"
+    },
+    "preview_heading": "Preview"
+  },
+  "cubic_bezier": {
+    "title": "Cubic Bezier Easing Generator",
+    "description": "Visualize and generate CSS cubic-bezier() easing curves. Pick one of 11 popular presets (linear, ease, ease-in/out/in-out, plus quad and cubic variants), or set custom P1.x, P1.y, P2.x, P2.y control points. The preview shows the actual curve sampled at 51 points so you can see the easing shape before pasting the CSS.",
+    "preset_label": "Preset",
+    "preset_custom": "Custom (use control points below)",
+    "preset_help": "Pick a preset for the standard curves, or leave empty and set the 4 control points manually.",
+    "preview_heading": "Preview"
+  },
+  "list_randomizer": {
+    "title": "List Randomizer",
+    "description": "Shuffle any list of items (one per line) using a Fisher–Yates shuffle. Optionally pass a seed to make the shuffle reproducible — same seed + same input always produces the same output order. Useful for randomizing test plans, picking winners, choosing today's standup speaker, or generating ordered test fixtures.",
+    "items_label": "Items (one per line)",
+    "items_placeholder": "alice\nbob\ncarol\ndave\neve",
+    "items_help": "One item per line. Empty lines are dropped by default; toggle 'Keep blank lines' to preserve them.",
+    "seed_label": "Seed (optional)",
+    "seed_placeholder": "e.g. team-standup-2025-01-15",
+    "seed_help": "When set, the shuffle is reproducible. Same seed + same input → same output. Leave empty for crypto-quality randomness.",
+    "keep_empty_label": "Keep blank lines",
+    "keep_empty_help": "Preserve empty lines as empty items in the shuffled output.",
+    "run_cta": "Shuffle",
+    "count_chip": "{count, plural, one {# item} other {# items}}",
+    "unchanged_chip": "{count, plural, one {# unchanged position} other {# unchanged positions}}",
+    "seeded_badge": "Seeded (reproducible)"
+  },
+  "lorem_picsum": {
+    "title": "Lorem Picsum URL Builder",
+    "description": "Build URLs for the Lorem Picsum (picsum.photos) placeholder image service. Width and height are mandatory; optional seed makes the image reproducible (same seed → same image), grayscale strips the colour, and blur 1–10 applies a Gaussian blur. The page renders the URL inline as a real <img> preview so you can see what your placeholder will look like before pasting it into your mockup.",
+    "width_label": "Width (px)",
+    "height_label": "Height (px)",
+    "seed_label": "Seed (optional)",
+    "blur_label": "Blur (0–10)",
+    "grayscale_label": "Grayscale",
+    "help": "Width and height are clamped to [1, 5000]. Seed makes the image reproducible. Blur 0 = sharp, 10 = heavy. Output is a URL string — the actual image is loaded by your browser from picsum.photos when you preview.",
+    "run_cta": "Build URL",
+    "preview_aria": "Lorem Picsum placeholder image at {width}×{height}",
+    "url_label": "URL",
+    "markdown_label": "Markdown",
+    "html_label": "HTML"
+  },
+  "markdown_table_generator": {
+    "title": "Markdown Table Generator",
+    "description": "Convert any CSV or TSV (paste from a spreadsheet) into a properly-formatted GitHub-Flavoured Markdown pipe table. First row becomes the headers; column widths are auto-padded so the output is human-readable in the raw Markdown source. Use TSV when your data contains commas (e.g. addresses, sentences).",
+    "format_label": "Source format",
+    "format_options": {
+      "csv": "CSV (comma-separated)",
+      "tsv": "TSV (tab-separated)"
+    },
+    "text_label": "Source data",
+    "csv_placeholder": "name,role,location\nAlice,Engineer,Berlin\nBob,Designer,Tokyo",
+    "tsv_placeholder": "name\trole\tlocation\nAlice\tEngineer\tBerlin\nBob\tDesigner\tTokyo",
+    "text_help": "First row is the header. Columns are auto-padded to align in the raw Markdown source. Cell values that contain pipe (|) characters are escaped automatically.",
+    "run_cta": "Generate table",
+    "rows_chip": "{count, plural, one {# row} other {# rows}}",
+    "cols_chip": "{count, plural, one {# column} other {# columns}}"
+  },
+  "json_schema_generator": {
+    "title": "JSON Schema Generator",
+    "description": "Generate a JSON Schema (draft-07 / 2019-09 / 2020-12) from any JSON sample by inferring the structure: types (string / number / boolean / null / object / array), nested object properties, array item types, and optional `required` field lists. Useful for documenting API responses, seeding contract tests, or as a starting point for hand-tuning a schema before publishing.",
+    "json_label": "JSON sample",
+    "json_placeholder": "{\n  \"name\": \"Alice\",\n  \"age\": 30,\n  \"tags\": [\"admin\", \"editor\"]\n}",
+    "version_label": "Schema version",
+    "version_options": {
+      "draft-07": "Draft 7 (most compatible)",
+      "2019-09": "2019-09",
+      "2020-12": "2020-12 (latest)"
+    },
+    "required_label": "Infer required",
+    "required_help": "Emit `required: [...]` listing every key present in the sample.",
+    "enums_label": "Infer enums",
+    "enums_help": "For string fields with a small finite set of values, emit `enum: [...]`. Best for status / role / kind columns.",
+    "run_cta": "Generate schema",
+    "download_cta": "Download .json"
+  },
+  "bcrypt_hash": {
+    "title": "Bcrypt Hash Generator",
+    "description": "Hash any password with bcrypt — the canonical password-hashing algorithm used by Rails, Django, Spring Security, and Node.js applications since 1999. Cost factor controls the iteration count (2^cost rounds) — 10 is the modern default, 12+ for high-value secrets, 4 for low-stakes test fixtures. bcrypt is intentionally slow to resist brute-force attacks: at cost=12 a single hash takes ~300ms in the browser, and higher costs scale exponentially.",
+    "password_label": "Password",
+    "password_placeholder": "Enter a password to hash…",
+    "password_help": "Any UTF-8 string. The password is hashed in your browser via lazy-loaded bcryptjs (~80 KB) — no network requests, the password never leaves your machine.",
+    "cost_label": "Cost factor (4–15)",
+    "cost_help": "Higher cost = slower hash = more brute-force resistance. Modern default is 10; bump to 12 for production secrets. Cost 13+ becomes noticeably slow in the browser.",
+    "run_cta": "Hash password",
+    "hashing_cta": "Hashing…",
+    "hash_label": "Hash",
+    "salt_label": "Salt",
+    "cost_chip": "cost {cost}",
+    "rounds_chip": "{rounds} rounds"
+  },
+  "uuid_v5_generator": {
+    "title": "UUID v5 Generator",
+    "description": "Generate deterministic UUIDs from a (namespace, name) pair using HMAC-SHA1 — the v5 variant of RFC 4122. Same name + same namespace ALWAYS produces the same UUID, which makes v5 perfect for stable IDs derived from user emails, file URLs, or any string that should map to a consistent identifier across services. Standard namespaces (URL, DNS, OID, X500) are well-known UUIDs themselves.",
+    "name_label": "Name",
+    "name_placeholder": "e.g. https://nexvert.dev or user@example.com",
+    "name_help": "Any string that should map to a stable UUID. Same input + same namespace → same UUID across all calls.",
+    "namespace_label": "Namespace",
+    "namespace_options": {
+      "URL": "URL — for HTTP/HTTPS resources",
+      "DNS": "DNS — for hostnames",
+      "OID": "OID — for ISO object identifiers",
+      "X500": "X500 — for LDAP distinguished names"
+    },
+    "namespace_help": "Standard RFC 4122 namespaces. The namespace UUID is mixed into the HMAC so different namespaces produce different UUIDs for the same name.",
+    "count_label": "Count (1–50)",
+    "count_help": "Generate N UUIDs by appending #0, #1, … to the name. Each output is still deterministic for its specific (namespace, name#index) pair.",
+    "run_cta": "Generate",
+    "copy_all_cta": "Copy all"
+  },
+  "bip39_passphrase": {
+    "title": "BIP-39 Passphrase Generator",
+    "description": "Generate a BIP-39 mnemonic phrase — the human-readable seed format used by hardware wallets (Ledger, Trezor) and software wallets (MetaMask, Phantom). The phrase encodes a cryptographically secure random seed in 12 to 24 English words, making it the canonical backup format for Bitcoin, Ethereum, and most modern crypto wallets. Same phrase always produces the same wallet (deterministic seed derivation).",
+    "warning_title": "⚠ Important: this is a real wallet seed",
+    "warning_body": "If you copy this phrase into a real wallet, the wallet WILL be funded with funds you can lose. Never paste a generated phrase into an internet-connected wallet without first writing it down on paper. For testing / demos / fixtures only — never use a browser-generated mnemonic to secure real funds.",
+    "strength_label": "Entropy strength",
+    "strength_options": {
+      "128": "128 bits → 12 words (default)",
+      "160": "160 bits → 15 words",
+      "192": "192 bits → 18 words",
+      "224": "224 bits → 21 words",
+      "256": "256 bits → 24 words (Trezor recommended)"
+    },
+    "strength_help": "Higher strength = more entropy = longer mnemonic. 128 bits is the BIP-39 default and standard for most wallets; 256 bits is the Trezor recommendation for maximum security.",
+    "passphrase_label": "Passphrase (optional 25th word)",
+    "passphrase_placeholder": "leave empty for standard seed",
+    "passphrase_help": "Optional salt mixed into the PBKDF2 seed derivation. Does NOT change the mnemonic words themselves — the same words + different passphrase = different wallet. Useful for plausible-deniability setups.",
+    "run_cta": "Generate mnemonic",
+    "mnemonic_label": "Mnemonic phrase",
+    "copy_mnemonic_cta": "Copy phrase",
+    "entropy_label": "Entropy",
+    "seed_label": "Seed",
+    "word_count_chip": "{count} words",
+    "entropy_bits_chip": "{bits} bits"
+  },
+  "length_converter": {
+    "title": "Length Converter",
+    "description": "Convert between metric (mm, cm, m, km, μm, nm) and imperial (in, ft, yd, mi) length units. Pure JavaScript math — no rounding tricks, no library bloat. The result rounds to 8 decimal places so micro- and nano-scale conversions stay precise. Swap source and target with one click.",
+    "value_label": "Value",
+    "from_label": "From",
+    "to_label": "To",
+    "swap_aria": "Swap from and to units",
+    "unit_options": {
+      "m": "Metres (m)", "cm": "Centimetres (cm)", "mm": "Millimetres (mm)", "km": "Kilometres (km)",
+      "in": "Inches (in)", "ft": "Feet (ft)", "yd": "Yards (yd)", "mi": "Miles (mi)",
+      "nm": "Nanometres (nm)", "um": "Micrometres (μm)"
+    }
+  },
+  "weight_converter": {
+    "title": "Weight Converter",
+    "description": "Convert between grams, kilograms, milligrams, metric tonnes, pounds, ounces, and stone. Uses the international avoirdupois pound (453.59237 g exactly) so culinary, scientific, and shipping conversions all agree.",
+    "value_label": "Value",
+    "from_label": "From",
+    "to_label": "To",
+    "swap_aria": "Swap from and to units",
+    "unit_options": {
+      "g": "Grams (g)", "kg": "Kilograms (kg)", "mg": "Milligrams (mg)", "t": "Metric tonnes (t)",
+      "lb": "Pounds (lb)", "oz": "Ounces (oz)", "st": "Stone (st)"
+    }
+  },
+  "temperature_converter": {
+    "title": "Temperature Converter",
+    "description": "Convert between Celsius (°C), Fahrenheit (°F), Kelvin (K), and Rankine (°R). The runner routes every conversion through Celsius for numerical stability — direct F↔K transforms accumulate float errors that this design avoids.",
+    "value_label": "Value",
+    "from_label": "From",
+    "to_label": "To",
+    "swap_aria": "Swap from and to units",
+    "unit_options": {
+      "c": "Celsius (°C)", "f": "Fahrenheit (°F)", "k": "Kelvin (K)", "r": "Rankine (°R)"
+    }
+  },
+  "volume_converter": {
+    "title": "Volume Converter",
+    "description": "Convert between SI volume units (L, mL, m³) and cooking / liquid units (US gallons, UK gallons, pints, quarts, cups, fluid ounces, tablespoons, teaspoons). US gallon ≠ UK gallon — pick the right one for your region.",
+    "value_label": "Value",
+    "from_label": "From",
+    "to_label": "To",
+    "swap_aria": "Swap from and to units",
+    "unit_options": {
+      "l": "Litres (L)", "ml": "Millilitres (mL)", "m3": "Cubic metres (m³)",
+      "gal-us": "US gallons", "gal-uk": "UK gallons", "pt": "US pints", "qt": "US quarts",
+      "cup": "US cups", "floz": "US fluid ounces", "tbsp": "US tablespoons", "tsp": "US teaspoons"
+    }
+  },
+  "area_converter": {
+    "title": "Area Converter",
+    "description": "Convert between square units (m², cm², mm², km², in², ft², yd²) and real-estate units (acres, hectares). 1 acre = 4046.86 m² exactly; 1 hectare = 10000 m².",
+    "value_label": "Value",
+    "from_label": "From",
+    "to_label": "To",
+    "swap_aria": "Swap from and to units",
+    "unit_options": {
+      "m2": "Square metres (m²)", "cm2": "Square centimetres (cm²)", "mm2": "Square millimetres (mm²)", "km2": "Square kilometres (km²)",
+      "in2": "Square inches (in²)", "ft2": "Square feet (ft²)", "yd2": "Square yards (yd²)",
+      "ac": "Acres", "ha": "Hectares"
+    }
+  },
+  "speed_converter": {
+    "title": "Speed Converter",
+    "description": "Convert between metres per second, kilometres per hour, miles per hour, knots, and feet per second. 1 knot = 1 nautical mile per hour = 1.852 km/h.",
+    "value_label": "Value",
+    "from_label": "From",
+    "to_label": "To",
+    "swap_aria": "Swap from and to units",
+    "unit_options": {
+      "mps": "Metres / second (m/s)", "kmh": "Kilometres / hour (km/h)", "mph": "Miles / hour (mph)",
+      "knot": "Knots (kn)", "fps": "Feet / second (ft/s)"
+    }
+  },
+  "data_size_converter": {
+    "title": "Data Size Converter",
+    "description": "Convert between decimal (KB, MB, GB, TB, PB — base 1000) and binary (KiB, MiB, GiB, TiB, PiB — base 1024) data sizes. Disk manufacturers use decimal; operating systems use binary — the 7% gap explains the 'why is my 1TB drive showing 931 GB?' question.",
+    "value_label": "Value",
+    "from_label": "From",
+    "to_label": "To",
+    "swap_aria": "Swap from and to units",
+    "unit_options": {
+      "b": "Bytes (B)",
+      "kb": "Kilobytes (KB)", "mb": "Megabytes (MB)", "gb": "Gigabytes (GB)", "tb": "Terabytes (TB)", "pb": "Petabytes (PB)",
+      "kib": "Kibibytes (KiB)", "mib": "Mebibytes (MiB)", "gib": "Gibibytes (GiB)", "tib": "Tebibytes (TiB)", "pib": "Pebibytes (PiB)"
+    }
+  },
+  "number_base_converter": {
+    "title": "Number Base Converter",
+    "description": "Convert integers between binary, octal, decimal, and hexadecimal. Common prefixes (0x, 0b, 0o) are stripped automatically — paste in any common format and the converter just works.",
+    "value_label": "Value",
+    "from_label": "From base",
+    "to_label": "To base",
+    "base_options": {
+      "binary": "Binary (base 2)",
+      "octal": "Octal (base 8)",
+      "decimal": "Decimal (base 10)",
+      "hex": "Hexadecimal (base 16)"
+    },
+    "decimal_chip": "Decimal value: {n}"
+  },
+  "percentage_calculator": {
+    "title": "Percentage Calculator",
+    "description": "Three classic percentage operations in one tool: 'X% of Y' (compute an amount), 'X is what % of Y' (compute the ratio), and '% change from old to new' (relative growth or shrinkage). Pure math — no rounding to whole percent.",
+    "mode_label": "Mode",
+    "mode_options": {
+      "of": "X% of Y",
+      "ratio": "What % is X of Y?",
+      "change": "% change from old → new"
+    },
+    "percent_label": "Percent (X)",
+    "total_label": "Total (Y)",
+    "part_label": "Part (X)",
+    "old_label": "Old value",
+    "new_label": "New value"
+  },
+  "roman_numeral_converter": {
+    "title": "Roman Numeral Converter",
+    "description": "Convert integers (1–3999) to Roman numerals and back. Uses the subtractive notation (IV not IIII) per the classical convention. Bigger numbers aren't supported in plain Roman script — that's a 2000-year-old limitation, not ours.",
+    "direction_label": "Direction",
+    "direction_options": {
+      "to_roman": "Integer → Roman",
+      "to_integer": "Roman → Integer"
+    },
+    "value_label": "Value"
+  },
+  "scientific_notation": {
+    "title": "Scientific Notation",
+    "description": "Convert any number to scientific notation (4.2e-7 form) and back to plain decimal. Tune precision from 0 to 20 significant digits. Useful for physics constants, very small probabilities, and very large totals.",
+    "direction_label": "Direction",
+    "direction_options": {
+      "to_scientific": "Number → Scientific",
+      "to_number": "Scientific → Number"
+    },
+    "value_label": "Value",
+    "precision_label": "Precision (digits)"
+  },
+  "tip_calculator": {
+    "title": "Tip Calculator",
+    "description": "Compute tip amount, total bill, and per-person split for any restaurant bill. Defaults to 15% (US standard); adjust for region. Splits across N people for group dinners.",
+    "bill_label": "Bill amount",
+    "tip_percent_label": "Tip %",
+    "people_label": "People",
+    "tip_chip": "Tip",
+    "total_chip": "Total",
+    "per_person_chip": "Per person"
+  },
+  "bmi_calculator": {
+    "title": "BMI Calculator",
+    "description": "Compute Body Mass Index from weight + height in either metric (kg, cm) or imperial (lb, in). Categories follow the WHO classification: Underweight (<18.5), Normal (18.5–24.9), Overweight (25–29.9), Obese (≥30 with three sub-classes).",
+    "unit_label": "Units",
+    "unit_options": {
+      "metric": "Metric (kg, cm)",
+      "imperial": "Imperial (lb, in)"
+    },
+    "weight_kg_label": "Weight (kg)",
+    "weight_lb_label": "Weight (lb)",
+    "height_cm_label": "Height (cm)",
+    "height_in_label": "Height (in)"
+  },
+  "compound_interest_calculator": {
+    "title": "Compound Interest Calculator",
+    "description": "Compute the future value of an investment using A = P(1 + r/n)^(nt). Configurable compounding frequency: 12 = monthly (default), 4 = quarterly, 365 = daily, 1 = annual. Shows both the final amount and the interest earned.",
+    "principal_label": "Principal",
+    "rate_label": "Annual rate (%)",
+    "years_label": "Years",
+    "compounds_label": "Compounds / year",
+    "compounds_help": "Common values: 1 (annual), 4 (quarterly), 12 (monthly, default), 365 (daily).",
+    "final_chip": "Final amount",
+    "interest_chip": "Interest earned"
+  },
+  "loan_calculator": {
+    "title": "Loan Calculator",
+    "description": "Compute the fixed-rate monthly payment for a loan, plus total interest paid over the life of the loan. Uses the standard amortization formula PMT = P · r / (1 - (1+r)^-n). Set rate to 0 for an interest-free loan (rare but valid).",
+    "principal_label": "Loan amount",
+    "rate_label": "Annual rate (%)",
+    "years_label": "Term (years)",
+    "monthly_chip": "Monthly payment",
+    "total_paid_chip": "Total paid",
+    "total_interest_chip": "Total interest",
+    "payments_chip": "# payments"
+  },
+  "discount_calculator": {
+    "title": "Discount Calculator",
+    "description": "Compute the final price after a percentage discount, plus the absolute savings. Discount must be between 0 and 100. The classic 'is this Black Friday deal actually worth it?' helper.",
+    "original_label": "Original price",
+    "discount_label": "Discount (%)",
+    "final_chip": "Final price",
+    "savings_chip": "You save"
+  },
+  "unix_timestamp_converter": {
+    "title": "Unix Timestamp Converter",
+    "description": "Convert between Unix timestamps (seconds or milliseconds since epoch) and human-readable ISO 8601 / UTC / local date strings. The runner auto-detects whether you pasted seconds or milliseconds based on magnitude — no fiddly toggle.",
+    "direction_label": "Direction",
+    "direction_options": {
+      "to_iso": "Unix → ISO 8601",
+      "to_unix": "ISO 8601 → Unix"
+    },
+    "unix_label": "Unix timestamp",
+    "iso_label": "ISO 8601 / RFC 3339"
+  },
+  "timezone_converter": {
+    "title": "Timezone Converter",
+    "description": "Convert a wall-clock time from one IANA timezone (e.g. America/New_York) to another (e.g. Asia/Tokyo). Handles DST transitions correctly via iterative offset refinement. Useful for scheduling cross-region meetings or interpreting log timestamps from non-UTC servers.",
+    "datetime_label": "Date & time",
+    "from_tz_label": "From timezone (IANA)",
+    "to_tz_label": "To timezone (IANA)",
+    "help": "Use IANA names like 'America/New_York', 'Europe/London', 'Asia/Singapore'. The runner uses Intl.DateTimeFormat so anything Node and browsers recognise works."
+  },
+  "date_difference": {
+    "title": "Date Difference",
+    "description": "Compute the difference between two dates — calendar breakdown (years / months / days) AND total counts (days, hours, minutes, seconds). Useful for project deadlines, age verification, or measuring how long a feature took to ship.",
+    "start_label": "Start date",
+    "end_label": "End date",
+    "days_chip": "days",
+    "hours_chip": "hours",
+    "minutes_chip": "minutes",
+    "seconds_chip": "seconds"
+  },
+  "iso_date_formatter": {
+    "title": "ISO Date Formatter",
+    "description": "Reformat any parseable date string into your preferred ISO 8601 variant: full timestamp, date-only, no-milliseconds, compact (no separators), RFC 2822, or Unix seconds/milliseconds. Use for log normalization, filename timestamps, or pasting into specific API formats.",
+    "datetime_label": "Input date / time",
+    "format_label": "Output format",
+    "format_options": {
+      "iso": "ISO 8601 full (2024-06-15T10:30:00.000Z)",
+      "iso_date_only": "Date only (2024-06-15)",
+      "iso_no_ms": "Without milliseconds (2024-06-15T10:30:00Z)",
+      "iso_compact": "Compact (20240615T103000Z)",
+      "rfc2822": "RFC 2822 (Sat, 15 Jun 2024 10:30:00 GMT)",
+      "unix_seconds": "Unix seconds",
+      "unix_ms": "Unix milliseconds"
+    }
+  },
+  "age_calculator": {
+    "title": "Age Calculator",
+    "description": "Compute exact age in years, months, and days from a birth date to today (or any reference date). Calendar-aware — handles month boundaries correctly, no naïve days/365 approximation.",
+    "birth_label": "Birth date",
+    "reference_label": "Reference date (defaults to today)",
+    "years_unit": "years",
+    "months_chip": "months",
+    "days_chip": "days",
+    "total_days_chip": "total days"
+  },
+  "cron_explain": {
+    "title": "Cron Explain",
+    "description": "Translate a standard 5-field cron expression (minute hour day-of-month month day-of-week) into plain English. Handles wildcards (*), steps (*/5), ranges (1-5), and lists (1,3,5). Useful when reading legacy crontabs or verifying a new schedule before deploying.",
+    "expression_label": "Cron expression",
+    "expression_help": "Format: minute hour day-of-month month day-of-week. Examples: '*/15 * * * 1-5' = every 15 min on weekdays. '0 9 * * *' = daily at 9:00."
+  },
+  "stopwatch": {
+    "title": "Stopwatch",
+    "heading": "Stopwatch",
+    "start_cta": "Start",
+    "pause_cta": "Pause",
+    "lap_cta": "Lap",
+    "reset_cta": "Reset",
+    "laps_heading": "Laps"
+  },
+  "countdown_timer": {
+    "title": "Countdown Timer",
+    "target_heading": "Target",
+    "target_label": "Target date & time",
+    "remaining_heading": "Remaining",
+    "days_label": "Days",
+    "hours_label": "Hours",
+    "minutes_label": "Minutes",
+    "seconds_label": "Seconds",
+    "done_label": "Time's up!"
+  },
+  "world_time_clock": {
+    "title": "World Time Clock",
+    "heading": "Current time",
+    "add_heading": "Add a timezone",
+    "add_label": "IANA timezone",
+    "help": "Examples: America/New_York, Europe/London, Asia/Kolkata, Australia/Sydney. Anything Intl.DateTimeFormat understands works.",
+    "invalid_tz": "Invalid timezone"
+  },
+  "url_parser": {
+    "title": "URL Parser",
+    "description": "Break a URL into its constituent parts — protocol, host, port, path, query parameters, fragment, and any embedded auth credentials. Uses the browser's native URL parser so behavior matches what fetch / navigator / Workers actually do, not a custom regex hack. Multi-valued query params (?tag=a&tag=b) collapse into arrays automatically.",
+    "url_label": "URL"
+  },
+  "url_builder": {
+    "title": "URL Builder",
+    "description": "Assemble a URL from individual components — protocol, host, port, path, query parameters, fragment. Each query parameter is encoded individually via URLSearchParams so spaces, ampersands, and unicode round-trip correctly. Add as many params as you need; the same key can appear multiple times for array-style params.",
+    "protocol_label": "Protocol",
+    "host_label": "Host",
+    "port_label": "Port (optional)",
+    "path_label": "Path",
+    "hash_label": "Fragment (optional)",
+    "params_label": "Query parameters",
+    "key_placeholder": "key",
+    "value_placeholder": "value",
+    "add_param_cta": "Add parameter"
+  },
+  "query_string_parser": {
+    "title": "Query String Parser",
+    "description": "Parse a URL query string into a structured key→value map. Handles repeated keys (?tag=a&tag=b → tag: ['a','b']), URL-encoded values, and accepts inputs with or without the leading ?. Built on URLSearchParams so encoding behavior matches the browser's native handling.",
+    "query_label": "Query string",
+    "query_help": "Leading ? or # is optional. Example: ?page=2&q=hello+world&tag=red&tag=blue.",
+    "count_chip": "{n} parameters"
+  },
+  "url_extractor": {
+    "title": "URL Extractor",
+    "description": "Find every URL embedded in a text blob — http(s), ftp, mailto, and bare www-prefixed links. Trailing punctuation (periods, commas, parentheses) gets trimmed so 'visit https://example.com.' yields the clean link. Toggle de-duplication to count unique vs. raw matches.",
+    "text_label": "Text",
+    "unique_label": "De-duplicate matches",
+    "copy_all_cta": "Copy all",
+    "count_chip": "{n} URLs"
+  },
+  "subnet_calculator": {
+    "title": "Subnet Calculator",
+    "description": "Decode an IPv4 CIDR (e.g. 192.168.1.0/24) into network address, broadcast, netmask, wildcard mask, usable host range, and total host count. /31 and /32 are handled as RFC 3021 / single-address blocks. Pure 32-bit integer math — no library, no rounding.",
+    "cidr_label": "CIDR notation",
+    "cidr_help": "Format: 'ip/prefix' — e.g. 192.168.1.0/24, 10.0.0.0/8, 172.16.0.0/12."
+  },
+  "ipv4_to_ipv6": {
+    "title": "IPv4 → IPv6",
+    "description": "Encode an IPv4 address as an IPv4-mapped IPv6 (::ffff:a.b.c.d, the canonical interop form per RFC 4291) and as a 6to4 transition prefix (2002:hex:hex::/16, RFC 3056). Useful for dual-stack debugging, transition planning, and reading mixed-version log entries.",
+    "ipv4_label": "IPv4 address",
+    "mapped_label": "IPv4-mapped IPv6",
+    "mapped_decimal_label": "Decimal form",
+    "six_to_four_label": "6to4 prefix"
+  },
+  "twitter_character_counter": {
+    "title": "Twitter Character Counter",
+    "description": "Count tweet characters with the same weighted scheme Twitter / X uses: URLs always count as 23 chars (regardless of actual length, thanks to t.co wrapping), and CJK / wide Unicode glyphs count as 2. The plain code-point count, raw JS string length, and weighted total are all shown side-by-side so you can see exactly where the budget went.",
+    "text_label": "Tweet text",
+    "max_label": "Limit",
+    "weighted_chip": "Weighted",
+    "code_points_chip": "Code points",
+    "raw_chip": "Raw chars",
+    "remaining_chip": "{n} characters left",
+    "over_by": "Over by {n}"
+  },
+  "instagram_bio_counter": {
+    "title": "Instagram Bio Counter",
+    "description": "Count Instagram bio characters against the 150-char cap. Counts by Unicode code points (so emoji = 1 char, matching what IG shows you). Also surfaces newline count — IG sometimes truncates bios with too many line breaks even if you're under the char limit.",
+    "text_label": "Bio text",
+    "text_help": "Pasted as-is. Emoji = 1 char, newlines count as 1 char each.",
+    "raw_chip": "Raw JS length",
+    "newlines_chip": "Newlines",
+    "remaining_chip": "{n} chars left",
+    "over_by": "Over by {n}"
+  },
+  "tweet_threading_helper": {
+    "title": "Tweet Thread Helper",
+    "description": "Split a long block of text into a Twitter / X thread that fits the 280-weighted-char limit per tweet. Splits on sentence boundaries first, falls back to word boundaries; appends '1/N', '2/N' suffix counters when enabled. URL-aware (URLs always count as 23 chars).",
+    "text_label": "Full text",
+    "max_label": "Per-tweet limit",
+    "number_label": "Append 'N/total' counter",
+    "count_chip": "{n} tweets"
+  },
+  "linkedin_unicode_formatter": {
+    "title": "LinkedIn Unicode Formatter",
+    "description": "Convert markdown-style emphasis (**bold**, *italic*, ***bold italic***) into Unicode mathematical alphanumeric characters that render as visually styled text in fields that don't support real Markdown — LinkedIn posts, Twitter bios, Notion titles, WhatsApp captions. Drop the Unicode result straight into the target field.",
+    "text_label": "Markdown text",
+    "text_help": "Wrap with ** for bold, * for italic, *** for bold italic. The runner maps ASCII letters and digits — punctuation passes through unchanged."
+  },
+  "tweet_generator": {
+    "title": "Tweet Generator",
+    "description": "Assemble a tweet from a draft body, comma-separated hashtags (with or without the # prefix), and comma-separated mentions (with or without @). Hashtags and mentions get their own paragraph at the bottom — the standard format that maximises tap-targets without bleeding into the main text. Weighted char count is shown so you can see if you're under 280 before posting.",
+    "draft_label": "Draft body",
+    "hashtags_label": "Hashtags (comma-separated)",
+    "mentions_label": "Mentions (comma-separated)",
+    "weighted_chip": "Weighted: {n}/280"
+  },
+  "whatsapp_chat_generator": {
+    "title": "WhatsApp Chat Generator",
+    "description": "Build a fake WhatsApp chat export (the exact .txt format the official Export Chat feature produces) from a list of (sender, text) pairs. Timestamps are auto-advanced 1 minute per message unless you set them. Useful for documentation mockups, screenshot prep, and design-tool exports.",
+    "messages_label": "Messages",
+    "sender_placeholder": "Sender name",
+    "text_placeholder": "Message text",
+    "add_cta": "Add message"
+  },
+  "pan_validator": {
+    "title": "PAN Validator",
+    "description": "Validate the format of an Indian PAN (Permanent Account Number) and identify the entity type from the 4th character. The structure is 5 letters + 4 digits + 1 letter (e.g. ABCPK1234E). The 4th letter is a deterministic entity-type code: P = individual, C = company, F = firm, H = HUF, T = trust, and so on. No network call — purely structural validation.",
+    "input_label": "PAN",
+    "input_help": "10 characters: 5 letters + 4 digits + 1 letter. Case-insensitive; the validator uppercases automatically.",
+    "valid_label": "Valid PAN format",
+    "invalid_label": "Invalid PAN"
+  },
+  "aadhaar_format_validator": {
+    "title": "Aadhaar Format Validator",
+    "description": "Verify an Aadhaar number's format AND its Verhoeff checksum (the same algorithm UIDAI uses to detect typos). Aadhaar is 12 digits with the last digit being a checksum over the preceding 11. This tool validates LOCALLY only — it does NOT call UIDAI servers, so it can't confirm the number actually exists. Use it to catch fat-finger errors at form-entry time.",
+    "input_label": "Aadhaar number",
+    "input_help": "12 digits. Whitespace is allowed and stripped. UIDAI guarantees Aadhaar never starts with 0 or 1.",
+    "valid_label": "Valid Aadhaar format + checksum",
+    "invalid_label": "Invalid Aadhaar"
+  },
+  "gst_validator": {
+    "title": "GSTIN Validator",
+    "description": "Validate a 15-character GSTIN (GST Identification Number): format check + state code lookup + mod-36 checksum verification. The structure is 2-digit state code + 10-char PAN + entity number + 'Z' + 1-char checksum. Surfaces the issuing state name from the state-code prefix so you can sanity-check a vendor's invoice instantly.",
+    "input_label": "GSTIN",
+    "input_help": "15 characters. Case-insensitive; the validator uppercases automatically.",
+    "valid_label": "Valid GSTIN",
+    "invalid_label": "Invalid GSTIN"
+  },
+  "meta_tag_generator": {
+    "title": "Meta Tag Generator",
+    "description": "Generate a complete <head> meta tag bundle for any page: title, description, canonical, Open Graph (og:title, og:description, og:url, og:image, og:type), Twitter Card, optional keywords and author. The Twitter Card type auto-switches between summary and summary_large_image based on whether you supply an image URL. Copy-paste ready.",
+    "title_label": "Page title",
+    "description_label": "Meta description",
+    "url_label": "Canonical URL",
+    "image_label": "OG image URL",
+    "twitter_label": "Twitter handle",
+    "author_label": "Author (optional)",
+    "keywords_label": "Keywords (comma-separated, optional)"
+  },
+  "h1_tag_checker": {
+    "title": "H1 Tag Checker",
+    "description": "Audit a chunk of HTML for H1 tag count and content. Every well-formed page should have exactly one H1 — Google uses it as a strong topic signal. This tool extracts every <h1>, strips inner tags, and tells you whether you've got 0 (missing), 1 (ok), or 2+ (multiple, fix it).",
+    "html_label": "HTML source",
+    "status": {
+      "ok": "✓ Exactly one H1",
+      "missing": "✗ No H1 found",
+      "multiple": "⚠ Multiple H1s detected"
+    },
+    "count_chip": "{n} H1 tag(s) found"
+  },
+  "keyword_density": {
+    "title": "Keyword Density",
+    "description": "Compute word-frequency and density (% of total) over a chunk of text. Optional stop-word filter removes English filler (the, a, and, of, …) so the top-N stays meaningful. Use to audit topic focus and detect keyword stuffing in your own content or competitor pages.",
+    "text_label": "Text",
+    "top_label": "Top N keywords",
+    "remove_stop_label": "Remove stop words",
+    "word_header": "Word",
+    "count_header": "Count",
+    "density_header": "Density",
+    "total_chip": "{n} total words",
+    "unique_chip": "{n} unique"
+  },
+  "robots_txt_generator": {
+    "title": "robots.txt Generator",
+    "description": "Build a robots.txt file from one or more User-agent blocks. Each rule supports Allow / Disallow path lists and an optional Crawl-delay. The trailing Sitemap directive points crawlers at your XML sitemap. Output is RFC-compliant and ready to drop at the root of your site.",
+    "rule_header": "Rule #{n}",
+    "user_agent_label": "User-agent",
+    "disallow_label": "Disallow paths (one per line)",
+    "allow_label": "Allow paths (one per line)",
+    "crawl_delay_label": "Crawl-delay (seconds)",
+    "sitemap_label": "Sitemap URL",
+    "add_rule_cta": "Add user-agent rule"
+  },
+  "sitemap_generator": {
+    "title": "Sitemap Generator",
+    "description": "Build an XML sitemap (sitemaps.org protocol 0.9) from a list of URLs. Each URL can optionally include lastmod, changefreq, and priority. Paste lines in the format `url | last_mod | change_freq | priority` (only `url` is required). Output is RFC-compliant and ready to submit to Google Search Console.",
+    "urls_label": "URLs (one per line)",
+    "urls_help": "Format: `url | last_mod | change_freq | priority`. Only `url` is required; pipe-separated values are optional.",
+    "download_cta": "Download sitemap.xml",
+    "count_chip": "{n} URLs"
+  },
+  "schema_markup_generator": {
+    "title": "Schema Markup Generator",
+    "description": "Generate JSON-LD schema.org markup for 10 common types: WebSite, Article, Product, Organization, Person, Event, Recipe, LocalBusiness, FAQPage, BreadcrumbList. Pick a type, fill the JSON template, and get a copy-paste <script type=\"application/ld+json\"> block. Validate against Google's Rich Results Test before deploying.",
+    "type_label": "Schema type",
+    "fields_label": "Fields (JSON)",
+    "html_heading": "HTML script tag",
+    "json_heading": "JSON-LD body",
+    "copy_html_cta": "Copy <script> tag",
+    "copy_json_cta": "Copy JSON-LD"
+  },
+  "og_tag_previewer": {
+    "title": "OG Tag Previewer",
+    "description": "Build Open Graph + Twitter Card meta tags AND see a live preview of how the link card will look when shared on social platforms. The preview matches the rough layout Facebook / Twitter / LinkedIn / Slack render — title (1-line), description (2-line), 1.91:1 image, source domain.",
+    "title_label": "og:title",
+    "description_label": "og:description",
+    "url_label": "og:url",
+    "image_label": "og:image",
+    "site_name_label": "og:site_name",
+    "preview_heading": "Preview",
+    "tags_heading": "Meta tags"
+  },
+  "canonical_url_generator": {
+    "title": "Canonical URL Generator",
+    "description": "Normalize a URL into its canonical form: force HTTPS, lowercase host, strip www, strip trailing slash, drop fragments, sort query parameters alphabetically. Emits the cleaned URL plus the ready-to-paste `<link rel=\"canonical\">` tag. Use to eliminate duplicate-URL SEO penalties.",
+    "url_label": "URL",
+    "strip_slash_label": "Strip trailing slash",
+    "strip_www_label": "Strip www.",
+    "force_https_label": "Force https://",
+    "lowercase_host_label": "Lowercase hostname",
+    "canonical_chip": "Canonical URL",
+    "link_tag_chip": "Link tag",
+    "copy_url_cta": "Copy URL",
+    "copy_tag_cta": "Copy link tag"
+  },
+  "serp_previewer": {
+    "title": "SERP Previewer",
+    "description": "Preview how a search result will appear in Google's SERP — title, source URL, and meta description rendered in the visual style Google uses. Warns when the title exceeds ~60 chars or description exceeds ~160 chars (Google's typical truncation points). Use to optimize click-through copy before deploying.",
+    "title_label": "Title tag",
+    "url_label": "URL",
+    "description_label": "Meta description",
+    "preview_heading": "SERP preview",
+    "title_length_chip": "Title length",
+    "desc_length_chip": "Description length"
+  },
+  "env_to_json": {
+    "title": ".env → JSON",
+    "description": "Parse a dotenv file into a plain JSON object. Handles the full .env grammar — bare values, double- and single-quoted strings, escape sequences (\\n, \\t, \\r, \\\\, \\\"), inline comments (` # …`), `export` prefix, and blank/comment lines. The runner skips invalid keys silently so you can paste config straight from a project's .env without manual cleanup.",
+    "env_label": ".env source",
+    "env_help": "Supports KEY=value, KEY=\"quoted\", KEY='literal', `export KEY=value`, # comments, and ` # trailing comments` on unquoted lines.",
+    "count_chip": "{n} keys"
+  },
+  "csv_to_html_table": {
+    "title": "CSV → HTML Table",
+    "description": "Convert a CSV blob into a semantic HTML `<table>` with `<thead>` and `<tbody>` sections. RFC-4180 compliant: handles quoted cells with embedded commas, escaped quotes (`\"\"` → `\"`), and CR/LF line endings. Every cell value is HTML-escaped so paste-from-spreadsheet is safe even with `<` and `&` in the data.",
+    "csv_label": "CSV",
+    "delimiter_label": "Delimiter",
+    "class_label": "Table CSS class",
+    "header_label": "First row is header",
+    "preview_heading": "Preview",
+    "rows_chip": "{n} rows",
+    "cols_chip": "{n} columns"
+  },
+  "json_to_html_table": {
+    "title": "JSON → HTML Table",
+    "description": "Convert a JSON array of flat objects into a semantic HTML `<table>`. Column headers come from the union of all object keys across the array (so heterogeneous rows still render correctly — missing cells become empty `<td>`s). Nested objects/arrays are JSON-stringified into their cell. Every cell value is HTML-escaped.",
+    "json_label": "JSON",
+    "json_help": "Root must be an array of objects. Nested values are stringified into a single cell.",
+    "class_label": "Table CSS class",
+    "preview_heading": "Preview",
+    "rows_chip": "{n} rows",
+    "cols_chip": "{n} columns"
+  },
+  "tsv_converter": {
+    "title": "TSV Converter",
+    "description": "Convert tab-separated values to CSV or JSON. The CSV target properly quotes cells containing commas, quotes, or newlines (RFC-4180 round-trippable). The JSON target produces an array of `{ header: value }` objects when a header row is present, or `{ col_1, col_2, … }` when not.",
+    "tsv_label": "TSV",
+    "target_label": "Target format",
+    "target_options": {
+      "csv": "CSV",
+      "json": "JSON (array of objects)"
+    },
+    "header_label": "First row is header",
+    "rows_chip": "{n} rows",
+    "cols_chip": "{n} columns"
+  },
+  "string_escape": {
+    "title": "String Escape / Unescape",
+    "description": "Escape or unescape strings across three formats: JSON (backslash sequences like \\n, \\\", \\\\), HTML entities (<, >, &, \", '), and URL percent-encoding. Useful when pasting strings into source code, when un-escaping log lines, or normalising data between API formats.",
+    "text_label": "Text",
+    "text_placeholder": "Paste the text to escape or unescape…",
+    "format_label": "Format",
+    "format_options": {
+      "json": "JSON (backslash sequences)",
+      "html": "HTML entities",
+      "url": "URL percent-encoding"
+    },
+    "mode_label": "Mode",
+    "mode_options": {
+      "escape": "Escape (raw → safe)",
+      "unescape": "Unescape (safe → raw)"
+    },
+    "run_cta": "Run"
+  },
+  "base32_encode": {
+    "title": "Base32 Encode / Decode",
+    "description": "Encode arbitrary text as Base32 (RFC 4648) — the case-insensitive 32-character alphabet used for OTP secrets, DNS records, and IPFS CIDs. Or decode a Base32 string back to its original UTF-8 text. If the decoded bytes aren't valid UTF-8, the output falls back to a hex dump.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text to encode (or a Base32 string to decode)…",
+    "mode_label": "Mode",
+    "mode_options": {
+      "encode": "Encode (text → Base32)",
+      "decode": "Decode (Base32 → text)"
+    },
+    "run_cta": "Run"
+  },
+  "base58_encode": {
+    "title": "Base58 Encode / Decode",
+    "description": "Encode arbitrary text as Base58 — the alphabet used by Bitcoin addresses, IPFS hashes, and Solana account keys. Base58 deliberately omits the visually-similar 0/O/I/l characters so the encoded strings are safer to write by hand. Decoding reverses the process; non-UTF-8 bytes fall back to a hex dump.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text to encode (or a Base58 string to decode)…",
+    "mode_label": "Mode",
+    "mode_options": {
+      "encode": "Encode (text → Base58)",
+      "decode": "Decode (Base58 → text)"
+    },
+    "run_cta": "Run"
+  },
+  "xml_entity_encode": {
+    "title": "XML Entity Encode / Decode",
+    "description": "Convert the 5 reserved XML characters (& < > \" ') to their named entities (&amp; &lt; &gt; &quot; &apos;) for safe embedding inside an XML document, or reverse the process to restore the original characters. Numeric entities (&#65; / &#x41;) are also recognised during decode.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text to encode (or XML with entities to decode)…",
+    "mode_label": "Mode",
+    "mode_options": {
+      "encode": "Encode (raw → entities)",
+      "decode": "Decode (entities → raw)"
+    },
+    "run_cta": "Run"
+  },
+  "credit_card_validator": {
+    "title": "Credit Card Validator (Luhn check)",
+    "description": "Verify any credit card number with the Luhn checksum algorithm — the same modulo-10 check that real payment processors use as the first line of validation. Detects the brand (Visa, Mastercard, Amex, Discover, etc.) from the BIN prefix. Completely client-side — the card number never leaves your machine.",
+    "privacy_title": "🔒 100% client-side — number never leaves your browser",
+    "privacy_body": "This tool runs the Luhn check in your browser via a local JavaScript implementation. No network requests are made with the card number; nothing is logged, stored, or sent to any server.",
+    "number_label": "Card number",
+    "number_placeholder": "4111 1111 1111 1111",
+    "number_help": "12–19 digits. Spaces and dashes are ignored. Visa, Mastercard, Amex, Discover, JCB, Diners, and UnionPay BIN prefixes are auto-detected.",
+    "run_cta": "Validate",
+    "valid_title": "✓ Valid card number",
+    "valid_blurb": "The number passes the Luhn checksum and matches a known card brand.",
+    "invalid_title": "✗ Invalid card number",
+    "invalid_blurb": "The number fails the Luhn checksum. This could mean a typo, an inactive card, or an entirely fictitious number.",
+    "brand_chip": "Brand: {brand}",
+    "length_chip": "{length} digits"
+  },
+  "hash_generator": {
+    "title": "Hash Generator (SHA-1 / SHA-256 / SHA-384 / SHA-512)",
+    "description": "Compute a cryptographic hash of any text using one of four SHA family algorithms via Web Crypto's native SubtleCrypto.digest — no library needed, no network call, runs at native speed. SHA-256 is the default and most-common choice; SHA-512 is preferred for high-security applications; SHA-1 is included for compatibility with legacy systems but should never be used for new security-sensitive code.",
+    "text_label": "Text",
+    "text_placeholder": "Paste text to hash…",
+    "text_help": "Any UTF-8 string. The text is hashed locally in your browser via the native Web Crypto API — no network request, no library load.",
+    "algo_label": "Algorithm",
+    "algo_help": "SHA-256 is the modern default. SHA-512 is preferred for 256-bit security margin. SHA-1 is legacy-compatibility-only; do not use it for new security work.",
+    "run_cta": "Compute hash",
+    "length_chip": "{length} hex chars"
+  },
+  "rsa_keypair_generator": {
+    "title": "RSA Keypair Generator",
+    "description": "Generate a fresh RSA-OAEP keypair using Web Crypto's native SubtleCrypto.generateKey, then export the keys as PEM-armored SPKI (public) and PKCS#8 (private) blocks ready to paste into OpenSSL, ssh-keygen consumers, or any TLS / JWT / encryption library. 2048-bit is the modern default; 4096-bit for high-security applications.",
+    "warning_title": "⚠ Private key — never share, never paste into chat, never commit to git",
+    "warning_body": "The private key controls the entire keypair. Anyone with the private key can decrypt anything encrypted to the public key. For production use, generate keys on the target machine (ssh-keygen, openssl genrsa) so the private key never crosses a network. This tool is for testing, demos, and quick-fixtures only.",
+    "size_label": "Key size (bits)",
+    "size_options": {
+      "1024": "1024 — Legacy / testing only",
+      "2048": "2048 — Modern default",
+      "3072": "3072 — Strong",
+      "4096": "4096 — High security (slow generation)"
+    },
+    "size_help": "Larger keys take longer to generate (4096-bit takes ~10s in the browser) but are dramatically harder to brute-force. 2048-bit is the standard for TLS certificates as of 2024.",
+    "run_cta": "Generate keypair",
+    "generating_cta": "Generating…",
+    "public_label": "Public key (SPKI / PEM)",
+    "private_label": "Private key (PKCS#8 / PEM) — KEEP SECRET",
+    "size_chip": "{bits} bits"
+  },
+  "json_size_analyzer": {
+    "title": "JSON Size Analyzer",
+    "description": "Inspect the byte footprint, structural depth, and value distribution of any JSON document. The analyzer walks every node, computes minified vs. formatted byte savings, classifies every leaf by JSON type, and ranks the top 10 heaviest paths so you can target your payload trimming where it actually matters.",
+    "json_label": "JSON",
+    "json_placeholder": "{\n  \"users\": [\n    { \"id\": 1, \"name\": \"Ada\" }\n  ]\n}",
+    "help": "Paste any valid JSON document. The analyzer counts bytes, depth, and per-type value distribution and ranks the 10 paths with the largest serialized size.",
+    "run_cta": "Analyze",
+    "total_label": "Formatted",
+    "minified_label": "Minified",
+    "saved_label": "Saved by minifying",
+    "depth_label": "Max depth",
+    "keys_label": "Total keys",
+    "values_label": "Total values",
+    "objects_label": "Objects",
+    "arrays_label": "Arrays",
+    "strings_label": "Strings",
+    "numbers_label": "Numbers",
+    "booleans_label": "Bool / null",
+    "largest_heading": "Top 10 heaviest paths",
+    "path_col": "Path",
+    "size_col": "Size"
+  },
+  "json_search": {
+    "title": "JSON Search",
+    "description": "Search inside any JSON document by key, value, or both. Supports case-sensitive matching and regular expressions. Every match returns the full JSONPath so you can pinpoint exactly where the result lives in nested structures — perfect for hunting through API responses, configuration files, and large fixtures.",
+    "json_label": "JSON",
+    "json_placeholder": "{\n  \"users\": [\n    { \"id\": 1, \"email\": \"ada@example.com\" }\n  ]\n}",
+    "query_label": "Query",
+    "query_placeholder": "search term or regex",
+    "search_in_label": "Search in",
+    "search_in_options": {
+      "both": "Keys and values",
+      "key": "Keys only",
+      "value": "Values only"
+    },
+    "case_label": "Case-sensitive",
+    "regex_label": "Regular expression",
+    "run_cta": "Search",
+    "count_chip": "{count, plural, one {# match} other {# matches}}",
+    "no_matches": "No matches found in the JSON for that query.",
+    "matched_col": "Matched",
+    "path_col": "Path",
+    "value_col": "Key / value",
+    "matched_key": "key",
+    "matched_value": "value"
+  },
+  "json_table_viewer": {
+    "title": "JSON Table Viewer",
+    "description": "Render a JSON array as a sortable, scrollable table. The viewer auto-discovers every column across every row (handling missing keys gracefully), making it perfect for inspecting API responses, CSV-like fixtures, or rectangular datasets. One-click TSV copy lets you paste straight into Excel, Google Sheets, or Numbers.",
+    "json_label": "JSON array",
+    "json_placeholder": "[\n  { \"id\": 1, \"name\": \"Ada\", \"role\": \"admin\" },\n  { \"id\": 2, \"name\": \"Linus\", \"role\": \"user\" }\n]",
+    "help": "Must be a top-level JSON array. Each element becomes a row; columns are inferred from the union of keys across all rows.",
+    "run_cta": "Render table",
+    "rows_chip": "{count, plural, one {# row} other {# rows}}",
+    "cols_chip": "{count, plural, one {# column} other {# columns}}",
+    "copy_tsv": "Copy as TSV",
+    "tsv_copied": "Copied as TSV — paste into any spreadsheet",
+    "empty": "The array is empty — no rows to display."
+  },
+  "xpath_tester": {
+    "title": "XPath Tester",
+    "description": "Evaluate XPath 1.0 expressions against any XML document right in your browser. Powered by the native DOMParser + document.evaluate APIs, this tester surfaces every matched node (serialized as XML) plus scalar results from string(), count(), boolean(), and number() expressions. Perfect for debugging XSLT, scraping XML feeds, or learning XPath syntax.",
+    "xml_label": "XML",
+    "xml_placeholder": "<?xml version=\"1.0\"?>\n<root>\n  <item id=\"1\">first</item>\n</root>",
+    "xpath_label": "XPath expression",
+    "xpath_placeholder": "//item[@id='1']",
+    "xpath_help": "Use //tag for descendants, /tag for children, @attr for attributes, [predicate] for filters, and functions like count(), string(), and text().",
+    "run_cta": "Evaluate",
+    "type_chip": "Type: {type}",
+    "nodes_chip": "{count, plural, one {# node} other {# nodes}}",
+    "scalar_label": "Scalar result",
+    "nodes_label": "Matched nodes",
+    "no_matches": "The expression evaluated successfully but matched no nodes."
   }
 }

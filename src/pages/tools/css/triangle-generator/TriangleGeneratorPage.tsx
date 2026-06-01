@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { cssRunner } from '@/lib/runners/css-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -111,10 +112,7 @@ function Body({ toolFullSlug }: BodyProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="tg-color">{t('triangle_generator.color_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="tg-color" data-testid="tg-color" type="text" value={color} onChange={(e) => setColor(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: color }} />
-              </div>
+              <ColorInput id="tg-color" data-testid="tg-color" value={color} onChange={setColor} />
             </div>
           </div>
           <div>

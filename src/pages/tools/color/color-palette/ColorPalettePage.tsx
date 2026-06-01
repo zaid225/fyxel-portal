@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { colorConverterRunner } from '@/lib/runners/color-converter-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -87,9 +88,8 @@ function Body({ toolFullSlug }: BodyProps) {
         <CardContent className="space-y-4">
           <div className="space-y-2 sm:w-1/2">
             <Label htmlFor="color-palette-color">{t('color_palette.color_label')}</Label>
-            <Input id="color-palette-color" data-testid="color-palette-color" type="text"
-              value={color} onChange={(e) => setColor(e.target.value)}
-              placeholder="#3b82f6" className="font-mono" />
+            <ColorInput id="color-palette-color" data-testid="color-palette-color"
+              value={color} onChange={setColor} placeholder="#3b82f6" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">

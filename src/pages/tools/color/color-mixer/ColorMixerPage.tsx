@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { colorConverterRunner } from '@/lib/runners/color-converter-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -91,19 +92,13 @@ function Body({ toolFullSlug }: BodyProps) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="color-mixer-color1">{t('color_mixer.color1_label')}</Label>
-              <div className="flex items-center gap-3">
-                <Input id="color-mixer-color1" data-testid="color-mixer-color1" type="text"
-                  value={color1} onChange={(e) => setColor1(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: color1 }} />
-              </div>
+              <ColorInput id="color-mixer-color1" data-testid="color-mixer-color1"
+                value={color1} onChange={setColor1} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="color-mixer-color2">{t('color_mixer.color2_label')}</Label>
-              <div className="flex items-center gap-3">
-                <Input id="color-mixer-color2" data-testid="color-mixer-color2" type="text"
-                  value={color2} onChange={(e) => setColor2(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: color2 }} />
-              </div>
+              <ColorInput id="color-mixer-color2" data-testid="color-mixer-color2"
+                value={color2} onChange={setColor2} />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

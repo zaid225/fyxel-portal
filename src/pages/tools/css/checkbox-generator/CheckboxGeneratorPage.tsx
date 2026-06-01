@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { cssRunner } from '@/lib/runners/css-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -110,17 +111,11 @@ function Body({ toolFullSlug }: BodyProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="cg-color">{t('checkbox_generator.color_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="cg-color" data-testid="cg-color" type="text" value={color} onChange={(e) => setColor(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: color }} />
-              </div>
+              <ColorInput id="cg-color" data-testid="cg-color" value={color} onChange={setColor} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="cg-border-color">{t('checkbox_generator.border_color_label')}</Label>
-              <div className="flex items-center gap-2">
-                <Input id="cg-border-color" data-testid="cg-border-color" type="text" value={borderColor} onChange={(e) => setBorderColor(e.target.value)} className="font-mono" />
-                <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: borderColor }} />
-              </div>
+              <ColorInput id="cg-border-color" data-testid="cg-border-color" value={borderColor} onChange={setBorderColor} />
             </div>
           </div>
           <div>

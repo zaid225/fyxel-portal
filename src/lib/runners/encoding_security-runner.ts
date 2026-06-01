@@ -447,11 +447,39 @@ async function hmacGenerator(inputs: RunInputs): Promise<RunOutputs> {
   return { hash: bytesToHex(new Uint8Array(sig)), algorithm: `HMAC-${canonical}` };
 }
 
-// encoding_security.bcrypt_hash (NOT_IMPLEMENTED)
-function bcryptHash(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "bcrypt_hash needs 'bcryptjs'. Wire it in the per-tool TOOL-* iteration so the page can show cost-factor progress.",
-  );
+// encoding_security.bcrypt_hash — LIVE (lazy-imports `bcryptjs` ~80 KB)
+//
+// Inputs: { password: string (required), cost?: number (4..15, default 10) }.
+// Output: { hash, salt, cost, rounds, byte_size }.
+// bcrypt is intentionally slow — cost=12 ≈ 300ms in the browser.
+async function bcryptHash(inputs: RunInputs): Promise<RunOutputs> {
+  const password = requireString(inputs, 'password');
+  const costRaw = Number(inputs.cost);
+  const cost = Number.isFinite(costRaw)
+    ? Math.max(4, Math.min(15, Math.round(costRaw)))
+    : 10;
+
+  const mod = await import('bcryptjs');
+  const bcrypt = (mod as { default?: unknown }).default ?? mod;
+  const hashFn = (bcrypt as {
+    hash?: (s: string, c: number) => Promise<string>;
+    hashSync?: (s: string, c: number) => string;
+  }).hash ?? (bcrypt as { hashSync?: (s: string, c: number) => string }).hashSync;
+  if (typeof hashFn !== 'function') {
+    throw new NotImplementedError(
+      `'bcryptjs' module did not expose a hash function; check the install (got keys: ${Object.keys(mod).join(', ')})`,
+    );
+  }
+  const hash = await Promise.resolve(hashFn(password, cost));
+  // bcrypt format: $2a$<cost>$<22-char salt><31-char hash>
+  const salt = hash.slice(0, 29);
+  return {
+    hash,
+    salt,
+    cost,
+    rounds: Math.pow(2, cost),
+    byte_size: new TextEncoder().encode(hash).length,
+  };
 }
 
 // `encoding_security.uuid_v4_generator` previously lived here. As of
@@ -464,11 +492,57 @@ function bcryptHash(_inputs: RunInputs): RunOutputs {
 // consumer sees no behavior change. The `getRandomBytes` + `bytesToHex`
 // helpers in this file stay — `ulid_generator` still uses them.
 
-// encoding_security.uuid_v5_generator (NOT_IMPLEMENTED — needs uuid package)
-function uuidV5Generator(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "uuid_v5_generator needs the 'uuid' package (v5 = HMAC-SHA1 over namespace + name).",
-  );
+// encoding_security.uuid_v5_generator — LIVE (lazy-imports `uuid` ~12 KB)
+//
+// v5 UUID = HMAC-SHA1 over (namespace, name). Same name + namespace ALWAYS
+// produces the same UUID — useful for stable IDs derived from a known string
+// (e.g. user email, file URL). Standard namespaces (URL, DNS, OID, X500)
+// are well-known UUIDs themselves.
+//
+// Inputs: { name: string (required), namespace?: string (default URL_NAMESPACE,
+// or a custom UUID), count?: number (1..50, default 1) }.
+// Output: { uuid?, uuids[], count, namespace }.
+async function uuidV5Generator(inputs: RunInputs): Promise<RunOutputs> {
+  const name = requireString(inputs, 'name');
+  const NAMED: Record<string, string> = {
+    URL: '6ba7b811-9dad-11d1-80b4-00c04fd430c8',
+    DNS: '6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+    OID: '6ba7b812-9dad-11d1-80b4-00c04fd430c8',
+    X500: '6ba7b814-9dad-11d1-80b4-00c04fd430c8',
+  };
+  const nsRaw = asString(inputs.namespace, 'URL').trim();
+  const namespace = NAMED[nsRaw.toUpperCase()] ?? nsRaw;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(namespace)) {
+    throw new ValidationError(
+      `Invalid namespace '${nsRaw}' — expected one of URL/DNS/OID/X500 or a valid UUID`,
+    );
+  }
+  const countRaw = Number(inputs.count);
+  const count = Number.isFinite(countRaw)
+    ? Math.max(1, Math.min(50, Math.round(countRaw)))
+    : 1;
+
+  const mod = await import('uuid');
+  const v5 = (mod as { v5?: (name: string, namespace: string) => string }).v5;
+  if (typeof v5 !== 'function') {
+    throw new NotImplementedError(
+      `'uuid' module did not expose v5(); check the install (got keys: ${Object.keys(mod).join(', ')})`,
+    );
+  }
+
+  const uuids: string[] = [];
+  for (let i = 0; i < count; i++) {
+    // For >1, append the index so each UUID is unique but still deterministic.
+    const variant = count === 1 ? name : `${name}#${i}`;
+    uuids.push(v5(variant, namespace));
+  }
+
+  return {
+    uuid: uuids[0] ?? null,
+    uuids,
+    count,
+    namespace,
+  };
 }
 
 // encoding_security.ulid_generator (RFC-style: 26 chars Crockford base32)
@@ -747,11 +821,51 @@ async function aesDecrypt(inputs: RunInputs): Promise<RunOutputs> {
   return { text: TEXT_DECODER.decode(plain) };
 }
 
-// encoding_security.bip39_passphrase (NOT_IMPLEMENTED)
-function bip39Passphrase(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "bip39_passphrase needs the 'bip39' package (English wordlist is a 60-KB payload).",
-  );
+// encoding_security.bip39_passphrase — LIVE (lazy-imports `bip39` ~80 KB)
+//
+// Generates a BIP-39 mnemonic phrase (the human-readable seed format used
+// by hardware wallets like Ledger/Trezor and software wallets like
+// MetaMask). The phrase encodes a cryptographically secure random seed —
+// same phrase always generates the same wallet, so it's the canonical
+// backup format.
+//
+// Inputs: { strength?: 128|160|192|224|256 (default 128 → 12 words),
+//           passphrase?: string (optional 25th-word salt for the
+//             derived seed only — does NOT change the mnemonic itself) }.
+// Output: { mnemonic, word_count, entropy_bits, entropy_hex, seed_hex }.
+//
+// Word counts: 128 bits = 12 words, 160 = 15, 192 = 18, 224 = 21, 256 = 24.
+async function bip39Passphrase(inputs: RunInputs): Promise<RunOutputs> {
+  const strengthRaw = Number(inputs.strength);
+  const ALLOWED_STRENGTHS = [128, 160, 192, 224, 256] as const;
+  const strength = (ALLOWED_STRENGTHS as readonly number[]).includes(strengthRaw)
+    ? (strengthRaw as 128 | 160 | 192 | 224 | 256)
+    : 128;
+  const passphrase = asString(inputs.passphrase, '');
+
+  const mod = await import('bip39');
+  const generateMnemonic = (mod as { generateMnemonic?: (strength: number) => string }).generateMnemonic;
+  const mnemonicToEntropy = (mod as { mnemonicToEntropy?: (m: string) => string }).mnemonicToEntropy;
+  const mnemonicToSeedSync = (mod as { mnemonicToSeedSync?: (m: string, p?: string) => { toString: (enc: string) => string } }).mnemonicToSeedSync;
+  if (typeof generateMnemonic !== 'function') {
+    throw new NotImplementedError(
+      `'bip39' module did not expose generateMnemonic(); check the install (got keys: ${Object.keys(mod).join(', ')})`,
+    );
+  }
+
+  const mnemonic = generateMnemonic(strength);
+  const wordCount = mnemonic.split(/\s+/).filter(Boolean).length;
+  const entropyHex = typeof mnemonicToEntropy === 'function' ? mnemonicToEntropy(mnemonic) : '';
+  const seedBuffer = typeof mnemonicToSeedSync === 'function' ? mnemonicToSeedSync(mnemonic, passphrase) : null;
+  const seedHex = seedBuffer && typeof seedBuffer.toString === 'function' ? seedBuffer.toString('hex') : '';
+
+  return {
+    mnemonic,
+    word_count: wordCount,
+    entropy_bits: strength,
+    entropy_hex: entropyHex,
+    seed_hex: seedHex,
+  };
 }
 
 // encoding_security.rsa_keypair_generator

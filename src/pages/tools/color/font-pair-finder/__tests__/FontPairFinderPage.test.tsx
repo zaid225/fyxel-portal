@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
+import ICU from 'i18next-icu';
 
 import FontPairFinderPage from '@/pages/tools/color/font-pair-finder/FontPairFinderPage';
 import { SHIPPED_TOOL_PAGES, getShippedToolPage } from '@/pages/tools/_shipped';
@@ -13,7 +14,7 @@ import toolsEn from '../../../../../../public/locales/en-US/tools.json';
 
 function makeI18n(): I18nInstance {
   const i18n = i18next.createInstance();
-  void i18n.use(initReactI18next).init({
+  void i18n.use(ICU).use(initReactI18next).init({
     lng: 'en-US',
     fallbackLng: 'en-US',
     ns: ['tools'],

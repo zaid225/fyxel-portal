@@ -45,6 +45,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
+import ICU from 'i18next-icu';
 
 import FindReplacePage from '@/pages/tools/text/find-replace/FindReplacePage';
 import {
@@ -60,7 +61,7 @@ import toolsEn from '../../../../../../public/locales/en-US/tools.json';
 
 function makeI18n(): I18nInstance {
   const i18n = i18next.createInstance();
-  void i18n.use(initReactI18next).init({
+  void i18n.use(ICU).use(initReactI18next).init({
     lng: 'en-US',
     fallbackLng: 'en-US',
     ns: ['tools'],
@@ -298,9 +299,8 @@ describe('FindReplacePage — inventory parity', () => {
       // i18next plural keys — both `_one` and `_other` must be present
       // so the count-aware subtitle resolves cleanly for any replacement
       // count surfaced by the runner.
-      'replacements_made_one',
-      'replacements_made_other',
-    ];
+      'replacements_made',
+      ];
     for (const k of requiredKeys) {
       expect(block).toHaveProperty(k);
     }

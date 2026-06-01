@@ -181,6 +181,60 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'svg.svg_optimize': lazy(
     () => import('@/pages/tools/svg/svg-optimize/SvgOptimizePage'),
   ),
+  'svg.svg_blob_generator': lazy(
+    () => import('@/pages/tools/svg/svg-blob-generator/SvgBlobGeneratorPage'),
+  ),
+  'svg.svg_pattern_generator': lazy(
+    () => import('@/pages/tools/svg/svg-pattern-generator/SvgPatternGeneratorPage'),
+  ),
+  'svg.svg_sprite_generator': lazy(
+    () => import('@/pages/tools/svg/svg-sprite-generator/SvgSpriteGeneratorPage'),
+  ),
+  'svg.svg_to_jsx': lazy(
+    () => import('@/pages/tools/svg/svg-to-jsx/SvgToJsxPage'),
+  ),
+  'svg.svg_view': lazy(
+    () => import('@/pages/tools/svg/svg-view/SvgViewPage'),
+  ),
+  'svg.svg_path_simplify': lazy(
+    () => import('@/pages/tools/svg/svg-path-simplify/SvgPathSimplifyPage'),
+  ),
+  'encoding_security.hmac_generator': lazy(
+    () => import('@/pages/tools/encoding-security/hmac-generator/HmacGeneratorPage'),
+  ),
+  'encoding_security.ulid_generator': lazy(
+    () => import('@/pages/tools/encoding-security/ulid-generator/UlidGeneratorPage'),
+  ),
+  'encoding_security.password_strength_checker': lazy(
+    () => import('@/pages/tools/encoding-security/password-strength-checker/PasswordStrengthCheckerPage'),
+  ),
+  'encoding_security.binary_to_text': lazy(
+    () => import('@/pages/tools/encoding-security/binary-to-text/BinaryToTextPage'),
+  ),
+  'encoding_security.aes_encrypt': lazy(
+    () => import('@/pages/tools/encoding-security/aes-encrypt/AesEncryptPage'),
+  ),
+  'encoding_security.aes_decrypt': lazy(
+    () => import('@/pages/tools/encoding-security/aes-decrypt/AesDecryptPage'),
+  ),
+  'encoding_security.otp_generator': lazy(
+    () => import('@/pages/tools/encoding-security/otp-generator/OtpGeneratorPage'),
+  ),
+  'generators.random_color_utility': lazy(
+    () => import('@/pages/tools/generators/random-color-utility/RandomColorUtilityPage'),
+  ),
+  'generators.wifi_qr_generator': lazy(
+    () => import('@/pages/tools/generators/wifi-qr-generator/WifiQrGeneratorPage'),
+  ),
+  'generators.random_number': lazy(
+    () => import('@/pages/tools/generators/random-number/RandomNumberPage'),
+  ),
+  'code.json_to_go': lazy(
+    () => import('@/pages/tools/code/json-to-go/JsonToGoPage'),
+  ),
+  'code.json_to_python': lazy(
+    () => import('@/pages/tools/code/json-to-python/JsonToPythonPage'),
+  ),
   'generators.qr_code_generator': lazy(
     () =>
       import('@/pages/tools/generators/qr-code-generator/QrCodeGeneratorPage'),
@@ -435,6 +489,259 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   ),
   'css.checkbox_generator': lazy(
     () => import('@/pages/tools/css/checkbox-generator/CheckboxGeneratorPage'),
+  ),
+  'css.loader_generator': lazy(
+    () => import('@/pages/tools/css/loader-generator/LoaderGeneratorPage'),
+  ),
+  'css.switch_generator': lazy(
+    () => import('@/pages/tools/css/switch-generator/SwitchGeneratorPage'),
+  ),
+  'css.flexbox_generator': lazy(
+    () => import('@/pages/tools/css/flexbox-generator/FlexboxGeneratorPage'),
+  ),
+  'css.grid_generator': lazy(
+    () => import('@/pages/tools/css/grid-generator/GridGeneratorPage'),
+  ),
+  'css.clippath_generator': lazy(
+    () => import('@/pages/tools/css/clippath-generator/ClippathGeneratorPage'),
+  ),
+  'css.cubic_bezier': lazy(
+    () => import('@/pages/tools/css/cubic-bezier/CubicBezierPage'),
+  ),
+  'generators.list_randomizer': lazy(
+    () => import('@/pages/tools/generators/list-randomizer/ListRandomizerPage'),
+  ),
+  'generators.lorem_picsum': lazy(
+    () => import('@/pages/tools/generators/lorem-picsum/LoremPicsumPage'),
+  ),
+  'generators.markdown_table_generator': lazy(
+    () =>
+      import(
+        '@/pages/tools/generators/markdown-table-generator/MarkdownTableGeneratorPage'
+      ),
+  ),
+  'json_data.json_schema_generator': lazy(
+    () =>
+      import(
+        '@/pages/tools/json-data/json-schema-generator/JsonSchemaGeneratorPage'
+      ),
+  ),
+  'json_data.json_size_analyzer': lazy(
+    () =>
+      import('@/pages/tools/json-data/json-size-analyzer/JsonSizeAnalyzerPage'),
+  ),
+  'json_data.json_search': lazy(
+    () => import('@/pages/tools/json-data/json-search/JsonSearchPage'),
+  ),
+  'json_data.json_table_viewer': lazy(
+    () =>
+      import('@/pages/tools/json-data/json-table-viewer/JsonTableViewerPage'),
+  ),
+  'code.xpath_tester': lazy(
+    () => import('@/pages/tools/code/xpath-tester/XpathTesterPage'),
+  ),
+  'encoding_security.bcrypt_hash': lazy(
+    () =>
+      import('@/pages/tools/encoding-security/bcrypt-hash/BcryptHashPage'),
+  ),
+  'encoding_security.uuid_v5_generator': lazy(
+    () =>
+      import(
+        '@/pages/tools/encoding-security/uuid-v5-generator/UuidV5GeneratorPage'
+      ),
+  ),
+  'encoding_security.bip39_passphrase': lazy(
+    () =>
+      import(
+        '@/pages/tools/encoding-security/bip39-passphrase/Bip39PassphrasePage'
+      ),
+  ),
+  // Math — full pure-JS batch, math-runner (2026-05-31).
+  'math.length_converter': lazy(
+    () => import('@/pages/tools/math/length-converter/LengthConverterPage'),
+  ),
+  'math.weight_converter': lazy(
+    () => import('@/pages/tools/math/weight-converter/WeightConverterPage'),
+  ),
+  'math.temperature_converter': lazy(
+    () => import('@/pages/tools/math/temperature-converter/TemperatureConverterPage'),
+  ),
+  'math.volume_converter': lazy(
+    () => import('@/pages/tools/math/volume-converter/VolumeConverterPage'),
+  ),
+  'math.area_converter': lazy(
+    () => import('@/pages/tools/math/area-converter/AreaConverterPage'),
+  ),
+  'math.speed_converter': lazy(
+    () => import('@/pages/tools/math/speed-converter/SpeedConverterPage'),
+  ),
+  'math.data_size_converter': lazy(
+    () => import('@/pages/tools/math/data-size-converter/DataSizeConverterPage'),
+  ),
+  'math.number_base_converter': lazy(
+    () => import('@/pages/tools/math/number-base-converter/NumberBaseConverterPage'),
+  ),
+  'math.percentage_calculator': lazy(
+    () => import('@/pages/tools/math/percentage-calculator/PercentageCalculatorPage'),
+  ),
+  'math.roman_numeral_converter': lazy(
+    () => import('@/pages/tools/math/roman-numeral-converter/RomanNumeralConverterPage'),
+  ),
+  'math.scientific_notation': lazy(
+    () => import('@/pages/tools/math/scientific-notation/ScientificNotationPage'),
+  ),
+  'math.tip_calculator': lazy(
+    () => import('@/pages/tools/math/tip-calculator/TipCalculatorPage'),
+  ),
+  'math.bmi_calculator': lazy(
+    () => import('@/pages/tools/math/bmi-calculator/BmiCalculatorPage'),
+  ),
+  'math.compound_interest_calculator': lazy(
+    () => import('@/pages/tools/math/compound-interest-calculator/CompoundInterestCalculatorPage'),
+  ),
+  'math.loan_calculator': lazy(
+    () => import('@/pages/tools/math/loan-calculator/LoanCalculatorPage'),
+  ),
+  'math.discount_calculator': lazy(
+    () => import('@/pages/tools/math/discount-calculator/DiscountCalculatorPage'),
+  ),
+  // Time & date — 9 tools via time-date-runner + UI-only widgets.
+  'time_date.unix_timestamp_converter': lazy(
+    () => import('@/pages/tools/time-date/unix-timestamp-converter/UnixTimestampConverterPage'),
+  ),
+  'time_date.timezone_converter': lazy(
+    () => import('@/pages/tools/time-date/timezone-converter/TimezoneConverterPage'),
+  ),
+  'time_date.date_difference': lazy(
+    () => import('@/pages/tools/time-date/date-difference/DateDifferencePage'),
+  ),
+  'time_date.iso_date_formatter': lazy(
+    () => import('@/pages/tools/time-date/iso-date-formatter/IsoDateFormatterPage'),
+  ),
+  'time_date.age_calculator': lazy(
+    () => import('@/pages/tools/time-date/age-calculator/AgeCalculatorPage'),
+  ),
+  'time_date.cron_explain': lazy(
+    () => import('@/pages/tools/time-date/cron-explain/CronExplainPage'),
+  ),
+  'time_date.stopwatch': lazy(
+    () => import('@/pages/tools/time-date/stopwatch/StopwatchPage'),
+  ),
+  'time_date.countdown_timer': lazy(
+    () => import('@/pages/tools/time-date/countdown-timer/CountdownTimerPage'),
+  ),
+  'time_date.world_time_clock': lazy(
+    () => import('@/pages/tools/time-date/world-time-clock/WorldTimeClockPage'),
+  ),
+  // Networking — 6 pure-JS tools via networking-runner.
+  'networking.url_parser': lazy(
+    () => import('@/pages/tools/networking/url-parser/UrlParserPage'),
+  ),
+  'networking.url_builder': lazy(
+    () => import('@/pages/tools/networking/url-builder/UrlBuilderPage'),
+  ),
+  'networking.query_string_parser': lazy(
+    () => import('@/pages/tools/networking/query-string-parser/QueryStringParserPage'),
+  ),
+  'networking.url_extractor': lazy(
+    () => import('@/pages/tools/networking/url-extractor/UrlExtractorPage'),
+  ),
+  'networking.subnet_calculator': lazy(
+    () => import('@/pages/tools/networking/subnet-calculator/SubnetCalculatorPage'),
+  ),
+  'networking.ipv4_to_ipv6': lazy(
+    () => import('@/pages/tools/networking/ipv4-to-ipv6/Ipv4ToIpv6Page'),
+  ),
+  // Social media — 6 pure-JS tools via social-media-runner.
+  'social_media.twitter_character_counter': lazy(
+    () => import('@/pages/tools/social-media/twitter-character-counter/TwitterCharacterCounterPage'),
+  ),
+  'social_media.instagram_bio_counter': lazy(
+    () => import('@/pages/tools/social-media/instagram-bio-counter/InstagramBioCounterPage'),
+  ),
+  'social_media.tweet_threading_helper': lazy(
+    () => import('@/pages/tools/social-media/tweet-threading-helper/TweetThreadingHelperPage'),
+  ),
+  'social_media.linkedin_unicode_formatter': lazy(
+    () => import('@/pages/tools/social-media/linkedin-unicode-formatter/LinkedinUnicodeFormatterPage'),
+  ),
+  'social_media.tweet_generator': lazy(
+    () => import('@/pages/tools/social-media/tweet-generator/TweetGeneratorPage'),
+  ),
+  'social_media.whatsapp_chat_generator': lazy(
+    () => import('@/pages/tools/social-media/whatsapp-chat-generator/WhatsappChatGeneratorPage'),
+  ),
+  // India — 3 validator tools via india-runner.
+  'india.pan_validator': lazy(
+    () => import('@/pages/tools/india/pan-validator/PanValidatorPage'),
+  ),
+  'india.aadhaar_format_validator': lazy(
+    () => import('@/pages/tools/india/aadhaar-format-validator/AadhaarFormatValidatorPage'),
+  ),
+  'india.gst_validator': lazy(
+    () => import('@/pages/tools/india/gst-validator/GstValidatorPage'),
+  ),
+  // SEO — 9 pure-JS tools via seo-runner.
+  'seo.meta_tag_generator': lazy(
+    () => import('@/pages/tools/seo/meta-tag-generator/MetaTagGeneratorPage'),
+  ),
+  'seo.h1_tag_checker': lazy(
+    () => import('@/pages/tools/seo/h1-tag-checker/H1TagCheckerPage'),
+  ),
+  'seo.keyword_density': lazy(
+    () => import('@/pages/tools/seo/keyword-density/KeywordDensityPage'),
+  ),
+  'seo.robots_txt_generator': lazy(
+    () => import('@/pages/tools/seo/robots-txt-generator/RobotsTxtGeneratorPage'),
+  ),
+  'seo.sitemap_generator': lazy(
+    () => import('@/pages/tools/seo/sitemap-generator/SitemapGeneratorPage'),
+  ),
+  'seo.schema_markup_generator': lazy(
+    () => import('@/pages/tools/seo/schema-markup-generator/SchemaMarkupGeneratorPage'),
+  ),
+  'seo.og_tag_previewer': lazy(
+    () => import('@/pages/tools/seo/og-tag-previewer/OgTagPreviewerPage'),
+  ),
+  'seo.canonical_url_generator': lazy(
+    () => import('@/pages/tools/seo/canonical-url-generator/CanonicalUrlGeneratorPage'),
+  ),
+  'seo.serp_previewer': lazy(
+    () => import('@/pages/tools/seo/serp-previewer/SerpPreviewerPage'),
+  ),
+  // File conversion — 4 LIVE text-format tools via file-conversion-runner.
+  'file_conversion.env_to_json': lazy(
+    () => import('@/pages/tools/file-conversion/env-to-json/EnvToJsonPage'),
+  ),
+  'file_conversion.csv_to_html_table': lazy(
+    () => import('@/pages/tools/file-conversion/csv-to-html-table/CsvToHtmlTablePage'),
+  ),
+  'file_conversion.json_to_html_table': lazy(
+    () => import('@/pages/tools/file-conversion/json-to-html-table/JsonToHtmlTablePage'),
+  ),
+  'file_conversion.tsv_converter': lazy(
+    () => import('@/pages/tools/file-conversion/tsv-converter/TsvConverterPage'),
+  ),
+  'encoding_security.string_escape': lazy(
+    () => import('@/pages/tools/encoding-security/string-escape/StringEscapePage'),
+  ),
+  'encoding_security.base32_encode': lazy(
+    () => import('@/pages/tools/encoding-security/base32-encode/Base32EncodePage'),
+  ),
+  'encoding_security.base58_encode': lazy(
+    () => import('@/pages/tools/encoding-security/base58-encode/Base58EncodePage'),
+  ),
+  'encoding_security.xml_entity_encode': lazy(
+    () => import('@/pages/tools/encoding-security/xml-entity-encode/XmlEntityEncodePage'),
+  ),
+  'encoding_security.credit_card_validator': lazy(
+    () => import('@/pages/tools/encoding-security/credit-card-validator/CreditCardValidatorPage'),
+  ),
+  'encoding_security.hash_generator': lazy(
+    () => import('@/pages/tools/encoding-security/hash-generator/HashGeneratorPage'),
+  ),
+  'encoding_security.rsa_keypair_generator': lazy(
+    () => import('@/pages/tools/encoding-security/rsa-keypair-generator/RsaKeypairGeneratorPage'),
   ),
 });
 

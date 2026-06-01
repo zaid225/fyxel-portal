@@ -163,6 +163,75 @@ const CATEGORY_META: Readonly<
       'QR codes, barcodes, random data, placeholder images, and tabular generators.',
     sort_order: 70,
   },
+  // Math — first shipped batch: 16 pure-JS tools (unit converters,
+  // calculators) via math-runner (2026-05-31).
+  math: {
+    id: 'cat_math',
+    slug: 'math',
+    name: 'Math & Calculators',
+    icon: 'Calculator',
+    description:
+      'Unit converters, percentage/tip/BMI/loan calculators, base/Roman/scientific number transforms.',
+    sort_order: 80,
+  },
+  // Time & date — 9 tools (timezone converter, unix timestamp, date diff,
+  // cron explain, ISO formatter, age calc, world clock, stopwatch,
+  // countdown) shipped 2026-05-31. Some are runner-backed
+  // (time-date-runner), others are UI-only (stopwatch, world clock).
+  'time-date': {
+    id: 'cat_time_date',
+    slug: 'time-date',
+    name: 'Time & Date',
+    icon: 'Clock',
+    description:
+      'Timezone conversion, Unix timestamps, date arithmetic, cron explainer, stopwatch, age + countdown calculators.',
+    sort_order: 90,
+  },
+  networking: {
+    id: 'cat_networking',
+    slug: 'networking',
+    name: 'Networking',
+    icon: 'Network',
+    description:
+      'URL parsing/building, query string utilities, subnet/CIDR calculator, IPv4↔IPv6 helpers.',
+    sort_order: 100,
+  },
+  'social-media': {
+    id: 'cat_social_media',
+    slug: 'social-media',
+    name: 'Social Media',
+    icon: 'Share2',
+    description:
+      'Character counters, thread splitters, Unicode style formatters, hashtag scaffolding, chat-export mocks.',
+    sort_order: 110,
+  },
+  india: {
+    id: 'cat_india',
+    slug: 'india',
+    name: 'India',
+    icon: 'Landmark',
+    description:
+      'Validators for Indian government IDs: PAN, Aadhaar, GST. All local — no network calls, no PII leaves the browser.',
+    sort_order: 120,
+  },
+  seo: {
+    id: 'cat_seo',
+    slug: 'seo',
+    name: 'SEO',
+    icon: 'Search',
+    description:
+      'Meta tags, schema markup, sitemaps, robots.txt, SERP/OG previews, keyword density, H1 audits, canonical URL helpers.',
+    sort_order: 130,
+  },
+  'file-conversion': {
+    id: 'cat_file_conversion',
+    slug: 'file-conversion',
+    name: 'File Conversion',
+    icon: 'FileSymlink',
+    description:
+      'Convert between text-based formats: .env → JSON, CSV/JSON → HTML tables, TSV → CSV or JSON. Library-bound conversions (docx/xlsx/pdf/ico) live in a server-side runner.',
+    sort_order: 140,
+  },
 });
 
 /**

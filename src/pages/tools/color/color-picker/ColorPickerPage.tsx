@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ColorInput } from '@/components/tools/ColorInput';
 import { colorConverterRunner } from '@/lib/runners/color-converter-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -84,12 +85,8 @@ function Body({ toolFullSlug }: BodyProps) {
         <CardContent className="space-y-4">
           <div className="space-y-2 sm:w-1/2">
             <Label htmlFor="color-picker-color">{t('color_picker.color_label')}</Label>
-            <div className="flex items-center gap-3">
-              <Input id="color-picker-color" data-testid="color-picker-color" type="text"
-                value={color} onChange={(e) => setColor(e.target.value)}
-                placeholder="#3b82f6" className="font-mono" />
-              <div className="h-9 w-9 rounded-md border" style={{ backgroundColor: color }} />
-            </div>
+            <ColorInput id="color-picker-color" data-testid="color-picker-color"
+              value={color} onChange={setColor} placeholder="#3b82f6" />
             <p className="text-xs text-muted-foreground">{t('color_picker.help')}</p>
           </div>
           <div>

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
+import ICU from 'i18next-icu';
 
 import JsonFlattenPage from '@/pages/tools/json-data/json-flatten/JsonFlattenPage';
 import { SHIPPED_TOOL_PAGES, getShippedToolPage } from '@/pages/tools/_shipped';
@@ -13,7 +14,7 @@ import toolsEn from '../../../../../../public/locales/en-US/tools.json';
 
 function makeI18n(): I18nInstance {
   const i18n = i18next.createInstance();
-  void i18n.use(initReactI18next).init({
+  void i18n.use(ICU).use(initReactI18next).init({
     lng: 'en-US', fallbackLng: 'en-US', ns: ['tools'], defaultNS: 'tools',
     resources: { 'en-US': { tools: toolsEn } },
     interpolation: { escapeValue: false }, react: { useSuspense: false },
@@ -102,7 +103,7 @@ describe('JsonFlattenPage', () => {
   it('exposes locale leaf keys + ICU plural', () => {
     const block = (toolsEn as Record<string, unknown>).json_flatten as Record<string, unknown>;
     expect(block).toBeDefined();
-    for (const k of ['title', 'description', 'json_label', 'help', 'keys_chip_one', 'keys_chip_other']) {
+    for (const k of ['title', 'description', 'json_label', 'help', 'keys_chip', ]) {
       expect(block).toHaveProperty(k);
     }
   });
