@@ -75,5 +75,68 @@
   },
   "danger_zone": {
     "heading": "खतरे का क्षेत्र"
+  },
+  "identity": {
+    "heading": "Identity",
+    "subheading": "Your name, username, and primary email — used across Nexvert.",
+    "name_section": {
+      "heading": "Name",
+      "description": "Shown to others and used in greetings."
+    },
+    "username": {
+      "label": "Username",
+      "placeholder": "ada-lovelace",
+      "description": "A unique handle for your account. Letters, numbers, dashes, and underscores.",
+      "empty": "No username set"
+    },
+    "email": {
+      "label": "Primary email",
+      "description": "To add, change, or verify email addresses, go to",
+      "manage_link": "Security",
+      "none": "No email on file",
+      "unverified": "Unverified",
+      "verified": "Verified"
+    },
+    "actions": {
+      "save": "Save changes",
+      "saving": "Saving…"
+    },
+    "toasts": {
+      "saved": "Identity updated.",
+      "save_failed": "Could not save your changes. Try again."
+    },
+    "validation": {
+      "first_name_required": "First name is required.",
+      "first_name_too_long": "First name must be {{max}} characters or fewer.",
+      "last_name_too_long": "Last name must be {{max}} characters or fewer.",
+      "username_too_short": "Username must be at least {{min}} characters.",
+      "username_too_long": "Username must be {{max}} characters or fewer.",
+      "username_invalid": "Use only letters, numbers, dashes, and underscores."
+    }
+  },
+  "mfa": {
+    "enroll": {
+      "title": "Set up authenticator app",
+      "description": "Scan the QR code with your authenticator app, then enter the 6-digit code it shows to finish.",
+      "preparing": "Preparing setup…",
+      "prepare_failed": "Could not start MFA setup. Please try again.",
+      "step_scan_heading": "1. Scan this QR code",
+      "qr_alt": "QR code for your authenticator app",
+      "manual_heading": "Can't scan? Enter this key manually:",
+      "manual_copy": "Copy key",
+      "manual_copied": "Setup key copied.",
+      "code_label": "2. Enter the 6-digit code from your app",
+      "verify": "Verify & activate",
+      "verifying": "Verifying…",
+      "cancel": "Cancel",
+      "verify_failed": "That code didn't match. Check your app and try again.",
+      "step_backup_heading": "Save your recovery codes",
+      "backup_description": "Store these somewhere safe. Each code works once if you ever lose access to your authenticator app.",
+      "backup_copy": "Copy all",
+      "backup_copied": "Recovery codes copied.",
+      "backup_failed": "MFA is on, but recovery codes couldn't be generated. You can create them later from the Security tab.",
+      "done": "I've saved them",
+      "enabled_toast": "Multi-factor authentication is on."
+    }
   }
 }

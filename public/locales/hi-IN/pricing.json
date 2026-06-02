@@ -31,7 +31,9 @@
     "upgrade": "Upgrade",
     "processing": "Processing…",
     "error": "Couldn't start checkout. Please try again.",
-    "usd_unsupported": "USD isn't supported on this account yet. Switch to ₹ INR to continue."
+    "usd_unsupported": "USD isn't supported on this account yet. Switch to ₹ INR to continue.",
+    "current": "Current plan",
+    "downgrade": "Downgrade"
   },
   "plans": {
     "free": {
@@ -69,5 +71,27 @@
     "no_watermark": "No watermark on exports",
     "sharing": "Share with data",
     "priority": "Priority processing"
+  },
+  "checkout": {
+    "title": "Confirm your plan",
+    "seats": "{n} seats",
+    "coupon_placeholder": "Coupon code",
+    "apply": "Apply",
+    "coupon_invalid": "Invalid coupon",
+    "coupon_applied": "Coupon {code} applied",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "cancel": "Cancel",
+    "confirm": "Confirm & pay"
+  },
+  "downgrade": {
+    "title": "Schedule downgrade",
+    "body": "Your plan will change to {plan} on {date}. You keep your current plan and pricing until then — no charge today.",
+    "period_end": "the end of your billing period",
+    "scheduled": "Downgrade scheduled",
+    "error": "Could not schedule downgrade.",
+    "cancel": "Keep current plan",
+    "confirm": "Schedule downgrade"
   }
 }

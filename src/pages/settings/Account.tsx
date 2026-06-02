@@ -2,7 +2,7 @@
 //
 // Clerk-identity surface for the Nexvert app. Per PRD-10 §15.1 the page
 // is built around 5 tabs:
-//   1. Identity            (default)  — hosts Clerk <UserProfile />  (T-PROF-AUG-02)
+//   1. Identity            (default)  — custom <IdentitySection />   (T-PROF-AUG-02)
 //   2. Security            — change password / 2FA / recent activity  (PRD-15 §6)
 //   3. Sessions & devices  — active sessions + revoke                 (PRD-15 §8)
 //   4. Connected accounts  — OAuth providers (Clerk-managed)
@@ -34,20 +34,20 @@
 
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { UserProfile } from '@clerk/clerk-react';
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
-import { Placeholder } from '@/pages/Placeholder';
-import { clerkAppearance } from '@/lib/clerk-appearance';
+import { ConnectedAccountsSection } from '@/components/settings/ConnectedAccountsSection';
 import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
 import { EmailVerificationSection } from '@/components/settings/EmailVerificationSection';
+import { IdentitySection } from '@/components/settings/IdentitySection';
 import { MfaSection } from '@/components/settings/MfaSection';
 import { PasswordChangeForm } from '@/components/settings/PasswordChangeForm';
 import { SessionsList } from '@/components/settings/SessionsList';
+import { WorkspacesSection } from '@/components/settings/WorkspacesSection';
 
 /** Allowed `?tab=` values. Source of truth for cross-link callers too. */
 const ACCOUNT_TABS = [
@@ -121,28 +121,34 @@ export default function Account() {
 
         <TabsContent value="identity">
           {/*
-            Clerk hosted-widget bridge (T-PROF-AUG-02 / PRD-10 §15.3).
+            Custom Identity surface (T-PROF-AUG-02 / PRD-10 §15.3).
             ─────────────────────────────────────────────────────────
-            `routing="virtual"` keeps Clerk's internal navigation INSIDE
-            the widget — no URL pushes, no React Router collisions. We
-            already own the `/settings/account` URL surface; Clerk only
-            owns the sub-page state (email-add, phone-verify, etc.).
-
-            Theme tokens come from `@/lib/clerk-appearance`, which maps
-            Clerk's `variables` slots to tweakcn `var(--…)` references.
-            That means mode toggle (light/dark) AND theme switching both
-            re-paint the widget automatically — no React subscription.
-
-            We do NOT pass `appearance.baseTheme` (the `@clerk/themes`
-            package isn't installed and would duplicate our token system).
-            The `variables` + `elements` pair is enough to match chrome.
+            Fully-owned replacement for the former Clerk `<UserProfile>`
+            embed — NO Clerk hosted widget is mounted anywhere. <IdentitySection>
+            composes the already-custom <AvatarEditor>, a name/username form
+            (`user.update()`, RHF + Zod), and a read-only primary-email card
+            that cross-links to the Security tab where email management lives
+            (<EmailVerificationSection>). Themed by our own tokens, so mode +
+            theme switching repaint it like the rest of the app.
           */}
-          <div className="rounded-lg border border-border bg-card p-1 sm:p-2">
-            <UserProfile
-              routing="virtual"
-              appearance={clerkAppearance}
-            />
-          </div>
+          <section
+            aria-labelledby="account-identity-heading"
+            data-testid="account-identity-slot"
+            className="space-y-4"
+          >
+            <div>
+              <h2
+                id="account-identity-heading"
+                className="text-lg font-semibold text-foreground"
+              >
+                Identity
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Your photo, name, username, and primary email.
+              </p>
+            </div>
+            <IdentitySection />
+          </section>
         </TabsContent>
 
         <TabsContent value="security">
@@ -209,19 +215,11 @@ export default function Account() {
         </TabsContent>
 
         <TabsContent value="connected">
-          <Placeholder
-            title="Connected accounts"
-            description="Link or unlink Google, GitHub, and other OAuth providers."
-            upcomingIn="Phase 2a (PRD-10 §15.1 — Clerk-managed)"
-          />
+          <ConnectedAccountsSection />
         </TabsContent>
 
         <TabsContent value="workspaces">
-          <Placeholder
-            title="Workspaces"
-            description="Switch active workspace, manage memberships, and respond to invitations."
-            upcomingIn="Phase 4 (PRD-16 §6.2 — Organizations)"
-          />
+          <WorkspacesSection />
         </TabsContent>
       </Tabs>
 

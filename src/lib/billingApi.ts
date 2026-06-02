@@ -111,6 +111,7 @@ export function createSubscription(
     cycle: 'monthly' | 'annual';
     currency: Currency;
     seats?: number;
+    couponCode?: string;
   },
 ): Promise<{ checkout: CheckoutResult }> {
   return api.post<{ checkout: CheckoutResult }>('/api/billing/subscriptions', body, { token });
@@ -131,4 +132,31 @@ export interface PaymentView {
 
 export function getPayments(token: string): Promise<{ payments: PaymentView[] }> {
   return api.get<{ payments: PaymentView[] }>('/api/me/payments', { token });
+}
+
+export interface CouponPreview {
+  code: string;
+  type: 'percent' | 'flat';
+  value: number;
+  /** All in the currency's minor unit (paise / cents). */
+  discountMinor: number;
+  finalAmountMinor: number;
+  baseAmountMinor: number;
+  currency: string;
+}
+
+/** Validate a coupon and preview the discount before checkout. */
+export function validateCoupon(
+  token: string,
+  body: { code: string; planSlug: Exclude<PlanSlug, 'free' | 'pro_plus'>; cycle: 'monthly' | 'annual'; currency: Currency },
+): Promise<{ coupon: CouponPreview }> {
+  return api.post<{ coupon: CouponPreview }>('/api/billing/coupons/validate', body, { token });
+}
+
+/** Schedule a downgrade to a lower plan at the end of the current period. */
+export function scheduleDowngrade(
+  token: string,
+  body: { planSlug: PlanSlug },
+): Promise<{ scheduled: { planSlug: string; effectiveAt: string | null } }> {
+  return api.post('/api/billing/subscriptions/schedule-downgrade', body, { token });
 }

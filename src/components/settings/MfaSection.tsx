@@ -22,22 +22,15 @@
 //        [ Show recovery codes ] [ Disable MFA ]
 //
 // Enrolment flow:
-//   Per PRD §9.2 the spec calls for Clerk's `<UserProfile/>` mounted
-//   "inline (modal or expander) scoped to the MFA card via appearance
-//   config". The cleanest implementation that still respects Clerk's
-//   internal nav: mount `<UserProfile routing="virtual">` inside a
-//   shadcn Dialog. The user lands on Clerk's Security panel and walks
-//   the existing TOTP QR + verify + recovery-codes flow. Once
-//   `user.twoFactorEnabled` flips to true, the card auto-flips to the
-//   enabled branch (Clerk pushes the change through `useUser()` so a
-//   manual refetch isn't required).
-//
-//   We deliberately do NOT roll our own TOTP enrolment (`user.createTOTP()`
-//   + QR rendering + `attemptVerification`) here — Clerk's widget already
-//   handles QR rendering, secret display, verification, AND recovery-code
-//   surfacing in one cohesive flow. Re-implementing it would duplicate
-//   ~300 lines of Clerk-aware UI and drift over time. The Dialog wrapper
-//   keeps the chrome consistent with the rest of /settings/account.
+//   A fully-owned custom flow lives in <TotpEnrollDialog> — NO Clerk hosted
+//   `<UserProfile>` widget is mounted anywhere. It walks the Clerk JS v5
+//   custom-flow API: `user.createTOTP()` → QR (lazy-imported `qrcode`) +
+//   base32 secret → `user.verifyTOTP({ code })` → `user.reload()` →
+//   `user.createBackupCode()`. Once verified, `user.twoFactorEnabled` flips
+//   to true and this card re-renders the enabled branch automatically (the
+//   reload re-emits through `useUser()`, so no manual refetch is required).
+//   The Dialog chrome is themed by our own tokens, consistent with the rest
+//   of /settings/account.
 //
 // Recovery-code surface:
 //   PRD §9.2 enabled-branch lists [View recovery codes] AND [Regenerate
@@ -74,7 +67,7 @@
 // data-testid markers throughout for the T-SEC-19 E2E suite.
 
 import { useMemo, useState } from 'react';
-import { UserProfile, useUser } from '@clerk/clerk-react';
+import { useUser } from '@clerk/clerk-react';
 import {
   Copy,
   Loader2,
@@ -111,17 +104,25 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { clerkAppearance } from '@/lib/clerk-appearance';
 import { parseClerkError } from '@/lib/clerk-errors';
 import { useAnnounce } from '@/lib/accessibility';
+import { useMfaAvailability } from '@/lib/useMfaAvailability';
+import { TotpEnrollDialog } from './TotpEnrollDialog';
 
 export function MfaSection() {
   const { isLoaded, user } = useUser();
   const { announce } = useAnnounce();
+  // 2026-06-03 user gating: hide the entire MFA card when the Clerk
+  // INSTANCE has no second-factor strategy enabled (operator turned
+  // MFA off in the Clerk dashboard). `available === false` ⇒ hide.
+  // `available === null` (unknown / not yet hydrated) keeps the card
+  // visible to avoid a hide-then-show flash on first paint; the existing
+  // `!isLoaded` skeleton above already covers the very first frame.
+  const { available: mfaAvailable } = useMfaAvailability();
 
   /* ----------------------------- dialog state ----------------------------- */
 
-  /** Clerk <UserProfile/> enrolment dialog. */
+  /** Custom TOTP enrolment dialog (<TotpEnrollDialog>). */
   const [enrolOpen, setEnrolOpen] = useState(false);
   /** Recovery-code (view/regenerate) dialog. */
   const [codesOpen, setCodesOpen] = useState(false);
@@ -152,6 +153,14 @@ export function MfaSection() {
   // Defensive — the Security tab lives inside ProtectedRoute. A null user
   // here means Clerk is mid-logout; render nothing rather than a broken card.
   if (!user) return null;
+
+  // 2026-06-03 Clerk-instance MFA gate: when the operator has disabled
+  // every second-factor strategy in the Clerk dashboard, there is no
+  // useful action for the user to take here — hide the card entirely.
+  // The MfaGate / sensitive-action freshness gates are similarly relaxed
+  // in their own surfaces. See `src/lib/useMfaAvailability.ts` for the
+  // detection contract.
+  if (mfaAvailable === false) return null;
 
   /* ----------------------------- derived flags ---------------------------- */
 
@@ -273,28 +282,12 @@ export function MfaSection() {
         </CardContent>
       </Card>
 
-      {/* -------------------- Enrolment dialog (Clerk UI) -------------------- */}
-      <Dialog open={enrolOpen} onOpenChange={setEnrolOpen}>
-        <DialogContent
-          className="max-h-[90vh] overflow-y-auto p-0 sm:max-w-3xl"
-          data-testid="mfa-enrol-dialog"
-        >
-          <DialogHeader className="px-6 pt-6">
-            <DialogTitle>Enable multi-factor authentication</DialogTitle>
-            <DialogDescription>
-              Use the Security panel below to set up your authenticator app.
-              When you finish, close this window — the card will update
-              automatically.
-            </DialogDescription>
-          </DialogHeader>
-          {/* `routing="virtual"` keeps Clerk's nav INSIDE the widget so it
-              doesn't push URLs we don't own. Same pattern used by the
-              Identity tab. */}
-          <div className="px-2 pb-2 sm:px-4 sm:pb-4">
-            <UserProfile routing="virtual" appearance={clerkAppearance} />
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* -------------------- Enrolment dialog (custom TOTP flow) ------------ */}
+      {/* Fully-owned QR + manual-key + 6-digit-verify + recovery-codes flow.
+          No Clerk hosted <UserProfile> widget. On verify it reloads the user
+          so `twoFactorEnabled` flips and this card re-renders the enabled
+          branch automatically. */}
+      <TotpEnrollDialog open={enrolOpen} onOpenChange={setEnrolOpen} />
 
       {/* ------------------- Recovery-codes dialog (regen + show) ----------- */}
       <Dialog open={codesOpen} onOpenChange={handleCodesDialogOpenChange}>

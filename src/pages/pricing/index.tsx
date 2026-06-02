@@ -10,19 +10,20 @@
 // next phase.
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { createSubscription, getPlans, type CatalogPlan, type Currency } from '@/lib/billingApi';
-import { ApiError } from '@/lib/api';
+import { getPlans, getEntitlements, type CatalogPlan, type Currency } from '@/lib/billingApi';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useAuth } from '@/hooks/useAuth';
+import { CheckoutModal } from './CheckoutModal';
+import { DowngradeModal } from './DowngradeModal';
 
 type Cycle = 'monthly' | 'annual';
+type PlanAction = 'current' | 'upgrade' | 'downgrade' | 'start_free';
 
 export default function PricingPage() {
   const { t } = useTranslation('pricing');
@@ -39,45 +40,54 @@ export default function PricingPage() {
     [data],
   );
 
-  const { getAuthToken, isAuthenticated } = useAuth();
+  const { getAuthToken, isAuthenticated, clerkLoaded } = useAuth();
   const navigate = useNavigate();
-  const [pendingSlug, setPendingSlug] = useState<string | null>(null);
 
-  async function handleUpgrade(plan: CatalogPlan) {
+  // The signed-in user's current plan drives upgrade vs downgrade vs current.
+  const { data: entData } = useQuery({
+    queryKey: ['me', 'entitlements'],
+    queryFn: async () => {
+      const token = await getAuthToken();
+      if (!token) throw new Error('no token');
+      return getEntitlements(token);
+    },
+    enabled: clerkLoaded && isAuthenticated,
+    staleTime: 60 * 1000,
+  });
+
+  const orderBySlug = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const p of data?.plans ?? []) m[p.slug] = p.orderIndex;
+    return m;
+  }, [data]);
+
+  const currentSlug = entData?.entitlements.planSlug ?? null;
+  const currentOrder = currentSlug != null ? (orderBySlug[currentSlug] ?? 0) : null;
+  const periodEnd = entData?.entitlements.currentPeriodEnd ?? null;
+
+  const [checkoutPlan, setCheckoutPlan] = useState<CatalogPlan | null>(null);
+  const [downgradePlan, setDowngradePlan] = useState<CatalogPlan | null>(null);
+
+  function actionFor(plan: CatalogPlan): PlanAction {
+    if (!isAuthenticated || currentOrder == null) {
+      return plan.slug === 'free' ? 'start_free' : 'upgrade';
+    }
+    if (plan.orderIndex === currentOrder) return 'current';
+    return plan.orderIndex > currentOrder ? 'upgrade' : 'downgrade';
+  }
+
+  function handleAction(plan: CatalogPlan, action: PlanAction) {
+    if (action === 'current') return;
+    if (action === 'start_free') {
+      navigate('/signup');
+      return;
+    }
     if (!isAuthenticated) {
       navigate('/login?from=/pricing');
       return;
     }
-    setPendingSlug(plan.slug);
-    try {
-      const token = await getAuthToken();
-      if (!token) {
-        navigate('/login?from=/pricing');
-        return;
-      }
-      const { checkout } = await createSubscription(token, {
-        planSlug: plan.slug as 'starter' | 'pro' | 'team',
-        cycle,
-        currency,
-        seats: plan.isPerSeat ? plan.minSeats : undefined,
-      });
-      if (checkout.shortUrl) {
-        window.location.href = checkout.shortUrl; // Razorpay hosted checkout
-      } else {
-        toast.error(t('cta.error'));
-      }
-    } catch (err) {
-      // Surface the backend reason when present (e.g. "currency not supported")
-      // so the issue is actionable instead of a generic failure. For the common
-      // "USD not supported on this Razorpay account" case, nudge toward INR.
-      const reason =
-        err instanceof ApiError && err.message ? err.message : t('cta.error');
-      const usdUnsupported =
-        currency === 'USD' && /not supported|currency/i.test(reason);
-      toast.error(usdUnsupported ? t('cta.usd_unsupported') : reason);
-    } finally {
-      setPendingSlug(null);
-    }
+    if (action === 'upgrade') setCheckoutPlan(plan);
+    else if (action === 'downgrade') setDowngradePlan(plan);
   }
 
   return (
@@ -120,14 +130,30 @@ export default function PricingPage() {
               currency={currency}
               cycle={cycle}
               t={t}
-              onUpgrade={handleUpgrade}
-              pending={pendingSlug === plan.slug}
+              action={actionFor(plan)}
+              onAction={handleAction}
             />
           ))}
         </div>
       )}
 
       <p className="mt-8 text-center text-xs text-muted-foreground">{t('footnote')}</p>
+
+      {checkoutPlan ? (
+        <CheckoutModal
+          plan={checkoutPlan}
+          cycle={cycle}
+          currency={currency}
+          onClose={() => setCheckoutPlan(null)}
+        />
+      ) : null}
+      {downgradePlan ? (
+        <DowngradeModal
+          plan={downgradePlan}
+          currentPeriodEnd={periodEnd}
+          onClose={() => setDowngradePlan(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -137,19 +163,26 @@ function PlanCard({
   currency,
   cycle,
   t,
-  onUpgrade,
-  pending,
+  action,
+  onAction,
 }: {
   plan: CatalogPlan;
   currency: Currency;
   cycle: Cycle;
   t: ReturnType<typeof useTranslation>['0'];
-  onUpgrade: (plan: CatalogPlan) => void;
-  pending: boolean;
+  action: PlanAction;
+  onAction: (plan: CatalogPlan, action: PlanAction) => void;
 }) {
   const price = formatPrice(plan, currency, cycle, t);
   const features = buildFeatures(plan, t);
-  const isFree = plan.slug === 'free';
+  const ctaLabel =
+    action === 'current'
+      ? t('cta.current', { defaultValue: 'Current plan' })
+      : action === 'downgrade'
+        ? t('cta.downgrade', { defaultValue: 'Downgrade' })
+        : action === 'start_free'
+          ? t('cta.start_free')
+          : t('cta.upgrade');
 
   return (
     <Card className={plan.highlight ? 'border-primary ring-1 ring-primary relative' : 'relative'}>
@@ -174,20 +207,14 @@ function PlanCard({
           ) : null}
         </div>
 
-        {isFree ? (
-          <Button asChild variant="outline" className="w-full">
-            <Link to="/signup">{t('cta.start_free')}</Link>
-          </Button>
-        ) : (
-          <Button
-            variant={plan.highlight ? 'default' : 'outline'}
-            className="w-full"
-            disabled={pending}
-            onClick={() => onUpgrade(plan)}
-          >
-            {pending ? t('cta.processing') : t('cta.upgrade')}
-          </Button>
-        )}
+        <Button
+          variant={action === 'upgrade' && plan.highlight ? 'default' : 'outline'}
+          className="w-full"
+          disabled={action === 'current'}
+          onClick={() => onAction(plan, action)}
+        >
+          {ctaLabel}
+        </Button>
 
         <ul className="space-y-2">
           {features.map((f, i) => (
