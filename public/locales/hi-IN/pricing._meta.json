@@ -52,6 +52,9 @@
     "feat.drafts_unlimited",
     "feat.no_watermark",
     "feat.sharing",
-    "feat.priority"
+    "feat.priority",
+    "cta.processing",
+    "cta.error",
+    "cta.usd_unsupported"
   ]
 }

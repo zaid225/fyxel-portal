@@ -28,13 +28,28 @@
   "annual_only": "Annual billing on card",
   "cta": {
     "start_free": "Start free",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "processing": "Processing…",
+    "error": "Couldn't start checkout. Please try again.",
+    "usd_unsupported": "USD isn't supported on this account yet. Switch to ₹ INR to continue."
   },
   "plans": {
-    "free": { "name": "Free", "tagline": "Try everything, ad-free." },
-    "starter": { "name": "Starter", "tagline": "Lift the limits." },
-    "pro": { "name": "Pro", "tagline": "Premium AI, video, sharing." },
-    "team": { "name": "Team", "tagline": "Collaboration for your whole team." }
+    "free": {
+      "name": "Free",
+      "tagline": "Try everything, ad-free."
+    },
+    "starter": {
+      "name": "Starter",
+      "tagline": "Lift the limits."
+    },
+    "pro": {
+      "name": "Pro",
+      "tagline": "Premium AI, video, sharing."
+    },
+    "team": {
+      "name": "Team",
+      "tagline": "Collaboration for your whole team."
+    }
   },
   "feat": {
     "ad_free": "100% ad-free",

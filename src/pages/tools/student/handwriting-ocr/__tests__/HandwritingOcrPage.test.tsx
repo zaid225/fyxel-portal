@@ -52,22 +52,40 @@ describe('HandwritingOcrPage', () => {
   it('is registered', () => {
     expect(SHIPPED_TOOL_PAGES['student.handwriting_ocr']).toBeDefined();
   });
-  it('renders the heading', async () => {
+  it('renders the heading (now image OR PDF)', async () => {
     renderPage();
     expect(await screen.findByRole('heading', { name: /Handwriting to Text/i, level: 1 })).toBeInTheDocument();
   });
-  it('renders the file input', () => {
+  it('renders the file input accepting images AND PDFs', () => {
     renderPage();
-    expect(screen.getByTestId('ho-file')).toBeInTheDocument();
+    const input = screen.getByTestId('ho-file') as HTMLInputElement;
+    expect(input).toBeInTheDocument();
+    // Accept attribute now allows images + pdf
+    expect(input.getAttribute('accept')).toMatch(/image\/\*/);
+    expect(input.getAttribute('accept')).toMatch(/pdf/);
   });
-  it('renders the empty state', () => {
+  it('renders the empty state (updated v2 copy)', () => {
     renderPage();
     expect(screen.getByTestId('ho-empty')).toBeInTheDocument();
+    // Empty-state copy now mentions both file kinds.
+    expect(screen.getByTestId('ho-empty').textContent).toMatch(/image or PDF/i);
   });
-  it('locale parity', () => {
+  it('does not show kind badge until a file is picked', () => {
+    renderPage();
+    expect(screen.queryByTestId('ho-kind')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ho-pdf-canvas')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ho-preview')).not.toBeInTheDocument();
+  });
+  it('locale parity — original + new PDF keys', () => {
     const block = (toolsEn as Record<string, unknown>).handwriting_ocr as Record<string, unknown>;
     expect(block).toBeDefined();
-    for (const k of ['title', 'description', 'file_label', 'lang_label', 'run', 'empty']) {
+    for (const k of [
+      'title', 'description', 'file_label', 'lang_label', 'run',
+      // New PDF-related keys
+      'kind_image', 'kind_pdf', 'preview_heading_pdf', 'pdf_page_chip',
+      'pdf_page_progress', 'pdf_page_marker', 'err_unsupported',
+      'err_no_file', 'err_pdf_read', 'ok_pdf', 'empty_v2', 'notice_v2',
+    ]) {
       expect(block).toHaveProperty(k);
     }
   });

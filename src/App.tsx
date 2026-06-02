@@ -91,6 +91,8 @@ const ToolsCatalog = lazy(() => import('@/pages/tools'));
 // /pricing — public plan catalog (PRD-07 billing phase 2a). Renders live plans
 // from GET /api/billing/plans in INR/USD by geo. Anonymous-friendly.
 const Pricing = lazy(() => import('@/pages/pricing'));
+// /billing — protected account page: current plan, status, usage (PRD-07).
+const Billing = lazy(() => import('@/pages/billing'));
 const ToolsCategory = lazy(() => import('@/pages/tools/[category]'));
 const ToolDetail = lazy(() => import('@/pages/tools/[category]/[slug]'));
 const SharePage = lazy(() => import('@/pages/share/SharePage'));
@@ -409,7 +411,9 @@ function App() {
         <Route
           element={
             <Layout>
-              <Placeholder title="Billing" description="Plan + invoices." upcomingIn="Phase 4 (Batch 14 — Stripe)" />
+              <S>
+                <Billing />
+              </S>
             </Layout>
           }
           path="/billing"
@@ -426,14 +430,15 @@ function App() {
             Routes are Phase 4 placeholders; the gate is wired now so
             future fillers inherit the email-verified contract. */}
         <Route element={<VerifiedEmailGate />}>
+          {/* /settings/billing renders the same real billing page as /billing
+              (the UserMenu links here; the sidebar + plan badge link to /billing).
+              VerifiedEmailGated, so it requires a verified email. */}
           <Route
             element={
               <Layout>
-                <Placeholder
-                  title="Billing settings"
-                  description="Plan, invoices, and payment methods."
-                  upcomingIn="Phase 4 (Batch 14 — Stripe)"
-                />
+                <S>
+                  <Billing />
+                </S>
               </Layout>
             }
             path="/settings/billing"

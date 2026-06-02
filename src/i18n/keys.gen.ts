@@ -172,6 +172,117 @@ export type AuthKey =
   | "verify.title"
   | "verify.wrong_email";
 
+export interface BillingResource {
+  change_plan: string;
+  error: string;
+  loading: string;
+  past_due: {
+    body: string;
+    title: string;
+  };
+  plan: {
+    free: string;
+    pro: string;
+    starter: string;
+    team: string;
+  };
+  renews_on: string;
+  status: {
+    free: string;
+    paid: string;
+  };
+  sub_status: {
+    active: string;
+    cancelled: string;
+    completed: string;
+    created: string;
+    expired: string;
+    halted: string;
+    paused: string;
+    pending: string;
+    trialing: string;
+  };
+  title: string;
+  tx: {
+    amount: string;
+    date: string;
+    description: string;
+    download: string;
+    invoice: string;
+    none: string;
+    pay_status: {
+      captured: string;
+      failed: string;
+      refunded: string;
+    };
+    status: string;
+    subtitle: string;
+    title: string;
+  };
+  upgrade: string;
+  usage: {
+    ai_day: string;
+    ai_month: string;
+    minutes: string;
+    none: string;
+    premium_month: string;
+    remaining: string;
+    subtitle: string;
+    title: string;
+    tools_day: string;
+    unlimited: string;
+    video_month: string;
+  };
+}
+
+export type BillingKey =
+  | "change_plan"
+  | "error"
+  | "loading"
+  | "past_due.body"
+  | "past_due.title"
+  | "plan.free"
+  | "plan.pro"
+  | "plan.starter"
+  | "plan.team"
+  | "renews_on"
+  | "status.free"
+  | "status.paid"
+  | "sub_status.active"
+  | "sub_status.cancelled"
+  | "sub_status.completed"
+  | "sub_status.created"
+  | "sub_status.expired"
+  | "sub_status.halted"
+  | "sub_status.paused"
+  | "sub_status.pending"
+  | "sub_status.trialing"
+  | "title"
+  | "tx.amount"
+  | "tx.date"
+  | "tx.description"
+  | "tx.download"
+  | "tx.invoice"
+  | "tx.none"
+  | "tx.pay_status.captured"
+  | "tx.pay_status.failed"
+  | "tx.pay_status.refunded"
+  | "tx.status"
+  | "tx.subtitle"
+  | "tx.title"
+  | "upgrade"
+  | "usage.ai_day"
+  | "usage.ai_month"
+  | "usage.minutes"
+  | "usage.none"
+  | "usage.premium_month"
+  | "usage.remaining"
+  | "usage.subtitle"
+  | "usage.title"
+  | "usage.tools_day"
+  | "usage.unlimited"
+  | "usage.video_month";
+
 export interface CommentsResource {
   actions: {
     confirm_delete: string;
@@ -1421,8 +1532,11 @@ export type NavKey =
 export interface PricingResource {
   annual_only: string;
   cta: {
+    error: string;
+    processing: string;
     start_free: string;
     upgrade: string;
+    usd_unsupported: string;
   };
   currency: {
     inr: string;
@@ -1486,8 +1600,11 @@ export interface PricingResource {
 
 export type PricingKey =
   | "annual_only"
+  | "cta.error"
+  | "cta.processing"
   | "cta.start_free"
   | "cta.upgrade"
+  | "cta.usd_unsupported"
   | "currency.inr"
   | "currency.usd"
   | "cycle.annual"
@@ -3407,15 +3524,29 @@ export interface ToolsResource {
     description: string;
     download: string;
     empty: string;
+    empty_v2: string;
     err: string;
+    err_no_file: string;
     err_no_image: string;
+    err_pdf_read: string;
+    err_unsupported: string;
     file_label: string;
     input_heading: string;
+    kind_image: string;
+    kind_pdf: string;
     lang_label: string;
+    next_page: string;
     notice: string;
+    notice_v2: string;
     ok: string;
+    ok_pdf: string;
     output_heading: string;
+    pdf_page_chip: string;
+    pdf_page_marker: string;
+    pdf_page_progress: string;
+    prev_page: string;
     preview_heading: string;
+    preview_heading_pdf: string;
     run: string;
     running: string;
     title: string;
@@ -5057,15 +5188,48 @@ export interface ToolsResource {
   pdf_highlighter: {
     clear_all: string;
     clear_page: string;
+    color_label: string;
+    confirm_text_aria: string;
+    custom_color_aria: string;
     description: string;
     empty: string;
     export: string;
     export_err: string;
     export_ok: string;
     file_label: string;
+    font_size_label: string;
     input_heading: string;
+    mode_highlight: string;
+    mode_signature: string;
+    mode_text: string;
     page_chip: string;
+    remove_annotation_aria: string;
     render_err: string;
+    signature_adopt: string;
+    signature_clear: string;
+    signature_discard: string;
+    signature_empty: string;
+    signature_heading: string;
+    signature_hint: string;
+    signature_more_styles: string;
+    signature_name_label: string;
+    signature_name_placeholder: string;
+    signature_name_required: string;
+    signature_pad_cleared: string;
+    signature_preview_placeholder: string;
+    signature_ready: string;
+    signature_required: string;
+    signature_save: string;
+    signature_saved: string;
+    signature_tab_draw: string;
+    signature_tab_type: string;
+    signature_tab_upload: string;
+    signature_upload_hint: string;
+    signature_upload_label: string;
+    signature_upload_too_big: string;
+    signature_upload_type: string;
+    signature_uploaded: string;
+    stroke_label: string;
     title: string;
     view_heading: string;
   };
@@ -8323,15 +8487,29 @@ export type ToolsKey =
   | "handwriting_ocr.description"
   | "handwriting_ocr.download"
   | "handwriting_ocr.empty"
+  | "handwriting_ocr.empty_v2"
   | "handwriting_ocr.err"
+  | "handwriting_ocr.err_no_file"
   | "handwriting_ocr.err_no_image"
+  | "handwriting_ocr.err_pdf_read"
+  | "handwriting_ocr.err_unsupported"
   | "handwriting_ocr.file_label"
   | "handwriting_ocr.input_heading"
+  | "handwriting_ocr.kind_image"
+  | "handwriting_ocr.kind_pdf"
   | "handwriting_ocr.lang_label"
+  | "handwriting_ocr.next_page"
   | "handwriting_ocr.notice"
+  | "handwriting_ocr.notice_v2"
   | "handwriting_ocr.ok"
+  | "handwriting_ocr.ok_pdf"
   | "handwriting_ocr.output_heading"
+  | "handwriting_ocr.pdf_page_chip"
+  | "handwriting_ocr.pdf_page_marker"
+  | "handwriting_ocr.pdf_page_progress"
+  | "handwriting_ocr.prev_page"
   | "handwriting_ocr.preview_heading"
+  | "handwriting_ocr.preview_heading_pdf"
   | "handwriting_ocr.run"
   | "handwriting_ocr.running"
   | "handwriting_ocr.title"
@@ -9619,15 +9797,48 @@ export type ToolsKey =
   | "pdf_compress.title"
   | "pdf_highlighter.clear_all"
   | "pdf_highlighter.clear_page"
+  | "pdf_highlighter.color_label"
+  | "pdf_highlighter.confirm_text_aria"
+  | "pdf_highlighter.custom_color_aria"
   | "pdf_highlighter.description"
   | "pdf_highlighter.empty"
   | "pdf_highlighter.export"
   | "pdf_highlighter.export_err"
   | "pdf_highlighter.export_ok"
   | "pdf_highlighter.file_label"
+  | "pdf_highlighter.font_size_label"
   | "pdf_highlighter.input_heading"
+  | "pdf_highlighter.mode_highlight"
+  | "pdf_highlighter.mode_signature"
+  | "pdf_highlighter.mode_text"
   | "pdf_highlighter.page_chip"
+  | "pdf_highlighter.remove_annotation_aria"
   | "pdf_highlighter.render_err"
+  | "pdf_highlighter.signature_adopt"
+  | "pdf_highlighter.signature_clear"
+  | "pdf_highlighter.signature_discard"
+  | "pdf_highlighter.signature_empty"
+  | "pdf_highlighter.signature_heading"
+  | "pdf_highlighter.signature_hint"
+  | "pdf_highlighter.signature_more_styles"
+  | "pdf_highlighter.signature_name_label"
+  | "pdf_highlighter.signature_name_placeholder"
+  | "pdf_highlighter.signature_name_required"
+  | "pdf_highlighter.signature_pad_cleared"
+  | "pdf_highlighter.signature_preview_placeholder"
+  | "pdf_highlighter.signature_ready"
+  | "pdf_highlighter.signature_required"
+  | "pdf_highlighter.signature_save"
+  | "pdf_highlighter.signature_saved"
+  | "pdf_highlighter.signature_tab_draw"
+  | "pdf_highlighter.signature_tab_type"
+  | "pdf_highlighter.signature_tab_upload"
+  | "pdf_highlighter.signature_upload_hint"
+  | "pdf_highlighter.signature_upload_label"
+  | "pdf_highlighter.signature_upload_too_big"
+  | "pdf_highlighter.signature_upload_type"
+  | "pdf_highlighter.signature_uploaded"
+  | "pdf_highlighter.stroke_label"
   | "pdf_highlighter.title"
   | "pdf_highlighter.view_heading"
   | "pdf_input.clear_cta"
@@ -11219,6 +11430,7 @@ export type ToolsKey =
 
 export type Namespace =
   | "auth"
+  | "billing"
   | "comments"
   | "common"
   | "dashboard"
@@ -11235,6 +11447,7 @@ export type Namespace =
 
 export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "auth" ? AuthKey :
+  Ns extends "billing" ? BillingKey :
   Ns extends "comments" ? CommentsKey :
   Ns extends "common" ? CommonKey :
   Ns extends "dashboard" ? DashboardKey :
@@ -11261,6 +11474,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     returnNull: false;
  *     resources: {
  *     auth: AuthResource;
+ *     billing: BillingResource;
  *     comments: CommentsResource;
  *     common: CommonResource;
  *     dashboard: DashboardResource;

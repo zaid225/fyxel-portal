@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "namespace": "billing",
+    "description": "Copy for the /billing account page — current plan, status, usage (PRD-07).",
+    "task": "billing-account-page"
+  },
+  "title": "Billing & usage",
+  "loading": "Loading…",
+  "error": "Couldn't load your billing details. Please try again.",
+  "change_plan": "Change plan",
+  "upgrade": "Upgrade",
+  "renews_on": "Renews on {date}",
+  "past_due": {
+    "title": "Payment past due",
+    "body": "Your last payment didn't go through. Update your billing to restore full access."
+  },
+  "status": {
+    "paid": "Paid plan",
+    "free": "Free plan"
+  },
+  "plan": {
+    "free": "Free",
+    "starter": "Starter",
+    "pro": "Pro",
+    "team": "Team"
+  },
+  "sub_status": {
+    "active": "Active",
+    "created": "Pending payment",
+    "pending": "Pending",
+    "halted": "Past due",
+    "cancelled": "Cancelled",
+    "completed": "Completed",
+    "expired": "Expired",
+    "paused": "Paused",
+    "trialing": "Trial"
+  },
+  "usage": {
+    "title": "This period's usage",
+    "subtitle": "Quotas reset daily and monthly.",
+    "ai_month": "AI runs (this month)",
+    "ai_day": "AI runs (today)",
+    "premium_month": "Premium-AI runs (this month)",
+    "video_month": "Video processing (this month)",
+    "tools_day": "Tool runs (today)",
+    "minutes": "min",
+    "unlimited": "Unlimited",
+    "none": "No usage data yet.",
+    "remaining": "{n} remaining"
+  },
+  "tx": {
+    "title": "Transactions",
+    "subtitle": "Your payment history and invoices.",
+    "none": "No transactions yet.",
+    "date": "Date",
+    "description": "Description",
+    "amount": "Amount",
+    "status": "Status",
+    "invoice": "Invoice",
+    "download": "Download",
+    "pay_status": {
+      "captured": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded"
+    }
+  }
+}

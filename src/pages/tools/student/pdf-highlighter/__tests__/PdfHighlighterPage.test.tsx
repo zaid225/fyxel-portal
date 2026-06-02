@@ -51,14 +51,28 @@ describe('PdfHighlighterPage', () => {
     renderPage();
     expect(screen.getByTestId('ph-file')).toBeInTheDocument();
   });
-  it('renders the empty state', () => {
+  it('renders the empty state until a PDF is picked', () => {
     renderPage();
     expect(screen.getByTestId('ph-empty')).toBeInTheDocument();
+    // Tool-mode selector + tool-specific controls are gated on a loaded PDF.
+    expect(screen.queryByTestId('ph-tool-selector')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ph-mode-highlight')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ph-mode-text')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ph-mode-signature')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ph-signature-pad')).not.toBeInTheDocument();
   });
-  it('locale parity', () => {
+  it('locale parity — original + new annotation keys', () => {
     const block = (toolsEn as Record<string, unknown>).pdf_highlighter as Record<string, unknown>;
     expect(block).toBeDefined();
-    for (const k of ['title', 'description', 'file_label', 'export', 'empty']) {
+    for (const k of [
+      'title', 'description', 'file_label', 'export', 'empty',
+      // New advanced-mode keys
+      'mode_highlight', 'mode_text', 'mode_signature',
+      'color_label', 'font_size_label',
+      'signature_heading', 'signature_save', 'signature_clear',
+      'signature_saved', 'signature_required', 'signature_empty',
+      'signature_ready', 'signature_hint', 'stroke_label',
+    ]) {
       expect(block).toHaveProperty(k);
     }
   });

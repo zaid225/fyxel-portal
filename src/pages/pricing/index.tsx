@@ -10,14 +10,17 @@
 // next phase.
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { getPlans, type CatalogPlan, type Currency } from '@/lib/billingApi';
+import { createSubscription, getPlans, type CatalogPlan, type Currency } from '@/lib/billingApi';
+import { ApiError } from '@/lib/api';
 import { useCurrency } from '@/hooks/useCurrency';
+import { useAuth } from '@/hooks/useAuth';
 
 type Cycle = 'monthly' | 'annual';
 
@@ -35,6 +38,47 @@ export default function PricingPage() {
     () => (data?.plans ?? []).slice().sort((a, b) => a.orderIndex - b.orderIndex),
     [data],
   );
+
+  const { getAuthToken, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [pendingSlug, setPendingSlug] = useState<string | null>(null);
+
+  async function handleUpgrade(plan: CatalogPlan) {
+    if (!isAuthenticated) {
+      navigate('/login?from=/pricing');
+      return;
+    }
+    setPendingSlug(plan.slug);
+    try {
+      const token = await getAuthToken();
+      if (!token) {
+        navigate('/login?from=/pricing');
+        return;
+      }
+      const { checkout } = await createSubscription(token, {
+        planSlug: plan.slug as 'starter' | 'pro' | 'team',
+        cycle,
+        currency,
+        seats: plan.isPerSeat ? plan.minSeats : undefined,
+      });
+      if (checkout.shortUrl) {
+        window.location.href = checkout.shortUrl; // Razorpay hosted checkout
+      } else {
+        toast.error(t('cta.error'));
+      }
+    } catch (err) {
+      // Surface the backend reason when present (e.g. "currency not supported")
+      // so the issue is actionable instead of a generic failure. For the common
+      // "USD not supported on this Razorpay account" case, nudge toward INR.
+      const reason =
+        err instanceof ApiError && err.message ? err.message : t('cta.error');
+      const usdUnsupported =
+        currency === 'USD' && /not supported|currency/i.test(reason);
+      toast.error(usdUnsupported ? t('cta.usd_unsupported') : reason);
+    } finally {
+      setPendingSlug(null);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -70,7 +114,15 @@ export default function PricingPage() {
       ) : (
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {plans.map((plan) => (
-            <PlanCard key={plan.slug} plan={plan} currency={currency} cycle={cycle} t={t} />
+            <PlanCard
+              key={plan.slug}
+              plan={plan}
+              currency={currency}
+              cycle={cycle}
+              t={t}
+              onUpgrade={handleUpgrade}
+              pending={pendingSlug === plan.slug}
+            />
           ))}
         </div>
       )}
@@ -85,11 +137,15 @@ function PlanCard({
   currency,
   cycle,
   t,
+  onUpgrade,
+  pending,
 }: {
   plan: CatalogPlan;
   currency: Currency;
   cycle: Cycle;
   t: ReturnType<typeof useTranslation>['0'];
+  onUpgrade: (plan: CatalogPlan) => void;
+  pending: boolean;
 }) {
   const price = formatPrice(plan, currency, cycle, t);
   const features = buildFeatures(plan, t);
@@ -118,11 +174,20 @@ function PlanCard({
           ) : null}
         </div>
 
-        <Button asChild variant={plan.highlight ? 'default' : 'outline'} className="w-full">
-          <Link to={isFree ? '/signup' : '/billing'}>
-            {isFree ? t('cta.start_free') : t('cta.upgrade')}
-          </Link>
-        </Button>
+        {isFree ? (
+          <Button asChild variant="outline" className="w-full">
+            <Link to="/signup">{t('cta.start_free')}</Link>
+          </Button>
+        ) : (
+          <Button
+            variant={plan.highlight ? 'default' : 'outline'}
+            className="w-full"
+            disabled={pending}
+            onClick={() => onUpgrade(plan)}
+          >
+            {pending ? t('cta.processing') : t('cta.upgrade')}
+          </Button>
+        )}
 
         <ul className="space-y-2">
           {features.map((f, i) => (

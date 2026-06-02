@@ -71,6 +71,64 @@ export interface Entitlements {
   videoEnabled: boolean;
 }
 
-export function getEntitlements(token: string): Promise<{ entitlements: Entitlements }> {
-  return api.get<{ entitlements: Entitlements }>('/api/me/entitlements', { token });
+export interface UsageWindow {
+  used: number;
+  /** -1 = unlimited. */
+  limit: number;
+}
+export interface UsageSummary {
+  aiRunsDay: UsageWindow;
+  aiRunsMonth: UsageWindow;
+  premiumAiMonth: UsageWindow;
+  videoMinutesMonth: UsageWindow;
+  toolRunsDay: UsageWindow;
+  dailyResetAt: string;
+  monthlyResetAt: string;
+}
+
+export function getEntitlements(
+  token: string,
+): Promise<{ entitlements: Entitlements; usage: UsageSummary | null }> {
+  return api.get<{ entitlements: Entitlements; usage: UsageSummary | null }>(
+    '/api/me/entitlements',
+    { token },
+  );
+}
+
+export interface CheckoutResult {
+  userSubscriptionId: string;
+  razorpaySubscriptionId: string;
+  shortUrl: string | null;
+  status: string;
+  keyId: string;
+}
+
+/** Create a Razorpay subscription and get the hosted-checkout short_url. */
+export function createSubscription(
+  token: string,
+  body: {
+    planSlug: Exclude<PlanSlug, 'free' | 'pro_plus'>;
+    cycle: 'monthly' | 'annual';
+    currency: Currency;
+    seats?: number;
+  },
+): Promise<{ checkout: CheckoutResult }> {
+  return api.post<{ checkout: CheckoutResult }>('/api/billing/subscriptions', body, { token });
+}
+
+export interface PaymentView {
+  id: string;
+  /** Amount in the currency's minor unit (paise / cents). */
+  amount: number;
+  currency: string;
+  status: string;
+  method: string | null;
+  invoiceUrl: string | null;
+  description: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export function getPayments(token: string): Promise<{ payments: PaymentView[] }> {
+  return api.get<{ payments: PaymentView[] }>('/api/me/payments', { token });
 }
