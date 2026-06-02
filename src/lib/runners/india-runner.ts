@@ -273,6 +273,447 @@ async function pinCodeLookup(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// 6. india.cin_validator — Corporate Identification Number (21 chars).
+//    Format: U|L + 5-digit industry code + 2-letter state + 4-digit YYYY +
+//    3-letter ownership + 6-digit registration. No checksum — structural only.
+// ──────────────────────────────────────────────────────────────────────
+const CIN_REGEX = /^([UL])(\d{5})([A-Z]{2})(\d{4})([A-Z]{3})(\d{6})$/;
+const CIN_OWNERSHIP: Record<string, string> = {
+  PLC: 'Public Limited Company', PTC: 'Private Limited Company',
+  FTC: 'Foreign-Owned Subsidiary', GAP: 'General Association of Persons',
+  GOI: 'Government of India', NPL: 'Not-for-Profit (Section 8)',
+  SGC: 'State Government Company', ULL: 'Unlimited Liability',
+  ULT: 'Unlimited Liability', OPC: 'One-Person Company',
+};
+function cinValidator(inputs: RunInputs): RunOutputs {
+  const cin = requireString(inputs, 'cin').toUpperCase().trim().replace(/\s+/g, '');
+  const m = cin.match(CIN_REGEX);
+  if (!m) {
+    return { valid: false, cin, reason: 'Format mismatch. Expected: U/L + 5-digit industry + 2-letter state + 4-digit year + 3-letter ownership + 6-digit registration (21 chars total).' };
+  }
+  const [, listing, industry, state, year, ownership, reg] = m;
+  const yearN = Number(year);
+  const ownershipName = CIN_OWNERSHIP[ownership!] ?? 'Unknown ownership type';
+  return {
+    valid: true,
+    cin,
+    listing: listing === 'U' ? 'Unlisted' : 'Listed',
+    industry_code: industry,
+    state_code: state,
+    year_of_incorporation: yearN,
+    ownership_code: ownership,
+    ownership_name: ownershipName,
+    registration_number: reg,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 7. india.tan_validator — Tax Deduction Account Number (10 chars).
+//    Format: 4 letters + 5 digits + 1 letter. Structural validation only.
+// ──────────────────────────────────────────────────────────────────────
+const TAN_REGEX = /^([A-Z]{4})(\d{5})([A-Z])$/;
+function tanValidator(inputs: RunInputs): RunOutputs {
+  const tan = requireString(inputs, 'tan').toUpperCase().trim().replace(/\s+/g, '');
+  const m = tan.match(TAN_REGEX);
+  if (!m) {
+    return { valid: false, tan, reason: 'Format mismatch. Expected: 4 letters + 5 digits + 1 letter (e.g. PUNE12345C).' };
+  }
+  return {
+    valid: true,
+    tan,
+    city_code: m[1]!.slice(0, 3),
+    first_letter_of_name: m[1]!.slice(3),
+    serial: m[2],
+    check_letter: m[3],
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 8. india.fssai_validator — FSSAI License Number (14 digits, structural).
+//    Format: 14 numeric digits. First digit = license category (1 state, 2 central).
+//    Digits 2-3 = year, 4-5 = state code, 6-7 = unit type, 8-14 = serial.
+// ──────────────────────────────────────────────────────────────────────
+const FSSAI_REGEX = /^(\d)(\d{2})(\d{2})(\d{2})(\d{7})$/;
+function fssaiValidator(inputs: RunInputs): RunOutputs {
+  const raw = requireString(inputs, 'fssai').trim().replace(/\s+/g, '');
+  if (raw.length !== 14 || !/^\d+$/.test(raw)) {
+    return { valid: false, fssai: raw, reason: 'FSSAI license must be exactly 14 digits.' };
+  }
+  const m = raw.match(FSSAI_REGEX)!;
+  const [, cat, year, state, unit, serial] = m;
+  const yearN = 2000 + Number(year);
+  return {
+    valid: true,
+    fssai: raw,
+    license_category: cat === '1' ? 'State License' : cat === '2' ? 'Central License' : `Category ${cat}`,
+    issue_year: yearN,
+    state_code: state,
+    unit_type_code: unit,
+    serial,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 9. india.phone_formatter — Indian phone number formatter.
+//    Accepts 10-digit mobile, with/without +91 / 0 prefix, with spaces/dashes.
+//    Returns canonical formats: +91 98765 43210 / +91-9876543210 / 09876543210.
+// ──────────────────────────────────────────────────────────────────────
+function phoneFormatter(inputs: RunInputs): RunOutputs {
+  const raw = requireString(inputs, 'phone').replace(/[\s\-()]/g, '');
+  // Strip leading +91, 91, or 0
+  let normalized = raw;
+  if (normalized.startsWith('+91')) normalized = normalized.slice(3);
+  else if (normalized.startsWith('91') && normalized.length === 12) normalized = normalized.slice(2);
+  else if (normalized.startsWith('0') && normalized.length === 11) normalized = normalized.slice(1);
+
+  if (!/^[6-9]\d{9}$/.test(normalized)) {
+    return {
+      valid: false,
+      input: raw,
+      reason: 'Invalid Indian mobile number. Must be 10 digits starting with 6/7/8/9 (with optional +91/91/0 prefix).',
+    };
+  }
+  const tenDigits = normalized;
+  return {
+    valid: true,
+    input: raw,
+    digits: tenDigits,
+    international: `+91 ${tenDigits.slice(0, 5)} ${tenDigits.slice(5)}`,
+    international_compact: `+91${tenDigits}`,
+    international_dashed: `+91-${tenDigits}`,
+    domestic: `0${tenDigits}`,
+    e164: `+91${tenDigits}`,
+    operator_circle: classifyCircle(tenDigits),
+  };
+}
+
+// Coarse operator/circle heuristic based on first digit. Real TRAI lookup
+// requires a maintained MNP database (server-bound); this is just a hint.
+function classifyCircle(num: string): string {
+  const first = num[0];
+  if (first === '9') return 'Pan-India / Mixed';
+  if (first === '8') return 'Pan-India / Mixed';
+  if (first === '7') return 'Pan-India / Mixed';
+  return 'Jio (post-2016)';
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 10. india.inr_formatter — Indian numbering system (Lakh / Crore).
+//     Converts a number to the Indian comma-separated format.
+//     Examples: 100000 → 1,00,000 (1 Lakh); 10000000 → 1,00,00,000 (1 Crore).
+// ──────────────────────────────────────────────────────────────────────
+function inrFormatter(inputs: RunInputs): RunOutputs {
+  const raw = inputs.amount;
+  let amount: number;
+  if (typeof raw === 'number') amount = raw;
+  else if (typeof raw === 'string' && raw.trim() !== '') {
+    const cleaned = raw.replace(/[,₹\s]/g, '');
+    amount = Number(cleaned);
+    if (!Number.isFinite(amount)) throw new ValidationError(`Invalid amount: ${raw}`);
+  } else throw new ValidationError(`Input 'amount' is required`);
+
+  const isNegative = amount < 0;
+  const abs = Math.abs(amount);
+  const intPart = Math.floor(abs);
+  const decPart = abs - intPart;
+
+  // Indian grouping: last 3 digits then groups of 2.
+  const intStr = String(intPart);
+  let formatted: string;
+  if (intStr.length <= 3) {
+    formatted = intStr;
+  } else {
+    const last3 = intStr.slice(-3);
+    const rest = intStr.slice(0, -3);
+    const restGrouped = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    formatted = `${restGrouped},${last3}`;
+  }
+  // Append decimal if non-zero
+  if (decPart > 0) {
+    formatted += '.' + decPart.toFixed(2).slice(2);
+  }
+  const sign = isNegative ? '-' : '';
+
+  // Lakh/Crore word form
+  let words = '';
+  if (abs >= 10_000_000) words = `${(abs / 10_000_000).toFixed(2).replace(/\.?0+$/, '')} Crore`;
+  else if (abs >= 100_000) words = `${(abs / 100_000).toFixed(2).replace(/\.?0+$/, '')} Lakh`;
+  else if (abs >= 1000) words = `${(abs / 1000).toFixed(2).replace(/\.?0+$/, '')} Thousand`;
+  else words = String(intPart);
+
+  return {
+    amount,
+    inr_formatted: `${sign}₹${formatted}`,
+    plain: `${sign}${formatted}`,
+    lakh_crore_words: words,
+    is_negative: isNegative,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 11. india.emi_calculator — EMI (Equated Monthly Installment) calculator.
+//     Inputs: principal (₹), annual_rate (%), tenure_months.
+//     EMI = P × r × (1+r)^n / ((1+r)^n - 1), where r = annual_rate / 12 / 100.
+// ──────────────────────────────────────────────────────────────────────
+function emiCalculator(inputs: RunInputs): RunOutputs {
+  const principal = Number(inputs.principal);
+  const annualRate = Number(inputs.annual_rate);
+  const tenureMonths = Math.round(Number(inputs.tenure_months));
+  if (!Number.isFinite(principal) || principal <= 0) throw new ValidationError(`principal must be a positive number`);
+  if (!Number.isFinite(annualRate) || annualRate < 0) throw new ValidationError(`annual_rate must be 0 or positive`);
+  if (!Number.isFinite(tenureMonths) || tenureMonths <= 0) throw new ValidationError(`tenure_months must be a positive integer`);
+
+  let emi: number;
+  if (annualRate === 0) {
+    emi = principal / tenureMonths;
+  } else {
+    const r = annualRate / 12 / 100;
+    const pow = Math.pow(1 + r, tenureMonths);
+    emi = (principal * r * pow) / (pow - 1);
+  }
+  const total = emi * tenureMonths;
+  const interest = total - principal;
+  return {
+    principal,
+    annual_rate: annualRate,
+    tenure_months: tenureMonths,
+    emi: Math.round(emi * 100) / 100,
+    total_payment: Math.round(total * 100) / 100,
+    total_interest: Math.round(interest * 100) / 100,
+    interest_pct_of_total: total > 0 ? Math.round((interest / total) * 10000) / 100 : 0,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 12. india.gst_calculator — GST calculator (inclusive/exclusive).
+//     Inputs: amount (₹), rate (%), mode ('inclusive'|'exclusive').
+// ──────────────────────────────────────────────────────────────────────
+function gstCalculator(inputs: RunInputs): RunOutputs {
+  const amount = Number(inputs.amount);
+  const rate = Number(inputs.rate);
+  const mode = (typeof inputs.mode === 'string' ? inputs.mode : 'exclusive').toLowerCase();
+  if (!Number.isFinite(amount) || amount < 0) throw new ValidationError(`amount must be 0 or positive`);
+  if (!Number.isFinite(rate) || rate < 0 || rate > 100) throw new ValidationError(`rate must be between 0 and 100`);
+
+  let netAmount: number;
+  let gstAmount: number;
+  let grossAmount: number;
+  if (mode === 'inclusive') {
+    grossAmount = amount;
+    netAmount = (amount * 100) / (100 + rate);
+    gstAmount = grossAmount - netAmount;
+  } else {
+    netAmount = amount;
+    gstAmount = (amount * rate) / 100;
+    grossAmount = amount + gstAmount;
+  }
+  // CGST + SGST split (intra-state) or single IGST (inter-state).
+  const halfGst = gstAmount / 2;
+  return {
+    mode,
+    rate,
+    net_amount: Math.round(netAmount * 100) / 100,
+    gst_amount: Math.round(gstAmount * 100) / 100,
+    gross_amount: Math.round(grossAmount * 100) / 100,
+    cgst: Math.round(halfGst * 100) / 100,
+    sgst: Math.round(halfGst * 100) / 100,
+    igst: Math.round(gstAmount * 100) / 100,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 13. india.number_to_words — Convert a number to Indian English words.
+//     Uses Lakh/Crore system. Handles up to 99,99,99,999 (~99 Crore).
+// ──────────────────────────────────────────────────────────────────────
+const NTW_ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+  'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+const NTW_TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+function twoDigit(n: number): string {
+  if (n < 20) return NTW_ONES[n]!;
+  const t = Math.floor(n / 10);
+  const r = n % 10;
+  return r === 0 ? NTW_TENS[t]! : `${NTW_TENS[t]} ${NTW_ONES[r]}`;
+}
+
+function threeDigit(n: number): string {
+  if (n < 100) return twoDigit(n);
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  return r === 0 ? `${NTW_ONES[h]} Hundred` : `${NTW_ONES[h]} Hundred ${twoDigit(r)}`;
+}
+
+function numberToWordsImpl(n: number): string {
+  if (n === 0) return 'Zero';
+  if (n < 0) return `Negative ${numberToWordsImpl(-n)}`;
+  if (n > 9_99_99_99_999) return 'Number too large (max 99,99,99,99,999)';
+  const crore = Math.floor(n / 10_000_000);
+  const lakh = Math.floor((n % 10_000_000) / 100_000);
+  const thousand = Math.floor((n % 100_000) / 1000);
+  const remainder = n % 1000;
+  const parts: string[] = [];
+  if (crore > 0) parts.push(`${threeDigit(crore)} Crore`);
+  if (lakh > 0) parts.push(`${twoDigit(lakh)} Lakh`);
+  if (thousand > 0) parts.push(`${twoDigit(thousand)} Thousand`);
+  if (remainder > 0) parts.push(threeDigit(remainder));
+  return parts.join(' ');
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 14. india.income_tax_estimator — FY 2025-26 income tax estimator.
+//     Supports the New Regime (default per Section 115BAC, post-Budget 2025)
+//     and the Old Regime (with the 80C / 80D / HRA deduction stack).
+//     Surcharge thresholds + 4% Health & Education Cess applied on top.
+//
+//     Slabs are encoded inline because they are public law. The actual
+//     legislative source is the Finance Act 2025 + CBDT notifications.
+//     If FY 2026-27 changes them, update SLABS_FY25_26.
+// ──────────────────────────────────────────────────────────────────────
+
+interface Slab { upTo: number; rate: number }
+// New Regime — Budget 2025 (effective AY 2026-27 / FY 2025-26).
+// Rebate u/s 87A: zero tax up to ₹12,00,000 taxable income (raised in Budget 2025).
+const SLABS_FY25_26_NEW: Slab[] = [
+  { upTo: 300_000, rate: 0 },
+  { upTo: 600_000, rate: 0.05 },
+  { upTo: 900_000, rate: 0.10 },
+  { upTo: 1_200_000, rate: 0.15 },
+  { upTo: 1_500_000, rate: 0.20 },
+  { upTo: Infinity, rate: 0.30 },
+];
+
+// Old Regime — unchanged through FY 2025-26.
+// Rebate u/s 87A: zero tax up to ₹5,00,000 taxable income.
+const SLABS_FY25_26_OLD: Slab[] = [
+  { upTo: 250_000, rate: 0 },
+  { upTo: 500_000, rate: 0.05 },
+  { upTo: 1_000_000, rate: 0.20 },
+  { upTo: Infinity, rate: 0.30 },
+];
+
+function applySlabs(taxable: number, slabs: Slab[]): { tax: number; breakdown: Array<{ from: number; to: number; rate: number; tax: number }> } {
+  let tax = 0;
+  let prev = 0;
+  const breakdown: Array<{ from: number; to: number; rate: number; tax: number }> = [];
+  for (const slab of slabs) {
+    if (taxable <= prev) break;
+    const slabTop = Math.min(taxable, slab.upTo);
+    const slabAmount = slabTop - prev;
+    const slabTax = slabAmount * slab.rate;
+    if (slabAmount > 0) breakdown.push({ from: prev, to: slabTop, rate: slab.rate, tax: slabTax });
+    tax += slabTax;
+    prev = slab.upTo;
+    if (taxable <= slab.upTo) break;
+  }
+  return { tax, breakdown };
+}
+
+// Surcharge per Finance Act 2025 (capped at 25% under new regime).
+function surchargeRate(taxableIncome: number, regime: 'new' | 'old'): number {
+  if (taxableIncome <= 5_000_000) return 0;
+  if (taxableIncome <= 10_000_000) return 0.10;
+  if (taxableIncome <= 20_000_000) return 0.15;
+  if (regime === 'new') {
+    // New regime caps surcharge at 25% (Section 115BAC(1A) proviso).
+    return taxableIncome <= 50_000_000 ? 0.25 : 0.25;
+  }
+  return taxableIncome <= 50_000_000 ? 0.25 : 0.37;
+}
+
+function incomeTaxEstimator(inputs: RunInputs): RunOutputs {
+  const grossIncome = Number(inputs.gross_income);
+  const regime = (typeof inputs.regime === 'string' ? inputs.regime : 'new').toLowerCase() as 'new' | 'old';
+  const deductions80c = Math.min(150_000, Math.max(0, Number(inputs.deductions_80c) || 0));
+  const deductions80d = Math.min(75_000, Math.max(0, Number(inputs.deductions_80d) || 0));
+  const hraExempt = Math.max(0, Number(inputs.hra_exempt) || 0);
+  const otherDeductions = Math.max(0, Number(inputs.other_deductions) || 0);
+
+  if (!Number.isFinite(grossIncome) || grossIncome < 0) {
+    throw new ValidationError(`gross_income must be 0 or positive`);
+  }
+
+  // Standard deduction:
+  //   - New regime: ₹75,000 (Budget 2024 onwards).
+  //   - Old regime: ₹50,000.
+  const standardDeduction = regime === 'new' ? 75_000 : 50_000;
+
+  let taxableIncome: number;
+  let totalDeductions: number;
+  if (regime === 'new') {
+    // New regime ignores 80C/80D/HRA — only standard deduction applies.
+    totalDeductions = standardDeduction;
+    taxableIncome = Math.max(0, grossIncome - standardDeduction);
+  } else {
+    totalDeductions = standardDeduction + deductions80c + deductions80d + hraExempt + otherDeductions;
+    taxableIncome = Math.max(0, grossIncome - totalDeductions);
+  }
+
+  const slabs = regime === 'new' ? SLABS_FY25_26_NEW : SLABS_FY25_26_OLD;
+  const { tax: slabTax, breakdown } = applySlabs(taxableIncome, slabs);
+
+  // Rebate u/s 87A
+  let rebate = 0;
+  if (regime === 'new' && taxableIncome <= 1_200_000) rebate = slabTax;
+  else if (regime === 'old' && taxableIncome <= 500_000) rebate = slabTax;
+
+  const taxAfterRebate = Math.max(0, slabTax - rebate);
+  const surchRate = surchargeRate(taxableIncome, regime);
+  const surcharge = taxAfterRebate * surchRate;
+  const cessBase = taxAfterRebate + surcharge;
+  const cess = cessBase * 0.04; // 4% Health & Education Cess
+  const totalTax = cessBase + cess;
+
+  const inHandMonthly = (grossIncome - totalTax) / 12;
+  const effectiveRate = grossIncome > 0 ? (totalTax / grossIncome) * 100 : 0;
+
+  return {
+    regime,
+    gross_income: grossIncome,
+    standard_deduction: standardDeduction,
+    total_deductions: totalDeductions,
+    taxable_income: Math.round(taxableIncome),
+    slab_tax: Math.round(slabTax),
+    rebate_87a: Math.round(rebate),
+    tax_after_rebate: Math.round(taxAfterRebate),
+    surcharge_rate_pct: Math.round(surchRate * 100),
+    surcharge: Math.round(surcharge),
+    health_education_cess: Math.round(cess),
+    total_tax: Math.round(totalTax),
+    in_hand_annual: Math.round(grossIncome - totalTax),
+    in_hand_monthly: Math.round(inHandMonthly),
+    effective_tax_rate_pct: Math.round(effectiveRate * 100) / 100,
+    slab_breakdown: breakdown.map((b) => ({
+      from: b.from, to: b.to, rate_pct: Math.round(b.rate * 100), tax: Math.round(b.tax),
+    })),
+    fy: 'FY 2025-26 (AY 2026-27)',
+  };
+}
+
+function numberToWords(inputs: RunInputs): RunOutputs {
+  const raw = inputs.amount;
+  let amount: number;
+  if (typeof raw === 'number') amount = raw;
+  else if (typeof raw === 'string' && raw.trim() !== '') {
+    const cleaned = raw.replace(/[,₹\s]/g, '');
+    amount = Number(cleaned);
+    if (!Number.isFinite(amount)) throw new ValidationError(`Invalid amount: ${raw}`);
+  } else throw new ValidationError(`Input 'amount' is required`);
+
+  const intPart = Math.trunc(amount);
+  const paise = Math.round((Math.abs(amount) - Math.abs(intPart)) * 100);
+  let words = numberToWordsImpl(intPart);
+  if (paise > 0) words += ` and ${twoDigit(paise)} Paise`;
+  if (Number.isInteger(amount)) words += ' Rupees only';
+  else words += ' Rupees and ' + twoDigit(paise) + ' Paise only';
+  return {
+    amount,
+    words: words.trim(),
+    integer_part: intPart,
+    paise_part: paise,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
@@ -284,7 +725,125 @@ const HANDLERS: Record<string, ToolHandler> = {
   'india.gst_validator': gstValidator,
   'india.ifsc_lookup': ifscLookup,
   'india.pin_code_lookup': pinCodeLookup,
+  'india.cin_validator': cinValidator,
+  'india.tan_validator': tanValidator,
+  'india.fssai_validator': fssaiValidator,
+  'india.phone_formatter': phoneFormatter,
+  'india.inr_formatter': inrFormatter,
+  'india.emi_calculator': emiCalculator,
+  'india.gst_calculator': gstCalculator,
+  'india.number_to_words': numberToWords,
+  'india.income_tax_estimator': incomeTaxEstimator,
+  'india.vehicle_reg_parser': vehicleRegParser,
+  'india.upi_id_validator': upiIdValidator,
 };
+
+// ──────────────────────────────────────────────────────────────────────
+// 16. india.upi_id_validator — UPI Virtual Payment Address validator.
+//     Format: handle@psp (e.g. user@oksbi, 9876543210@paytm).
+// ──────────────────────────────────────────────────────────────────────
+const UPI_PSPS: Record<string, string> = {
+  oksbi: 'State Bank of India',
+  okhdfcbank: 'HDFC Bank',
+  okicici: 'ICICI Bank',
+  okaxis: 'Axis Bank',
+  ybl: 'PhonePe (Yes Bank)',
+  ibl: 'PhonePe (ICICI Bank)',
+  axl: 'PhonePe (Axis Bank)',
+  paytm: 'Paytm',
+  apl: 'Amazon Pay',
+  upi: 'BHIM UPI',
+  jupiteraxis: 'Jupiter Money',
+  fbl: 'Federal Bank',
+  freecharge: 'Freecharge',
+  hdfcbank: 'HDFC Bank',
+  icici: 'ICICI Bank',
+  sbi: 'State Bank of India',
+  kotak: 'Kotak Mahindra Bank',
+  pnb: 'Punjab National Bank',
+  airtel: 'Airtel Payments Bank',
+  cred: 'CRED',
+  cnrb: 'Canara Bank',
+  uboi: 'Union Bank of India',
+  rbl: 'RBL Bank',
+};
+function upiIdValidator(inputs: RunInputs): RunOutputs {
+  const raw = requireString(inputs, 'upi_id').trim().toLowerCase();
+  // Basic format: ^[a-z0-9.\-_]{2,256}@[a-z]{2,64}$
+  const m = raw.match(/^([a-z0-9.\-_]{2,256})@([a-z][a-z0-9]{1,63})$/);
+  if (!m) {
+    return { valid: false, upi_id: raw, reason: 'Invalid UPI ID. Format: handle@psp (e.g. user@oksbi, 9876543210@paytm). Handle: 2-256 chars [a-z0-9._-]. PSP: 2-64 letters/digits.' };
+  }
+  const [, handle, psp] = m;
+  const psName = UPI_PSPS[psp!] ?? 'Unknown PSP';
+  const isPhoneHandle = /^[6-9]\d{9}$/.test(handle!);
+  return {
+    valid: true,
+    upi_id: raw,
+    handle,
+    psp,
+    psp_name: psName,
+    handle_type: isPhoneHandle ? 'Mobile number' : 'Custom handle',
+    is_known_psp: psp! in UPI_PSPS,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 15. india.vehicle_reg_parser — parse Indian vehicle registration plates.
+//     Format: AA-NN-AA-NNNN (state + district + series + number).
+//     Plus BH-series and EV-special prefixes per MORTH 2021+.
+// ──────────────────────────────────────────────────────────────────────
+const RTO_STATES: Record<string, string> = {
+  AN: 'Andaman & Nicobar Islands', AP: 'Andhra Pradesh', AR: 'Arunachal Pradesh',
+  AS: 'Assam', BR: 'Bihar', CG: 'Chhattisgarh', CH: 'Chandigarh', DD: 'Daman & Diu',
+  DL: 'Delhi', DN: 'Dadra & Nagar Haveli', GA: 'Goa', GJ: 'Gujarat', HP: 'Himachal Pradesh',
+  HR: 'Haryana', JH: 'Jharkhand', JK: 'Jammu & Kashmir', KA: 'Karnataka', KL: 'Kerala',
+  LA: 'Ladakh', LD: 'Lakshadweep', MH: 'Maharashtra', ML: 'Meghalaya', MN: 'Manipur',
+  MP: 'Madhya Pradesh', MZ: 'Mizoram', NL: 'Nagaland', OD: 'Odisha', OR: 'Odisha (old)',
+  PB: 'Punjab', PY: 'Puducherry', RJ: 'Rajasthan', SK: 'Sikkim', TN: 'Tamil Nadu',
+  TR: 'Tripura', TS: 'Telangana', UA: 'Uttarakhand', UK: 'Uttarakhand', UP: 'Uttar Pradesh',
+  WB: 'West Bengal', BH: 'Bharat (BH-series)',
+};
+function vehicleRegParser(inputs: RunInputs): RunOutputs {
+  const raw = requireString(inputs, 'plate').toUpperCase().trim().replace(/[\s-]/g, '');
+  // Standard AA-NN-AA-NNNN: 2 letters + 1-2 digits + 1-3 letters + 4 digits
+  const standard = raw.match(/^([A-Z]{2})(\d{1,2})([A-Z]{1,3})(\d{4})$/);
+  // BH-series: NN-BH-NNNN-AA (year + BH + 4-digit serial + 2-letter check)
+  const bh = raw.match(/^(\d{2})BH(\d{4})([A-Z]{1,2})$/);
+  if (bh) {
+    const [, year, serial, check] = bh;
+    return {
+      valid: true,
+      plate: raw,
+      format: 'BH-series',
+      registration_year: 2000 + Number(year),
+      serial,
+      check_letters: check,
+      state_name: 'Bharat (BH-series — pan-India)',
+      vehicle_category_hint: 'Defense/Govt/IT employee mobility plate',
+    };
+  }
+  if (!standard) {
+    return {
+      valid: false,
+      plate: raw,
+      reason: 'Plate format not recognized. Standard: AA-NN-AA(A)-NNNN. BH-series: NN-BH-NNNN-AA.',
+    };
+  }
+  const [, state, district, series, number] = standard;
+  const stateName = RTO_STATES[state!] ?? 'Unknown state';
+  return {
+    valid: true,
+    plate: raw,
+    format: 'standard',
+    state_code: state,
+    state_name: stateName,
+    district_code: district,
+    series,
+    serial_number: number,
+    formatted: `${state} ${district} ${series} ${number}`,
+  };
+}
 
 export const INDIA_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));
 

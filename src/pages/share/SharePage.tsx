@@ -1,0 +1,169 @@
+// /s/:shortCode — public share viewer page (SHARING-01).
+//
+// Renders a snapshot of a tool run that was shared. Read path is fully
+// anonymous — no auth required. Routes 410/404 to tailored error states
+// so viewers know whether a share was revoked vs never existed.
+
+import { useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { ExternalLink, AlertCircle } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { SharingActions } from '@/components/sharing/SharingActions';
+import { buildCanonicalShareUrl } from '@/lib/sharing';
+import { useShare } from '@/hooks/useShare';
+import { useToolsCatalog } from '@/hooks/useToolsCatalog';
+
+export default function SharePage() {
+  const { shortCode } = useParams<{ shortCode: string }>();
+  const { t } = useTranslation('sharing');
+  const share = useShare(shortCode);
+  const catalog = useToolsCatalog();
+
+  // SEO: render share title + summary as document title once data arrives.
+  useEffect(() => {
+    if (!share.data) return;
+    const prev = document.title;
+    document.title = `${share.data.title} · Nexvert`;
+    return () => {
+      document.title = prev;
+    };
+  }, [share.data]);
+
+  if (share.isPending) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10 md:py-14">
+        <Skeleton className="mb-4 h-8 w-2/3" />
+        <Skeleton className="mb-2 h-4 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (share.isError) {
+    const status = (share.error as { status?: number } | null)?.status;
+    const isGone = status === 410;
+    const isNotFound = status === 404;
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10 md:py-14">
+        <Alert variant="destructive" data-testid="share-error">
+          <AlertCircle className="h-4 w-4" aria-hidden="true" />
+          <AlertTitle>
+            {isGone
+              ? t('viewer.revoked_title', { defaultValue: 'This share is no longer available' })
+              : isNotFound
+                ? t('viewer.notfound_title', { defaultValue: 'Share not found' })
+                : t('viewer.error_title', { defaultValue: 'Could not load this share' })}
+          </AlertTitle>
+          <AlertDescription>
+            {isGone
+              ? t('viewer.revoked_body', {
+                  defaultValue: 'The share owner revoked this link, or it has expired.',
+                })
+              : isNotFound
+                ? t('viewer.notfound_body', {
+                    defaultValue: "The short code doesn't match any active share.",
+                  })
+                : t('viewer.error_body', {
+                    defaultValue: 'Please try again shortly.',
+                  })}
+          </AlertDescription>
+        </Alert>
+        <Button asChild variant="outline" size="sm" className="mt-4">
+          <Link to="/tools">{t('viewer.browse_tools', { defaultValue: 'Browse tools' })}</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const data = share.data;
+  const tool = catalog.data?.flatMap((c) => c.tools).find((t) => t.slug === data.tool_slug);
+  const category = tool ? catalog.data?.find((c) => c.tools.some((tt) => tt.id === tool.id)) : null;
+  const toolHref = category ? `/tools/${category.slug}/${data.tool_slug}` : `/tools`;
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10 md:py-14 space-y-6">
+      <header>
+        <Badge variant="outline" className="mb-2 text-xs">
+          {t('viewer.shared_result_chip', { defaultValue: 'Shared tool result' })}
+        </Badge>
+        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight" data-testid="share-title">
+          {data.title}
+        </h1>
+        {data.summary !== null && data.summary.length > 0 ? (
+          <p className="mt-1 text-muted-foreground" data-testid="share-summary">{data.summary}</p>
+        ) : null}
+        <p className="mt-3 text-xs text-muted-foreground">
+          {t('viewer.meta', {
+            defaultValue: 'Tool: {tool} · Views: {views}',
+            tool: tool?.name ?? data.tool_slug,
+            views: data.view_count,
+          })}
+        </p>
+      </header>
+
+      {/* Inputs snapshot */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {t('viewer.inputs_heading', { defaultValue: 'Inputs' })}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <pre
+            data-testid="share-inputs"
+            className="max-h-72 overflow-auto rounded-md border bg-muted/30 p-3 text-xs font-mono whitespace-pre-wrap"
+          >
+            {JSON.stringify(data.input_snapshot, null, 2)}
+          </pre>
+        </CardContent>
+      </Card>
+
+      {/* Outputs snapshot */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {t('viewer.outputs_heading', { defaultValue: 'Result' })}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <pre
+            data-testid="share-outputs"
+            className="max-h-[40rem] overflow-auto rounded-md border bg-muted/30 p-3 text-xs font-mono whitespace-pre-wrap"
+          >
+            {JSON.stringify(data.output_snapshot, null, 2)}
+          </pre>
+        </CardContent>
+      </Card>
+
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <Button asChild variant="default" className="gap-2">
+          <Link to={toolHref} data-testid="share-open-tool">
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            {t('viewer.open_tool', { defaultValue: 'Open this tool' })}
+          </Link>
+        </Button>
+        <SharingActions
+          shortCode={data.short_code}
+          toolId={tool?.id ?? data.tool_slug}
+          canonicalUrl={buildCanonicalShareUrl(data.short_code)}
+          ogTitle={data.title}
+        />
+      </div>
+
+      {data.expires_at !== null ? (
+        <p className="text-[11px] text-muted-foreground" data-testid="share-expires">
+          {t('viewer.expires_at', {
+            defaultValue: 'Expires on {date}',
+            date: new Date(data.expires_at).toLocaleDateString(),
+          })}
+        </p>
+      ) : null}
+    </div>
+  );
+}

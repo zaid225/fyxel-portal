@@ -946,12 +946,7 @@ async function otpGenerator(inputs: RunInputs): Promise<RunOutputs> {
   return { code: otp, type, digits, counter };
 }
 
-// encoding_security.pdf_signature_check (NOT_IMPLEMENTED — server-side preferred)
-function pdfSignatureCheck(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "pdf_signature_check needs server-side PDF parsing ('pdf-lib' + signature verify). Belongs in backend runner.",
-  );
-}
+// encoding_security.pdf_signature_check — implemented below near dispatch (magic-byte check).
 
 // encoding_security.string_escape (light dispatch — full per-format coverage lives in the text-runner string-escape hub task)
 function stringEscape(inputs: RunInputs): RunOutputs {
@@ -1078,6 +1073,65 @@ function detectCardBrand(n: string): string {
   if (/^3(0[0-5]|[68]\d)\d{11}$/.test(n)) return 'Diners Club';
   if (/^35(2[89]|[3-8]\d)\d{12}$/.test(n)) return 'JCB';
   return 'Unknown';
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// pdf_signature_check — read magic bytes + EOF marker from a PDF data URL.
+// Validates that the uploaded blob actually is a PDF and surfaces metadata
+// from the structural header. Pure-JS — no pdf-lib required.
+// ────────────────────────────────────────────────────────────────────────
+function pdfSignatureCheck(inputs: RunInputs): RunOutputs {
+  const dataUrl = (typeof inputs.pdf === 'string' ? inputs.pdf
+    : typeof inputs.file === 'string' ? inputs.file
+    : typeof inputs.data === 'string' ? inputs.data
+    : '');
+  if (!dataUrl) throw new Error(`Upload a PDF (data URL).`);
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx < 0) throw new Error(`Invalid data URL.`);
+  const base64 = dataUrl.slice(commaIdx + 1);
+  let bytes: Uint8Array;
+  try {
+    const bin = typeof atob === 'function' ? atob(base64) : Buffer.from(base64, 'base64').toString('binary');
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  } catch (e) {
+    throw new Error(`Failed to decode base64: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  // PDF header: %PDF-X.Y (4-8 bytes)
+  const head = Array.from(bytes.slice(0, 8)).map((b) => String.fromCharCode(b)).join('');
+  const hasMagic = head.startsWith('%PDF-');
+  let version: string | null = null;
+  if (hasMagic) {
+    const m = head.match(/%PDF-(\d+\.\d+)/);
+    if (m) version = m[1]!;
+  }
+  // EOF marker
+  const tail = Array.from(bytes.slice(Math.max(0, bytes.length - 32))).map((b) => String.fromCharCode(b)).join('');
+  const hasEof = tail.includes('%%EOF');
+  // Check for binary marker (% followed by 4 bytes ≥ 0x80 in first 1KB)
+  const head1k = bytes.slice(0, Math.min(1024, bytes.length));
+  let hasBinaryMarker = false;
+  for (let i = 0; i < head1k.length - 5; i++) {
+    if (head1k[i] === 0x25 && head1k[i + 1]! >= 0x80 && head1k[i + 2]! >= 0x80 && head1k[i + 3]! >= 0x80 && head1k[i + 4]! >= 0x80) {
+      hasBinaryMarker = true; break;
+    }
+  }
+  // Encryption hint: scan for /Encrypt dictionary in first 4KB
+  const head4kStr = Array.from(bytes.slice(0, Math.min(4096, bytes.length))).map((b) => String.fromCharCode(b)).join('');
+  const isEncrypted = head4kStr.includes('/Encrypt') && head4kStr.includes('<<');
+  return {
+    valid: hasMagic && hasEof,
+    has_magic_bytes: hasMagic,
+    has_eof_marker: hasEof,
+    has_binary_marker: hasBinaryMarker,
+    version,
+    file_size_bytes: bytes.length,
+    is_encrypted_hint: isEncrypted,
+    header_preview: head,
+    summary: hasMagic && hasEof
+      ? `Valid PDF ${version ?? ''} (${Math.round(bytes.length / 1024)} KB)${isEncrypted ? ' — encrypted' : ''}`
+      : `Not a valid PDF — missing ${!hasMagic ? '%PDF- header' : '%%EOF marker'}`,
+  };
 }
 
 // ────────────────────────────────────────────────────────────────────────

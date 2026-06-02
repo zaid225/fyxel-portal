@@ -4,16 +4,18 @@
 //   - Fetch the catalog via useToolsCatalog.
 //   - Render loading skeleton / empty / error (retry + ONE deduped sonner
 //     toast, id 'sidebar-load-error') / loaded states.
-//   - Host SearchInput and wire useSidebarSearch.
 //   - Render a Radix <Accordion type="multiple"> whose open values come from
-//     the persisted sidebar store normally, OR (transiently, while
-//     searching) from the matching-category set — WITHOUT mutating the
-//     store. On clear, the store state is restored automatically because the
-//     open-set derivation falls back to the store.
+//     the persisted sidebar store, intersected with the available slugs so
+//     stale entries don't linger.
 //   - Compute the active-category slug from the current /tools/:category
 //     route for the per-category accent bar.
+//
+// The in-sidebar search box was removed — the header GlobalSearch is the
+// single search surface. We still consume useSidebarSearch('') purely for its
+// plain-text `highlight` helper, which the CategoryAccordion/ToolLink tree
+// expects.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as Accordion from '@radix-ui/react-accordion';
 import { useMatch } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +32,6 @@ import { useToolsCatalog, type PublicCategory } from '@/hooks/useToolsCatalog';
 import { useSidebarSearch } from '@/hooks/useSidebarSearch';
 import { useSidebarStore } from '@/stores/sidebarStore';
 import { SECTION_HEADER } from './styles';
-import { SearchInput } from './SearchInput';
 import { CategoryAccordion } from './CategoryAccordion';
 
 const LOAD_ERROR_TOAST_ID = 'sidebar-load-error';
@@ -50,17 +51,19 @@ interface ToolsNavProps {
 export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: ToolsNavProps) {
   const { t } = useTranslation(['nav', 'common']);
   const query = useToolsCatalog();
-  const [search, setSearch] = useState('');
 
   const categories = query.data;
-  const result = useSidebarSearch(categories, search);
-  const { isSearching, matchingCategorySlugs, filteredCategories, highlight } = result;
+  // The in-sidebar search box was removed (the header GlobalSearch is the
+  // single search surface). We still pull the empty-query result for its
+  // plain-text `highlight` helper, which the CategoryAccordion/ToolLink tree
+  // expects — with no query it returns each label as a single unmarked run.
+  const { highlight } = useSidebarSearch(categories, '');
 
   // Active category from the route (drives the accent bar + auto-expand).
   const routeMatch = useMatch('/tools/:category/*');
   const activeCategorySlug = routeMatch?.params.category;
 
-  // Persisted open set (store) → the source of truth when NOT searching.
+  // Persisted open set (store) → the source of truth for the accordion.
   const expandedFromStore = useSidebarStore((s) => s.expandedCategorySlugs);
   const setExpanded = useSidebarStore((s) => s.setExpanded);
 
@@ -73,17 +76,14 @@ export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: Too
     }
   }, [query.isError, t]);
 
-  // The categories we actually render (filtered while searching).
-  const visibleCategories: PublicCategory[] = isSearching ? filteredCategories : (categories ?? []);
+  const visibleCategories: PublicCategory[] = categories ?? [];
 
-  // Open accordion values: during search, force-open every matching
-  // category (transient); otherwise mirror the persisted store, intersected
-  // with what's currently available so stale slugs don't linger.
+  // Open accordion values mirror the persisted store, intersected with what's
+  // currently available so stale slugs don't linger.
   const openValues = useMemo(() => {
-    if (isSearching) return Array.from(matchingCategorySlugs);
     const available = new Set((categories ?? []).map((c) => c.slug));
     return expandedFromStore.filter((slug) => available.has(slug));
-  }, [isSearching, matchingCategorySlugs, categories, expandedFromStore]);
+  }, [categories, expandedFromStore]);
 
   if (collapsed) {
     // Compact icon-only rendering for desktop icon-rail mode (T-NAV-05).
@@ -106,10 +106,6 @@ export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: Too
     <div>
       <h2 className={SECTION_HEADER}>{t('nav:group.tools', { defaultValue: 'Tools' })}</h2>
 
-      <div className="px-1 pb-2">
-        <SearchInput value={search} onChange={setSearch} />
-      </div>
-
       {query.isPending ? (
         <ToolsSkeleton />
       ) : query.isError ? (
@@ -120,22 +116,11 @@ export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: Too
             defaultValue: 'No tools available right now. Please check back soon.',
           })}
         </p>
-      ) : isSearching && visibleCategories.length === 0 ? (
-        <p className="px-2 py-3 text-xs text-sidebar-foreground/60">
-          {t('nav:tools.no_results', {
-            defaultValue: 'No tools match “{{query}}”.',
-            query: search.trim(),
-          })}
-        </p>
       ) : (
         <Accordion.Root
           type="multiple"
           value={openValues}
-          // Persist user toggles only when NOT searching — search drives the
-          // open-set transiently and must not clobber the saved working set.
-          onValueChange={(next) => {
-            if (!isSearching) setExpanded(next);
-          }}
+          onValueChange={(next) => setExpanded(next)}
           className="flex flex-col gap-0.5"
         >
           {visibleCategories.map((category) => (
@@ -143,7 +128,6 @@ export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: Too
               key={category.id}
               category={category}
               activeCategorySlug={activeCategorySlug}
-              suppressAutoExpand={isSearching}
               onNavigate={onNavigate}
               highlight={highlight}
             />

@@ -290,7 +290,7 @@ function cronExplain(inputs: RunInputs): RunOutputs {
   if (minute === '*' && hour === '*') parts.push('Every minute');
   else if (minute !== '*' && hour === '*') parts.push(`At minute ${minute} of every hour`);
   else if (minute === '0' && hour !== '*') parts.push(`At ${hour}:00`);
-  else if (minute !== '*' && hour !== '*') parts.push(`At ${hour}:${minute.padStart(2, '0')}`);
+  else if (minute !== '*' && hour !== '*') parts.push(`At ${hour}:${minute!.padStart(2, '0')}`);
   else parts.push(explainField(hour!, 'hour'));
 
   if (dom !== '*') parts.push(explainField(dom!, 'dom'));
@@ -302,6 +302,149 @@ function cronExplain(inputs: RunInputs): RunOutputs {
     summary,
     fields: { minute, hour, day_of_month: dom, month, day_of_week: dow },
     expression: expr,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// week_number_calculator — ISO 8601 + US week numbers for a given date.
+// ──────────────────────────────────────────────────────────────────────
+function isoWeekNumber(d: Date): { week: number; year: number } {
+  // ISO 8601: Week 1 contains the first Thursday of the year.
+  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return { week, year: date.getUTCFullYear() };
+}
+function usWeekNumber(d: Date): number {
+  // US: Week starts Sunday, week 1 contains Jan 1.
+  const start = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const daysSince = (d.getTime() - start.getTime()) / 86400000;
+  return Math.floor((daysSince + start.getUTCDay()) / 7) + 1;
+}
+function weekNumberCalculator(inputs: RunInputs): RunOutputs {
+  const dateStr = asString(inputs.date, '').trim();
+  if (!dateStr) throw new ValidationError(`Input 'date' is required (YYYY-MM-DD).`);
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) throw new ValidationError(`Invalid date: ${dateStr}`);
+  const iso = isoWeekNumber(date);
+  const us = usWeekNumber(date);
+  // Day of year
+  const start = new Date(Date.UTC(date.getUTCFullYear(), 0, 0));
+  const dayOfYear = Math.floor((date.getTime() - start.getTime()) / 86400000);
+  // Days remaining
+  const yearEnd = new Date(Date.UTC(date.getUTCFullYear(), 11, 31));
+  const daysRemaining = Math.floor((yearEnd.getTime() - date.getTime()) / 86400000);
+  // Weeks in year (ISO)
+  const lastIso = isoWeekNumber(new Date(Date.UTC(date.getUTCFullYear(), 11, 28)));
+  return {
+    date: dateStr,
+    iso_week: iso.week,
+    iso_week_year: iso.year,
+    iso_format: `${iso.year}-W${String(iso.week).padStart(2, '0')}`,
+    us_week: us,
+    day_of_year: dayOfYear,
+    days_remaining_in_year: daysRemaining,
+    day_of_week: date.toLocaleDateString('en-US', { weekday: 'long' }),
+    weeks_in_year: lastIso.week,
+    quarter: Math.floor(date.getUTCMonth() / 3) + 1,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// working_hours_calculator — hours/days between two dates, excluding
+// weekends and (optionally) supplied holidays.
+// ──────────────────────────────────────────────────────────────────────
+function workingHoursCalculator(inputs: RunInputs): RunOutputs {
+  const startStr = asString(inputs.start, '').trim();
+  const endStr = asString(inputs.end, '').trim();
+  if (!startStr || !endStr) throw new ValidationError(`Inputs 'start' and 'end' are required (YYYY-MM-DD).`);
+  const start = new Date(startStr);
+  const end = new Date(endStr);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) throw new ValidationError(`Invalid dates.`);
+  if (end < start) throw new ValidationError(`end must be on or after start.`);
+
+  const hoursPerDay = Math.max(1, Math.min(24, asNumber(inputs.hours_per_day, 8)));
+  const holidayList = asString(inputs.holidays, '').split(/[\s,;\n]+/).filter(Boolean);
+  const holidays = new Set(holidayList);
+
+  let totalDays = 0;
+  let workingDays = 0;
+  let weekendDays = 0;
+  let holidayDays = 0;
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    totalDays++;
+    const day = cursor.getDay();
+    const iso = cursor.toISOString().slice(0, 10);
+    if (day === 0 || day === 6) weekendDays++;
+    else if (holidays.has(iso)) holidayDays++;
+    else workingDays++;
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  const workingHours = workingDays * hoursPerDay;
+  return {
+    start: startStr,
+    end: endStr,
+    total_days: totalDays,
+    working_days: workingDays,
+    weekend_days: weekendDays,
+    holiday_days: holidayDays,
+    hours_per_day: hoursPerDay,
+    working_hours: workingHours,
+    holidays_count: holidays.size,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// meeting_time_planner — find common business hours across timezones.
+// Inputs: zones (comma-separated IANA), date (YYYY-MM-DD), work_start, work_end.
+// Returns an hour-by-hour grid showing local time in each zone for every UTC hour.
+// ──────────────────────────────────────────────────────────────────────
+function meetingTimePlanner(inputs: RunInputs): RunOutputs {
+  const zonesRaw = asString(inputs.zones, '').trim();
+  if (!zonesRaw) throw new ValidationError(`Input 'zones' is required (comma-separated IANA names).`);
+  const zones = zonesRaw.split(/[,\s;\n]+/).map((s) => s.trim()).filter(Boolean);
+  const dateStr = asString(inputs.date, '').trim();
+  if (!dateStr) throw new ValidationError(`Input 'date' is required (YYYY-MM-DD).`);
+  const workStart = Math.max(0, Math.min(23, asNumber(inputs.work_start, 9)));
+  const workEnd = Math.max(workStart + 1, Math.min(24, asNumber(inputs.work_end, 18)));
+
+  // Build 24 UTC hour slots
+  const slots: Array<{ utc_hour: number; per_zone: Array<{ zone: string; local_time: string; in_work_hours: boolean }>; overlap_count: number }> = [];
+  for (let h = 0; h < 24; h++) {
+    const utcDate = new Date(`${dateStr}T${String(h).padStart(2, '0')}:00:00Z`);
+    if (isNaN(utcDate.getTime())) throw new ValidationError(`Invalid date.`);
+    const perZone = zones.map((zone) => {
+      let local: string;
+      let hourLocal: number;
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false, weekday: 'short' }).formatToParts(utcDate);
+        const hh = parts.find((p) => p.type === 'hour')?.value ?? '00';
+        const mm = parts.find((p) => p.type === 'minute')?.value ?? '00';
+        const wd = parts.find((p) => p.type === 'weekday')?.value ?? '';
+        local = `${wd} ${hh}:${mm}`;
+        hourLocal = Number(hh);
+      } catch {
+        local = `(invalid: ${zone})`;
+        hourLocal = -1;
+      }
+      const inWork = hourLocal >= workStart && hourLocal < workEnd;
+      return { zone, local_time: local, in_work_hours: inWork };
+    });
+    const overlap = perZone.filter((z) => z.in_work_hours).length;
+    slots.push({ utc_hour: h, per_zone: perZone, overlap_count: overlap });
+  }
+  const maxOverlap = Math.max(...slots.map((s) => s.overlap_count));
+  const bestSlots = slots.filter((s) => s.overlap_count === maxOverlap && maxOverlap > 0);
+  return {
+    zones,
+    date: dateStr,
+    work_window: `${String(workStart).padStart(2, '0')}:00 – ${String(workEnd).padStart(2, '0')}:00 local`,
+    slots,
+    best_overlap_count: maxOverlap,
+    best_slots_utc: bestSlots.map((s) => s.utc_hour),
   };
 }
 
@@ -318,6 +461,9 @@ const HANDLERS: Record<string, ToolHandler> = {
   'time_date.iso_date_formatter': isoDateFormatter,
   'time_date.age_calculator': ageCalculator,
   'time_date.cron_explain': cronExplain,
+  'time_date.week_number_calculator': weekNumberCalculator,
+  'time_date.working_hours_calculator': workingHoursCalculator,
+  'time_date.meeting_time_planner': meetingTimePlanner,
 };
 
 export const TIME_DATE_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));

@@ -1,0 +1,113 @@
+// DataTransformShell — shared shell for "text → text" format-transform tools.
+// Used by file_conversion data tools (json_to_md, csv_to_xml, html_to_pug, etc.).
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Copy, Play } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import type { RunnerModule } from '@/lib/runners/types';
+
+export interface DataTransformShellProps {
+  toolId: string;
+  toolFullSlug: string;
+  runner: RunnerModule;
+  inputKey: string;
+  outputKey: string;
+  defaultValue: string;
+  i18nNamespace: string;
+  testidPrefix: string;
+  inputLanguage?: 'plain' | 'code';
+  outputLanguage?: 'plain' | 'code';
+  knobs?: ReactNode;
+  extraInputs?: Record<string, unknown>;
+  inputRows?: number;
+  outputRows?: number;
+}
+
+export function DataTransformShell({
+  toolId, toolFullSlug, runner, inputKey, outputKey,
+  defaultValue, i18nNamespace, testidPrefix,
+  inputLanguage = 'code', knobs, extraInputs, inputRows = 10,
+}: DataTransformShellProps) {
+  const { t } = useTranslation('tools');
+  const [input, setInput] = useState(defaultValue);
+  const [output, setOutput] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+
+  async function run() {
+    setRunning(true);
+    setError(null);
+    try {
+      const inputs: Record<string, unknown> = { [inputKey]: input };
+      if (extraInputs) Object.assign(inputs, extraInputs);
+      const r = await runner.run({ toolId, toolSlug: toolFullSlug, inputs });
+      if (r.ok) {
+        const o = r.outputs as Record<string, unknown>;
+        setOutput(String(o[outputKey] ?? o.output ?? ''));
+      } else {
+        setOutput('');
+        setError(r.errorMessage);
+      }
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(output); toast.success(t('shell.copied')); }
+    catch { toast.error(t('shell.copy_failed')); }
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader><CardTitle className="text-lg">{t('shell.input_heading')}</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor={`${testidPrefix}-input`}>{t(`${i18nNamespace}.input_label`)}</Label>
+            <Textarea
+              id={`${testidPrefix}-input`}
+              data-testid={`${testidPrefix}-input`}
+              rows={inputRows}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              className={inputLanguage === 'code' ? 'resize-y font-mono text-sm' : 'resize-y'}
+              spellCheck={false}
+            />
+          </div>
+          {knobs}
+          <Button onClick={run} disabled={!input.trim() || running} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
+            <Play className="h-4 w-4" />{running ? t('shell.running_cta') : t('shell.run_cta')}
+          </Button>
+        </CardContent>
+      </Card>
+      {error ? (
+        <Alert variant="destructive">
+          <AlertTitle>{t('shell.error_validation')}</AlertTitle>
+          <AlertDescription className="break-words">{error}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Card>
+        <CardHeader><CardTitle className="text-lg">{t('shell.output_heading')}</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {output ? (
+            <>
+              <pre className="max-h-96 overflow-auto rounded-md border bg-muted/20 p-3 font-mono text-sm" data-testid={`${testidPrefix}-output`}>{output}</pre>
+              <Button variant="outline" size="sm" onClick={copy} className="gap-2">
+                <Copy className="h-4 w-4" />{t('shell.copy_output')}
+              </Button>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground" data-testid={`${testidPrefix}-placeholder`}>{t('shell.output_placeholder')}</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

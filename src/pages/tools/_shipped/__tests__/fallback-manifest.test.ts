@@ -138,11 +138,16 @@ describe('findShippedToolFallback — null cases', () => {
     //     with built-in 5×5 Block font — closes text P1 100%)
     //   - cubic-bezier (css category — shipped 2026-05-30 with the css
     //     batch 2 ship of TOOL-css.cubic_bezier)
-    //   - preprocessor-converter (current, css category). Runner is
-    //     NOT_IMPLEMENTED for all non-trivial language pairs (less/scss
-    //     wire-ins pending), so this slug stays unshipped until the
-    //     library wire-in tasks ship.
-    const fb = findShippedToolFallback('css', 'preprocessor-converter');
+    //   - preprocessor-converter (shipped 2026-06-02 with heuristic
+    //     scss↔less + scss↔sass token transforms; css↔preprocessor still
+    //     throws NotImplementedError but the page surface ships).
+    //   - lighthouse-lite (shipped 2026-06-02 as a proxy-runner stub when
+    //     the 41-tool server-bound batch landed).
+    //   - hypothetical-tool (current): a slug we know does NOT exist in
+    //     the inventory or registry. This is the most stable sentinel —
+    //     no future Ralph iteration will ship a fictional tool, so the
+    //     test is naturally future-proof.
+    const fb = findShippedToolFallback('seo', 'hypothetical-tool');
     expect(fb).toBeNull();
   });
 });

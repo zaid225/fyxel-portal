@@ -149,11 +149,11 @@ describe('BoxShadowGeneratorPage — fallback manifest', () => {
     expect(gradient.tool.id).toBe('css.gradient_generator');
   });
 
-  it('returns null for an unshipped css tool slug', () => {
-    // 2026-05-30: was 'border-radius-playground' then 'clippath-generator'.
-    // Both shipped. Moved sentinel to 'preprocessor-converter' which
-    // remains unshipped (NOT_IMPLEMENTED for non-trivial language pairs).
-    expect(findShippedToolFallback('css', 'preprocessor-converter')).toBeNull();
+  it('returns null for an unshipped tool slug', () => {
+    // 2026-06-02 (later): lighthouse-lite shipped as proxy-runner stub.
+    // Sentinel moved to a permanently-fictional slug — never realised in
+    // any future Ralph iteration.
+    expect(findShippedToolFallback('seo', 'hypothetical-tool')).toBeNull();
   });
 });
 

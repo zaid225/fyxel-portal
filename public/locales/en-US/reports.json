@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "namespace": "reports",
+    "description": "Copy for /reports page (T-259, PRD-16 §10.3).",
+    "task": "T-259"
+  },
+  "page": {
+    "title": "My reports",
+    "subtitle": "Reports you've submitted — bug reports, abuse flags, copyright claims, and security disclosures. We notify you by email when status changes."
+  },
+  "filter": {
+    "status_label": "Status",
+    "status_all": "All statuses",
+    "kind_label": "Kind",
+    "kind_all": "All kinds",
+    "reset": "Reset filters"
+  },
+  "status": {
+    "open": "Open",
+    "in_review": "In review",
+    "resolved": "Resolved",
+    "dismissed": "Dismissed",
+    "duplicate": "Duplicate"
+  },
+  "kind": {
+    "tool_bug": "Tool bug",
+    "abuse": "Abuse",
+    "copyright": "Copyright",
+    "security": "Security",
+    "feedback": "Feedback",
+    "inappropriate_content": "Inappropriate content",
+    "spam": "Spam",
+    "other": "Other"
+  },
+  "row": {
+    "submitted_at": "Submitted {ts}",
+    "resolved_at": "Resolved {ts}",
+    "resolution_note_label": "Moderator note"
+  },
+  "pagination": {
+    "count": "Showing {start}–{end} of {total}",
+    "prev": "Prev",
+    "next": "Next"
+  },
+  "empty": {
+    "title": "No reports yet",
+    "body": "When you flag a tool, report abuse, or send a security disclosure via the in-app feedback widget, your submissions will appear here.",
+    "cta": "Browse tools"
+  },
+  "error": {
+    "title": "Could not load reports",
+    "body": "Something went wrong fetching your reports. Please retry shortly."
+  },
+  "report_dialog": {
+    "cta": "Report issue with this tool",
+    "title": "Report an issue with this tool",
+    "subtitle": "Help us fix {toolName}. We review every report.",
+    "reason_label": "What went wrong?",
+    "reason_bug": "Something is broken",
+    "reason_incorrect": "Wrong / unexpected output",
+    "reason_performance": "Too slow / hangs",
+    "reason_feature": "Feature request",
+    "reason_other": "Other",
+    "description_label": "Describe the issue",
+    "description_placeholder": "Steps to reproduce, expected vs actual, and any error messages.",
+    "description_min": "Please add at least {min} characters of detail.",
+    "email_label": "Email (optional)",
+    "email_placeholder": "you@example.com",
+    "email_hint": "Optional — receive status updates by email.",
+    "cancel": "Cancel",
+    "submit": "Submit report",
+    "close": "Close",
+    "success": "Report submitted",
+    "thanks": "Thanks — your report is filed.",
+    "reference_label": "Reference:",
+    "signed_in_followup": "You can track this report at /reports. We'll email you when status changes.",
+    "anon_followup": "Save the reference above so you can quote it when contacting support."
+  }
+}

@@ -221,7 +221,7 @@ async function imageColorPicker(inputs: RunInputs): Promise<RunOutputs> {
   const img = await loadImage(src);
   const x = Math.max(0, Math.min(img.naturalWidth - 1, Math.floor(asNumber(inputs.x, 0))));
   const y = Math.max(0, Math.min(img.naturalHeight - 1, Math.floor(asNumber(inputs.y, 0))));
-  const { canvas, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
+  const { ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
   ctx.drawImage(img, 0, 0);
   const pixel = ctx.getImageData(x, y, 1, 1).data;
   const [r, g, b, a] = [pixel[0]!, pixel[1]!, pixel[2]!, pixel[3]!];
@@ -261,7 +261,7 @@ async function imageDominantColor(inputs: RunInputs): Promise<RunOutputs> {
   const scale = Math.min(1, 128 / img.naturalWidth);
   const w = Math.max(1, Math.round(img.naturalWidth * scale));
   const h = Math.max(1, Math.round(img.naturalHeight * scale));
-  const { canvas, ctx } = makeCanvas(w, h);
+  const { ctx } = makeCanvas(w, h);
   ctx.drawImage(img, 0, 0, w, h);
   const data = ctx.getImageData(0, 0, w, h).data;
   const buckets = quantisePixels(data);
@@ -290,7 +290,7 @@ async function imagePalette(inputs: RunInputs): Promise<RunOutputs> {
   const scale = Math.min(1, 128 / img.naturalWidth);
   const w = Math.max(1, Math.round(img.naturalWidth * scale));
   const h = Math.max(1, Math.round(img.naturalHeight * scale));
-  const { canvas, ctx } = makeCanvas(w, h);
+  const { ctx } = makeCanvas(w, h);
   ctx.drawImage(img, 0, 0, w, h);
   const data = ctx.getImageData(0, 0, w, h).data;
   const buckets = quantisePixels(data);
@@ -511,6 +511,121 @@ async function heicToJpg(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// 17. image_filters — brightness/contrast/saturation/grayscale/sepia/
+//     invert/hue-rotate/blur via the canvas `filter` property. All eight
+//     are composited in one pass; every value is clamped to a safe range.
+// ──────────────────────────────────────────────────────────────────────
+async function imageFilters(inputs: RunInputs): Promise<RunOutputs> {
+  const src = requireString(inputs, 'image');
+  const img = await loadImage(src);
+  const brightness = Math.max(0, Math.min(300, asNumber(inputs.brightness, 100)));
+  const contrast = Math.max(0, Math.min(300, asNumber(inputs.contrast, 100)));
+  const saturate = Math.max(0, Math.min(300, asNumber(inputs.saturate, 100)));
+  const grayscale = Math.max(0, Math.min(100, asNumber(inputs.grayscale, 0)));
+  const sepia = Math.max(0, Math.min(100, asNumber(inputs.sepia, 0)));
+  const invert = Math.max(0, Math.min(100, asNumber(inputs.invert, 0)));
+  const hueRotate = Math.max(0, Math.min(360, asNumber(inputs.hue_rotate, 0)));
+  const blur = Math.max(0, Math.min(50, asNumber(inputs.blur, 0)));
+  const format = asString(inputs.format, 'png');
+  const quality = Math.max(0.1, Math.min(1, asNumber(inputs.quality, 0.92)));
+
+  const filter = [
+    `brightness(${brightness}%)`,
+    `contrast(${contrast}%)`,
+    `saturate(${saturate}%)`,
+    `grayscale(${grayscale}%)`,
+    `sepia(${sepia}%)`,
+    `invert(${invert}%)`,
+    `hue-rotate(${hueRotate}deg)`,
+    `blur(${blur}px)`,
+  ].join(' ');
+
+  const { canvas, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
+  ctx.filter = filter;
+  ctx.drawImage(img, 0, 0);
+  return {
+    data_url: toDataUrl(canvas, format, quality),
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+    filter,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 18. profile_photo_maker — center-crop the largest square, resize to a
+//     target size, optionally mask to a circle (transparent corners →
+//     forced PNG). Square output honours the requested format.
+// ──────────────────────────────────────────────────────────────────────
+async function profilePhotoMaker(inputs: RunInputs): Promise<RunOutputs> {
+  const src = requireString(inputs, 'image');
+  const img = await loadImage(src);
+  const size = Math.max(16, Math.min(2048, Math.round(asNumber(inputs.size, 400))));
+  const shape = asString(inputs.shape, 'circle');
+  if (shape !== 'circle' && shape !== 'square') {
+    throw new ValidationError(`shape must be circle|square (got '${shape}')`);
+  }
+  // Circle output needs alpha → force PNG; square honours requested format.
+  const format = shape === 'circle' ? 'png' : asString(inputs.format, 'png');
+  const quality = Math.max(0.1, Math.min(1, asNumber(inputs.quality, 0.92)));
+
+  // Center-crop the largest square from the source.
+  const side = Math.min(img.naturalWidth, img.naturalHeight);
+  const sx = Math.floor((img.naturalWidth - side) / 2);
+  const sy = Math.floor((img.naturalHeight - side) / 2);
+
+  const { canvas, ctx } = makeCanvas(size, size);
+  if (shape === 'circle') {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+    ctx.restore();
+  } else {
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+  }
+  return {
+    data_url: toDataUrl(canvas, format, quality),
+    width: size,
+    height: size,
+    shape,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 19. image_splitter — slice an image into a rows×cols grid of tiles.
+//     The last row/column absorbs the floor() remainder so no pixels are
+//     dropped. Returns one data URL per tile.
+// ──────────────────────────────────────────────────────────────────────
+async function imageSplitter(inputs: RunInputs): Promise<RunOutputs> {
+  const src = requireString(inputs, 'image');
+  const img = await loadImage(src);
+  const rows = Math.max(1, Math.min(20, Math.round(asNumber(inputs.rows, 2))));
+  const cols = Math.max(1, Math.min(20, Math.round(asNumber(inputs.cols, 2))));
+  const format = asString(inputs.format, 'png');
+  const quality = Math.max(0.1, Math.min(1, asNumber(inputs.quality, 0.92)));
+  const baseW = Math.floor(img.naturalWidth / cols);
+  const baseH = Math.floor(img.naturalHeight / rows);
+  if (baseW < 1 || baseH < 1) {
+    throw new ValidationError(`Image ${img.naturalWidth}×${img.naturalHeight} is too small for a ${rows}×${cols} grid`);
+  }
+  const tiles: Array<{ data_url: string; row: number; col: number; index: number; width: number; height: number }> = [];
+  let index = 0;
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const w = c === cols - 1 ? img.naturalWidth - baseW * c : baseW;
+      const h = r === rows - 1 ? img.naturalHeight - baseH * r : baseH;
+      const { canvas, ctx } = makeCanvas(w, h);
+      ctx.drawImage(img, baseW * c, baseH * r, w, h, 0, 0, w, h);
+      tiles.push({ data_url: toDataUrl(canvas, format, quality), row: r, col: c, index, width: w, height: h });
+      index += 1;
+    }
+  }
+  return { tiles, rows, cols, tile_count: tiles.length };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
@@ -531,7 +646,11 @@ const HANDLERS: Record<string, ToolHandler> = {
   'image.image_compress': imageCompress,
   'image.image_convert': imageConvert,
   'image.exif_viewer': exifViewer,
+  'image.image_metadata': exifViewer, // alias — same EXIF/XMP/IPTC reader
   'image.heic_to_jpg': heicToJpg,
+  'image.image_filters': imageFilters,
+  'image.profile_photo_maker': profilePhotoMaker,
+  'image.image_splitter': imageSplitter,
 };
 
 export const IMAGE_CANVAS_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));

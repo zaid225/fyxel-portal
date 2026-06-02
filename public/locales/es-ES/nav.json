@@ -10,6 +10,8 @@
     "search_placeholder": "Buscar herramientas",
     "notifications": "Notificaciones",
     "theme_toggle": "Cambiar tema",
+    "theme_browse_all": "Browse all themes in profile",
+    "theme_reset_default": "Reset to default theme",
     "language_picker": "Idioma",
     "account_menu": "Menú de la cuenta"
   },

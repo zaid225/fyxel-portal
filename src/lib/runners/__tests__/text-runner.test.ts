@@ -140,21 +140,17 @@ describe('text-runner — error paths', () => {
     expect(result.errorCode).toBe('VALIDATION_FAILED');
   });
 
-  it('returns NOT_IMPLEMENTED for library-gated tools', async () => {
-    // Sentinel history:
-    //   - markdown_to_html (until TOOL-text.markdown_to_html shipped marked + dompurify)
-    //   - html_to_markdown (until TOOL-text.html_to_markdown shipped turndown — 2026-05-30)
-    //   - ascii_art_generator (until TOOL-text.ascii_art_generator shipped a
-    //     built-in 5×5 Block font instead of figlet — 2026-05-30)
-    //   - text_to_handwriting (current — needs `jspdf`, server-side preferred)
-    const result = await run({
-      toolId: 'text.text_to_handwriting',
-      inputs: { text: 'Hello' },
-    });
+  it('returns UNKNOWN_TOOL for unknown text tool ids', async () => {
+    // Sentinel history (all formerly NOT_IMPLEMENTED gates):
+    //   - markdown_to_html (shipped via marked + dompurify)
+    //   - html_to_markdown (shipped via turndown)
+    //   - ascii_art_generator (shipped via built-in 5×5 Block font)
+    //   - text_to_handwriting (shipped via canvas — 2026-06-02)
+    // No text tools currently throw NOT_IMPLEMENTED — they all work client-side.
+    const result = await run({ toolId: 'text.does_not_exist', inputs: {} });
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error('expected ok=false');
-    expect(result.errorCode).toBe('NOT_IMPLEMENTED');
-    expect(result.errorMessage).toMatch(/jspdf/i);
+    expect(result.errorCode).toBe('UNKNOWN_TOOL');
   });
 });
 
@@ -226,16 +222,15 @@ describe('text-runner — telemetry emit', () => {
     );
   });
 
-  it('emits tool.run.failed with NOT_IMPLEMENTED for library-gated tools', async () => {
-    // text_to_handwriting is now the LAST NOT_IMPLEMENTED text tool
-    // (ascii_art_generator promoted 2026-05-30 with TOOL-text.ascii_art_generator
-    // using a built-in 5×5 Block font instead of figlet).
-    await run({ toolId: 'text.text_to_handwriting', inputs: { text: 'X' } });
+  it('emits tool.run.failed with UNKNOWN_TOOL for unknown tool ids', async () => {
+    // No text tools currently throw NOT_IMPLEMENTED — text_to_handwriting
+    // shipped as a canvas-based renderer in 2026-06-02.
+    await run({ toolId: 'text.does_not_exist', inputs: {} });
 
     expect(captureMock).toHaveBeenCalledTimes(2);
     expect(captureMock.mock.calls[1]![0]).toBe('tool.run.failed');
     expect(captureMock.mock.calls[1]![1]).toEqual(
-      expect.objectContaining({ errorCode: 'NOT_IMPLEMENTED' }),
+      expect.objectContaining({ errorCode: 'UNKNOWN_TOOL' }),
     );
   });
 

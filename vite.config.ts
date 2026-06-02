@@ -21,5 +21,12 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    // Cross-origin isolation headers — required by SharedArrayBuffer,
+    // which ffmpeg.wasm 0.12+ uses for its multi-threaded core.
+    // Production sets the same pair via public/_headers (Cloudflare Pages).
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp',
+    },
   },
 });

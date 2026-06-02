@@ -172,6 +172,99 @@ export type AuthKey =
   | "verify.title"
   | "verify.wrong_email";
 
+export interface CommentsResource {
+  actions: {
+    confirm_delete: string;
+    delete: string;
+    edit: string;
+    reply: string;
+  };
+  author: {
+    unknown: string;
+  };
+  badge: {
+    pinned: string;
+  };
+  delete: {
+    aria: string;
+    confirm_aria: string;
+    error: string;
+    success: string;
+  };
+  deleted_notice: string;
+  edit: {
+    coming_soon: string;
+  };
+  edited: string;
+  empty: {
+    body: string;
+  };
+  error: {
+    body: string;
+    title: string;
+  };
+  like: {
+    aria: string;
+    sign_in_prompt: string;
+  };
+  mutation: {
+    in_flight: string;
+  };
+  pagination: {
+    label: string;
+    next: string;
+    prev: string;
+  };
+  replies_count: string;
+  reply: {
+    coming_soon: string;
+    sign_in_prompt: string;
+  };
+  section: {
+    count: string;
+    heading: string;
+  };
+  sort: {
+    aria_label: string;
+    new: string;
+    old: string;
+    top: string;
+  };
+}
+
+export type CommentsKey =
+  | "actions.confirm_delete"
+  | "actions.delete"
+  | "actions.edit"
+  | "actions.reply"
+  | "author.unknown"
+  | "badge.pinned"
+  | "delete.aria"
+  | "delete.confirm_aria"
+  | "delete.error"
+  | "delete.success"
+  | "deleted_notice"
+  | "edit.coming_soon"
+  | "edited"
+  | "empty.body"
+  | "error.body"
+  | "error.title"
+  | "like.aria"
+  | "like.sign_in_prompt"
+  | "mutation.in_flight"
+  | "pagination.label"
+  | "pagination.next"
+  | "pagination.prev"
+  | "replies_count"
+  | "reply.coming_soon"
+  | "reply.sign_in_prompt"
+  | "section.count"
+  | "section.heading"
+  | "sort.aria_label"
+  | "sort.new"
+  | "sort.old"
+  | "sort.top";
+
 export interface CommonResource {
   _template: {
     _comment: string;
@@ -232,6 +325,12 @@ export interface CommonResource {
     nothing_here_yet: string;
     try_adjusting_filters: string;
   };
+  engagement: {
+    comments: string;
+    favorites: string;
+    stats_aria: string;
+    views: string;
+  };
   error_boundary: {
     action_go_to_dashboard: string;
     action_reload_page: string;
@@ -246,6 +345,17 @@ export interface CommonResource {
     page_failed_title: string;
     root_description: string;
     show_details: string;
+  };
+  favorites: {
+    added: string;
+    favorite: string;
+    favorite_label: string;
+    favorited: string;
+    removed: string;
+    sign_in_cta: string;
+    sign_in_prompt: string;
+    toggle_failed: string;
+    unfavorite_label: string;
   };
   labels: {
     actions_column: string;
@@ -384,6 +494,10 @@ export type CommonKey =
   | "empty.no_results_for_query"
   | "empty.nothing_here_yet"
   | "empty.try_adjusting_filters"
+  | "engagement.comments"
+  | "engagement.favorites"
+  | "engagement.stats_aria"
+  | "engagement.views"
   | "error_boundary.action_go_to_dashboard"
   | "error_boundary.action_reload_page"
   | "error_boundary.action_try_again"
@@ -397,6 +511,15 @@ export type CommonKey =
   | "error_boundary.page_failed_title"
   | "error_boundary.root_description"
   | "error_boundary.show_details"
+  | "favorites.added"
+  | "favorites.favorite"
+  | "favorites.favorite_label"
+  | "favorites.favorited"
+  | "favorites.removed"
+  | "favorites.sign_in_cta"
+  | "favorites.sign_in_prompt"
+  | "favorites.toggle_failed"
+  | "favorites.unfavorite_label"
   | "labels.actions_column"
   | "labels.category"
   | "labels.created"
@@ -471,8 +594,86 @@ export type CommonKey =
   | "toast.operation_succeeded"
   | "toast.saved";
 
+export interface DashboardResource {
+  actions: {
+    description: string;
+    favorites_desc: string;
+    favorites_label: string;
+    history_desc: string;
+    history_label: string;
+    settings_desc: string;
+    settings_label: string;
+    title: string;
+    tools_desc: string;
+    tools_label: string;
+  };
+  favorites: {
+    description: string;
+    empty: string;
+    empty_cta: string;
+    error: string;
+    see_all: string;
+    title: string;
+  };
+  page: {
+    subtitle: string;
+    title: string;
+  };
+  recent: {
+    description: string;
+    empty: string;
+    empty_cta: string;
+    error: string;
+    see_all: string;
+    title: string;
+  };
+  trending: {
+    description: string;
+    empty: string;
+    empty_cta: string;
+    error: string;
+    see_all: string;
+    title: string;
+    view_count: string;
+  };
+}
+
+export type DashboardKey =
+  | "actions.description"
+  | "actions.favorites_desc"
+  | "actions.favorites_label"
+  | "actions.history_desc"
+  | "actions.history_label"
+  | "actions.settings_desc"
+  | "actions.settings_label"
+  | "actions.title"
+  | "actions.tools_desc"
+  | "actions.tools_label"
+  | "favorites.description"
+  | "favorites.empty"
+  | "favorites.empty_cta"
+  | "favorites.error"
+  | "favorites.see_all"
+  | "favorites.title"
+  | "page.subtitle"
+  | "page.title"
+  | "recent.description"
+  | "recent.empty"
+  | "recent.empty_cta"
+  | "recent.error"
+  | "recent.see_all"
+  | "recent.title"
+  | "trending.description"
+  | "trending.empty"
+  | "trending.empty_cta"
+  | "trending.error"
+  | "trending.see_all"
+  | "trending.title"
+  | "trending.view_count";
+
 export interface ErrorsResource {
   ACCOUNT_DISABLED: string;
+  ACCOUNT_PAST_DUE: string;
   AI_PROVIDER_ERROR: string;
   AI_QUOTA_EXCEEDED: string;
   CONFLICT: string;
@@ -492,8 +693,10 @@ export interface ErrorsResource {
   MFA_FAILED: string;
   MFA_REQUIRED: string;
   MISSING_FIELD: string;
+  MODEL_UNAVAILABLE: string;
   NETWORK_ERROR: string;
   NOT_FOUND: string;
+  NOT_IMPLEMENTED: string;
   OFFLINE: string;
   PAYLOAD_TOO_LARGE: string;
   PAYMENT_FAILED: string;
@@ -505,16 +708,19 @@ export interface ErrorsResource {
   REQUEST_TIMEOUT: string;
   SESSION_EXPIRED: string;
   STORAGE_UNAVAILABLE: string;
+  TOOL_RUN_FAILED: string;
   UNAUTHORIZED: string;
   UNKNOWN: string;
   UNSUPPORTED_FORMAT: string;
   UPLOAD_FAILED: string;
   VALIDATION_ERROR: string;
+  VALIDATION_FAILED: string;
   WEBHOOK_INVALID: string;
 }
 
 export type ErrorsKey =
   | "ACCOUNT_DISABLED"
+  | "ACCOUNT_PAST_DUE"
   | "AI_PROVIDER_ERROR"
   | "AI_QUOTA_EXCEEDED"
   | "CONFLICT"
@@ -534,8 +740,10 @@ export type ErrorsKey =
   | "MFA_FAILED"
   | "MFA_REQUIRED"
   | "MISSING_FIELD"
+  | "MODEL_UNAVAILABLE"
   | "NETWORK_ERROR"
   | "NOT_FOUND"
+  | "NOT_IMPLEMENTED"
   | "OFFLINE"
   | "PAYLOAD_TOO_LARGE"
   | "PAYMENT_FAILED"
@@ -547,12 +755,47 @@ export type ErrorsKey =
   | "REQUEST_TIMEOUT"
   | "SESSION_EXPIRED"
   | "STORAGE_UNAVAILABLE"
+  | "TOOL_RUN_FAILED"
   | "UNAUTHORIZED"
   | "UNKNOWN"
   | "UNSUPPORTED_FORMAT"
   | "UPLOAD_FAILED"
   | "VALIDATION_ERROR"
+  | "VALIDATION_FAILED"
   | "WEBHOOK_INVALID";
+
+export interface FavoritesResource {
+  empty: {
+    body: string;
+    cta: string;
+    title: string;
+  };
+  error: {
+    body: string;
+    title: string;
+  };
+  filter: {
+    all: string;
+    heading: string;
+  };
+  page: {
+    count: string;
+    subtitle: string;
+    title: string;
+  };
+}
+
+export type FavoritesKey =
+  | "empty.body"
+  | "empty.cta"
+  | "empty.title"
+  | "error.body"
+  | "error.title"
+  | "filter.all"
+  | "filter.heading"
+  | "page.count"
+  | "page.subtitle"
+  | "page.title";
 
 export interface IntegrationsDriveResource {
   common: {
@@ -915,6 +1158,119 @@ export type IntegrationsDriveKey =
   | "time.justNow"
   | "time.minutesAgo";
 
+export interface MediaLabResource {
+  convert_cta: string;
+  fields: {
+    container: string;
+    end: string;
+    format: string;
+    fps: string;
+    mode: string;
+    output: string;
+    quality: string;
+    start: string;
+    width: string;
+  };
+  file_label: string;
+  file_meta: string;
+  reset_cta: string;
+  result: {
+    done_desc: string;
+    done_title: string;
+    download_cta: string;
+    failed_title: string;
+    unknown_error: string;
+  };
+  status: {
+    percent: string;
+    processing: string;
+    queued: string;
+    uploading: string;
+  };
+  subtitle: string;
+  title: string;
+  tool_label: string;
+  tools: {
+    audio_convert: {
+      description: string;
+      label: string;
+    };
+    audio_cut_merge: {
+      description: string;
+      label: string;
+    };
+    extract_audio: {
+      description: string;
+      label: string;
+    };
+    gif_to_video: {
+      description: string;
+      label: string;
+    };
+    video_compress: {
+      description: string;
+      label: string;
+    };
+    video_format_convert: {
+      description: string;
+      label: string;
+    };
+    video_to_gif: {
+      description: string;
+      label: string;
+    };
+    video_trim: {
+      description: string;
+      label: string;
+    };
+  };
+  working_cta: string;
+}
+
+export type MediaLabKey =
+  | "convert_cta"
+  | "fields.container"
+  | "fields.end"
+  | "fields.format"
+  | "fields.fps"
+  | "fields.mode"
+  | "fields.output"
+  | "fields.quality"
+  | "fields.start"
+  | "fields.width"
+  | "file_label"
+  | "file_meta"
+  | "reset_cta"
+  | "result.done_desc"
+  | "result.done_title"
+  | "result.download_cta"
+  | "result.failed_title"
+  | "result.unknown_error"
+  | "status.percent"
+  | "status.processing"
+  | "status.queued"
+  | "status.uploading"
+  | "subtitle"
+  | "title"
+  | "tool_label"
+  | "tools.audio_convert.description"
+  | "tools.audio_convert.label"
+  | "tools.audio_cut_merge.description"
+  | "tools.audio_cut_merge.label"
+  | "tools.extract_audio.description"
+  | "tools.extract_audio.label"
+  | "tools.gif_to_video.description"
+  | "tools.gif_to_video.label"
+  | "tools.video_compress.description"
+  | "tools.video_compress.label"
+  | "tools.video_format_convert.description"
+  | "tools.video_format_convert.label"
+  | "tools.video_to_gif.description"
+  | "tools.video_to_gif.label"
+  | "tools.video_trim.description"
+  | "tools.video_trim.label"
+  | "working_cta";
+
 export interface NavResource {
   announcement: {
     dismiss: string;
@@ -929,6 +1285,7 @@ export interface NavResource {
   };
   group: {
     account: string;
+    recent: string;
     tools: string;
     workspace: string;
   };
@@ -938,6 +1295,8 @@ export interface NavResource {
     notifications: string;
     open_menu: string;
     search_placeholder: string;
+    theme_browse_all: string;
+    theme_reset_default: string;
     theme_toggle: string;
   };
   item: {
@@ -947,6 +1306,9 @@ export interface NavResource {
     favorites: string;
     help: string;
     history: string;
+    my_reports: string;
+    preferences: string;
+    profile: string;
     settings: string;
     sign_out: string;
     tools_ai: string;
@@ -1000,6 +1362,7 @@ export type NavKey =
   | "badge.pro"
   | "badge.pro_tool"
   | "group.account"
+  | "group.recent"
   | "group.tools"
   | "group.workspace"
   | "header.account_menu"
@@ -1007,6 +1370,8 @@ export type NavKey =
   | "header.notifications"
   | "header.open_menu"
   | "header.search_placeholder"
+  | "header.theme_browse_all"
+  | "header.theme_reset_default"
   | "header.theme_toggle"
   | "item.billing"
   | "item.dashboard"
@@ -1014,6 +1379,9 @@ export type NavKey =
   | "item.favorites"
   | "item.help"
   | "item.history"
+  | "item.my_reports"
+  | "item.preferences"
+  | "item.profile"
   | "item.settings"
   | "item.sign_out"
   | "item.tools_ai"
@@ -1049,6 +1417,119 @@ export type NavKey =
   | "tools.error_title"
   | "tools.no_results"
   | "tools.retry";
+
+export interface PricingResource {
+  annual_only: string;
+  cta: {
+    start_free: string;
+    upgrade: string;
+  };
+  currency: {
+    inr: string;
+    usd: string;
+  };
+  cycle: {
+    annual: string;
+    monthly: string;
+    save: string;
+  };
+  error: string;
+  feat: {
+    ad_free: string;
+    ai: string;
+    ai_unlimited: string;
+    batch: string;
+    drafts: string;
+    drafts_unlimited: string;
+    file: string;
+    file_unlimited: string;
+    no_watermark: string;
+    premium: string;
+    premium_unlimited: string;
+    priority: string;
+    sharing: string;
+    tools_all: string;
+    tools_standard: string;
+    video: string;
+    video_unlimited: string;
+  };
+  footnote: string;
+  free_label: string;
+  loading: string;
+  mo_eff: string;
+  per_month: string;
+  per_seat_month: string;
+  per_seat_year: string;
+  per_year: string;
+  plans: {
+    free: {
+      name: string;
+      tagline: string;
+    };
+    pro: {
+      name: string;
+      tagline: string;
+    };
+    starter: {
+      name: string;
+      tagline: string;
+    };
+    team: {
+      name: string;
+      tagline: string;
+    };
+  };
+  popular: string;
+  subtitle: string;
+  title: string;
+}
+
+export type PricingKey =
+  | "annual_only"
+  | "cta.start_free"
+  | "cta.upgrade"
+  | "currency.inr"
+  | "currency.usd"
+  | "cycle.annual"
+  | "cycle.monthly"
+  | "cycle.save"
+  | "error"
+  | "feat.ad_free"
+  | "feat.ai"
+  | "feat.ai_unlimited"
+  | "feat.batch"
+  | "feat.drafts"
+  | "feat.drafts_unlimited"
+  | "feat.file"
+  | "feat.file_unlimited"
+  | "feat.no_watermark"
+  | "feat.premium"
+  | "feat.premium_unlimited"
+  | "feat.priority"
+  | "feat.sharing"
+  | "feat.tools_all"
+  | "feat.tools_standard"
+  | "feat.video"
+  | "feat.video_unlimited"
+  | "footnote"
+  | "free_label"
+  | "loading"
+  | "mo_eff"
+  | "per_month"
+  | "per_seat_month"
+  | "per_seat_year"
+  | "per_year"
+  | "plans.free.name"
+  | "plans.free.tagline"
+  | "plans.pro.name"
+  | "plans.pro.tagline"
+  | "plans.starter.name"
+  | "plans.starter.tagline"
+  | "plans.team.name"
+  | "plans.team.tagline"
+  | "popular"
+  | "subtitle"
+  | "title";
 
 export interface ProfileResource {
   actions: {
@@ -1173,6 +1654,137 @@ export type ProfileKey =
   | "toasts.save_failed"
   | "toasts.saved";
 
+export interface ReportsResource {
+  empty: {
+    body: string;
+    cta: string;
+    title: string;
+  };
+  error: {
+    body: string;
+    title: string;
+  };
+  filter: {
+    kind_all: string;
+    kind_label: string;
+    reset: string;
+    status_all: string;
+    status_label: string;
+  };
+  kind: {
+    abuse: string;
+    copyright: string;
+    feedback: string;
+    inappropriate_content: string;
+    other: string;
+    security: string;
+    spam: string;
+    tool_bug: string;
+  };
+  page: {
+    subtitle: string;
+    title: string;
+  };
+  pagination: {
+    count: string;
+    next: string;
+    prev: string;
+  };
+  report_dialog: {
+    anon_followup: string;
+    cancel: string;
+    close: string;
+    cta: string;
+    description_label: string;
+    description_min: string;
+    description_placeholder: string;
+    email_hint: string;
+    email_label: string;
+    email_placeholder: string;
+    reason_bug: string;
+    reason_feature: string;
+    reason_incorrect: string;
+    reason_label: string;
+    reason_other: string;
+    reason_performance: string;
+    reference_label: string;
+    signed_in_followup: string;
+    submit: string;
+    subtitle: string;
+    success: string;
+    thanks: string;
+    title: string;
+  };
+  row: {
+    resolution_note_label: string;
+    resolved_at: string;
+    submitted_at: string;
+  };
+  status: {
+    dismissed: string;
+    duplicate: string;
+    in_review: string;
+    open: string;
+    resolved: string;
+  };
+}
+
+export type ReportsKey =
+  | "empty.body"
+  | "empty.cta"
+  | "empty.title"
+  | "error.body"
+  | "error.title"
+  | "filter.kind_all"
+  | "filter.kind_label"
+  | "filter.reset"
+  | "filter.status_all"
+  | "filter.status_label"
+  | "kind.abuse"
+  | "kind.copyright"
+  | "kind.feedback"
+  | "kind.inappropriate_content"
+  | "kind.other"
+  | "kind.security"
+  | "kind.spam"
+  | "kind.tool_bug"
+  | "page.subtitle"
+  | "page.title"
+  | "pagination.count"
+  | "pagination.next"
+  | "pagination.prev"
+  | "report_dialog.anon_followup"
+  | "report_dialog.cancel"
+  | "report_dialog.close"
+  | "report_dialog.cta"
+  | "report_dialog.description_label"
+  | "report_dialog.description_min"
+  | "report_dialog.description_placeholder"
+  | "report_dialog.email_hint"
+  | "report_dialog.email_label"
+  | "report_dialog.email_placeholder"
+  | "report_dialog.reason_bug"
+  | "report_dialog.reason_feature"
+  | "report_dialog.reason_incorrect"
+  | "report_dialog.reason_label"
+  | "report_dialog.reason_other"
+  | "report_dialog.reason_performance"
+  | "report_dialog.reference_label"
+  | "report_dialog.signed_in_followup"
+  | "report_dialog.submit"
+  | "report_dialog.subtitle"
+  | "report_dialog.success"
+  | "report_dialog.thanks"
+  | "report_dialog.title"
+  | "row.resolution_note_label"
+  | "row.resolved_at"
+  | "row.submitted_at"
+  | "status.dismissed"
+  | "status.duplicate"
+  | "status.in_review"
+  | "status.open"
+  | "status.resolved";
+
 export interface SharingResource {
   actions: {
     close_embed_modal: string;
@@ -1182,6 +1794,7 @@ export interface SharingResource {
     open_embed_modal: string;
     share: string;
   };
+  button_label: string;
   channels: {
     email: string;
     embed_iframe: string;
@@ -1203,6 +1816,21 @@ export interface SharingResource {
     copy_failed_no_clipboard: string;
     copy_failed_unknown: string;
   };
+  viewer: {
+    browse_tools: string;
+    error_body: string;
+    error_title: string;
+    expires_at: string;
+    inputs_heading: string;
+    meta: string;
+    notfound_body: string;
+    notfound_title: string;
+    open_tool: string;
+    outputs_heading: string;
+    revoked_body: string;
+    revoked_title: string;
+    shared_result_chip: string;
+  };
 }
 
 export type SharingKey =
@@ -1212,6 +1840,7 @@ export type SharingKey =
   | "actions.copy_snippet"
   | "actions.open_embed_modal"
   | "actions.share"
+  | "button_label"
   | "channels.email"
   | "channels.embed_iframe"
   | "channels.facebook"
@@ -1226,9 +1855,46 @@ export type SharingKey =
   | "toast.copied_snippet"
   | "toast.copy_failed_denied"
   | "toast.copy_failed_no_clipboard"
-  | "toast.copy_failed_unknown";
+  | "toast.copy_failed_unknown"
+  | "viewer.browse_tools"
+  | "viewer.error_body"
+  | "viewer.error_title"
+  | "viewer.expires_at"
+  | "viewer.inputs_heading"
+  | "viewer.meta"
+  | "viewer.notfound_body"
+  | "viewer.notfound_title"
+  | "viewer.open_tool"
+  | "viewer.outputs_heading"
+  | "viewer.revoked_body"
+  | "viewer.revoked_title"
+  | "viewer.shared_result_chip";
 
 export interface ToolsResource {
+  aadhaar_format_validator: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    invalid_label: string;
+    title: string;
+    valid_label: string;
+  };
+  accent_remover: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  accessibility_checker: {
+    audit_cta: string;
+    description: string;
+    html_help: string;
+    html_label: string;
+    no_issues: string;
+    results_heading: string;
+    title: string;
+  };
   add_line_numbers: {
     description: string;
     separator_help: string;
@@ -1236,6 +1902,227 @@ export interface ToolsResource {
     separator_placeholder: string;
     start_help: string;
     start_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  aes_decrypt: {
+    ciphertext_label: string;
+    ciphertext_placeholder: string;
+    description: string;
+    key_label: string;
+    run_cta: string;
+    title: string;
+  };
+  aes_encrypt: {
+    description: string;
+    key_help: string;
+    key_label: string;
+    run_cta: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  age_calculator: {
+    birth_label: string;
+    days_chip: string;
+    description: string;
+    months_chip: string;
+    reference_label: string;
+    title: string;
+    total_days_chip: string;
+    years_unit: string;
+  };
+  ai_citation_generator: {
+    description: string;
+    style_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  ai_email_builder: {
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    type_label: string;
+  };
+  ai_essay_paraphraser: {
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    tone_label: string;
+  };
+  ai_flashcard_generator: {
+    count_label: string;
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  ai_grammar_spell_checker: {
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  ai_hashtag_generator: {
+    description: string;
+    title: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+  };
+  ai_paraphraser: {
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    tone_label: string;
+  };
+  ai_screenshot_to_code: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  ai_study_notes_summarizer: {
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  ai_timezone_convert: {
+    description: string;
+    from_label: string;
+    help: string;
+    offset_label: string;
+    time_label: string;
+    title: string;
+    to_label: string;
+  };
+  ai_tone_detector: {
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  alt_text_generator: {
+    description: string;
+    image_help: string;
+    image_label: string;
+    image_placeholder: string;
+    title: string;
+  };
+  animated_convert: {
+    description: string;
+    file_label: string;
+    format_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  area_converter: {
+    description: string;
+    from_label: string;
+    swap_aria: string;
+    title: string;
+    to_label: string;
+    unit_options: {
+      ac: string;
+      cm2: string;
+      ft2: string;
+      ha: string;
+      in2: string;
+      km2: string;
+      m2: string;
+      mm2: string;
+      yd2: string;
+    };
+    value_label: string;
+  };
+  ascii_art_generator: {
+    description: string;
+    dimensions_chip: string;
+    spacing_help: string;
+    spacing_label: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  ascii_to_hex: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  audio_convert: {
+    description: string;
+    file_label: string;
+    format_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  audio_trim: {
+    description: string;
+    end_label: string;
+    file_label: string;
+    start_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  azw3_to_pdf: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  backlink_checker: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  backlink_extractor: {
+    description: string;
+    html_label: string;
+    source_help: string;
+    source_label: string;
+    title: string;
+    top_domains_heading: string;
+    total_chip: string;
+  };
+  barcode_generator: {
+    description: string;
+    display_value_label: string;
+    format_label: string;
+    help: string;
+    text_label: string;
+    title: string;
+  };
+  base32_encode: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      decode: string;
+      encode: string;
+    };
+    run_cta: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  base58_encode: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      decode: string;
+      encode: string;
+    };
+    run_cta: string;
     text_label: string;
     text_placeholder: string;
     title: string;
@@ -1263,6 +2150,124 @@ export interface ToolsResource {
     url_safe_help: string;
     url_safe_label: string;
   };
+  base64_to_image: {
+    base64_label: string;
+    description: string;
+    download_cta: string;
+    help: string;
+    title: string;
+  };
+  bcrypt_hash: {
+    cost_chip: string;
+    cost_help: string;
+    cost_label: string;
+    description: string;
+    hash_label: string;
+    hashing_cta: string;
+    password_help: string;
+    password_label: string;
+    password_placeholder: string;
+    rounds_chip: string;
+    run_cta: string;
+    salt_label: string;
+    title: string;
+  };
+  binary_to_text: {
+    binary_label: string;
+    binary_placeholder: string;
+    description: string;
+    mode_label: string;
+    mode_options: {
+      decode: string;
+      encode: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  bio_character_counter: {
+    description: string;
+    empty_state: string;
+    input_heading: string;
+    limits_heading: string;
+    lines_chip: string;
+    text_label: string;
+    title: string;
+    words_chip: string;
+  };
+  bionic_reading: {
+    copy_html: string;
+    description: string;
+    help: string;
+    markup_heading: string;
+    preview_heading: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  bip39_passphrase: {
+    copy_mnemonic_cta: string;
+    description: string;
+    entropy_bits_chip: string;
+    entropy_label: string;
+    mnemonic_label: string;
+    passphrase_help: string;
+    passphrase_label: string;
+    passphrase_placeholder: string;
+    run_cta: string;
+    seed_label: string;
+    strength_help: string;
+    strength_label: string;
+    strength_options: {
+      "128": string;
+      "160": string;
+      "192": string;
+      "224": string;
+      "256": string;
+    };
+    title: string;
+    warning_body: string;
+    warning_title: string;
+    word_count_chip: string;
+  };
+  bitwise_calculator: {
+    binary_label: string;
+    decimal_label: string;
+    description: string;
+    hex_label: string;
+    octal_label: string;
+    op_label: string;
+    title: string;
+  };
+  bmi_calculator: {
+    description: string;
+    height_cm_label: string;
+    height_in_label: string;
+    title: string;
+    unit_label: string;
+    unit_options: {
+      imperial: string;
+      metric: string;
+    };
+    weight_kg_label: string;
+    weight_lb_label: string;
+  };
+  border_radius_playground: {
+    bl_label: string;
+    br_label: string;
+    description: string;
+    mode_label: string;
+    mode_options: {
+      corners: string;
+      uniform: string;
+    };
+    preview_heading: string;
+    radius_label: string;
+    title: string;
+    tl_label: string;
+    tr_label: string;
+    unit_label: string;
+  };
   box_shadow_generator: {
     add_layer_cta: string;
     blur_label: string;
@@ -1282,6 +2287,41 @@ export interface ToolsResource {
     title: string;
     x_label: string;
     y_label: string;
+  };
+  caesar_cipher: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      decode: string;
+      encode: string;
+    };
+    shift_help: string;
+    shift_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  canonical_url_generator: {
+    canonical_chip: string;
+    copy_tag_cta: string;
+    copy_url_cta: string;
+    description: string;
+    force_https_label: string;
+    link_tag_chip: string;
+    lowercase_host_label: string;
+    strip_slash_label: string;
+    strip_www_label: string;
+    title: string;
+    url_label: string;
+  };
+  caption_character_counter: {
+    description: string;
+    empty_state: string;
+    hashtags_heading: string;
+    input_heading: string;
+    limits_heading: string;
+    text_label: string;
+    title: string;
   };
   case_converter: {
     description: string;
@@ -1314,6 +2354,163 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  checkbox_generator: {
+    border_color_label: string;
+    checked_label: string;
+    color_label: string;
+    description: string;
+    preview_heading: string;
+    radius_label: string;
+    size_label: string;
+    title: string;
+    unchecked_label: string;
+  };
+  chmod_calculator: {
+    class_heading: string;
+    copy_numeric_aria: string;
+    copy_symbolic_aria: string;
+    description: string;
+    execute_heading: string;
+    group_label: string;
+    mode_help: string;
+    mode_label: string;
+    mode_placeholder: string;
+    numeric_label: string;
+    others_label: string;
+    owner_label: string;
+    read_heading: string;
+    run_cta: string;
+    symbolic_label: string;
+    title: string;
+    write_heading: string;
+  };
+  cin_validator: {
+    description: string;
+    field_cin: string;
+    field_industry_code: string;
+    field_listing: string;
+    field_ownership_code: string;
+    field_ownership_name: string;
+    field_registration_number: string;
+    field_state_code: string;
+    field_year_of_incorporation: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  clippath_generator: {
+    description: string;
+    preset_label: string;
+    preset_options: {
+      arrow: string;
+      hexagon: string;
+      parallelogram: string;
+      pentagon: string;
+      rhombus: string;
+      speech_bubble: string;
+      star: string;
+      trapezoid: string;
+      triangle: string;
+      zigzag: string;
+    };
+    preview_heading: string;
+    title: string;
+  };
+  code_bug_finder: {
+    code_help: string;
+    code_label: string;
+    code_placeholder: string;
+    description: string;
+    title: string;
+  };
+  code_diff: {
+    added_chip: string;
+    copy_unified_cta: string;
+    description: string;
+    ignore_ws_help: string;
+    ignore_ws_label: string;
+    left_label: string;
+    left_placeholder: string;
+    removed_chip: string;
+    right_label: string;
+    right_placeholder: string;
+    run_cta: string;
+    title: string;
+    unchanged_chip: string;
+  };
+  code_explainer: {
+    code_help: string;
+    code_label: string;
+    code_placeholder: string;
+    description: string;
+    title: string;
+  };
+  code_formatter: {
+    css_beautify: string;
+    css_beautify_desc: string;
+    css_minify: string;
+    css_minify_desc: string;
+    description: string;
+    html_beautify: string;
+    html_beautify_desc: string;
+    html_minify: string;
+    html_minify_desc: string;
+    intro: string;
+    js_beautify: string;
+    js_beautify_desc: string;
+    js_minify: string;
+    js_minify_desc: string;
+    sql_format: string;
+    sql_format_desc: string;
+    sql_minify: string;
+    sql_minify_desc: string;
+    title: string;
+    yaml_formatter: string;
+    yaml_formatter_desc: string;
+  };
+  code_to_image: {
+    bytes_chip: string;
+    code_help: string;
+    code_label: string;
+    code_placeholder: string;
+    description: string;
+    dimensions_chip: string;
+    download_cta: string;
+    font_size_label: string;
+    language_label: string;
+    padding_label: string;
+    preview_aria: string;
+    run_cta: string;
+    theme_label: string;
+    theme_options: {
+      dracula: string;
+      "github-dark": string;
+      "github-light": string;
+      monokai: string;
+      nord: string;
+    };
+    title: string;
+  };
+  color_blindness_sim: {
+    color_label: string;
+    copy_simulated: string;
+    description: string;
+    help: string;
+    original_label: string;
+    simulated_label: string;
+    title: string;
+    type_label: string;
+    type_options: {
+      achromatopsia: string;
+      deuteranomaly: string;
+      deuteranopia: string;
+      protanomaly: string;
+      protanopia: string;
+      tritanomaly: string;
+      tritanopia: string;
+    };
+  };
   color_converter: {
     color_help: string;
     color_label: string;
@@ -1332,6 +2529,91 @@ export interface ToolsResource {
     luminance: string;
     run_cta: string;
     swatch_aria: string;
+    title: string;
+  };
+  color_mixer: {
+    color1_label: string;
+    color2_label: string;
+    copy_hex: string;
+    description: string;
+    mode_label: string;
+    mode_options: {
+      hsl: string;
+      rgb: string;
+    };
+    ratio_help: string;
+    ratio_label: string;
+    title: string;
+  };
+  color_palette: {
+    color_label: string;
+    count_help: string;
+    count_label: string;
+    description: string;
+    scheme_label: string;
+    scheme_options: {
+      analogous: string;
+      complementary: string;
+      monochromatic: string;
+      "split-complementary": string;
+      tetradic: string;
+      triadic: string;
+    };
+    title: string;
+  };
+  color_picker: {
+    color_label: string;
+    description: string;
+    help: string;
+    title: string;
+  };
+  color_shade_generator: {
+    color_label: string;
+    description: string;
+    mode_help: string;
+    mode_label: string;
+    mode_options: {
+      shades: string;
+      tints: string;
+      tones: string;
+    };
+    steps_help: string;
+    steps_label: string;
+    title: string;
+  };
+  comma_separator: {
+    description: string;
+    items_chip: string;
+    separator_help: string;
+    separator_label: string;
+    separator_placeholder: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  commit_message: {
+    description: string;
+    diff_help: string;
+    diff_label: string;
+    diff_placeholder: string;
+    title: string;
+  };
+  compound_interest_calculator: {
+    compounds_help: string;
+    compounds_label: string;
+    description: string;
+    final_chip: string;
+    interest_chip: string;
+    principal_label: string;
+    rate_label: string;
+    title: string;
+    years_label: string;
+  };
+  content_improver: {
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
     title: string;
   };
   contrast_checker: {
@@ -1360,6 +2642,54 @@ export interface ToolsResource {
     };
     title: string;
   };
+  countdown_timer: {
+    days_label: string;
+    done_label: string;
+    hours_label: string;
+    minutes_label: string;
+    remaining_heading: string;
+    seconds_label: string;
+    target_heading: string;
+    target_label: string;
+    title: string;
+  };
+  credit_card_validator: {
+    brand_chip: string;
+    description: string;
+    invalid_blurb: string;
+    invalid_title: string;
+    length_chip: string;
+    number_help: string;
+    number_label: string;
+    number_placeholder: string;
+    privacy_body: string;
+    privacy_title: string;
+    run_cta: string;
+    title: string;
+    valid_blurb: string;
+    valid_title: string;
+  };
+  cron_explain: {
+    description: string;
+    expression_help: string;
+    expression_label: string;
+    title: string;
+  };
+  cron_generator: {
+    copy_expression: string;
+    description: string;
+    expression_label: string;
+    expression_placeholder: string;
+    field_labels: {
+      day_of_month: string;
+      day_of_week: string;
+      hour: string;
+      minute: string;
+      month: string;
+    };
+    help: string;
+    title: string;
+  };
   css_beautify: {
     bytes: string;
     css_help: string;
@@ -1375,6 +2705,54 @@ export interface ToolsResource {
     };
     rules: string;
     run_cta: string;
+    title: string;
+  };
+  css_minify: {
+    code_aria: string;
+    css_help: string;
+    css_label: string;
+    css_placeholder: string;
+    description: string;
+    download_cta: string;
+    elide_zero_help: string;
+    elide_zero_label: string;
+    keep_comments_help: string;
+    keep_comments_label: string;
+    minified_chip: string;
+    original_chip: string;
+    reduction_chip: string;
+    run_cta: string;
+    title: string;
+  };
+  css_to_tailwind: {
+    classes_heading: string;
+    css_label: string;
+    css_placeholder: string;
+    description: string;
+    help: string;
+    no_classes: string;
+    title: string;
+    unmapped_heading: string;
+    unmapped_help: string;
+  };
+  csv_format: {
+    csv_label: string;
+    csv_placeholder: string;
+    delimiter_help: string;
+    delimiter_label: string;
+    delimiter_placeholder: string;
+    description: string;
+    title: string;
+  };
+  csv_to_html_table: {
+    class_label: string;
+    cols_chip: string;
+    csv_label: string;
+    delimiter_label: string;
+    description: string;
+    header_label: string;
+    preview_heading: string;
+    rows_chip: string;
     title: string;
   };
   csv_to_json: {
@@ -1394,6 +2772,89 @@ export interface ToolsResource {
     run_cta: string;
     title: string;
   };
+  csv_to_sql: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  csv_to_xlsx: {
+    csv_label: string;
+    description: string;
+    download_cta: string;
+    sheet_label: string;
+    title: string;
+  };
+  csv_to_xml: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  csv_validate: {
+    csv_label: string;
+    csv_placeholder: string;
+    delimiter_help: string;
+    delimiter_label: string;
+    delimiter_placeholder: string;
+    description: string;
+    error_line: string;
+    invalid_title: string;
+    title: string;
+    valid_blurb: string;
+    valid_title: string;
+  };
+  cubic_bezier: {
+    description: string;
+    preset_custom: string;
+    preset_help: string;
+    preset_label: string;
+    preview_heading: string;
+    title: string;
+  };
+  curl_converter: {
+    curl_label: string;
+    curl_placeholder: string;
+    description: string;
+    target_label: string;
+    target_options: {
+      axios: string;
+      fetch: string;
+      go: string;
+      php: string;
+      python: string;
+    };
+    title: string;
+  };
+  data_size_converter: {
+    description: string;
+    from_label: string;
+    swap_aria: string;
+    title: string;
+    to_label: string;
+    unit_options: {
+      b: string;
+      gb: string;
+      gib: string;
+      kb: string;
+      kib: string;
+      mb: string;
+      mib: string;
+      pb: string;
+      pib: string;
+      tb: string;
+      tib: string;
+    };
+    value_label: string;
+  };
+  date_difference: {
+    days_chip: string;
+    description: string;
+    end_label: string;
+    hours_chip: string;
+    minutes_chip: string;
+    seconds_chip: string;
+    start_label: string;
+    title: string;
+  };
   dedupe_lines: {
     case_sensitive_help: string;
     case_sensitive_label: string;
@@ -1401,6 +2862,283 @@ export interface ToolsResource {
     removed_chip: string;
     text_label: string;
     text_placeholder: string;
+    title: string;
+  };
+  dice_roller: {
+    description: string;
+    notation_help: string;
+    notation_label: string;
+    roll_cta: string;
+    title: string;
+  };
+  discount_calculator: {
+    description: string;
+    discount_label: string;
+    final_chip: string;
+    original_label: string;
+    savings_chip: string;
+    title: string;
+  };
+  dns_lookup: {
+    col_data: string;
+    col_name: string;
+    col_ttl: string;
+    col_type: string;
+    count_chip: string;
+    description: string;
+    empty: string;
+    help: string;
+    name_label: string;
+    title: string;
+    type_label: string;
+  };
+  docker_run_to_compose: {
+    command_help: string;
+    command_label: string;
+    command_placeholder: string;
+    description: string;
+    download_cta: string;
+    run_cta: string;
+    service_label: string;
+    title: string;
+    yaml_aria: string;
+  };
+  docx_to_html: {
+    description: string;
+    file_label: string;
+    show_source: string;
+    title: string;
+    upload_hint: string;
+    warnings_title: string;
+  };
+  docx_to_pdf: {
+    bytes_chip: string;
+    description: string;
+    download_cta: string;
+    file_help: string;
+    file_label: string;
+    idle_placeholder: string;
+    pages_chip: string;
+    size_label: string;
+    size_options: {
+      a4: string;
+      letter: string;
+    };
+    title: string;
+    warnings_more: string;
+    warnings_title: string;
+  };
+  domain_extractor: {
+    description: string;
+    extract_cta: string;
+    found_chip: string;
+    none_found: string;
+    text_label: string;
+    title: string;
+  };
+  electrical_unit_converter: {
+    description: string;
+    title: string;
+  };
+  email_extractor: {
+    by_domain_heading: string;
+    description: string;
+    extract_cta: string;
+    found_chip: string;
+    none_found: string;
+    text_label: string;
+    title: string;
+  };
+  email_template_gallery: {
+    copied: string;
+    copy: string;
+    copy_err: string;
+    description: string;
+    download: string;
+    format_label: string;
+    input_heading: string;
+    preview_heading: string;
+    source_heading: string;
+    tab_preview: string;
+    tab_source: string;
+    template_label: string;
+    title: string;
+  };
+  emi_calculator: {
+    description: string;
+    emi_label: string;
+    interest_label: string;
+    interest_pct_label: string;
+    principal_label: string;
+    rate_label: string;
+    tenure_label: string;
+    title: string;
+    total_label: string;
+  };
+  engineering_unit_converter: {
+    description: string;
+    title: string;
+  };
+  env_to_json: {
+    count_chip: string;
+    description: string;
+    env_help: string;
+    env_label: string;
+    title: string;
+  };
+  epub_to_pdf: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  error_explainer: {
+    description: string;
+    error_help: string;
+    error_label: string;
+    error_placeholder: string;
+    title: string;
+  };
+  essay: {
+    flesch_difficult: string;
+    flesch_easy: string;
+    flesch_fairly_difficult: string;
+    flesch_fairly_easy: string;
+    flesch_plain: string;
+    flesch_very_confusing: string;
+    flesch_very_easy: string;
+  };
+  essay_word_counter_readability: {
+    aloud_time: string;
+    characters: string;
+    characters_no_spaces: string;
+    description: string;
+    empty: string;
+    flesch_ease: string;
+    flesch_kincaid: string;
+    flesch_kincaid_hint: string;
+    gunning_fog: string;
+    gunning_fog_hint: string;
+    input_heading: string;
+    paragraphs: string;
+    readability_heading: string;
+    reading_time: string;
+    sentences: string;
+    syllables: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    words: string;
+  };
+  essay_writer: {
+    description: string;
+    title: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+    word_count_label: string;
+  };
+  exif_viewer: {
+    description: string;
+    group_exif: string;
+    group_file: string;
+    group_gps: string;
+    group_iptc: string;
+    group_xmp: string;
+    help: string;
+    image_label: string;
+    title: string;
+  };
+  fake_address_generator: {
+    description: string;
+    disclaimer_body: string;
+    disclaimer_title: string;
+    generate_cta: string;
+    title: string;
+  };
+  fake_credit_card: {
+    brand_label: string;
+    description: string;
+    disclaimer_body: string;
+    disclaimer_title: string;
+    expires_label: string;
+    generate_cta: string;
+    title: string;
+  };
+  fake_iban_generator: {
+    country_label: string;
+    description: string;
+    generate_cta: string;
+    help: string;
+    title: string;
+  };
+  fake_ip_generator: {
+    count_label: string;
+    description: string;
+    generate_cta: string;
+    title: string;
+    version_label: string;
+  };
+  fake_person_generator: {
+    description: string;
+    disclaimer_body: string;
+    disclaimer_title: string;
+    dob_label: string;
+    email_label: string;
+    gender_any: string;
+    gender_female: string;
+    gender_label: string;
+    gender_male: string;
+    generate_cta: string;
+    name_label: string;
+    phone_label: string;
+    title: string;
+  };
+  fancy_text_generator: {
+    description: string;
+    empty_state: string;
+    help: string;
+    input_heading: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    variants_heading: string;
+  };
+  favicon_checker: {
+    complete: string;
+    description: string;
+    html_label: string;
+    title: string;
+  };
+  favicon_generator: {
+    description: string;
+    help: string;
+    image_label: string;
+    title: string;
+  };
+  fc_json_to_yaml: {
+    description: string;
+    json_label: string;
+    title: string;
+  };
+  fc_toml_to_json: {
+    description: string;
+    title: string;
+    toml_label: string;
+  };
+  fc_yaml_to_json: {
+    description: string;
+    title: string;
+    yaml_label: string;
+  };
+  fibonacci_sequence: {
+    count_help: string;
+    count_label: string;
+    description: string;
+    range_chip: string;
+    run_cta: string;
+    start_help: string;
+    start_label: string;
     title: string;
   };
   find_replace: {
@@ -1412,10 +3150,150 @@ export interface ToolsResource {
     regex_label: string;
     replace_label: string;
     replace_placeholder: string;
-    replacements_made_one: string;
-    replacements_made_other: string;
+    replacements_made: string;
     text_label: string;
     text_placeholder: string;
+    title: string;
+  };
+  flexbox_generator: {
+    align_content_label: string;
+    align_label: string;
+    description: string;
+    direction_label: string;
+    gap_label: string;
+    justify_label: string;
+    preview_heading: string;
+    title: string;
+    wrap_label: string;
+  };
+  font_pair_finder: {
+    any_style: string;
+    description: string;
+    error_title: string;
+    filter_heading: string;
+    font_label: string;
+    font_placeholder: string;
+    no_results: string;
+    reset_cta: string;
+    results_heading: string;
+    run_cta: string;
+    style_label: string;
+    style_options: {
+      display: string;
+      mono: string;
+      sans: string;
+      serif: string;
+    };
+    title: string;
+  };
+  fraction_decimal_converter: {
+    already_simplified: string;
+    dec_label: string;
+    decimal_label: string;
+    description: string;
+    frac_label: string;
+    fraction_label: string;
+    heading: string;
+    mixed: string;
+    parse_error: string;
+    parse_error_decimal: string;
+    simplified: string;
+    simplify_label: string;
+    tab_dec2frac: string;
+    tab_frac2dec: string;
+    tab_simplify: string;
+    title: string;
+    zero_div: string;
+  };
+  fssai_validator: {
+    description: string;
+    field_fssai: string;
+    field_issue_year: string;
+    field_license_category: string;
+    field_serial: string;
+    field_state_code: string;
+    field_unit_type_code: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  fuel_efficiency_converter: {
+    description: string;
+    title: string;
+  };
+  geometry_calculator: {
+    description: string;
+    shape_label: string;
+    title: string;
+  };
+  gif_to_video: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  gitignore_generator: {
+    content_aria: string;
+    description: string;
+    download_cta: string;
+    languages_heading: string;
+    languages_help: string;
+    no_selection_hint: string;
+    preset_csharp: string;
+    preset_go: string;
+    preset_java: string;
+    preset_node: string;
+    preset_python: string;
+    preset_ruby: string;
+    preset_rust: string;
+    preset_swift: string;
+    run_cta: string;
+    title: string;
+    unknown_blurb: string;
+    unknown_title: string;
+  };
+  glassmorphism: {
+    blur_label: string;
+    border_label: string;
+    description: string;
+    opacity_label: string;
+    preview_heading: string;
+    radius_label: string;
+    shadow_label: string;
+    tint_label: string;
+    title: string;
+  };
+  glitch_generator: {
+    color_a_label: string;
+    color_b_label: string;
+    description: string;
+    duration_label: string;
+    preview_heading: string;
+    text_label: string;
+    title: string;
+  };
+  gpa_calculator: {
+    add_row: string;
+    credits_chip: string;
+    credits_label: string;
+    credits_placeholder: string;
+    description: string;
+    empty: string;
+    gpa_label: string;
+    grade_placeholder: string;
+    hint_10_0: string;
+    hint_4_0: string;
+    hint_5_0: string;
+    hint_pct: string;
+    input_heading: string;
+    invalid_chip: string;
+    name_placeholder: string;
+    remove_row: string;
+    reset: string;
+    rows_chip: string;
+    rows_label: string;
+    scale_label: string;
     title: string;
   };
   gradient_generator: {
@@ -1446,6 +3324,186 @@ export interface ToolsResource {
       linear: string;
       radial: string;
     };
+  };
+  grammar_fixer: {
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  graphing_calculator: {
+    add_equation: string;
+    bad_equations: string;
+    description: string;
+    hint: string;
+    input_heading: string;
+    placeholder: string;
+    plot_heading: string;
+    reset: string;
+    title: string;
+  };
+  grid_generator: {
+    align_label: string;
+    column_gap_label: string;
+    columns_label: string;
+    description: string;
+    justify_label: string;
+    preview_heading: string;
+    row_gap_label: string;
+    rows_label: string;
+    title: string;
+  };
+  gst_calculator: {
+    amount_label: string;
+    description: string;
+    gross_label: string;
+    gst_label: string;
+    mode_label: string;
+    mode_options: {
+      exclusive: string;
+      inclusive: string;
+    };
+    net_label: string;
+    rate_label: string;
+    title: string;
+  };
+  gst_validator: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    invalid_label: string;
+    title: string;
+    valid_label: string;
+  };
+  h1_tag_checker: {
+    count_chip: string;
+    description: string;
+    html_label: string;
+    status: {
+      missing: string;
+      multiple: string;
+      ok: string;
+    };
+    title: string;
+  };
+  handle_availability_checker: {
+    description: string;
+    handle_help: string;
+    handle_label: string;
+    status_available: string;
+    status_invalid: string;
+    status_taken: string;
+    status_unknown: string;
+    summary: string;
+    title: string;
+    view_profile: string;
+  };
+  handwriting_ocr: {
+    confidence: string;
+    copied: string;
+    copy: string;
+    copy_err: string;
+    description: string;
+    download: string;
+    empty: string;
+    err: string;
+    err_no_image: string;
+    file_label: string;
+    input_heading: string;
+    lang_label: string;
+    notice: string;
+    ok: string;
+    output_heading: string;
+    preview_heading: string;
+    run: string;
+    running: string;
+    title: string;
+  };
+  hash_generator: {
+    algo_help: string;
+    algo_label: string;
+    description: string;
+    length_chip: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  heic_to_jpg: {
+    clear_cta: string;
+    description: string;
+    download_cta: string;
+    drop_help: string;
+    image_label: string;
+    pick_cta: string;
+    quality_label: string;
+    replace_cta: string;
+    title: string;
+  };
+  hex_decode: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  hex_encode: {
+    description: string;
+    separator_help: string;
+    separator_label: string;
+    separator_placeholder: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  hex_to_hsl: {
+    copy_hsl: string;
+    description: string;
+    help: string;
+    hex_label: string;
+    hex_placeholder: string;
+    title: string;
+  };
+  hex_to_rgb: {
+    copy_rgb: string;
+    description: string;
+    help: string;
+    hex_label: string;
+    hex_placeholder: string;
+    title: string;
+  };
+  hmac_generator: {
+    algorithm_label: string;
+    description: string;
+    secret_help: string;
+    secret_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  href_extractor: {
+    description: string;
+    extract_cta: string;
+    found_chip: string;
+    html_label: string;
+    title: string;
+  };
+  hsl_to_hex: {
+    copy_hex: string;
+    description: string;
+    help: string;
+    hsl_label: string;
+    hsl_placeholder: string;
+    title: string;
+  };
+  hsn_code_search: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
   };
   html_beautify: {
     bytes: string;
@@ -1482,6 +3540,550 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  html_minify: {
+    code_aria: string;
+    collapse_attrs_help: string;
+    collapse_attrs_label: string;
+    description: string;
+    download_cta: string;
+    html_help: string;
+    html_label: string;
+    html_placeholder: string;
+    keep_comments_help: string;
+    keep_comments_label: string;
+    minified_chip: string;
+    original_chip: string;
+    reduction_chip: string;
+    run_cta: string;
+    title: string;
+  };
+  html_to_json: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  html_to_jsx: {
+    description: string;
+    help: string;
+    html_label: string;
+    html_placeholder: string;
+    title: string;
+  };
+  html_to_markdown: {
+    bullet_marker_help: string;
+    bullet_marker_label: string;
+    bullet_options: {
+      "*": string;
+      "+": string;
+      "-": string;
+    };
+    bytes_chip: string;
+    chars_chip: string;
+    code_block_help: string;
+    code_block_label: string;
+    code_block_options: {
+      fenced: string;
+      indented: string;
+    };
+    description: string;
+    heading_options: {
+      atx: string;
+      setext: string;
+    };
+    heading_style_help: string;
+    heading_style_label: string;
+    html_help: string;
+    html_label: string;
+    html_placeholder: string;
+    output_aria: string;
+    title: string;
+  };
+  html_to_pdf: {
+    bytes_chip: string;
+    description: string;
+    download_cta: string;
+    html_help: string;
+    html_label: string;
+    html_placeholder: string;
+    pages_chip: string;
+    size_label: string;
+    size_options: {
+      a4: string;
+      letter: string;
+    };
+    title: string;
+  };
+  html_to_pug: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  html_to_yaml: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  html_validate: {
+    description: string;
+    error_line: string;
+    help: string;
+    html_label: string;
+    html_placeholder: string;
+    invalid_title: string;
+    title: string;
+    valid_blurb: string;
+    valid_title: string;
+  };
+  http2_checker: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  http_header_viewer: {
+    description: string;
+    title: string;
+    url_help: string;
+    url_label: string;
+    url_placeholder: string;
+  };
+  http_method_reference: {
+    cacheable_label: string;
+    col_description: string;
+    col_method: string;
+    description: string;
+    idempotent_label: string;
+    lookup_cta: string;
+    lookup_heading: string;
+    method_help: string;
+    method_label: string;
+    method_placeholder: string;
+    not_found_title: string;
+    safe_label: string;
+    table_heading: string;
+    title: string;
+  };
+  http_request_inspector: {
+    col_header: string;
+    col_status: string;
+    col_url: string;
+    col_value: string;
+    description: string;
+    error_generic: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    method_label: string;
+    result_content_length: string;
+    result_content_type: string;
+    result_final_url: string;
+    result_headers_heading: string;
+    result_redirect_heading: string;
+    result_status: string;
+    result_timing: string;
+    run_cta: string;
+    running: string;
+    title: string;
+    url_label: string;
+  };
+  http_status_reference: {
+    code_help: string;
+    code_label: string;
+    code_placeholder: string;
+    col_category: string;
+    col_code: string;
+    col_description: string;
+    col_name: string;
+    description: string;
+    lookup_cta: string;
+    lookup_heading: string;
+    not_found_title: string;
+    table_heading: string;
+    title: string;
+  };
+  ico_to_png: {
+    clear_cta: string;
+    description: string;
+    download_cta: string;
+    drop_help: string;
+    frames_chip: string;
+    ico_label: string;
+    pick_cta: string;
+    replace_cta: string;
+    title: string;
+  };
+  ifsc_lookup: {
+    description: string;
+    help: string;
+    ifsc_label: string;
+    title: string;
+  };
+  image_batch_convert: {
+    description: string;
+    files_label: string;
+    format_label: string;
+    quality_label: string;
+    selected_chip: string;
+    summary: string;
+    title: string;
+    upload_hint: string;
+  };
+  image_bg_remover: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  image_blur_faces: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  image_caption: {
+    description: string;
+    description_help: string;
+    description_label: string;
+    description_placeholder: string;
+    title: string;
+  };
+  image_color_picker: {
+    click_help: string;
+    description: string;
+    image_label: string;
+    title: string;
+    x_label: string;
+    y_label: string;
+  };
+  image_compress: {
+    compressed_chip: string;
+    description: string;
+    format_label: string;
+    help: string;
+    image_label: string;
+    original_chip: string;
+    quality_label: string;
+    reduction_chip: string;
+    title: string;
+  };
+  image_convert: {
+    description: string;
+    format_label: string;
+    help: string;
+    image_label: string;
+    quality_label: string;
+    title: string;
+  };
+  image_crop: {
+    description: string;
+    height_label: string;
+    image_label: string;
+    title: string;
+    width_label: string;
+    x_label: string;
+    y_label: string;
+  };
+  image_dominant_color: {
+    description: string;
+    image_label: string;
+    title: string;
+  };
+  image_filters: {
+    controls: {
+      blur: string;
+      brightness: string;
+      contrast: string;
+      grayscale: string;
+      hue_rotate: string;
+      invert: string;
+      saturate: string;
+      sepia: string;
+    };
+    description: string;
+    image_label: string;
+    output_alt: string;
+    preview_alt: string;
+    reset: string;
+    title: string;
+  };
+  image_flip: {
+    description: string;
+    direction_label: string;
+    direction_options: {
+      both: string;
+      horizontal: string;
+      vertical: string;
+    };
+    image_label: string;
+    title: string;
+  };
+  image_input: {
+    clear_cta: string;
+    drop_help: string;
+    error_not_image: string;
+    error_too_large: string;
+    pick_cta: string;
+    preview_alt: string;
+    replace_cta: string;
+  };
+  image_metadata: {
+    description: string;
+    image_label: string;
+    title: string;
+  };
+  image_object_remover: {
+    description: string;
+    image_label: string;
+    mask_help: string;
+    mask_label: string;
+    title: string;
+  };
+  image_palette: {
+    count_label: string;
+    description: string;
+    image_label: string;
+    title: string;
+  };
+  image_resize: {
+    description: string;
+    format_label: string;
+    height_label: string;
+    help: string;
+    image_label: string;
+    title: string;
+    width_label: string;
+  };
+  image_rotate: {
+    degrees_label: string;
+    description: string;
+    image_label: string;
+    title: string;
+  };
+  image_splitter: {
+    cols_label: string;
+    description: string;
+    format_label: string;
+    image_label: string;
+    rows_label: string;
+    tile_count: string;
+    title: string;
+  };
+  image_to_base64: {
+    bytes_chip: string;
+    description: string;
+    image_label: string;
+    title: string;
+  };
+  image_to_pdf: {
+    add_cta: string;
+    description: string;
+    download_cta: string;
+    help: string;
+    page_size_label: string;
+    page_size_options: {
+      a4: string;
+      auto: string;
+      letter: string;
+    };
+    pages_chip: string;
+    title: string;
+  };
+  image_upscaler: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  image_watermark_add: {
+    color_label: string;
+    description: string;
+    image_label: string;
+    opacity_label: string;
+    position_label: string;
+    position_options: {
+      "bottom-left": string;
+      "bottom-right": string;
+      center: string;
+      "top-left": string;
+      "top-right": string;
+    };
+    text_label: string;
+    title: string;
+  };
+  image_watermark_remove: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  imessage_chat_generator: {
+    contact_label: string;
+    controls_heading: string;
+    description: string;
+    download_cta: string;
+    preparing: string;
+    script_help: string;
+    script_label: string;
+    show_header_label: string;
+    status_label: string;
+    title: string;
+  };
+  income_tax_estimator: {
+    breakdown_heading: string;
+    calculate_cta: string;
+    cess_label: string;
+    d80c_label: string;
+    d80d_label: string;
+    deductions_heading: string;
+    deductions_label: string;
+    description: string;
+    effective_rate_label: string;
+    from_label: string;
+    fy_note: string;
+    gross_label: string;
+    hra_label: string;
+    in_hand_annual_label: string;
+    in_hand_monthly_label: string;
+    new_regime_note: string;
+    other_label: string;
+    rate_label: string;
+    rebate_label: string;
+    regime_label: string;
+    regime_new: string;
+    regime_old: string;
+    slab_tax_label: string;
+    surcharge_label: string;
+    tax_label: string;
+    taxable_label: string;
+    title: string;
+    to_label: string;
+    total_tax_label: string;
+  };
+  inr_currency_converter: {
+    amount_label: string;
+    as_of_label: string;
+    description: string;
+    from_label: string;
+    rate_label: string;
+    title: string;
+    to_label: string;
+  };
+  inr_formatter: {
+    amount_help: string;
+    amount_label: string;
+    description: string;
+    formatted_label: string;
+    plain_label: string;
+    title: string;
+    words_label: string;
+  };
+  instagram_bio_counter: {
+    description: string;
+    newlines_chip: string;
+    over_by: string;
+    raw_chip: string;
+    remaining_chip: string;
+    text_help: string;
+    text_label: string;
+    title: string;
+  };
+  instagram_bio_generator: {
+    about_help: string;
+    about_label: string;
+    about_placeholder: string;
+    description: string;
+    title: string;
+  };
+  instagram_engagement_calculator: {
+    benchmark_note: string;
+    calculate_cta: string;
+    comments_label: string;
+    description: string;
+    er_label: string;
+    followers_label: string;
+    full_er_help: string;
+    full_er_label: string;
+    input_heading: string;
+    likes_label: string;
+    saves_label: string;
+    shares_label: string;
+    tier_exceptional: string;
+    tier_good: string;
+    tier_high: string;
+    tier_low: string;
+    title: string;
+  };
+  instagram_post_generator: {
+    avatar_label: string;
+    caption_label: string;
+    comments_label: string;
+    controls_heading: string;
+    description: string;
+    download_cta: string;
+    image_label: string;
+    likes_label: string;
+    location_label: string;
+    preparing: string;
+    time_label: string;
+    title: string;
+    upload_hint: string;
+    username_label: string;
+    verified_label: string;
+  };
+  instagram_story_generator: {
+    bg_label: string;
+    description: string;
+    download_cta: string;
+    fg_label: string;
+    footer_label: string;
+    subtitle_label: string;
+    title: string;
+    title_label: string;
+  };
+  ip_format_converter: {
+    description: string;
+    field_binary: string;
+    field_binary_packed: string;
+    field_dotted_decimal: string;
+    field_hex: string;
+    field_input: string;
+    field_integer: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  ip_lookup: {
+    cidrs_heading: string;
+    description: string;
+    help: string;
+    ip_label: string;
+    title: string;
+  };
+  ipv4_to_ipv6: {
+    description: string;
+    ipv4_label: string;
+    mapped_decimal_label: string;
+    mapped_label: string;
+    six_to_four_label: string;
+    title: string;
+  };
+  iso_date_formatter: {
+    datetime_label: string;
+    description: string;
+    format_label: string;
+    format_options: {
+      iso: string;
+      iso_compact: string;
+      iso_date_only: string;
+      iso_no_ms: string;
+      rfc2822: string;
+      unix_ms: string;
+      unix_seconds: string;
+    };
+    title: string;
+  };
   js_beautify: {
     brace_style_help: string;
     brace_style_label: string;
@@ -1505,6 +4107,60 @@ export interface ToolsResource {
     };
     lines: string;
     run_cta: string;
+    title: string;
+  };
+  js_minify: {
+    code_aria: string;
+    code_help: string;
+    code_label: string;
+    code_placeholder: string;
+    compress_help: string;
+    compress_label: string;
+    description: string;
+    download_cta: string;
+    ecma_help: string;
+    ecma_label: string;
+    ecma_options: {
+      "2015": string;
+      "2016": string;
+      "2017": string;
+      "2018": string;
+      "2019": string;
+      "2020": string;
+      "5": string;
+    };
+    mangle_help: string;
+    mangle_label: string;
+    minified_chip: string;
+    original_chip: string;
+    reduction_chip: string;
+    run_cta: string;
+    title: string;
+  };
+  json_diff: {
+    additions: string;
+    changes: string;
+    col_op: string;
+    col_path: string;
+    col_value: string;
+    copy_cta: string;
+    deletions: string;
+    description: string;
+    identical_badge: string;
+    left_label: string;
+    left_placeholder: string;
+    no_diff: string;
+    right_label: string;
+    right_placeholder: string;
+    run_cta: string;
+    title: string;
+  };
+  json_flatten: {
+    description: string;
+    help: string;
+    json_label: string;
+    json_placeholder: string;
+    keys_chip: string;
     title: string;
   };
   json_format: {
@@ -1531,6 +4187,137 @@ export interface ToolsResource {
     run_cta: string;
     title: string;
   };
+  json_repair: {
+    broken_label: string;
+    broken_placeholder: string;
+    description: string;
+    help: string;
+    status_partial: string;
+    status_repaired: string;
+    title: string;
+  };
+  json_schema_from_description: {
+    description: string;
+    description_help: string;
+    description_label: string;
+    description_placeholder: string;
+    title: string;
+  };
+  json_schema_generator: {
+    description: string;
+    download_cta: string;
+    enums_help: string;
+    enums_label: string;
+    json_label: string;
+    json_placeholder: string;
+    required_help: string;
+    required_label: string;
+    run_cta: string;
+    title: string;
+    version_label: string;
+    version_options: {
+      "2019-09": string;
+      "2020-12": string;
+      "draft-07": string;
+    };
+  };
+  json_schema_validate: {
+    data_label: string;
+    description: string;
+    invalid_label: string;
+    schema_label: string;
+    title: string;
+    valid_label: string;
+  };
+  json_search: {
+    case_label: string;
+    count_chip: string;
+    description: string;
+    json_label: string;
+    json_placeholder: string;
+    matched_col: string;
+    matched_key: string;
+    matched_value: string;
+    no_matches: string;
+    path_col: string;
+    query_label: string;
+    query_placeholder: string;
+    regex_label: string;
+    run_cta: string;
+    search_in_label: string;
+    search_in_options: {
+      both: string;
+      key: string;
+      value: string;
+    };
+    title: string;
+    value_col: string;
+  };
+  json_size_analyzer: {
+    arrays_label: string;
+    booleans_label: string;
+    depth_label: string;
+    description: string;
+    help: string;
+    json_label: string;
+    json_placeholder: string;
+    keys_label: string;
+    largest_heading: string;
+    minified_label: string;
+    numbers_label: string;
+    objects_label: string;
+    path_col: string;
+    run_cta: string;
+    saved_label: string;
+    size_col: string;
+    strings_label: string;
+    title: string;
+    total_label: string;
+    values_label: string;
+  };
+  json_sort: {
+    description: string;
+    help: string;
+    json_label: string;
+    json_placeholder: string;
+    title: string;
+  };
+  json_stringify: {
+    description: string;
+    mode_help: string;
+    mode_label: string;
+    mode_options: {
+      parse: string;
+      stringify: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  json_table_viewer: {
+    cols_chip: string;
+    copy_tsv: string;
+    description: string;
+    empty: string;
+    help: string;
+    json_label: string;
+    json_placeholder: string;
+    rows_chip: string;
+    run_cta: string;
+    title: string;
+    tsv_copied: string;
+  };
+  json_to_code_hub: {
+    description: string;
+    go: string;
+    go_desc: string;
+    intro: string;
+    python: string;
+    python_desc: string;
+    title: string;
+    typescript: string;
+    typescript_desc: string;
+  };
   json_to_csv: {
     description: string;
     json_help: string;
@@ -1538,6 +4325,77 @@ export interface ToolsResource {
     json_placeholder: string;
     meta: string;
     run_cta: string;
+    title: string;
+  };
+  json_to_go: {
+    description: string;
+    json_label: string;
+    json_placeholder: string;
+    root_name_help: string;
+    root_name_label: string;
+    run_cta: string;
+    title: string;
+  };
+  json_to_html_table: {
+    class_label: string;
+    cols_chip: string;
+    description: string;
+    json_help: string;
+    json_label: string;
+    preview_heading: string;
+    rows_chip: string;
+    title: string;
+  };
+  json_to_markdown: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  json_to_python: {
+    description: string;
+    json_label: string;
+    json_placeholder: string;
+    root_name_help: string;
+    root_name_label: string;
+    run_cta: string;
+    title: string;
+  };
+  json_to_sql: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  json_to_toml: {
+    description: string;
+    json_help: string;
+    json_label: string;
+    title: string;
+  };
+  json_to_typescript: {
+    code_aria: string;
+    description: string;
+    download_cta: string;
+    json_help: string;
+    json_label: string;
+    json_placeholder: string;
+    root_help: string;
+    root_label: string;
+    run_cta: string;
+    title: string;
+  };
+  json_to_xlsx: {
+    byte_count: string;
+    description: string;
+    download_cta: string;
+    json_help: string;
+    json_label: string;
+    row_count: string;
+    title: string;
+  };
+  json_to_xml: {
+    description: string;
+    json_label: string;
+    root_name_label: string;
     title: string;
   };
   json_to_yaml: {
@@ -1554,6 +4412,27 @@ export interface ToolsResource {
     sort_label: string;
     title: string;
   };
+  json_to_zod: {
+    code_aria: string;
+    description: string;
+    download_cta: string;
+    json_help: string;
+    json_label: string;
+    json_placeholder: string;
+    root_help: string;
+    root_label: string;
+    run_cta: string;
+    title: string;
+  };
+  json_tree_view: {
+    collapse_all: string;
+    description: string;
+    expand_all: string;
+    json_label: string;
+    json_placeholder: string;
+    run_cta: string;
+    title: string;
+  };
   json_validate: {
     description: string;
     json_help: string;
@@ -1566,6 +4445,44 @@ export interface ToolsResource {
       valid_title: string;
     };
     run_cta: string;
+    title: string;
+  };
+  jsonc_to_json: {
+    description: string;
+    help: string;
+    jsonc_label: string;
+    jsonc_placeholder: string;
+    title: string;
+  };
+  jsonld_validator: {
+    description: string;
+    errors_chip: string;
+    findings_heading: string;
+    info_chip: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    no_findings: string;
+    run_cta: string;
+    source_chip: string;
+    title: string;
+    verdict_invalid: string;
+    verdict_valid: string;
+    warnings_chip: string;
+  };
+  jsonpath_tester: {
+    count_chip: string;
+    description: string;
+    json_label: string;
+    path_help: string;
+    path_label: string;
+    title: string;
+  };
+  jsx_to_html: {
+    description: string;
+    help: string;
+    jsx_label: string;
+    jsx_placeholder: string;
     title: string;
   };
   jwt_decode: {
@@ -1585,6 +4502,127 @@ export interface ToolsResource {
       title: string;
     };
   };
+  keyword_density: {
+    count_header: string;
+    density_header: string;
+    description: string;
+    remove_stop_label: string;
+    text_label: string;
+    title: string;
+    top_label: string;
+    total_chip: string;
+    unique_chip: string;
+    word_header: string;
+  };
+  keyword_research: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  length_converter: {
+    description: string;
+    from_label: string;
+    swap_aria: string;
+    title: string;
+    to_label: string;
+    unit_options: {
+      cm: string;
+      ft: string;
+      in: string;
+      km: string;
+      m: string;
+      mi: string;
+      mm: string;
+      nm: string;
+      um: string;
+      yd: string;
+    };
+    value_label: string;
+  };
+  lighthouse_lite: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  linkedin_bio_generator: {
+    about_help: string;
+    about_label: string;
+    about_placeholder: string;
+    description: string;
+    title: string;
+  };
+  linkedin_post_generator: {
+    avatar_label: string;
+    comments_label: string;
+    controls_heading: string;
+    description: string;
+    download_cta: string;
+    headline_label: string;
+    image_label: string;
+    name_label: string;
+    preparing: string;
+    reactions_label: string;
+    reposts_label: string;
+    text_label: string;
+    time_label: string;
+    title: string;
+  };
+  linkedin_unicode_formatter: {
+    description: string;
+    text_help: string;
+    text_label: string;
+    title: string;
+  };
+  list_randomizer: {
+    count_chip: string;
+    description: string;
+    items_help: string;
+    items_label: string;
+    items_placeholder: string;
+    keep_empty_help: string;
+    keep_empty_label: string;
+    run_cta: string;
+    seed_help: string;
+    seed_label: string;
+    seed_placeholder: string;
+    seeded_badge: string;
+    title: string;
+    unchanged_chip: string;
+  };
+  loader_generator: {
+    color_label: string;
+    description: string;
+    duration_label: string;
+    preview_heading: string;
+    size_label: string;
+    title: string;
+    variant_label: string;
+    variant_options: {
+      bars: string;
+      dots_bounce: string;
+      dual_ring: string;
+      ellipsis: string;
+      fading_circle: string;
+      pulse: string;
+      ripple: string;
+      spinner: string;
+    };
+  };
+  loan_calculator: {
+    description: string;
+    monthly_chip: string;
+    payments_chip: string;
+    principal_label: string;
+    rate_label: string;
+    title: string;
+    total_interest_chip: string;
+    total_paid_chip: string;
+    years_label: string;
+  };
   lorem_ipsum: {
     count_help: string;
     count_label: string;
@@ -1598,6 +4636,86 @@ export interface ToolsResource {
       sentences: string;
       words: string;
     };
+  };
+  lorem_picsum: {
+    blur_label: string;
+    description: string;
+    grayscale_label: string;
+    height_label: string;
+    help: string;
+    html_label: string;
+    markdown_label: string;
+    preview_aria: string;
+    run_cta: string;
+    seed_label: string;
+    title: string;
+    url_label: string;
+    width_label: string;
+  };
+  mac_address_lookup: {
+    description: string;
+    field_is_globally_unique: string;
+    field_is_locally_administered: string;
+    field_is_multicast: string;
+    field_is_unicast: string;
+    field_mac: string;
+    field_nic_specific: string;
+    field_oui: string;
+    field_vendor: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  markdown_formatter: {
+    blanks_help: string;
+    blanks_label: string;
+    bytes_chip: string;
+    description: string;
+    lines_chip: string;
+    markdown_label: string;
+    markdown_placeholder: string;
+    marker_label: string;
+    marker_options: {
+      "*": string;
+      "+": string;
+      "-": string;
+    };
+    title: string;
+  };
+  markdown_preview: {
+    allow_images_help: string;
+    allow_images_label: string;
+    allow_links_help: string;
+    allow_links_label: string;
+    bytes_chip: string;
+    chars_chip: string;
+    copy_html_cta: string;
+    description: string;
+    markdown_help: string;
+    markdown_label: string;
+    markdown_placeholder: string;
+    rendered_aria: string;
+    rendered_heading: string;
+    run_cta: string;
+    title: string;
+    view_html_label: string;
+  };
+  markdown_table_generator: {
+    cols_chip: string;
+    csv_placeholder: string;
+    description: string;
+    format_label: string;
+    format_options: {
+      csv: string;
+      tsv: string;
+    };
+    rows_chip: string;
+    run_cta: string;
+    text_help: string;
+    text_label: string;
+    title: string;
+    tsv_placeholder: string;
   };
   markdown_to_html: {
     breaks_help: string;
@@ -1617,6 +4735,23 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  markdown_to_pdf: {
+    description: string;
+    download_cta: string;
+    help: string;
+    markdown_label: string;
+    page_size_label: string;
+    pages_chip: string;
+    title: string;
+  };
+  matrix_toolkit: {
+    description: string;
+    help: string;
+    matrix_a_label: string;
+    matrix_b_label: string;
+    op_label: string;
+    title: string;
+  };
   md5_hash: {
     bytes: string;
     description: string;
@@ -1634,6 +4769,236 @@ export interface ToolsResource {
     weak_warning_description: string;
     weak_warning_title: string;
   };
+  meeting_time_planner: {
+    best_summary: string;
+    date_label: string;
+    description: string;
+    grid_heading: string;
+    plan_cta: string;
+    title: string;
+    work_end_label: string;
+    work_start_label: string;
+    zones_help: string;
+    zones_label: string;
+  };
+  meta_description: {
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  meta_tag_generator: {
+    author_label: string;
+    description: string;
+    description_label: string;
+    image_label: string;
+    keywords_label: string;
+    title: string;
+    title_label: string;
+    twitter_label: string;
+    url_label: string;
+  };
+  mind_map_basic: {
+    add_branch: string;
+    branch_placeholder: string;
+    canvas_heading: string;
+    child_placeholder: string;
+    description: string;
+    editing: string;
+    input_heading: string;
+    png_err: string;
+    png_ok: string;
+    remove: string;
+    root_label: string;
+    svg_ok: string;
+    title: string;
+  };
+  mobi_to_pdf: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  morse_decode: {
+    description: string;
+    help: string;
+    morse_label: string;
+    morse_placeholder: string;
+    title: string;
+  };
+  morse_encode: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  nanoid_generator: {
+    alphabet_label: string;
+    count_label: string;
+    description: string;
+    generate_cta: string;
+    size_label: string;
+    title: string;
+  };
+  noindex_checker: {
+    description: string;
+    html_label: string;
+    title: string;
+  };
+  number_base_converter: {
+    base_options: {
+      binary: string;
+      decimal: string;
+      hex: string;
+      octal: string;
+    };
+    decimal_chip: string;
+    description: string;
+    from_label: string;
+    title: string;
+    to_label: string;
+    value_label: string;
+  };
+  number_list_generator: {
+    count_chip: string;
+    description: string;
+    end_label: string;
+    mode_label: string;
+    mode_options: {
+      even: string;
+      fibonacci: string;
+      odd: string;
+      primes: string;
+      range: string;
+    };
+    start_label: string;
+    step_label: string;
+    title: string;
+  };
+  number_sorter: {
+    count_chip: string;
+    dedupe_label: string;
+    description: string;
+    numbers_help: string;
+    numbers_label: string;
+    order_asc: string;
+    order_desc: string;
+    order_label: string;
+    title: string;
+  };
+  number_to_words: {
+    amount_help: string;
+    amount_label: string;
+    description: string;
+    title: string;
+  };
+  number_to_words_english: {
+    description: string;
+    help: string;
+    number_label: string;
+    number_placeholder: string;
+    title: string;
+  };
+  odt_to_docx: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  og_image_generator: {
+    accent_label: string;
+    author_label: string;
+    bg_label: string;
+    controls_heading: string;
+    description: string;
+    download_cta: string;
+    eyebrow_label: string;
+    fg_label: string;
+    logo_label: string;
+    preparing: string;
+    preview_heading: string;
+    preview_note: string;
+    subtitle_label: string;
+    template_label: string;
+    template_options: {
+      announce: string;
+      dev_card: string;
+      gradient: string;
+      minimal: string;
+      post: string;
+      quote: string;
+    };
+    title: string;
+    title_label: string;
+  };
+  og_multi_platform_preview: {
+    description: string;
+    description_label: string;
+    image_label: string;
+    title: string;
+    title_label: string;
+    url_label: string;
+  };
+  og_tag_previewer: {
+    description: string;
+    description_label: string;
+    image_label: string;
+    preview_heading: string;
+    site_name_label: string;
+    tags_heading: string;
+    title: string;
+    title_label: string;
+    url_label: string;
+  };
+  otp_generator: {
+    counter_chip: string;
+    counter_label: string;
+    description: string;
+    digits_label: string;
+    period_label: string;
+    refresh_cta: string;
+    secret_help: string;
+    secret_label: string;
+    secret_placeholder: string;
+    title: string;
+    type_label: string;
+    window_chip: string;
+  };
+  page_size_checker: {
+    assets_label: string;
+    description: string;
+    html_label: string;
+    requests_label: string;
+    title: string;
+    total_label: string;
+    url_help: string;
+    url_label: string;
+    url_placeholder: string;
+  };
+  pan_validator: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    invalid_label: string;
+    title: string;
+    valid_label: string;
+  };
+  paraphrasing_tool: {
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  password_add: {
+    description: string;
+    file_label: string;
+    password_label: string;
+    title: string;
+    upload_hint: string;
+  };
   password_generator: {
     charset_label: string;
     description: string;
@@ -1649,6 +5014,358 @@ export interface ToolsResource {
     toggle_numbers: string;
     toggle_symbols: string;
     toggle_uppercase: string;
+  };
+  password_remove: {
+    description: string;
+    file_label: string;
+    password_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  password_strength_checker: {
+    description: string;
+    password_help: string;
+    password_label: string;
+    password_placeholder: string;
+    title: string;
+  };
+  pattern_generator: {
+    color_a_label: string;
+    color_b_label: string;
+    description: string;
+    pattern_label: string;
+    pattern_options: {
+      checkered: string;
+      diagonal: string;
+      dots: string;
+      grid: string;
+      stripes: string;
+    };
+    preview_heading: string;
+    size_label: string;
+    title: string;
+  };
+  pdf_compress: {
+    compressed_chip: string;
+    description: string;
+    help: string;
+    original_chip: string;
+    pdf_label: string;
+    reduction_chip: string;
+    title: string;
+  };
+  pdf_highlighter: {
+    clear_all: string;
+    clear_page: string;
+    description: string;
+    empty: string;
+    export: string;
+    export_err: string;
+    export_ok: string;
+    file_label: string;
+    input_heading: string;
+    page_chip: string;
+    render_err: string;
+    title: string;
+    view_heading: string;
+  };
+  pdf_input: {
+    clear_cta: string;
+    drop_help: string;
+    error_not_pdf: string;
+    error_too_large: string;
+    pick_cta: string;
+    replace_cta: string;
+    unnamed: string;
+  };
+  pdf_merger: {
+    add_cta: string;
+    description: string;
+    download_cta: string;
+    help: string;
+    pages_chip: string;
+    title: string;
+  };
+  pdf_metadata: {
+    author_field: string;
+    creation_date_field: string;
+    creator_field: string;
+    description: string;
+    file_size_field: string;
+    keywords_field: string;
+    modification_date_field: string;
+    page_count_field: string;
+    pdf_label: string;
+    producer_field: string;
+    subject_field: string;
+    title: string;
+    title_field: string;
+  };
+  pdf_ocr: {
+    confidence_chip: string;
+    description: string;
+    help: string;
+    lang_help: string;
+    lang_label: string;
+    lang_options: {
+      deu: string;
+      eng: string;
+      fra: string;
+      hin: string;
+      ita: string;
+      por: string;
+      rus: string;
+      spa: string;
+    };
+    pages_chip: string;
+    pdf_label: string;
+    running_cta: string;
+    title: string;
+    words_chip: string;
+  };
+  pdf_page_extract: {
+    description: string;
+    download_cta: string;
+    pages_chip: string;
+    pdf_label: string;
+    ranges_help: string;
+    ranges_label: string;
+    title: string;
+  };
+  pdf_rotate: {
+    degrees_label: string;
+    description: string;
+    download_cta: string;
+    pdf_label: string;
+    ranges_label: string;
+    ranges_placeholder: string;
+    title: string;
+  };
+  pdf_signature_check: {
+    description: string;
+    file_label: string;
+    help: string;
+    title: string;
+  };
+  pdf_splitter: {
+    description: string;
+    download_cta: string;
+    pages_chip: string;
+    pdf_label: string;
+    ranges_help: string;
+    ranges_label: string;
+    title: string;
+  };
+  pdf_to_images: {
+    description: string;
+    pdf_label: string;
+    scale_help: string;
+    scale_label: string;
+    title: string;
+  };
+  pdf_to_text: {
+    chars_chip: string;
+    description: string;
+    help: string;
+    pages_chip: string;
+    pdf_label: string;
+    title: string;
+    words_chip: string;
+  };
+  pdf_watermark: {
+    description: string;
+    download_cta: string;
+    opacity_label: string;
+    pdf_label: string;
+    rotation_label: string;
+    size_label: string;
+    text_label: string;
+    title: string;
+  };
+  percentage_calculator: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      change: string;
+      of: string;
+      ratio: string;
+    };
+    new_label: string;
+    old_label: string;
+    part_label: string;
+    percent_label: string;
+    title: string;
+    total_label: string;
+  };
+  percentage_grade_calculator: {
+    description: string;
+    empty: string;
+    grade_label: string;
+    input_heading: string;
+    marks_label: string;
+    percentage_label: string;
+    system_australia: string;
+    system_india: string;
+    system_label: string;
+    system_uk: string;
+    system_us: string;
+    title: string;
+    total_label: string;
+  };
+  phone_formatter: {
+    description: string;
+    field_digits: string;
+    field_domestic: string;
+    field_e164: string;
+    field_input: string;
+    field_international: string;
+    field_international_compact: string;
+    field_international_dashed: string;
+    field_operator_circle: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  pin_code_lookup: {
+    count_label: string;
+    description: string;
+    district_label: string;
+    help: string;
+    pin_label: string;
+    state_label: string;
+    title: string;
+  };
+  plagiarism: {
+    verdict_high: string;
+    verdict_low: string;
+    verdict_minimal: string;
+    verdict_moderate: string;
+  };
+  plagiarism_checker_basic: {
+    description: string;
+    empty: string;
+    formula_hint: string;
+    input_heading: string;
+    no_shared: string;
+    privacy_chip: string;
+    shared_heading: string;
+    shared_more: string;
+    shingle_label: string;
+    shingle_pct: string;
+    text_a_label: string;
+    text_a_placeholder: string;
+    text_b_label: string;
+    text_b_placeholder: string;
+    title: string;
+    word_pct: string;
+  };
+  png_to_ico: {
+    description: string;
+    download_cta: string;
+    help: string;
+    image_label: string;
+    title: string;
+  };
+  podcast_transcribe: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  pomodoro_timer: {
+    description: string;
+    focus_min: string;
+    long_every: string;
+    long_min: string;
+    mute_aria: string;
+    pause: string;
+    pause_aria: string;
+    phase_focus: string;
+    phase_long: string;
+    phase_short: string;
+    reset_aria: string;
+    session_chip: string;
+    settings_aria: string;
+    settings_heading: string;
+    short_min: string;
+    skip: string;
+    start: string;
+    start_aria: string;
+    title: string;
+    unmute_aria: string;
+  };
+  port_checker: {
+    common_label: string;
+    description: string;
+    host_label: string;
+    host_placeholder: string;
+    latency_label: string;
+    port_label: string;
+    result_closed: string;
+    result_open: string;
+    title: string;
+  };
+  power_unit_converter: {
+    description: string;
+    title: string;
+  };
+  pptx_to_pdf: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  prefix_suffix_lines: {
+    description: string;
+    prefix_help: string;
+    prefix_label: string;
+    prefix_placeholder: string;
+    suffix_help: string;
+    suffix_label: string;
+    suffix_placeholder: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  preprocessor_converter: {
+    description: string;
+    from_label: string;
+    input_label: string;
+    title: string;
+    to_label: string;
+  };
+  prime_checker: {
+    description: string;
+    factors_label: string;
+    help: string;
+    next_label: string;
+    number_label: string;
+    number_placeholder: string;
+    prev_label: string;
+    run_cta: string;
+    title: string;
+    verdict_not_prime: string;
+    verdict_prime: string;
+  };
+  profile_photo_maker: {
+    description: string;
+    image_label: string;
+    output_alt: string;
+    shape_label: string;
+    shape_options: {
+      circle: string;
+      square: string;
+    };
+    size_label: string;
+    title: string;
+  };
+  punctuation_remover: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
   };
   qr_code_generator: {
     bytes: string;
@@ -1683,6 +5400,157 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  query_string_parser: {
+    count_chip: string;
+    description: string;
+    query_help: string;
+    query_label: string;
+    title: string;
+  };
+  radians_degrees_converter: {
+    degrees_label: string;
+    description: string;
+    from_label: string;
+    from_options: {
+      degrees: string;
+      radians: string;
+    };
+    radians_label: string;
+    run_cta: string;
+    swap_aria: string;
+    title: string;
+    trig_label: string;
+    value_label: string;
+  };
+  random_color: {
+    count_help: string;
+    count_label: string;
+    description: string;
+    title: string;
+    type_label: string;
+    type_options: {
+      hex: string;
+      hsl: string;
+      rgb: string;
+    };
+  };
+  random_color_utility: {
+    count_label: string;
+    description: string;
+    format_label: string;
+    format_options: {
+      all: string;
+      hex: string;
+      hsl: string;
+      rgb: string;
+    };
+    seed_label: string;
+    seed_placeholder: string;
+    title: string;
+  };
+  random_data: {
+    copy_json: string;
+    count_label: string;
+    description: string;
+    generate_cta: string;
+    title: string;
+  };
+  random_emoji: {
+    category_label: string;
+    category_options: {
+      all: string;
+      animals: string;
+      faces: string;
+      flags: string;
+      food: string;
+      nature: string;
+      objects: string;
+      sports: string;
+      symbols: string;
+      travel: string;
+    };
+    count_label: string;
+    description: string;
+    generate_cta: string;
+    title: string;
+  };
+  random_mac_generator: {
+    count_label: string;
+    description: string;
+    generate_cta: string;
+    no_separator: string;
+    separator_label: string;
+    title: string;
+  };
+  random_number: {
+    count_chip: string;
+    count_label: string;
+    description: string;
+    float_label: string;
+    max_label: string;
+    min_label: string;
+    title: string;
+  };
+  random_picker: {
+    count_label: string;
+    description: string;
+    dup_label: string;
+    items_help: string;
+    items_label: string;
+    pick_cta: string;
+    title: string;
+  };
+  random_sentence_generator: {
+    count_label: string;
+    description: string;
+    generate_cta: string;
+    title: string;
+  };
+  random_team_generator: {
+    description: string;
+    names_label: string;
+    shuffle_cta: string;
+    team_count_label: string;
+    team_n: string;
+    title: string;
+  };
+  random_word_generator: {
+    count_help: string;
+    count_label: string;
+    description: string;
+    title: string;
+    words_chip: string;
+  };
+  readme_generator: {
+    description: string;
+    project_help: string;
+    project_label: string;
+    project_placeholder: string;
+    title: string;
+  };
+  reddit_video_downloader: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  redirect_checker: {
+    description: string;
+    final_label: string;
+    summary: string;
+    title: string;
+    url_help: string;
+    url_label: string;
+    url_placeholder: string;
+  };
+  regex_generator: {
+    description: string;
+    description_label: string;
+    description_placeholder: string;
+    flavor_label: string;
+    title: string;
+  };
   regex_tester: {
     bytes: string;
     count: string;
@@ -1706,6 +5574,17 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  regex_to_english: {
+    copy_cta: string;
+    description: string;
+    parts_chip: string;
+    parts_heading: string;
+    regex_help: string;
+    regex_label: string;
+    regex_placeholder: string;
+    run_cta: string;
+    title: string;
+  };
   remove_empty_lines: {
     description: string;
     help: string;
@@ -1719,6 +5598,184 @@ export interface ToolsResource {
     text_label: string;
     text_placeholder: string;
     title: string;
+  };
+  rgb_to_hex: {
+    copy_hex: string;
+    description: string;
+    help: string;
+    rgb_label: string;
+    rgb_placeholder: string;
+    title: string;
+  };
+  robots_txt_generator: {
+    add_rule_cta: string;
+    allow_label: string;
+    crawl_delay_label: string;
+    description: string;
+    disallow_label: string;
+    rule_header: string;
+    sitemap_label: string;
+    title: string;
+    user_agent_label: string;
+  };
+  roman_numeral_converter: {
+    description: string;
+    direction_label: string;
+    direction_options: {
+      to_integer: string;
+      to_roman: string;
+    };
+    title: string;
+    value_label: string;
+  };
+  rot13_cipher: {
+    description: string;
+    shift_help: string;
+    shift_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  rsa_keypair_generator: {
+    description: string;
+    generating_cta: string;
+    private_label: string;
+    public_label: string;
+    run_cta: string;
+    size_chip: string;
+    size_help: string;
+    size_label: string;
+    size_options: {
+      "1024": string;
+      "2048": string;
+      "3072": string;
+      "4096": string;
+    };
+    title: string;
+    warning_body: string;
+    warning_title: string;
+  };
+  rtf_to_docx: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  sample_size_calculator: {
+    confidence_label: string;
+    description: string;
+    infinite_label: string;
+    moe_label: string;
+    population_label: string;
+    population_placeholder: string;
+    proportion_label: string;
+    recommended_label: string;
+    title: string;
+  };
+  schema_markup_generator: {
+    copy_html_cta: string;
+    copy_json_cta: string;
+    description: string;
+    fields_label: string;
+    html_heading: string;
+    json_heading: string;
+    title: string;
+    type_label: string;
+  };
+  scientific_calculator: {
+    backspace: string;
+    clear: string;
+    description: string;
+    equals: string;
+    history_clear: string;
+    history_empty: string;
+    history_heading: string;
+    input_heading: string;
+    placeholder: string;
+    title: string;
+    toggle_mode: string;
+  };
+  scientific_notation: {
+    description: string;
+    direction_label: string;
+    direction_options: {
+      to_number: string;
+      to_scientific: string;
+    };
+    precision_label: string;
+    title: string;
+    value_label: string;
+  };
+  script_writer: {
+    description: string;
+    duration_label: string;
+    format_label: string;
+    format_options: {
+      ad: string;
+      explainer: string;
+      podcast: string;
+      reels: string;
+      tiktok: string;
+      youtube: string;
+    };
+    title: string;
+    topic_label: string;
+    topic_placeholder: string;
+  };
+  security_headers_analyzer: {
+    col_detail: string;
+    col_header: string;
+    col_status: string;
+    description: string;
+    error_generic: string;
+    grade_fail: string;
+    grade_pass: string;
+    grade_warn: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    present_no: string;
+    present_yes: string;
+    result_checks_heading: string;
+    result_final_url: string;
+    result_grade: string;
+    result_score: string;
+    result_status: string;
+    run_cta: string;
+    running: string;
+    title: string;
+    url_label: string;
+  };
+  seo_content_checker: {
+    alt_coverage: string;
+    density: string;
+    description: string;
+    html_label: string;
+    keyword_count: string;
+    keyword_label: string;
+    kw_in_desc: string;
+    kw_in_first_100: string;
+    kw_in_h1: string;
+    kw_in_title: string;
+    title: string;
+    word_count: string;
+  };
+  serp_previewer: {
+    desc_length_chip: string;
+    description: string;
+    description_label: string;
+    preview_heading: string;
+    title: string;
+    title_label: string;
+    title_length_chip: string;
+    url_label: string;
+  };
+  serp_rank: {
+    description: string;
+    keyword_label: string;
+    keyword_placeholder: string;
+    title: string;
+    url_label: string;
   };
   sha1_hash: {
     bytes: string;
@@ -1773,10 +5830,13 @@ export interface ToolsResource {
     copied: string;
     copy_failed: string;
     copy_output: string;
+    download_cta: string;
     duration_ms: string;
+    error_ffmpeg_blocked: string;
     error_not_implemented: string;
     error_unknown: string;
     error_validation: string;
+    ffmpeg_progress_hint: string;
     input_heading: string;
     output_heading: string;
     output_placeholder: string;
@@ -1784,6 +5844,22 @@ export interface ToolsResource {
     reset: string;
     run_cta: string;
     running_cta: string;
+  };
+  sitemap_generator: {
+    count_chip: string;
+    description: string;
+    download_cta: string;
+    title: string;
+    urls_help: string;
+    urls_label: string;
+  };
+  social_image_resizer: {
+    description: string;
+    help: string;
+    image_label: string;
+    presets_heading: string;
+    resize_cta: string;
+    title: string;
   };
   sort_lines: {
     description: string;
@@ -1797,6 +5873,38 @@ export interface ToolsResource {
     text_label: string;
     text_placeholder: string;
     title: string;
+  };
+  speech_to_text: {
+    append_label: string;
+    clear: string;
+    description: string;
+    download: string;
+    empty_placeholder: string;
+    error_prefix: string;
+    input_heading: string;
+    interim_label: string;
+    lang_label: string;
+    start: string;
+    state_idle: string;
+    state_recording: string;
+    stop: string;
+    title: string;
+    unsupported: string;
+  };
+  speed_converter: {
+    description: string;
+    from_label: string;
+    swap_aria: string;
+    title: string;
+    to_label: string;
+    unit_options: {
+      fps: string;
+      kmh: string;
+      knot: string;
+      mph: string;
+      mps: string;
+    };
+    value_label: string;
   };
   sql_format: {
     bytes: string;
@@ -1825,6 +5933,128 @@ export interface ToolsResource {
     sql_placeholder: string;
     title: string;
   };
+  sql_generator: {
+    description: string;
+    dialect_label: string;
+    request_help: string;
+    request_label: string;
+    request_placeholder: string;
+    title: string;
+  };
+  sql_minify: {
+    code_aria: string;
+    description: string;
+    download_cta: string;
+    keep_comments_help: string;
+    keep_comments_label: string;
+    minified_chip: string;
+    original_chip: string;
+    reduction_chip: string;
+    run_cta: string;
+    sql_help: string;
+    sql_label: string;
+    sql_placeholder: string;
+    title: string;
+  };
+  sql_to_csv: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  sql_to_json: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  ssl_cert_decoder: {
+    description: string;
+    fingerprint_field: string;
+    issuer_field: string;
+    pem_help: string;
+    pem_label: string;
+    pub_key_field: string;
+    sans_heading: string;
+    serial_field: string;
+    signature_field: string;
+    subject_field: string;
+    title: string;
+    valid_from_field: string;
+    valid_until_field: string;
+  };
+  ssl_cert_format_converter: {
+    description: string;
+    input_label: string;
+    title: string;
+    to_label: string;
+  };
+  stopwatch: {
+    heading: string;
+    lap_cta: string;
+    laps_heading: string;
+    pause_cta: string;
+    reset_cta: string;
+    start_cta: string;
+    title: string;
+  };
+  string_escape: {
+    description: string;
+    format_label: string;
+    format_options: {
+      html: string;
+      json: string;
+      url: string;
+    };
+    mode_label: string;
+    mode_options: {
+      escape: string;
+      unescape: string;
+    };
+    run_cta: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  string_length: {
+    copy_counts: string;
+    counts: {
+      bytes_utf16: string;
+      bytes_utf8: string;
+      characters: string;
+      characters_no_spaces: string;
+    };
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  structured_data_tester: {
+    description: string;
+    html_label: string;
+    no_issues: string;
+    title: string;
+    total_chip: string;
+  };
+  subnet_calculator: {
+    cidr_help: string;
+    cidr_label: string;
+    description: string;
+    title: string;
+  };
+  svg_blob_generator: {
+    bytes_chip: string;
+    description: string;
+    download_cta: string;
+    fill_label: string;
+    points_label: string;
+    preview_heading: string;
+    randomness_label: string;
+    regenerate_cta: string;
+    seed_label: string;
+    size_label: string;
+    stroke_label: string;
+    title: string;
+  };
   svg_optimize: {
     code_aria: string;
     copy_cta: string;
@@ -1844,6 +6074,77 @@ export interface ToolsResource {
     svg_help: string;
     svg_label: string;
     svg_placeholder: string;
+    title: string;
+  };
+  svg_path_simplify: {
+    bytes_chip: string;
+    description: string;
+    download_cta: string;
+    paths_chip: string;
+    points_chip: string;
+    svg_label: string;
+    svg_placeholder: string;
+    title: string;
+    tolerance_help: string;
+    tolerance_label: string;
+  };
+  svg_pattern_generator: {
+    background_label: string;
+    bytes_chip: string;
+    description: string;
+    download_cta: string;
+    foreground_label: string;
+    height_label: string;
+    kind_label: string;
+    kind_options: {
+      diagonals: string;
+      dots: string;
+      grid: string;
+      triangles: string;
+      waves: string;
+    };
+    preview_heading: string;
+    tile_label: string;
+    title: string;
+    width_label: string;
+  };
+  svg_sprite_generator: {
+    bytes_chip: string;
+    copy_usage_cta: string;
+    description: string;
+    download_cta: string;
+    hidden_label: string;
+    items_help: string;
+    items_label: string;
+    sprite_id_label: string;
+    title: string;
+    usage_heading: string;
+  };
+  svg_stroke_to_fill: {
+    changed_chip: string;
+    description: string;
+    svg_label: string;
+    title: string;
+  };
+  svg_to_jsx: {
+    bytes_chip: string;
+    description: string;
+    mode_label: string;
+    mode_options: {
+      component: string;
+      fragment: string;
+    };
+    name_label: string;
+    svg_label: string;
+    svg_placeholder: string;
+    title: string;
+    typescript_label: string;
+  };
+  svg_to_pdf: {
+    description: string;
+    download_cta: string;
+    help: string;
+    svg_label: string;
     title: string;
   };
   svg_to_png: {
@@ -1867,6 +6168,95 @@ export interface ToolsResource {
     svg_help: string;
     svg_label: string;
     svg_placeholder: string;
+    title: string;
+  };
+  svg_view: {
+    bytes_chip: string;
+    description: string;
+    height_label: string;
+    preview_heading: string;
+    stats_heading: string;
+    svg_label: string;
+    svg_placeholder: string;
+    tag_counts_label: string;
+    title: string;
+    viewbox_label: string;
+    width_label: string;
+  };
+  switch_generator: {
+    color_off_label: string;
+    color_on_label: string;
+    description: string;
+    height_label: string;
+    off_label: string;
+    on_label: string;
+    preview_heading: string;
+    title: string;
+    width_label: string;
+  };
+  tab_to_space: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      space_to_tab: string;
+      tab_to_space: string;
+    };
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    width_help: string;
+    width_label: string;
+  };
+  tailwind_color_picker: {
+    any_name: string;
+    any_shade: string;
+    description: string;
+    distance_chip: string;
+    error_title: string;
+    help: string;
+    hex_label: string;
+    lookup_heading: string;
+    name_label: string;
+    nearest_heading: string;
+    nearest_match: string;
+    palette_heading: string;
+    placeholder: string;
+    run_cta: string;
+    shade_label: string;
+    title: string;
+    your_input: string;
+  };
+  tan_validator: {
+    description: string;
+    field_check_letter: string;
+    field_city_code: string;
+    field_first_letter_of_name: string;
+    field_serial: string;
+    field_tan: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  temperature_converter: {
+    description: string;
+    from_label: string;
+    swap_aria: string;
+    title: string;
+    to_label: string;
+    unit_options: {
+      c: string;
+      f: string;
+      k: string;
+      r: string;
+    };
+    value_label: string;
+  };
+  text_detection: {
+    description: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
     title: string;
   };
   text_diff: {
@@ -1908,6 +6298,23 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  text_rewriter: {
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    tone_label: string;
+    tone_options: {
+      academic: string;
+      casual: string;
+      concise: string;
+      formal: string;
+      friendly: string;
+      humorous: string;
+      persuasive: string;
+      professional: string;
+    };
+  };
   text_splitter: {
     count_chip: string;
     delimiter_help: string;
@@ -1919,6 +6326,39 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  text_summarizer: {
+    description: string;
+    length_label: string;
+    length_options: {
+      "1": string;
+      "10": string;
+      "3": string;
+      "5": string;
+    };
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  text_to_binary: {
+    description: string;
+    separator_help: string;
+    separator_label: string;
+    separator_placeholder: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  text_to_handwriting: {
+    description: string;
+    download_cta: string;
+    font_label: string;
+    ink_label: string;
+    paper_label: string;
+    size_label: string;
+    text_label: string;
+    title: string;
+  };
   text_to_slug: {
     description: string;
     help: string;
@@ -1927,6 +6367,282 @@ export interface ToolsResource {
     text_label: string;
     text_placeholder: string;
     title: string;
+  };
+  text_to_speech: {
+    description: string;
+    input_heading: string;
+    pause: string;
+    pitch_label: string;
+    play: string;
+    rate_label: string;
+    resume: string;
+    state_idle: string;
+    state_paused: string;
+    state_playing: string;
+    stop: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    unsupported: string;
+    voice_label: string;
+    volume_label: string;
+  };
+  tfidf_content_tool: {
+    analyze_cta: string;
+    bigrams_heading: string;
+    description: string;
+    stats: string;
+    terms_heading: string;
+    text_help: string;
+    text_label: string;
+    title: string;
+    top_n_label: string;
+  };
+  time_duration_calculator: {
+    description: string;
+    title: string;
+    unit_label: string;
+    value_label: string;
+  };
+  timetable_builder: {
+    add: string;
+    add_heading: string;
+    day: string;
+    day_friday: string;
+    day_monday: string;
+    day_saturday: string;
+    day_sunday: string;
+    day_thursday: string;
+    day_tuesday: string;
+    day_wednesday: string;
+    description: string;
+    empty: string;
+    end: string;
+    err_subject: string;
+    err_time: string;
+    export_png: string;
+    grid_heading: string;
+    png_err: string;
+    png_ok: string;
+    room: string;
+    start: string;
+    subject: string;
+    time: string;
+    title: string;
+  };
+  timezone_converter: {
+    datetime_label: string;
+    description: string;
+    from_tz_label: string;
+    help: string;
+    title: string;
+    to_tz_label: string;
+  };
+  tip_calculator: {
+    bill_label: string;
+    description: string;
+    people_label: string;
+    per_person_chip: string;
+    tip_chip: string;
+    tip_percent_label: string;
+    title: string;
+    total_chip: string;
+  };
+  title_generator: {
+    description: string;
+    title: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+  };
+  title_tag_checker: {
+    canonical_field: string;
+    description: string;
+    description_field: string;
+    html_label: string;
+    title: string;
+    title_field: string;
+  };
+  to_docx: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  token_counter: {
+    chars_label: string;
+    cpt_label: string;
+    description: string;
+    model_help: string;
+    model_label: string;
+    text_label: string;
+    title: string;
+    tokens_label: string;
+    words_label: string;
+  };
+  toml_to_json: {
+    description: string;
+    title: string;
+    toml_label: string;
+  };
+  traceroute_simulator: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  transcribe: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  translator: {
+    description: string;
+    target_label: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  triangle_generator: {
+    color_label: string;
+    description: string;
+    direction_label: string;
+    direction_options: {
+      down: string;
+      left: string;
+      right: string;
+      up: string;
+    };
+    preview_heading: string;
+    size_label: string;
+    title: string;
+  };
+  tsv_converter: {
+    cols_chip: string;
+    description: string;
+    header_label: string;
+    rows_chip: string;
+    target_label: string;
+    target_options: {
+      csv: string;
+      json: string;
+    };
+    title: string;
+    tsv_label: string;
+  };
+  tsv_to_csv: {
+    description: string;
+    help: string;
+    rows_chip: string;
+    title: string;
+    tsv_label: string;
+    tsv_placeholder: string;
+  };
+  tsv_to_json: {
+    description: string;
+    has_header_help: string;
+    has_header_label: string;
+    rows_chip: string;
+    title: string;
+    tsv_label: string;
+    tsv_placeholder: string;
+  };
+  tweet_generator: {
+    description: string;
+    draft_label: string;
+    hashtags_label: string;
+    mentions_label: string;
+    title: string;
+    weighted_chip: string;
+  };
+  tweet_threading_helper: {
+    count_chip: string;
+    description: string;
+    max_label: string;
+    number_label: string;
+    text_label: string;
+    title: string;
+  };
+  twitter_bio_generator: {
+    about_help: string;
+    about_label: string;
+    about_placeholder: string;
+    description: string;
+    title: string;
+  };
+  twitter_character_counter: {
+    code_points_chip: string;
+    description: string;
+    max_label: string;
+    over_by: string;
+    raw_chip: string;
+    remaining_chip: string;
+    text_label: string;
+    title: string;
+    weighted_chip: string;
+  };
+  txt_to_pdf: {
+    description: string;
+    download_cta: string;
+    font_size_label: string;
+    page_size_label: string;
+    pages_chip: string;
+    text_label: string;
+    title: string;
+  };
+  ulid_generator: {
+    count_chip: string;
+    count_help: string;
+    count_label: string;
+    description: string;
+    title: string;
+  };
+  universal_caption_generator: {
+    description: string;
+    platform_label: string;
+    title: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+  };
+  unix_timestamp_converter: {
+    description: string;
+    direction_label: string;
+    direction_options: {
+      to_iso: string;
+      to_unix: string;
+    };
+    iso_label: string;
+    title: string;
+    unix_label: string;
+  };
+  upi_id_validator: {
+    description: string;
+    field_handle: string;
+    field_handle_type: string;
+    field_is_known_psp: string;
+    field_psp: string;
+    field_psp_name: string;
+    field_upi_id: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  url_builder: {
+    add_param_cta: string;
+    description: string;
+    hash_label: string;
+    host_label: string;
+    key_placeholder: string;
+    params_label: string;
+    path_label: string;
+    port_label: string;
+    protocol_label: string;
+    title: string;
+    value_placeholder: string;
   };
   url_decode: {
     description: string;
@@ -1952,12 +6668,219 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  url_extractor: {
+    copy_all_cta: string;
+    count_chip: string;
+    description: string;
+    text_label: string;
+    title: string;
+    unique_label: string;
+  };
+  url_parser: {
+    description: string;
+    title: string;
+    url_label: string;
+  };
+  url_to_pdf: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  url_validator_bulk: {
+    description: string;
+    summary: string;
+    title: string;
+    urls_label: string;
+  };
   uuid_v4_generator: {
     count_chip: string;
     count_help: string;
     count_label: string;
     description: string;
     run_cta: string;
+    title: string;
+  };
+  uuid_v5_generator: {
+    copy_all_cta: string;
+    count_help: string;
+    count_label: string;
+    description: string;
+    name_help: string;
+    name_label: string;
+    name_placeholder: string;
+    namespace_help: string;
+    namespace_label: string;
+    namespace_options: {
+      DNS: string;
+      OID: string;
+      URL: string;
+      X500: string;
+    };
+    run_cta: string;
+    title: string;
+  };
+  vehicle_reg_parser: {
+    description: string;
+    field_district_code: string;
+    field_format: string;
+    field_formatted: string;
+    field_plate: string;
+    field_registration_year: string;
+    field_serial_number: string;
+    field_series: string;
+    field_state_code: string;
+    field_state_name: string;
+    field_vehicle_category_hint: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
+  video_compress: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  video_convert: {
+    description: string;
+    file_label: string;
+    format_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  video_extract_audio: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  video_input: {
+    clear_cta: string;
+    drop_help: string;
+    error_not_video: string;
+    error_too_large: string;
+    pick_cta: string;
+    replace_cta: string;
+    unnamed: string;
+  };
+  video_mute: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  video_resize: {
+    description: string;
+    file_label: string;
+    height_label: string;
+    title: string;
+    upload_hint: string;
+    width_label: string;
+  };
+  video_screenshot: {
+    description: string;
+    format_label: string;
+    output_alt: string;
+    time_label: string;
+    title: string;
+    video_label: string;
+  };
+  video_subtitles: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  video_thumbnail: {
+    description: string;
+    output_alt: string;
+    time_label: string;
+    title: string;
+    video_label: string;
+    width_label: string;
+  };
+  video_to_gif: {
+    description: string;
+    file_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  video_trim: {
+    description: string;
+    end_label: string;
+    file_label: string;
+    start_label: string;
+    title: string;
+    upload_hint: string;
+  };
+  volume_converter: {
+    description: string;
+    from_label: string;
+    swap_aria: string;
+    title: string;
+    to_label: string;
+    unit_options: {
+      cup: string;
+      floz: string;
+      "gal-uk": string;
+      "gal-us": string;
+      l: string;
+      m3: string;
+      ml: string;
+      pt: string;
+      qt: string;
+      tbsp: string;
+      tsp: string;
+    };
+    value_label: string;
+  };
+  website_analyzer: {
+    analyze_cta: string;
+    description: string;
+    html_help: string;
+    html_label: string;
+    results_heading: string;
+    title: string;
+    title_label: string;
+  };
+  week_number_calculator: {
+    date_label: string;
+    day_of_week_label: string;
+    day_of_year_label: string;
+    days_remaining_label: string;
+    description: string;
+    iso_week_label: string;
+    quarter_label: string;
+    title: string;
+    us_week_label: string;
+    weeks_in_year_label: string;
+  };
+  weight_converter: {
+    description: string;
+    from_label: string;
+    swap_aria: string;
+    title: string;
+    to_label: string;
+    unit_options: {
+      g: string;
+      kg: string;
+      lb: string;
+      mg: string;
+      oz: string;
+      st: string;
+      t: string;
+    };
+    value_label: string;
+  };
+  whatsapp_chat_generator: {
+    add_cta: string;
+    description: string;
+    messages_label: string;
+    sender_placeholder: string;
+    text_placeholder: string;
     title: string;
   };
   whitespace_remover: {
@@ -1971,6 +6894,31 @@ export interface ToolsResource {
     };
     text_label: string;
     text_placeholder: string;
+    title: string;
+  };
+  whois_lookup: {
+    description: string;
+    domain_label: string;
+    handle_chip: string;
+    help: string;
+    nameservers_heading: string;
+    registrant_heading: string;
+    registrar_heading: string;
+    title: string;
+  };
+  wifi_qr_generator: {
+    description: string;
+    help: string;
+    hidden_label: string;
+    password_label: string;
+    security_label: string;
+    security_options: {
+      WEP: string;
+      WPA: string;
+      nopass: string;
+    };
+    ssid_label: string;
+    ssid_placeholder: string;
     title: string;
   };
   word_counter: {
@@ -1988,6 +6936,124 @@ export interface ToolsResource {
     text_label: string;
     text_placeholder: string;
     title: string;
+  };
+  word_frequency_counter: {
+    case_sensitive_help: string;
+    case_sensitive_label: string;
+    col_count: string;
+    col_word: string;
+    copy_csv: string;
+    description: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+    total_label: string;
+    unique_label: string;
+  };
+  word_to_number: {
+    description: string;
+    help: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  working_hours_calculator: {
+    description: string;
+    end_label: string;
+    holiday_days_label: string;
+    holidays_help: string;
+    holidays_label: string;
+    hours_per_day_label: string;
+    start_label: string;
+    title: string;
+    total_days_label: string;
+    weekend_days_label: string;
+    working_days_label: string;
+    working_hours_label: string;
+  };
+  world_time_clock: {
+    add_heading: string;
+    add_label: string;
+    heading: string;
+    help: string;
+    invalid_tz: string;
+    title: string;
+  };
+  xlsx_to_csv: {
+    clear_cta: string;
+    description: string;
+    download_cta: string;
+    drop_help: string;
+    pick_cta: string;
+    replace_cta: string;
+    rows_chip: string;
+    sheet_label: string;
+    title: string;
+  };
+  xlsx_to_html: {
+    description: string;
+    file_label: string;
+    show_source: string;
+    title: string;
+    upload_hint: string;
+  };
+  xlsx_to_json: {
+    description: string;
+    file_label: string;
+    row_count: string;
+    title: string;
+    upload_hint: string;
+  };
+  xml_entity_encode: {
+    description: string;
+    mode_label: string;
+    mode_options: {
+      decode: string;
+      encode: string;
+    };
+    run_cta: string;
+    text_label: string;
+    text_placeholder: string;
+    title: string;
+  };
+  xml_format: {
+    description: string;
+    title: string;
+    xml_label: string;
+  };
+  xml_to_csv: {
+    cols_chip: string;
+    description: string;
+    rows_chip: string;
+    title: string;
+    xml_help: string;
+    xml_label: string;
+  };
+  xml_to_json: {
+    description: string;
+    title: string;
+    xml_help: string;
+    xml_label: string;
+  };
+  xml_to_yaml: {
+    description: string;
+    input_label: string;
+    title: string;
+  };
+  xpath_tester: {
+    description: string;
+    no_matches: string;
+    nodes_chip: string;
+    nodes_label: string;
+    run_cta: string;
+    scalar_label: string;
+    title: string;
+    type_chip: string;
+    xml_label: string;
+    xml_placeholder: string;
+    xpath_help: string;
+    xpath_label: string;
+    xpath_placeholder: string;
   };
   yaml_formatter: {
     action_help: string;
@@ -2026,9 +7092,54 @@ export interface ToolsResource {
     yaml_label: string;
     yaml_placeholder: string;
   };
+  youtube_description_generator: {
+    description: string;
+    title: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+  };
+  youtube_thumbnail_grabber: {
+    description: string;
+    help: string;
+    title: string;
+    url_label: string;
+  };
+  youtube_title_generator: {
+    description: string;
+    title: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+  };
+  youtube_transcript: {
+    description: string;
+    input_help: string;
+    input_label: string;
+    input_placeholder: string;
+    title: string;
+  };
 }
 
 export type ToolsKey =
+  | "aadhaar_format_validator.description"
+  | "aadhaar_format_validator.input_help"
+  | "aadhaar_format_validator.input_label"
+  | "aadhaar_format_validator.invalid_label"
+  | "aadhaar_format_validator.title"
+  | "aadhaar_format_validator.valid_label"
+  | "accent_remover.description"
+  | "accent_remover.help"
+  | "accent_remover.text_label"
+  | "accent_remover.text_placeholder"
+  | "accent_remover.title"
+  | "accessibility_checker.audit_cta"
+  | "accessibility_checker.description"
+  | "accessibility_checker.html_help"
+  | "accessibility_checker.html_label"
+  | "accessibility_checker.no_issues"
+  | "accessibility_checker.results_heading"
+  | "accessibility_checker.title"
   | "add_line_numbers.description"
   | "add_line_numbers.separator_help"
   | "add_line_numbers.separator_label"
@@ -2038,6 +7149,167 @@ export type ToolsKey =
   | "add_line_numbers.text_label"
   | "add_line_numbers.text_placeholder"
   | "add_line_numbers.title"
+  | "aes_decrypt.ciphertext_label"
+  | "aes_decrypt.ciphertext_placeholder"
+  | "aes_decrypt.description"
+  | "aes_decrypt.key_label"
+  | "aes_decrypt.run_cta"
+  | "aes_decrypt.title"
+  | "aes_encrypt.description"
+  | "aes_encrypt.key_help"
+  | "aes_encrypt.key_label"
+  | "aes_encrypt.run_cta"
+  | "aes_encrypt.text_label"
+  | "aes_encrypt.text_placeholder"
+  | "aes_encrypt.title"
+  | "age_calculator.birth_label"
+  | "age_calculator.days_chip"
+  | "age_calculator.description"
+  | "age_calculator.months_chip"
+  | "age_calculator.reference_label"
+  | "age_calculator.title"
+  | "age_calculator.total_days_chip"
+  | "age_calculator.years_unit"
+  | "ai_citation_generator.description"
+  | "ai_citation_generator.style_label"
+  | "ai_citation_generator.text_label"
+  | "ai_citation_generator.text_placeholder"
+  | "ai_citation_generator.title"
+  | "ai_email_builder.description"
+  | "ai_email_builder.text_label"
+  | "ai_email_builder.text_placeholder"
+  | "ai_email_builder.title"
+  | "ai_email_builder.type_label"
+  | "ai_essay_paraphraser.description"
+  | "ai_essay_paraphraser.text_label"
+  | "ai_essay_paraphraser.text_placeholder"
+  | "ai_essay_paraphraser.title"
+  | "ai_essay_paraphraser.tone_label"
+  | "ai_flashcard_generator.count_label"
+  | "ai_flashcard_generator.description"
+  | "ai_flashcard_generator.text_label"
+  | "ai_flashcard_generator.text_placeholder"
+  | "ai_flashcard_generator.title"
+  | "ai_grammar_spell_checker.description"
+  | "ai_grammar_spell_checker.text_label"
+  | "ai_grammar_spell_checker.text_placeholder"
+  | "ai_grammar_spell_checker.title"
+  | "ai_hashtag_generator.description"
+  | "ai_hashtag_generator.title"
+  | "ai_hashtag_generator.topic_help"
+  | "ai_hashtag_generator.topic_label"
+  | "ai_hashtag_generator.topic_placeholder"
+  | "ai_paraphraser.description"
+  | "ai_paraphraser.text_label"
+  | "ai_paraphraser.text_placeholder"
+  | "ai_paraphraser.title"
+  | "ai_paraphraser.tone_label"
+  | "ai_screenshot_to_code.description"
+  | "ai_screenshot_to_code.file_label"
+  | "ai_screenshot_to_code.title"
+  | "ai_screenshot_to_code.upload_hint"
+  | "ai_study_notes_summarizer.description"
+  | "ai_study_notes_summarizer.text_label"
+  | "ai_study_notes_summarizer.text_placeholder"
+  | "ai_study_notes_summarizer.title"
+  | "ai_timezone_convert.description"
+  | "ai_timezone_convert.from_label"
+  | "ai_timezone_convert.help"
+  | "ai_timezone_convert.offset_label"
+  | "ai_timezone_convert.time_label"
+  | "ai_timezone_convert.title"
+  | "ai_timezone_convert.to_label"
+  | "ai_tone_detector.description"
+  | "ai_tone_detector.text_label"
+  | "ai_tone_detector.text_placeholder"
+  | "ai_tone_detector.title"
+  | "alt_text_generator.description"
+  | "alt_text_generator.image_help"
+  | "alt_text_generator.image_label"
+  | "alt_text_generator.image_placeholder"
+  | "alt_text_generator.title"
+  | "animated_convert.description"
+  | "animated_convert.file_label"
+  | "animated_convert.format_label"
+  | "animated_convert.title"
+  | "animated_convert.upload_hint"
+  | "area_converter.description"
+  | "area_converter.from_label"
+  | "area_converter.swap_aria"
+  | "area_converter.title"
+  | "area_converter.to_label"
+  | "area_converter.unit_options.ac"
+  | "area_converter.unit_options.cm2"
+  | "area_converter.unit_options.ft2"
+  | "area_converter.unit_options.ha"
+  | "area_converter.unit_options.in2"
+  | "area_converter.unit_options.km2"
+  | "area_converter.unit_options.m2"
+  | "area_converter.unit_options.mm2"
+  | "area_converter.unit_options.yd2"
+  | "area_converter.value_label"
+  | "ascii_art_generator.description"
+  | "ascii_art_generator.dimensions_chip"
+  | "ascii_art_generator.spacing_help"
+  | "ascii_art_generator.spacing_label"
+  | "ascii_art_generator.text_help"
+  | "ascii_art_generator.text_label"
+  | "ascii_art_generator.text_placeholder"
+  | "ascii_art_generator.title"
+  | "ascii_to_hex.description"
+  | "ascii_to_hex.help"
+  | "ascii_to_hex.text_label"
+  | "ascii_to_hex.text_placeholder"
+  | "ascii_to_hex.title"
+  | "audio_convert.description"
+  | "audio_convert.file_label"
+  | "audio_convert.format_label"
+  | "audio_convert.title"
+  | "audio_convert.upload_hint"
+  | "audio_trim.description"
+  | "audio_trim.end_label"
+  | "audio_trim.file_label"
+  | "audio_trim.start_label"
+  | "audio_trim.title"
+  | "audio_trim.upload_hint"
+  | "azw3_to_pdf.description"
+  | "azw3_to_pdf.file_label"
+  | "azw3_to_pdf.title"
+  | "azw3_to_pdf.upload_hint"
+  | "backlink_checker.description"
+  | "backlink_checker.input_help"
+  | "backlink_checker.input_label"
+  | "backlink_checker.input_placeholder"
+  | "backlink_checker.title"
+  | "backlink_extractor.description"
+  | "backlink_extractor.html_label"
+  | "backlink_extractor.source_help"
+  | "backlink_extractor.source_label"
+  | "backlink_extractor.title"
+  | "backlink_extractor.top_domains_heading"
+  | "backlink_extractor.total_chip"
+  | "barcode_generator.description"
+  | "barcode_generator.display_value_label"
+  | "barcode_generator.format_label"
+  | "barcode_generator.help"
+  | "barcode_generator.text_label"
+  | "barcode_generator.title"
+  | "base32_encode.description"
+  | "base32_encode.mode_label"
+  | "base32_encode.mode_options.decode"
+  | "base32_encode.mode_options.encode"
+  | "base32_encode.run_cta"
+  | "base32_encode.text_label"
+  | "base32_encode.text_placeholder"
+  | "base32_encode.title"
+  | "base58_encode.description"
+  | "base58_encode.mode_label"
+  | "base58_encode.mode_options.decode"
+  | "base58_encode.mode_options.encode"
+  | "base58_encode.run_cta"
+  | "base58_encode.text_label"
+  | "base58_encode.text_placeholder"
+  | "base58_encode.title"
   | "base64_decode.bytes"
   | "base64_decode.description"
   | "base64_decode.encoding_hex_chip"
@@ -2057,6 +7329,98 @@ export type ToolsKey =
   | "base64_encode.title"
   | "base64_encode.url_safe_help"
   | "base64_encode.url_safe_label"
+  | "base64_to_image.base64_label"
+  | "base64_to_image.description"
+  | "base64_to_image.download_cta"
+  | "base64_to_image.help"
+  | "base64_to_image.title"
+  | "bcrypt_hash.cost_chip"
+  | "bcrypt_hash.cost_help"
+  | "bcrypt_hash.cost_label"
+  | "bcrypt_hash.description"
+  | "bcrypt_hash.hash_label"
+  | "bcrypt_hash.hashing_cta"
+  | "bcrypt_hash.password_help"
+  | "bcrypt_hash.password_label"
+  | "bcrypt_hash.password_placeholder"
+  | "bcrypt_hash.rounds_chip"
+  | "bcrypt_hash.run_cta"
+  | "bcrypt_hash.salt_label"
+  | "bcrypt_hash.title"
+  | "binary_to_text.binary_label"
+  | "binary_to_text.binary_placeholder"
+  | "binary_to_text.description"
+  | "binary_to_text.mode_label"
+  | "binary_to_text.mode_options.decode"
+  | "binary_to_text.mode_options.encode"
+  | "binary_to_text.text_label"
+  | "binary_to_text.text_placeholder"
+  | "binary_to_text.title"
+  | "bio_character_counter.description"
+  | "bio_character_counter.empty_state"
+  | "bio_character_counter.input_heading"
+  | "bio_character_counter.limits_heading"
+  | "bio_character_counter.lines_chip"
+  | "bio_character_counter.text_label"
+  | "bio_character_counter.title"
+  | "bio_character_counter.words_chip"
+  | "bionic_reading.copy_html"
+  | "bionic_reading.description"
+  | "bionic_reading.help"
+  | "bionic_reading.markup_heading"
+  | "bionic_reading.preview_heading"
+  | "bionic_reading.text_label"
+  | "bionic_reading.text_placeholder"
+  | "bionic_reading.title"
+  | "bip39_passphrase.copy_mnemonic_cta"
+  | "bip39_passphrase.description"
+  | "bip39_passphrase.entropy_bits_chip"
+  | "bip39_passphrase.entropy_label"
+  | "bip39_passphrase.mnemonic_label"
+  | "bip39_passphrase.passphrase_help"
+  | "bip39_passphrase.passphrase_label"
+  | "bip39_passphrase.passphrase_placeholder"
+  | "bip39_passphrase.run_cta"
+  | "bip39_passphrase.seed_label"
+  | "bip39_passphrase.strength_help"
+  | "bip39_passphrase.strength_label"
+  | "bip39_passphrase.strength_options.128"
+  | "bip39_passphrase.strength_options.160"
+  | "bip39_passphrase.strength_options.192"
+  | "bip39_passphrase.strength_options.224"
+  | "bip39_passphrase.strength_options.256"
+  | "bip39_passphrase.title"
+  | "bip39_passphrase.warning_body"
+  | "bip39_passphrase.warning_title"
+  | "bip39_passphrase.word_count_chip"
+  | "bitwise_calculator.binary_label"
+  | "bitwise_calculator.decimal_label"
+  | "bitwise_calculator.description"
+  | "bitwise_calculator.hex_label"
+  | "bitwise_calculator.octal_label"
+  | "bitwise_calculator.op_label"
+  | "bitwise_calculator.title"
+  | "bmi_calculator.description"
+  | "bmi_calculator.height_cm_label"
+  | "bmi_calculator.height_in_label"
+  | "bmi_calculator.title"
+  | "bmi_calculator.unit_label"
+  | "bmi_calculator.unit_options.imperial"
+  | "bmi_calculator.unit_options.metric"
+  | "bmi_calculator.weight_kg_label"
+  | "bmi_calculator.weight_lb_label"
+  | "border_radius_playground.bl_label"
+  | "border_radius_playground.br_label"
+  | "border_radius_playground.description"
+  | "border_radius_playground.mode_label"
+  | "border_radius_playground.mode_options.corners"
+  | "border_radius_playground.mode_options.uniform"
+  | "border_radius_playground.preview_heading"
+  | "border_radius_playground.radius_label"
+  | "border_radius_playground.title"
+  | "border_radius_playground.tl_label"
+  | "border_radius_playground.tr_label"
+  | "border_radius_playground.unit_label"
   | "box_shadow_generator.add_layer_cta"
   | "box_shadow_generator.blur_label"
   | "box_shadow_generator.color_aria"
@@ -2075,6 +7439,33 @@ export type ToolsKey =
   | "box_shadow_generator.title"
   | "box_shadow_generator.x_label"
   | "box_shadow_generator.y_label"
+  | "caesar_cipher.description"
+  | "caesar_cipher.mode_label"
+  | "caesar_cipher.mode_options.decode"
+  | "caesar_cipher.mode_options.encode"
+  | "caesar_cipher.shift_help"
+  | "caesar_cipher.shift_label"
+  | "caesar_cipher.text_label"
+  | "caesar_cipher.text_placeholder"
+  | "caesar_cipher.title"
+  | "canonical_url_generator.canonical_chip"
+  | "canonical_url_generator.copy_tag_cta"
+  | "canonical_url_generator.copy_url_cta"
+  | "canonical_url_generator.description"
+  | "canonical_url_generator.force_https_label"
+  | "canonical_url_generator.link_tag_chip"
+  | "canonical_url_generator.lowercase_host_label"
+  | "canonical_url_generator.strip_slash_label"
+  | "canonical_url_generator.strip_www_label"
+  | "canonical_url_generator.title"
+  | "canonical_url_generator.url_label"
+  | "caption_character_counter.description"
+  | "caption_character_counter.empty_state"
+  | "caption_character_counter.hashtags_heading"
+  | "caption_character_counter.input_heading"
+  | "caption_character_counter.limits_heading"
+  | "caption_character_counter.text_label"
+  | "caption_character_counter.title"
   | "case_converter.description"
   | "case_converter.format_help"
   | "case_converter.format_label"
@@ -2098,6 +7489,137 @@ export type ToolsKey =
   | "character_counter.text_label"
   | "character_counter.text_placeholder"
   | "character_counter.title"
+  | "checkbox_generator.border_color_label"
+  | "checkbox_generator.checked_label"
+  | "checkbox_generator.color_label"
+  | "checkbox_generator.description"
+  | "checkbox_generator.preview_heading"
+  | "checkbox_generator.radius_label"
+  | "checkbox_generator.size_label"
+  | "checkbox_generator.title"
+  | "checkbox_generator.unchecked_label"
+  | "chmod_calculator.class_heading"
+  | "chmod_calculator.copy_numeric_aria"
+  | "chmod_calculator.copy_symbolic_aria"
+  | "chmod_calculator.description"
+  | "chmod_calculator.execute_heading"
+  | "chmod_calculator.group_label"
+  | "chmod_calculator.mode_help"
+  | "chmod_calculator.mode_label"
+  | "chmod_calculator.mode_placeholder"
+  | "chmod_calculator.numeric_label"
+  | "chmod_calculator.others_label"
+  | "chmod_calculator.owner_label"
+  | "chmod_calculator.read_heading"
+  | "chmod_calculator.run_cta"
+  | "chmod_calculator.symbolic_label"
+  | "chmod_calculator.title"
+  | "chmod_calculator.write_heading"
+  | "cin_validator.description"
+  | "cin_validator.field_cin"
+  | "cin_validator.field_industry_code"
+  | "cin_validator.field_listing"
+  | "cin_validator.field_ownership_code"
+  | "cin_validator.field_ownership_name"
+  | "cin_validator.field_registration_number"
+  | "cin_validator.field_state_code"
+  | "cin_validator.field_year_of_incorporation"
+  | "cin_validator.input_help"
+  | "cin_validator.input_label"
+  | "cin_validator.input_placeholder"
+  | "cin_validator.title"
+  | "clippath_generator.description"
+  | "clippath_generator.preset_label"
+  | "clippath_generator.preset_options.arrow"
+  | "clippath_generator.preset_options.hexagon"
+  | "clippath_generator.preset_options.parallelogram"
+  | "clippath_generator.preset_options.pentagon"
+  | "clippath_generator.preset_options.rhombus"
+  | "clippath_generator.preset_options.speech_bubble"
+  | "clippath_generator.preset_options.star"
+  | "clippath_generator.preset_options.trapezoid"
+  | "clippath_generator.preset_options.triangle"
+  | "clippath_generator.preset_options.zigzag"
+  | "clippath_generator.preview_heading"
+  | "clippath_generator.title"
+  | "code_bug_finder.code_help"
+  | "code_bug_finder.code_label"
+  | "code_bug_finder.code_placeholder"
+  | "code_bug_finder.description"
+  | "code_bug_finder.title"
+  | "code_diff.added_chip"
+  | "code_diff.copy_unified_cta"
+  | "code_diff.description"
+  | "code_diff.ignore_ws_help"
+  | "code_diff.ignore_ws_label"
+  | "code_diff.left_label"
+  | "code_diff.left_placeholder"
+  | "code_diff.removed_chip"
+  | "code_diff.right_label"
+  | "code_diff.right_placeholder"
+  | "code_diff.run_cta"
+  | "code_diff.title"
+  | "code_diff.unchanged_chip"
+  | "code_explainer.code_help"
+  | "code_explainer.code_label"
+  | "code_explainer.code_placeholder"
+  | "code_explainer.description"
+  | "code_explainer.title"
+  | "code_formatter.css_beautify"
+  | "code_formatter.css_beautify_desc"
+  | "code_formatter.css_minify"
+  | "code_formatter.css_minify_desc"
+  | "code_formatter.description"
+  | "code_formatter.html_beautify"
+  | "code_formatter.html_beautify_desc"
+  | "code_formatter.html_minify"
+  | "code_formatter.html_minify_desc"
+  | "code_formatter.intro"
+  | "code_formatter.js_beautify"
+  | "code_formatter.js_beautify_desc"
+  | "code_formatter.js_minify"
+  | "code_formatter.js_minify_desc"
+  | "code_formatter.sql_format"
+  | "code_formatter.sql_format_desc"
+  | "code_formatter.sql_minify"
+  | "code_formatter.sql_minify_desc"
+  | "code_formatter.title"
+  | "code_formatter.yaml_formatter"
+  | "code_formatter.yaml_formatter_desc"
+  | "code_to_image.bytes_chip"
+  | "code_to_image.code_help"
+  | "code_to_image.code_label"
+  | "code_to_image.code_placeholder"
+  | "code_to_image.description"
+  | "code_to_image.dimensions_chip"
+  | "code_to_image.download_cta"
+  | "code_to_image.font_size_label"
+  | "code_to_image.language_label"
+  | "code_to_image.padding_label"
+  | "code_to_image.preview_aria"
+  | "code_to_image.run_cta"
+  | "code_to_image.theme_label"
+  | "code_to_image.theme_options.dracula"
+  | "code_to_image.theme_options.github-dark"
+  | "code_to_image.theme_options.github-light"
+  | "code_to_image.theme_options.monokai"
+  | "code_to_image.theme_options.nord"
+  | "code_to_image.title"
+  | "color_blindness_sim.color_label"
+  | "color_blindness_sim.copy_simulated"
+  | "color_blindness_sim.description"
+  | "color_blindness_sim.help"
+  | "color_blindness_sim.original_label"
+  | "color_blindness_sim.simulated_label"
+  | "color_blindness_sim.title"
+  | "color_blindness_sim.type_label"
+  | "color_blindness_sim.type_options.achromatopsia"
+  | "color_blindness_sim.type_options.deuteranomaly"
+  | "color_blindness_sim.type_options.deuteranopia"
+  | "color_blindness_sim.type_options.protanomaly"
+  | "color_blindness_sim.type_options.protanopia"
+  | "color_blindness_sim.type_options.tritanomaly"
+  | "color_blindness_sim.type_options.tritanopia"
   | "color_converter.color_help"
   | "color_converter.color_label"
   | "color_converter.color_placeholder"
@@ -2114,6 +7636,69 @@ export type ToolsKey =
   | "color_converter.run_cta"
   | "color_converter.swatch_aria"
   | "color_converter.title"
+  | "color_mixer.color1_label"
+  | "color_mixer.color2_label"
+  | "color_mixer.copy_hex"
+  | "color_mixer.description"
+  | "color_mixer.mode_label"
+  | "color_mixer.mode_options.hsl"
+  | "color_mixer.mode_options.rgb"
+  | "color_mixer.ratio_help"
+  | "color_mixer.ratio_label"
+  | "color_mixer.title"
+  | "color_palette.color_label"
+  | "color_palette.count_help"
+  | "color_palette.count_label"
+  | "color_palette.description"
+  | "color_palette.scheme_label"
+  | "color_palette.scheme_options.analogous"
+  | "color_palette.scheme_options.complementary"
+  | "color_palette.scheme_options.monochromatic"
+  | "color_palette.scheme_options.split-complementary"
+  | "color_palette.scheme_options.tetradic"
+  | "color_palette.scheme_options.triadic"
+  | "color_palette.title"
+  | "color_picker.color_label"
+  | "color_picker.description"
+  | "color_picker.help"
+  | "color_picker.title"
+  | "color_shade_generator.color_label"
+  | "color_shade_generator.description"
+  | "color_shade_generator.mode_help"
+  | "color_shade_generator.mode_label"
+  | "color_shade_generator.mode_options.shades"
+  | "color_shade_generator.mode_options.tints"
+  | "color_shade_generator.mode_options.tones"
+  | "color_shade_generator.steps_help"
+  | "color_shade_generator.steps_label"
+  | "color_shade_generator.title"
+  | "comma_separator.description"
+  | "comma_separator.items_chip"
+  | "comma_separator.separator_help"
+  | "comma_separator.separator_label"
+  | "comma_separator.separator_placeholder"
+  | "comma_separator.text_label"
+  | "comma_separator.text_placeholder"
+  | "comma_separator.title"
+  | "commit_message.description"
+  | "commit_message.diff_help"
+  | "commit_message.diff_label"
+  | "commit_message.diff_placeholder"
+  | "commit_message.title"
+  | "compound_interest_calculator.compounds_help"
+  | "compound_interest_calculator.compounds_label"
+  | "compound_interest_calculator.description"
+  | "compound_interest_calculator.final_chip"
+  | "compound_interest_calculator.interest_chip"
+  | "compound_interest_calculator.principal_label"
+  | "compound_interest_calculator.rate_label"
+  | "compound_interest_calculator.title"
+  | "compound_interest_calculator.years_label"
+  | "content_improver.description"
+  | "content_improver.text_help"
+  | "content_improver.text_label"
+  | "content_improver.text_placeholder"
+  | "content_improver.title"
   | "contrast_checker.background_hex"
   | "contrast_checker.background_label"
   | "contrast_checker.background_placeholder"
@@ -2136,6 +7721,44 @@ export type ToolsKey =
   | "contrast_checker.tiers.aaa_normal"
   | "contrast_checker.tiers.ui"
   | "contrast_checker.title"
+  | "countdown_timer.days_label"
+  | "countdown_timer.done_label"
+  | "countdown_timer.hours_label"
+  | "countdown_timer.minutes_label"
+  | "countdown_timer.remaining_heading"
+  | "countdown_timer.seconds_label"
+  | "countdown_timer.target_heading"
+  | "countdown_timer.target_label"
+  | "countdown_timer.title"
+  | "credit_card_validator.brand_chip"
+  | "credit_card_validator.description"
+  | "credit_card_validator.invalid_blurb"
+  | "credit_card_validator.invalid_title"
+  | "credit_card_validator.length_chip"
+  | "credit_card_validator.number_help"
+  | "credit_card_validator.number_label"
+  | "credit_card_validator.number_placeholder"
+  | "credit_card_validator.privacy_body"
+  | "credit_card_validator.privacy_title"
+  | "credit_card_validator.run_cta"
+  | "credit_card_validator.title"
+  | "credit_card_validator.valid_blurb"
+  | "credit_card_validator.valid_title"
+  | "cron_explain.description"
+  | "cron_explain.expression_help"
+  | "cron_explain.expression_label"
+  | "cron_explain.title"
+  | "cron_generator.copy_expression"
+  | "cron_generator.description"
+  | "cron_generator.expression_label"
+  | "cron_generator.expression_placeholder"
+  | "cron_generator.field_labels.day_of_month"
+  | "cron_generator.field_labels.day_of_week"
+  | "cron_generator.field_labels.hour"
+  | "cron_generator.field_labels.minute"
+  | "cron_generator.field_labels.month"
+  | "cron_generator.help"
+  | "cron_generator.title"
   | "css_beautify.bytes"
   | "css_beautify.css_help"
   | "css_beautify.css_label"
@@ -2149,6 +7772,46 @@ export type ToolsKey =
   | "css_beautify.rules"
   | "css_beautify.run_cta"
   | "css_beautify.title"
+  | "css_minify.code_aria"
+  | "css_minify.css_help"
+  | "css_minify.css_label"
+  | "css_minify.css_placeholder"
+  | "css_minify.description"
+  | "css_minify.download_cta"
+  | "css_minify.elide_zero_help"
+  | "css_minify.elide_zero_label"
+  | "css_minify.keep_comments_help"
+  | "css_minify.keep_comments_label"
+  | "css_minify.minified_chip"
+  | "css_minify.original_chip"
+  | "css_minify.reduction_chip"
+  | "css_minify.run_cta"
+  | "css_minify.title"
+  | "css_to_tailwind.classes_heading"
+  | "css_to_tailwind.css_label"
+  | "css_to_tailwind.css_placeholder"
+  | "css_to_tailwind.description"
+  | "css_to_tailwind.help"
+  | "css_to_tailwind.no_classes"
+  | "css_to_tailwind.title"
+  | "css_to_tailwind.unmapped_heading"
+  | "css_to_tailwind.unmapped_help"
+  | "csv_format.csv_label"
+  | "csv_format.csv_placeholder"
+  | "csv_format.delimiter_help"
+  | "csv_format.delimiter_label"
+  | "csv_format.delimiter_placeholder"
+  | "csv_format.description"
+  | "csv_format.title"
+  | "csv_to_html_table.class_label"
+  | "csv_to_html_table.cols_chip"
+  | "csv_to_html_table.csv_label"
+  | "csv_to_html_table.delimiter_label"
+  | "csv_to_html_table.description"
+  | "csv_to_html_table.header_label"
+  | "csv_to_html_table.preview_heading"
+  | "csv_to_html_table.rows_chip"
+  | "csv_to_html_table.title"
   | "csv_to_json.csv_help"
   | "csv_to_json.csv_label"
   | "csv_to_json.csv_placeholder"
@@ -2162,6 +7825,69 @@ export type ToolsKey =
   | "csv_to_json.meta"
   | "csv_to_json.run_cta"
   | "csv_to_json.title"
+  | "csv_to_sql.description"
+  | "csv_to_sql.input_label"
+  | "csv_to_sql.title"
+  | "csv_to_xlsx.csv_label"
+  | "csv_to_xlsx.description"
+  | "csv_to_xlsx.download_cta"
+  | "csv_to_xlsx.sheet_label"
+  | "csv_to_xlsx.title"
+  | "csv_to_xml.description"
+  | "csv_to_xml.input_label"
+  | "csv_to_xml.title"
+  | "csv_validate.csv_label"
+  | "csv_validate.csv_placeholder"
+  | "csv_validate.delimiter_help"
+  | "csv_validate.delimiter_label"
+  | "csv_validate.delimiter_placeholder"
+  | "csv_validate.description"
+  | "csv_validate.error_line"
+  | "csv_validate.invalid_title"
+  | "csv_validate.title"
+  | "csv_validate.valid_blurb"
+  | "csv_validate.valid_title"
+  | "cubic_bezier.description"
+  | "cubic_bezier.preset_custom"
+  | "cubic_bezier.preset_help"
+  | "cubic_bezier.preset_label"
+  | "cubic_bezier.preview_heading"
+  | "cubic_bezier.title"
+  | "curl_converter.curl_label"
+  | "curl_converter.curl_placeholder"
+  | "curl_converter.description"
+  | "curl_converter.target_label"
+  | "curl_converter.target_options.axios"
+  | "curl_converter.target_options.fetch"
+  | "curl_converter.target_options.go"
+  | "curl_converter.target_options.php"
+  | "curl_converter.target_options.python"
+  | "curl_converter.title"
+  | "data_size_converter.description"
+  | "data_size_converter.from_label"
+  | "data_size_converter.swap_aria"
+  | "data_size_converter.title"
+  | "data_size_converter.to_label"
+  | "data_size_converter.unit_options.b"
+  | "data_size_converter.unit_options.gb"
+  | "data_size_converter.unit_options.gib"
+  | "data_size_converter.unit_options.kb"
+  | "data_size_converter.unit_options.kib"
+  | "data_size_converter.unit_options.mb"
+  | "data_size_converter.unit_options.mib"
+  | "data_size_converter.unit_options.pb"
+  | "data_size_converter.unit_options.pib"
+  | "data_size_converter.unit_options.tb"
+  | "data_size_converter.unit_options.tib"
+  | "data_size_converter.value_label"
+  | "date_difference.days_chip"
+  | "date_difference.description"
+  | "date_difference.end_label"
+  | "date_difference.hours_chip"
+  | "date_difference.minutes_chip"
+  | "date_difference.seconds_chip"
+  | "date_difference.start_label"
+  | "date_difference.title"
   | "dedupe_lines.case_sensitive_help"
   | "dedupe_lines.case_sensitive_label"
   | "dedupe_lines.description"
@@ -2169,6 +7895,219 @@ export type ToolsKey =
   | "dedupe_lines.text_label"
   | "dedupe_lines.text_placeholder"
   | "dedupe_lines.title"
+  | "dice_roller.description"
+  | "dice_roller.notation_help"
+  | "dice_roller.notation_label"
+  | "dice_roller.roll_cta"
+  | "dice_roller.title"
+  | "discount_calculator.description"
+  | "discount_calculator.discount_label"
+  | "discount_calculator.final_chip"
+  | "discount_calculator.original_label"
+  | "discount_calculator.savings_chip"
+  | "discount_calculator.title"
+  | "dns_lookup.col_data"
+  | "dns_lookup.col_name"
+  | "dns_lookup.col_ttl"
+  | "dns_lookup.col_type"
+  | "dns_lookup.count_chip"
+  | "dns_lookup.description"
+  | "dns_lookup.empty"
+  | "dns_lookup.help"
+  | "dns_lookup.name_label"
+  | "dns_lookup.title"
+  | "dns_lookup.type_label"
+  | "docker_run_to_compose.command_help"
+  | "docker_run_to_compose.command_label"
+  | "docker_run_to_compose.command_placeholder"
+  | "docker_run_to_compose.description"
+  | "docker_run_to_compose.download_cta"
+  | "docker_run_to_compose.run_cta"
+  | "docker_run_to_compose.service_label"
+  | "docker_run_to_compose.title"
+  | "docker_run_to_compose.yaml_aria"
+  | "docx_to_html.description"
+  | "docx_to_html.file_label"
+  | "docx_to_html.show_source"
+  | "docx_to_html.title"
+  | "docx_to_html.upload_hint"
+  | "docx_to_html.warnings_title"
+  | "docx_to_pdf.bytes_chip"
+  | "docx_to_pdf.description"
+  | "docx_to_pdf.download_cta"
+  | "docx_to_pdf.file_help"
+  | "docx_to_pdf.file_label"
+  | "docx_to_pdf.idle_placeholder"
+  | "docx_to_pdf.pages_chip"
+  | "docx_to_pdf.size_label"
+  | "docx_to_pdf.size_options.a4"
+  | "docx_to_pdf.size_options.letter"
+  | "docx_to_pdf.title"
+  | "docx_to_pdf.warnings_more"
+  | "docx_to_pdf.warnings_title"
+  | "domain_extractor.description"
+  | "domain_extractor.extract_cta"
+  | "domain_extractor.found_chip"
+  | "domain_extractor.none_found"
+  | "domain_extractor.text_label"
+  | "domain_extractor.title"
+  | "electrical_unit_converter.description"
+  | "electrical_unit_converter.title"
+  | "email_extractor.by_domain_heading"
+  | "email_extractor.description"
+  | "email_extractor.extract_cta"
+  | "email_extractor.found_chip"
+  | "email_extractor.none_found"
+  | "email_extractor.text_label"
+  | "email_extractor.title"
+  | "email_template_gallery.copied"
+  | "email_template_gallery.copy"
+  | "email_template_gallery.copy_err"
+  | "email_template_gallery.description"
+  | "email_template_gallery.download"
+  | "email_template_gallery.format_label"
+  | "email_template_gallery.input_heading"
+  | "email_template_gallery.preview_heading"
+  | "email_template_gallery.source_heading"
+  | "email_template_gallery.tab_preview"
+  | "email_template_gallery.tab_source"
+  | "email_template_gallery.template_label"
+  | "email_template_gallery.title"
+  | "emi_calculator.description"
+  | "emi_calculator.emi_label"
+  | "emi_calculator.interest_label"
+  | "emi_calculator.interest_pct_label"
+  | "emi_calculator.principal_label"
+  | "emi_calculator.rate_label"
+  | "emi_calculator.tenure_label"
+  | "emi_calculator.title"
+  | "emi_calculator.total_label"
+  | "engineering_unit_converter.description"
+  | "engineering_unit_converter.title"
+  | "env_to_json.count_chip"
+  | "env_to_json.description"
+  | "env_to_json.env_help"
+  | "env_to_json.env_label"
+  | "env_to_json.title"
+  | "epub_to_pdf.description"
+  | "epub_to_pdf.file_label"
+  | "epub_to_pdf.title"
+  | "epub_to_pdf.upload_hint"
+  | "error_explainer.description"
+  | "error_explainer.error_help"
+  | "error_explainer.error_label"
+  | "error_explainer.error_placeholder"
+  | "error_explainer.title"
+  | "essay.flesch_difficult"
+  | "essay.flesch_easy"
+  | "essay.flesch_fairly_difficult"
+  | "essay.flesch_fairly_easy"
+  | "essay.flesch_plain"
+  | "essay.flesch_very_confusing"
+  | "essay.flesch_very_easy"
+  | "essay_word_counter_readability.aloud_time"
+  | "essay_word_counter_readability.characters"
+  | "essay_word_counter_readability.characters_no_spaces"
+  | "essay_word_counter_readability.description"
+  | "essay_word_counter_readability.empty"
+  | "essay_word_counter_readability.flesch_ease"
+  | "essay_word_counter_readability.flesch_kincaid"
+  | "essay_word_counter_readability.flesch_kincaid_hint"
+  | "essay_word_counter_readability.gunning_fog"
+  | "essay_word_counter_readability.gunning_fog_hint"
+  | "essay_word_counter_readability.input_heading"
+  | "essay_word_counter_readability.paragraphs"
+  | "essay_word_counter_readability.readability_heading"
+  | "essay_word_counter_readability.reading_time"
+  | "essay_word_counter_readability.sentences"
+  | "essay_word_counter_readability.syllables"
+  | "essay_word_counter_readability.text_label"
+  | "essay_word_counter_readability.text_placeholder"
+  | "essay_word_counter_readability.title"
+  | "essay_word_counter_readability.words"
+  | "essay_writer.description"
+  | "essay_writer.title"
+  | "essay_writer.topic_help"
+  | "essay_writer.topic_label"
+  | "essay_writer.topic_placeholder"
+  | "essay_writer.word_count_label"
+  | "exif_viewer.description"
+  | "exif_viewer.group_exif"
+  | "exif_viewer.group_file"
+  | "exif_viewer.group_gps"
+  | "exif_viewer.group_iptc"
+  | "exif_viewer.group_xmp"
+  | "exif_viewer.help"
+  | "exif_viewer.image_label"
+  | "exif_viewer.title"
+  | "fake_address_generator.description"
+  | "fake_address_generator.disclaimer_body"
+  | "fake_address_generator.disclaimer_title"
+  | "fake_address_generator.generate_cta"
+  | "fake_address_generator.title"
+  | "fake_credit_card.brand_label"
+  | "fake_credit_card.description"
+  | "fake_credit_card.disclaimer_body"
+  | "fake_credit_card.disclaimer_title"
+  | "fake_credit_card.expires_label"
+  | "fake_credit_card.generate_cta"
+  | "fake_credit_card.title"
+  | "fake_iban_generator.country_label"
+  | "fake_iban_generator.description"
+  | "fake_iban_generator.generate_cta"
+  | "fake_iban_generator.help"
+  | "fake_iban_generator.title"
+  | "fake_ip_generator.count_label"
+  | "fake_ip_generator.description"
+  | "fake_ip_generator.generate_cta"
+  | "fake_ip_generator.title"
+  | "fake_ip_generator.version_label"
+  | "fake_person_generator.description"
+  | "fake_person_generator.disclaimer_body"
+  | "fake_person_generator.disclaimer_title"
+  | "fake_person_generator.dob_label"
+  | "fake_person_generator.email_label"
+  | "fake_person_generator.gender_any"
+  | "fake_person_generator.gender_female"
+  | "fake_person_generator.gender_label"
+  | "fake_person_generator.gender_male"
+  | "fake_person_generator.generate_cta"
+  | "fake_person_generator.name_label"
+  | "fake_person_generator.phone_label"
+  | "fake_person_generator.title"
+  | "fancy_text_generator.description"
+  | "fancy_text_generator.empty_state"
+  | "fancy_text_generator.help"
+  | "fancy_text_generator.input_heading"
+  | "fancy_text_generator.text_label"
+  | "fancy_text_generator.text_placeholder"
+  | "fancy_text_generator.title"
+  | "fancy_text_generator.variants_heading"
+  | "favicon_checker.complete"
+  | "favicon_checker.description"
+  | "favicon_checker.html_label"
+  | "favicon_checker.title"
+  | "favicon_generator.description"
+  | "favicon_generator.help"
+  | "favicon_generator.image_label"
+  | "favicon_generator.title"
+  | "fc_json_to_yaml.description"
+  | "fc_json_to_yaml.json_label"
+  | "fc_json_to_yaml.title"
+  | "fc_toml_to_json.description"
+  | "fc_toml_to_json.title"
+  | "fc_toml_to_json.toml_label"
+  | "fc_yaml_to_json.description"
+  | "fc_yaml_to_json.title"
+  | "fc_yaml_to_json.yaml_label"
+  | "fibonacci_sequence.count_help"
+  | "fibonacci_sequence.count_label"
+  | "fibonacci_sequence.description"
+  | "fibonacci_sequence.range_chip"
+  | "fibonacci_sequence.run_cta"
+  | "fibonacci_sequence.start_help"
+  | "fibonacci_sequence.start_label"
+  | "fibonacci_sequence.title"
   | "find_replace.case_sensitive_label"
   | "find_replace.description"
   | "find_replace.find_label"
@@ -2177,11 +8116,127 @@ export type ToolsKey =
   | "find_replace.regex_label"
   | "find_replace.replace_label"
   | "find_replace.replace_placeholder"
-  | "find_replace.replacements_made_one"
-  | "find_replace.replacements_made_other"
+  | "find_replace.replacements_made"
   | "find_replace.text_label"
   | "find_replace.text_placeholder"
   | "find_replace.title"
+  | "flexbox_generator.align_content_label"
+  | "flexbox_generator.align_label"
+  | "flexbox_generator.description"
+  | "flexbox_generator.direction_label"
+  | "flexbox_generator.gap_label"
+  | "flexbox_generator.justify_label"
+  | "flexbox_generator.preview_heading"
+  | "flexbox_generator.title"
+  | "flexbox_generator.wrap_label"
+  | "font_pair_finder.any_style"
+  | "font_pair_finder.description"
+  | "font_pair_finder.error_title"
+  | "font_pair_finder.filter_heading"
+  | "font_pair_finder.font_label"
+  | "font_pair_finder.font_placeholder"
+  | "font_pair_finder.no_results"
+  | "font_pair_finder.reset_cta"
+  | "font_pair_finder.results_heading"
+  | "font_pair_finder.run_cta"
+  | "font_pair_finder.style_label"
+  | "font_pair_finder.style_options.display"
+  | "font_pair_finder.style_options.mono"
+  | "font_pair_finder.style_options.sans"
+  | "font_pair_finder.style_options.serif"
+  | "font_pair_finder.title"
+  | "fraction_decimal_converter.already_simplified"
+  | "fraction_decimal_converter.dec_label"
+  | "fraction_decimal_converter.decimal_label"
+  | "fraction_decimal_converter.description"
+  | "fraction_decimal_converter.frac_label"
+  | "fraction_decimal_converter.fraction_label"
+  | "fraction_decimal_converter.heading"
+  | "fraction_decimal_converter.mixed"
+  | "fraction_decimal_converter.parse_error"
+  | "fraction_decimal_converter.parse_error_decimal"
+  | "fraction_decimal_converter.simplified"
+  | "fraction_decimal_converter.simplify_label"
+  | "fraction_decimal_converter.tab_dec2frac"
+  | "fraction_decimal_converter.tab_frac2dec"
+  | "fraction_decimal_converter.tab_simplify"
+  | "fraction_decimal_converter.title"
+  | "fraction_decimal_converter.zero_div"
+  | "fssai_validator.description"
+  | "fssai_validator.field_fssai"
+  | "fssai_validator.field_issue_year"
+  | "fssai_validator.field_license_category"
+  | "fssai_validator.field_serial"
+  | "fssai_validator.field_state_code"
+  | "fssai_validator.field_unit_type_code"
+  | "fssai_validator.input_help"
+  | "fssai_validator.input_label"
+  | "fssai_validator.input_placeholder"
+  | "fssai_validator.title"
+  | "fuel_efficiency_converter.description"
+  | "fuel_efficiency_converter.title"
+  | "geometry_calculator.description"
+  | "geometry_calculator.shape_label"
+  | "geometry_calculator.title"
+  | "gif_to_video.description"
+  | "gif_to_video.file_label"
+  | "gif_to_video.title"
+  | "gif_to_video.upload_hint"
+  | "gitignore_generator.content_aria"
+  | "gitignore_generator.description"
+  | "gitignore_generator.download_cta"
+  | "gitignore_generator.languages_heading"
+  | "gitignore_generator.languages_help"
+  | "gitignore_generator.no_selection_hint"
+  | "gitignore_generator.preset_csharp"
+  | "gitignore_generator.preset_go"
+  | "gitignore_generator.preset_java"
+  | "gitignore_generator.preset_node"
+  | "gitignore_generator.preset_python"
+  | "gitignore_generator.preset_ruby"
+  | "gitignore_generator.preset_rust"
+  | "gitignore_generator.preset_swift"
+  | "gitignore_generator.run_cta"
+  | "gitignore_generator.title"
+  | "gitignore_generator.unknown_blurb"
+  | "gitignore_generator.unknown_title"
+  | "glassmorphism.blur_label"
+  | "glassmorphism.border_label"
+  | "glassmorphism.description"
+  | "glassmorphism.opacity_label"
+  | "glassmorphism.preview_heading"
+  | "glassmorphism.radius_label"
+  | "glassmorphism.shadow_label"
+  | "glassmorphism.tint_label"
+  | "glassmorphism.title"
+  | "glitch_generator.color_a_label"
+  | "glitch_generator.color_b_label"
+  | "glitch_generator.description"
+  | "glitch_generator.duration_label"
+  | "glitch_generator.preview_heading"
+  | "glitch_generator.text_label"
+  | "glitch_generator.title"
+  | "gpa_calculator.add_row"
+  | "gpa_calculator.credits_chip"
+  | "gpa_calculator.credits_label"
+  | "gpa_calculator.credits_placeholder"
+  | "gpa_calculator.description"
+  | "gpa_calculator.empty"
+  | "gpa_calculator.gpa_label"
+  | "gpa_calculator.grade_placeholder"
+  | "gpa_calculator.hint_10_0"
+  | "gpa_calculator.hint_4_0"
+  | "gpa_calculator.hint_5_0"
+  | "gpa_calculator.hint_pct"
+  | "gpa_calculator.input_heading"
+  | "gpa_calculator.invalid_chip"
+  | "gpa_calculator.name_placeholder"
+  | "gpa_calculator.remove_row"
+  | "gpa_calculator.reset"
+  | "gpa_calculator.rows_chip"
+  | "gpa_calculator.rows_label"
+  | "gpa_calculator.scale_label"
+  | "gpa_calculator.title"
   | "gradient_generator.add_stop_cta"
   | "gradient_generator.angle_label"
   | "gradient_generator.css_label"
@@ -2205,6 +8260,146 @@ export type ToolsKey =
   | "gradient_generator.types.conic"
   | "gradient_generator.types.linear"
   | "gradient_generator.types.radial"
+  | "grammar_fixer.description"
+  | "grammar_fixer.text_help"
+  | "grammar_fixer.text_label"
+  | "grammar_fixer.text_placeholder"
+  | "grammar_fixer.title"
+  | "graphing_calculator.add_equation"
+  | "graphing_calculator.bad_equations"
+  | "graphing_calculator.description"
+  | "graphing_calculator.hint"
+  | "graphing_calculator.input_heading"
+  | "graphing_calculator.placeholder"
+  | "graphing_calculator.plot_heading"
+  | "graphing_calculator.reset"
+  | "graphing_calculator.title"
+  | "grid_generator.align_label"
+  | "grid_generator.column_gap_label"
+  | "grid_generator.columns_label"
+  | "grid_generator.description"
+  | "grid_generator.justify_label"
+  | "grid_generator.preview_heading"
+  | "grid_generator.row_gap_label"
+  | "grid_generator.rows_label"
+  | "grid_generator.title"
+  | "gst_calculator.amount_label"
+  | "gst_calculator.description"
+  | "gst_calculator.gross_label"
+  | "gst_calculator.gst_label"
+  | "gst_calculator.mode_label"
+  | "gst_calculator.mode_options.exclusive"
+  | "gst_calculator.mode_options.inclusive"
+  | "gst_calculator.net_label"
+  | "gst_calculator.rate_label"
+  | "gst_calculator.title"
+  | "gst_validator.description"
+  | "gst_validator.input_help"
+  | "gst_validator.input_label"
+  | "gst_validator.invalid_label"
+  | "gst_validator.title"
+  | "gst_validator.valid_label"
+  | "h1_tag_checker.count_chip"
+  | "h1_tag_checker.description"
+  | "h1_tag_checker.html_label"
+  | "h1_tag_checker.status.missing"
+  | "h1_tag_checker.status.multiple"
+  | "h1_tag_checker.status.ok"
+  | "h1_tag_checker.title"
+  | "handle_availability_checker.description"
+  | "handle_availability_checker.handle_help"
+  | "handle_availability_checker.handle_label"
+  | "handle_availability_checker.status_available"
+  | "handle_availability_checker.status_invalid"
+  | "handle_availability_checker.status_taken"
+  | "handle_availability_checker.status_unknown"
+  | "handle_availability_checker.summary"
+  | "handle_availability_checker.title"
+  | "handle_availability_checker.view_profile"
+  | "handwriting_ocr.confidence"
+  | "handwriting_ocr.copied"
+  | "handwriting_ocr.copy"
+  | "handwriting_ocr.copy_err"
+  | "handwriting_ocr.description"
+  | "handwriting_ocr.download"
+  | "handwriting_ocr.empty"
+  | "handwriting_ocr.err"
+  | "handwriting_ocr.err_no_image"
+  | "handwriting_ocr.file_label"
+  | "handwriting_ocr.input_heading"
+  | "handwriting_ocr.lang_label"
+  | "handwriting_ocr.notice"
+  | "handwriting_ocr.ok"
+  | "handwriting_ocr.output_heading"
+  | "handwriting_ocr.preview_heading"
+  | "handwriting_ocr.run"
+  | "handwriting_ocr.running"
+  | "handwriting_ocr.title"
+  | "hash_generator.algo_help"
+  | "hash_generator.algo_label"
+  | "hash_generator.description"
+  | "hash_generator.length_chip"
+  | "hash_generator.run_cta"
+  | "hash_generator.text_help"
+  | "hash_generator.text_label"
+  | "hash_generator.text_placeholder"
+  | "hash_generator.title"
+  | "heic_to_jpg.clear_cta"
+  | "heic_to_jpg.description"
+  | "heic_to_jpg.download_cta"
+  | "heic_to_jpg.drop_help"
+  | "heic_to_jpg.image_label"
+  | "heic_to_jpg.pick_cta"
+  | "heic_to_jpg.quality_label"
+  | "heic_to_jpg.replace_cta"
+  | "heic_to_jpg.title"
+  | "hex_decode.description"
+  | "hex_decode.help"
+  | "hex_decode.text_label"
+  | "hex_decode.text_placeholder"
+  | "hex_decode.title"
+  | "hex_encode.description"
+  | "hex_encode.separator_help"
+  | "hex_encode.separator_label"
+  | "hex_encode.separator_placeholder"
+  | "hex_encode.text_label"
+  | "hex_encode.text_placeholder"
+  | "hex_encode.title"
+  | "hex_to_hsl.copy_hsl"
+  | "hex_to_hsl.description"
+  | "hex_to_hsl.help"
+  | "hex_to_hsl.hex_label"
+  | "hex_to_hsl.hex_placeholder"
+  | "hex_to_hsl.title"
+  | "hex_to_rgb.copy_rgb"
+  | "hex_to_rgb.description"
+  | "hex_to_rgb.help"
+  | "hex_to_rgb.hex_label"
+  | "hex_to_rgb.hex_placeholder"
+  | "hex_to_rgb.title"
+  | "hmac_generator.algorithm_label"
+  | "hmac_generator.description"
+  | "hmac_generator.secret_help"
+  | "hmac_generator.secret_label"
+  | "hmac_generator.text_label"
+  | "hmac_generator.text_placeholder"
+  | "hmac_generator.title"
+  | "href_extractor.description"
+  | "href_extractor.extract_cta"
+  | "href_extractor.found_chip"
+  | "href_extractor.html_label"
+  | "href_extractor.title"
+  | "hsl_to_hex.copy_hex"
+  | "hsl_to_hex.description"
+  | "hsl_to_hex.help"
+  | "hsl_to_hex.hsl_label"
+  | "hsl_to_hex.hsl_placeholder"
+  | "hsl_to_hex.title"
+  | "hsn_code_search.description"
+  | "hsn_code_search.input_help"
+  | "hsn_code_search.input_label"
+  | "hsn_code_search.input_placeholder"
+  | "hsn_code_search.title"
   | "html_beautify.bytes"
   | "html_beautify.description"
   | "html_beautify.html_help"
@@ -2232,6 +8427,430 @@ export type ToolsKey =
   | "html_entities_encode.text_label"
   | "html_entities_encode.text_placeholder"
   | "html_entities_encode.title"
+  | "html_minify.code_aria"
+  | "html_minify.collapse_attrs_help"
+  | "html_minify.collapse_attrs_label"
+  | "html_minify.description"
+  | "html_minify.download_cta"
+  | "html_minify.html_help"
+  | "html_minify.html_label"
+  | "html_minify.html_placeholder"
+  | "html_minify.keep_comments_help"
+  | "html_minify.keep_comments_label"
+  | "html_minify.minified_chip"
+  | "html_minify.original_chip"
+  | "html_minify.reduction_chip"
+  | "html_minify.run_cta"
+  | "html_minify.title"
+  | "html_to_json.description"
+  | "html_to_json.input_label"
+  | "html_to_json.title"
+  | "html_to_jsx.description"
+  | "html_to_jsx.help"
+  | "html_to_jsx.html_label"
+  | "html_to_jsx.html_placeholder"
+  | "html_to_jsx.title"
+  | "html_to_markdown.bullet_marker_help"
+  | "html_to_markdown.bullet_marker_label"
+  | "html_to_markdown.bullet_options.*"
+  | "html_to_markdown.bullet_options.+"
+  | "html_to_markdown.bullet_options.-"
+  | "html_to_markdown.bytes_chip"
+  | "html_to_markdown.chars_chip"
+  | "html_to_markdown.code_block_help"
+  | "html_to_markdown.code_block_label"
+  | "html_to_markdown.code_block_options.fenced"
+  | "html_to_markdown.code_block_options.indented"
+  | "html_to_markdown.description"
+  | "html_to_markdown.heading_options.atx"
+  | "html_to_markdown.heading_options.setext"
+  | "html_to_markdown.heading_style_help"
+  | "html_to_markdown.heading_style_label"
+  | "html_to_markdown.html_help"
+  | "html_to_markdown.html_label"
+  | "html_to_markdown.html_placeholder"
+  | "html_to_markdown.output_aria"
+  | "html_to_markdown.title"
+  | "html_to_pdf.bytes_chip"
+  | "html_to_pdf.description"
+  | "html_to_pdf.download_cta"
+  | "html_to_pdf.html_help"
+  | "html_to_pdf.html_label"
+  | "html_to_pdf.html_placeholder"
+  | "html_to_pdf.pages_chip"
+  | "html_to_pdf.size_label"
+  | "html_to_pdf.size_options.a4"
+  | "html_to_pdf.size_options.letter"
+  | "html_to_pdf.title"
+  | "html_to_pug.description"
+  | "html_to_pug.input_label"
+  | "html_to_pug.title"
+  | "html_to_yaml.description"
+  | "html_to_yaml.input_label"
+  | "html_to_yaml.title"
+  | "html_validate.description"
+  | "html_validate.error_line"
+  | "html_validate.help"
+  | "html_validate.html_label"
+  | "html_validate.html_placeholder"
+  | "html_validate.invalid_title"
+  | "html_validate.title"
+  | "html_validate.valid_blurb"
+  | "html_validate.valid_title"
+  | "http2_checker.description"
+  | "http2_checker.input_help"
+  | "http2_checker.input_label"
+  | "http2_checker.input_placeholder"
+  | "http2_checker.title"
+  | "http_header_viewer.description"
+  | "http_header_viewer.title"
+  | "http_header_viewer.url_help"
+  | "http_header_viewer.url_label"
+  | "http_header_viewer.url_placeholder"
+  | "http_method_reference.cacheable_label"
+  | "http_method_reference.col_description"
+  | "http_method_reference.col_method"
+  | "http_method_reference.description"
+  | "http_method_reference.idempotent_label"
+  | "http_method_reference.lookup_cta"
+  | "http_method_reference.lookup_heading"
+  | "http_method_reference.method_help"
+  | "http_method_reference.method_label"
+  | "http_method_reference.method_placeholder"
+  | "http_method_reference.not_found_title"
+  | "http_method_reference.safe_label"
+  | "http_method_reference.table_heading"
+  | "http_method_reference.title"
+  | "http_request_inspector.col_header"
+  | "http_request_inspector.col_status"
+  | "http_request_inspector.col_url"
+  | "http_request_inspector.col_value"
+  | "http_request_inspector.description"
+  | "http_request_inspector.error_generic"
+  | "http_request_inspector.input_help"
+  | "http_request_inspector.input_label"
+  | "http_request_inspector.input_placeholder"
+  | "http_request_inspector.method_label"
+  | "http_request_inspector.result_content_length"
+  | "http_request_inspector.result_content_type"
+  | "http_request_inspector.result_final_url"
+  | "http_request_inspector.result_headers_heading"
+  | "http_request_inspector.result_redirect_heading"
+  | "http_request_inspector.result_status"
+  | "http_request_inspector.result_timing"
+  | "http_request_inspector.run_cta"
+  | "http_request_inspector.running"
+  | "http_request_inspector.title"
+  | "http_request_inspector.url_label"
+  | "http_status_reference.code_help"
+  | "http_status_reference.code_label"
+  | "http_status_reference.code_placeholder"
+  | "http_status_reference.col_category"
+  | "http_status_reference.col_code"
+  | "http_status_reference.col_description"
+  | "http_status_reference.col_name"
+  | "http_status_reference.description"
+  | "http_status_reference.lookup_cta"
+  | "http_status_reference.lookup_heading"
+  | "http_status_reference.not_found_title"
+  | "http_status_reference.table_heading"
+  | "http_status_reference.title"
+  | "ico_to_png.clear_cta"
+  | "ico_to_png.description"
+  | "ico_to_png.download_cta"
+  | "ico_to_png.drop_help"
+  | "ico_to_png.frames_chip"
+  | "ico_to_png.ico_label"
+  | "ico_to_png.pick_cta"
+  | "ico_to_png.replace_cta"
+  | "ico_to_png.title"
+  | "ifsc_lookup.description"
+  | "ifsc_lookup.help"
+  | "ifsc_lookup.ifsc_label"
+  | "ifsc_lookup.title"
+  | "image_batch_convert.description"
+  | "image_batch_convert.files_label"
+  | "image_batch_convert.format_label"
+  | "image_batch_convert.quality_label"
+  | "image_batch_convert.selected_chip"
+  | "image_batch_convert.summary"
+  | "image_batch_convert.title"
+  | "image_batch_convert.upload_hint"
+  | "image_bg_remover.description"
+  | "image_bg_remover.file_label"
+  | "image_bg_remover.title"
+  | "image_bg_remover.upload_hint"
+  | "image_blur_faces.description"
+  | "image_blur_faces.file_label"
+  | "image_blur_faces.title"
+  | "image_blur_faces.upload_hint"
+  | "image_caption.description"
+  | "image_caption.description_help"
+  | "image_caption.description_label"
+  | "image_caption.description_placeholder"
+  | "image_caption.title"
+  | "image_color_picker.click_help"
+  | "image_color_picker.description"
+  | "image_color_picker.image_label"
+  | "image_color_picker.title"
+  | "image_color_picker.x_label"
+  | "image_color_picker.y_label"
+  | "image_compress.compressed_chip"
+  | "image_compress.description"
+  | "image_compress.format_label"
+  | "image_compress.help"
+  | "image_compress.image_label"
+  | "image_compress.original_chip"
+  | "image_compress.quality_label"
+  | "image_compress.reduction_chip"
+  | "image_compress.title"
+  | "image_convert.description"
+  | "image_convert.format_label"
+  | "image_convert.help"
+  | "image_convert.image_label"
+  | "image_convert.quality_label"
+  | "image_convert.title"
+  | "image_crop.description"
+  | "image_crop.height_label"
+  | "image_crop.image_label"
+  | "image_crop.title"
+  | "image_crop.width_label"
+  | "image_crop.x_label"
+  | "image_crop.y_label"
+  | "image_dominant_color.description"
+  | "image_dominant_color.image_label"
+  | "image_dominant_color.title"
+  | "image_filters.controls.blur"
+  | "image_filters.controls.brightness"
+  | "image_filters.controls.contrast"
+  | "image_filters.controls.grayscale"
+  | "image_filters.controls.hue_rotate"
+  | "image_filters.controls.invert"
+  | "image_filters.controls.saturate"
+  | "image_filters.controls.sepia"
+  | "image_filters.description"
+  | "image_filters.image_label"
+  | "image_filters.output_alt"
+  | "image_filters.preview_alt"
+  | "image_filters.reset"
+  | "image_filters.title"
+  | "image_flip.description"
+  | "image_flip.direction_label"
+  | "image_flip.direction_options.both"
+  | "image_flip.direction_options.horizontal"
+  | "image_flip.direction_options.vertical"
+  | "image_flip.image_label"
+  | "image_flip.title"
+  | "image_input.clear_cta"
+  | "image_input.drop_help"
+  | "image_input.error_not_image"
+  | "image_input.error_too_large"
+  | "image_input.pick_cta"
+  | "image_input.preview_alt"
+  | "image_input.replace_cta"
+  | "image_metadata.description"
+  | "image_metadata.image_label"
+  | "image_metadata.title"
+  | "image_object_remover.description"
+  | "image_object_remover.image_label"
+  | "image_object_remover.mask_help"
+  | "image_object_remover.mask_label"
+  | "image_object_remover.title"
+  | "image_palette.count_label"
+  | "image_palette.description"
+  | "image_palette.image_label"
+  | "image_palette.title"
+  | "image_resize.description"
+  | "image_resize.format_label"
+  | "image_resize.height_label"
+  | "image_resize.help"
+  | "image_resize.image_label"
+  | "image_resize.title"
+  | "image_resize.width_label"
+  | "image_rotate.degrees_label"
+  | "image_rotate.description"
+  | "image_rotate.image_label"
+  | "image_rotate.title"
+  | "image_splitter.cols_label"
+  | "image_splitter.description"
+  | "image_splitter.format_label"
+  | "image_splitter.image_label"
+  | "image_splitter.rows_label"
+  | "image_splitter.tile_count"
+  | "image_splitter.title"
+  | "image_to_base64.bytes_chip"
+  | "image_to_base64.description"
+  | "image_to_base64.image_label"
+  | "image_to_base64.title"
+  | "image_to_pdf.add_cta"
+  | "image_to_pdf.description"
+  | "image_to_pdf.download_cta"
+  | "image_to_pdf.help"
+  | "image_to_pdf.page_size_label"
+  | "image_to_pdf.page_size_options.a4"
+  | "image_to_pdf.page_size_options.auto"
+  | "image_to_pdf.page_size_options.letter"
+  | "image_to_pdf.pages_chip"
+  | "image_to_pdf.title"
+  | "image_upscaler.description"
+  | "image_upscaler.file_label"
+  | "image_upscaler.title"
+  | "image_upscaler.upload_hint"
+  | "image_watermark_add.color_label"
+  | "image_watermark_add.description"
+  | "image_watermark_add.image_label"
+  | "image_watermark_add.opacity_label"
+  | "image_watermark_add.position_label"
+  | "image_watermark_add.position_options.bottom-left"
+  | "image_watermark_add.position_options.bottom-right"
+  | "image_watermark_add.position_options.center"
+  | "image_watermark_add.position_options.top-left"
+  | "image_watermark_add.position_options.top-right"
+  | "image_watermark_add.text_label"
+  | "image_watermark_add.title"
+  | "image_watermark_remove.description"
+  | "image_watermark_remove.file_label"
+  | "image_watermark_remove.title"
+  | "image_watermark_remove.upload_hint"
+  | "imessage_chat_generator.contact_label"
+  | "imessage_chat_generator.controls_heading"
+  | "imessage_chat_generator.description"
+  | "imessage_chat_generator.download_cta"
+  | "imessage_chat_generator.preparing"
+  | "imessage_chat_generator.script_help"
+  | "imessage_chat_generator.script_label"
+  | "imessage_chat_generator.show_header_label"
+  | "imessage_chat_generator.status_label"
+  | "imessage_chat_generator.title"
+  | "income_tax_estimator.breakdown_heading"
+  | "income_tax_estimator.calculate_cta"
+  | "income_tax_estimator.cess_label"
+  | "income_tax_estimator.d80c_label"
+  | "income_tax_estimator.d80d_label"
+  | "income_tax_estimator.deductions_heading"
+  | "income_tax_estimator.deductions_label"
+  | "income_tax_estimator.description"
+  | "income_tax_estimator.effective_rate_label"
+  | "income_tax_estimator.from_label"
+  | "income_tax_estimator.fy_note"
+  | "income_tax_estimator.gross_label"
+  | "income_tax_estimator.hra_label"
+  | "income_tax_estimator.in_hand_annual_label"
+  | "income_tax_estimator.in_hand_monthly_label"
+  | "income_tax_estimator.new_regime_note"
+  | "income_tax_estimator.other_label"
+  | "income_tax_estimator.rate_label"
+  | "income_tax_estimator.rebate_label"
+  | "income_tax_estimator.regime_label"
+  | "income_tax_estimator.regime_new"
+  | "income_tax_estimator.regime_old"
+  | "income_tax_estimator.slab_tax_label"
+  | "income_tax_estimator.surcharge_label"
+  | "income_tax_estimator.tax_label"
+  | "income_tax_estimator.taxable_label"
+  | "income_tax_estimator.title"
+  | "income_tax_estimator.to_label"
+  | "income_tax_estimator.total_tax_label"
+  | "inr_currency_converter.amount_label"
+  | "inr_currency_converter.as_of_label"
+  | "inr_currency_converter.description"
+  | "inr_currency_converter.from_label"
+  | "inr_currency_converter.rate_label"
+  | "inr_currency_converter.title"
+  | "inr_currency_converter.to_label"
+  | "inr_formatter.amount_help"
+  | "inr_formatter.amount_label"
+  | "inr_formatter.description"
+  | "inr_formatter.formatted_label"
+  | "inr_formatter.plain_label"
+  | "inr_formatter.title"
+  | "inr_formatter.words_label"
+  | "instagram_bio_counter.description"
+  | "instagram_bio_counter.newlines_chip"
+  | "instagram_bio_counter.over_by"
+  | "instagram_bio_counter.raw_chip"
+  | "instagram_bio_counter.remaining_chip"
+  | "instagram_bio_counter.text_help"
+  | "instagram_bio_counter.text_label"
+  | "instagram_bio_counter.title"
+  | "instagram_bio_generator.about_help"
+  | "instagram_bio_generator.about_label"
+  | "instagram_bio_generator.about_placeholder"
+  | "instagram_bio_generator.description"
+  | "instagram_bio_generator.title"
+  | "instagram_engagement_calculator.benchmark_note"
+  | "instagram_engagement_calculator.calculate_cta"
+  | "instagram_engagement_calculator.comments_label"
+  | "instagram_engagement_calculator.description"
+  | "instagram_engagement_calculator.er_label"
+  | "instagram_engagement_calculator.followers_label"
+  | "instagram_engagement_calculator.full_er_help"
+  | "instagram_engagement_calculator.full_er_label"
+  | "instagram_engagement_calculator.input_heading"
+  | "instagram_engagement_calculator.likes_label"
+  | "instagram_engagement_calculator.saves_label"
+  | "instagram_engagement_calculator.shares_label"
+  | "instagram_engagement_calculator.tier_exceptional"
+  | "instagram_engagement_calculator.tier_good"
+  | "instagram_engagement_calculator.tier_high"
+  | "instagram_engagement_calculator.tier_low"
+  | "instagram_engagement_calculator.title"
+  | "instagram_post_generator.avatar_label"
+  | "instagram_post_generator.caption_label"
+  | "instagram_post_generator.comments_label"
+  | "instagram_post_generator.controls_heading"
+  | "instagram_post_generator.description"
+  | "instagram_post_generator.download_cta"
+  | "instagram_post_generator.image_label"
+  | "instagram_post_generator.likes_label"
+  | "instagram_post_generator.location_label"
+  | "instagram_post_generator.preparing"
+  | "instagram_post_generator.time_label"
+  | "instagram_post_generator.title"
+  | "instagram_post_generator.upload_hint"
+  | "instagram_post_generator.username_label"
+  | "instagram_post_generator.verified_label"
+  | "instagram_story_generator.bg_label"
+  | "instagram_story_generator.description"
+  | "instagram_story_generator.download_cta"
+  | "instagram_story_generator.fg_label"
+  | "instagram_story_generator.footer_label"
+  | "instagram_story_generator.subtitle_label"
+  | "instagram_story_generator.title"
+  | "instagram_story_generator.title_label"
+  | "ip_format_converter.description"
+  | "ip_format_converter.field_binary"
+  | "ip_format_converter.field_binary_packed"
+  | "ip_format_converter.field_dotted_decimal"
+  | "ip_format_converter.field_hex"
+  | "ip_format_converter.field_input"
+  | "ip_format_converter.field_integer"
+  | "ip_format_converter.input_help"
+  | "ip_format_converter.input_label"
+  | "ip_format_converter.input_placeholder"
+  | "ip_format_converter.title"
+  | "ip_lookup.cidrs_heading"
+  | "ip_lookup.description"
+  | "ip_lookup.help"
+  | "ip_lookup.ip_label"
+  | "ip_lookup.title"
+  | "ipv4_to_ipv6.description"
+  | "ipv4_to_ipv6.ipv4_label"
+  | "ipv4_to_ipv6.mapped_decimal_label"
+  | "ipv4_to_ipv6.mapped_label"
+  | "ipv4_to_ipv6.six_to_four_label"
+  | "ipv4_to_ipv6.title"
+  | "iso_date_formatter.datetime_label"
+  | "iso_date_formatter.description"
+  | "iso_date_formatter.format_label"
+  | "iso_date_formatter.format_options.iso"
+  | "iso_date_formatter.format_options.iso_compact"
+  | "iso_date_formatter.format_options.iso_date_only"
+  | "iso_date_formatter.format_options.iso_no_ms"
+  | "iso_date_formatter.format_options.rfc2822"
+  | "iso_date_formatter.format_options.unix_ms"
+  | "iso_date_formatter.format_options.unix_seconds"
+  | "iso_date_formatter.title"
   | "js_beautify.brace_style_help"
   | "js_beautify.brace_style_label"
   | "js_beautify.brace_style_options.collapse"
@@ -2251,6 +8870,52 @@ export type ToolsKey =
   | "js_beautify.lines"
   | "js_beautify.run_cta"
   | "js_beautify.title"
+  | "js_minify.code_aria"
+  | "js_minify.code_help"
+  | "js_minify.code_label"
+  | "js_minify.code_placeholder"
+  | "js_minify.compress_help"
+  | "js_minify.compress_label"
+  | "js_minify.description"
+  | "js_minify.download_cta"
+  | "js_minify.ecma_help"
+  | "js_minify.ecma_label"
+  | "js_minify.ecma_options.2015"
+  | "js_minify.ecma_options.2016"
+  | "js_minify.ecma_options.2017"
+  | "js_minify.ecma_options.2018"
+  | "js_minify.ecma_options.2019"
+  | "js_minify.ecma_options.2020"
+  | "js_minify.ecma_options.5"
+  | "js_minify.mangle_help"
+  | "js_minify.mangle_label"
+  | "js_minify.minified_chip"
+  | "js_minify.original_chip"
+  | "js_minify.reduction_chip"
+  | "js_minify.run_cta"
+  | "js_minify.title"
+  | "json_diff.additions"
+  | "json_diff.changes"
+  | "json_diff.col_op"
+  | "json_diff.col_path"
+  | "json_diff.col_value"
+  | "json_diff.copy_cta"
+  | "json_diff.deletions"
+  | "json_diff.description"
+  | "json_diff.identical_badge"
+  | "json_diff.left_label"
+  | "json_diff.left_placeholder"
+  | "json_diff.no_diff"
+  | "json_diff.right_label"
+  | "json_diff.right_placeholder"
+  | "json_diff.run_cta"
+  | "json_diff.title"
+  | "json_flatten.description"
+  | "json_flatten.help"
+  | "json_flatten.json_label"
+  | "json_flatten.json_placeholder"
+  | "json_flatten.keys_chip"
+  | "json_flatten.title"
   | "json_format.description"
   | "json_format.indent_help"
   | "json_format.indent_label"
@@ -2269,6 +8934,111 @@ export type ToolsKey =
   | "json_minify.json_placeholder"
   | "json_minify.run_cta"
   | "json_minify.title"
+  | "json_repair.broken_label"
+  | "json_repair.broken_placeholder"
+  | "json_repair.description"
+  | "json_repair.help"
+  | "json_repair.status_partial"
+  | "json_repair.status_repaired"
+  | "json_repair.title"
+  | "json_schema_from_description.description"
+  | "json_schema_from_description.description_help"
+  | "json_schema_from_description.description_label"
+  | "json_schema_from_description.description_placeholder"
+  | "json_schema_from_description.title"
+  | "json_schema_generator.description"
+  | "json_schema_generator.download_cta"
+  | "json_schema_generator.enums_help"
+  | "json_schema_generator.enums_label"
+  | "json_schema_generator.json_label"
+  | "json_schema_generator.json_placeholder"
+  | "json_schema_generator.required_help"
+  | "json_schema_generator.required_label"
+  | "json_schema_generator.run_cta"
+  | "json_schema_generator.title"
+  | "json_schema_generator.version_label"
+  | "json_schema_generator.version_options.2019-09"
+  | "json_schema_generator.version_options.2020-12"
+  | "json_schema_generator.version_options.draft-07"
+  | "json_schema_validate.data_label"
+  | "json_schema_validate.description"
+  | "json_schema_validate.invalid_label"
+  | "json_schema_validate.schema_label"
+  | "json_schema_validate.title"
+  | "json_schema_validate.valid_label"
+  | "json_search.case_label"
+  | "json_search.count_chip"
+  | "json_search.description"
+  | "json_search.json_label"
+  | "json_search.json_placeholder"
+  | "json_search.matched_col"
+  | "json_search.matched_key"
+  | "json_search.matched_value"
+  | "json_search.no_matches"
+  | "json_search.path_col"
+  | "json_search.query_label"
+  | "json_search.query_placeholder"
+  | "json_search.regex_label"
+  | "json_search.run_cta"
+  | "json_search.search_in_label"
+  | "json_search.search_in_options.both"
+  | "json_search.search_in_options.key"
+  | "json_search.search_in_options.value"
+  | "json_search.title"
+  | "json_search.value_col"
+  | "json_size_analyzer.arrays_label"
+  | "json_size_analyzer.booleans_label"
+  | "json_size_analyzer.depth_label"
+  | "json_size_analyzer.description"
+  | "json_size_analyzer.help"
+  | "json_size_analyzer.json_label"
+  | "json_size_analyzer.json_placeholder"
+  | "json_size_analyzer.keys_label"
+  | "json_size_analyzer.largest_heading"
+  | "json_size_analyzer.minified_label"
+  | "json_size_analyzer.numbers_label"
+  | "json_size_analyzer.objects_label"
+  | "json_size_analyzer.path_col"
+  | "json_size_analyzer.run_cta"
+  | "json_size_analyzer.saved_label"
+  | "json_size_analyzer.size_col"
+  | "json_size_analyzer.strings_label"
+  | "json_size_analyzer.title"
+  | "json_size_analyzer.total_label"
+  | "json_size_analyzer.values_label"
+  | "json_sort.description"
+  | "json_sort.help"
+  | "json_sort.json_label"
+  | "json_sort.json_placeholder"
+  | "json_sort.title"
+  | "json_stringify.description"
+  | "json_stringify.mode_help"
+  | "json_stringify.mode_label"
+  | "json_stringify.mode_options.parse"
+  | "json_stringify.mode_options.stringify"
+  | "json_stringify.text_label"
+  | "json_stringify.text_placeholder"
+  | "json_stringify.title"
+  | "json_table_viewer.cols_chip"
+  | "json_table_viewer.copy_tsv"
+  | "json_table_viewer.description"
+  | "json_table_viewer.empty"
+  | "json_table_viewer.help"
+  | "json_table_viewer.json_label"
+  | "json_table_viewer.json_placeholder"
+  | "json_table_viewer.rows_chip"
+  | "json_table_viewer.run_cta"
+  | "json_table_viewer.title"
+  | "json_table_viewer.tsv_copied"
+  | "json_to_code_hub.description"
+  | "json_to_code_hub.go"
+  | "json_to_code_hub.go_desc"
+  | "json_to_code_hub.intro"
+  | "json_to_code_hub.python"
+  | "json_to_code_hub.python_desc"
+  | "json_to_code_hub.title"
+  | "json_to_code_hub.typescript"
+  | "json_to_code_hub.typescript_desc"
   | "json_to_csv.description"
   | "json_to_csv.json_help"
   | "json_to_csv.json_label"
@@ -2276,6 +9046,59 @@ export type ToolsKey =
   | "json_to_csv.meta"
   | "json_to_csv.run_cta"
   | "json_to_csv.title"
+  | "json_to_go.description"
+  | "json_to_go.json_label"
+  | "json_to_go.json_placeholder"
+  | "json_to_go.root_name_help"
+  | "json_to_go.root_name_label"
+  | "json_to_go.run_cta"
+  | "json_to_go.title"
+  | "json_to_html_table.class_label"
+  | "json_to_html_table.cols_chip"
+  | "json_to_html_table.description"
+  | "json_to_html_table.json_help"
+  | "json_to_html_table.json_label"
+  | "json_to_html_table.preview_heading"
+  | "json_to_html_table.rows_chip"
+  | "json_to_html_table.title"
+  | "json_to_markdown.description"
+  | "json_to_markdown.input_label"
+  | "json_to_markdown.title"
+  | "json_to_python.description"
+  | "json_to_python.json_label"
+  | "json_to_python.json_placeholder"
+  | "json_to_python.root_name_help"
+  | "json_to_python.root_name_label"
+  | "json_to_python.run_cta"
+  | "json_to_python.title"
+  | "json_to_sql.description"
+  | "json_to_sql.input_label"
+  | "json_to_sql.title"
+  | "json_to_toml.description"
+  | "json_to_toml.json_help"
+  | "json_to_toml.json_label"
+  | "json_to_toml.title"
+  | "json_to_typescript.code_aria"
+  | "json_to_typescript.description"
+  | "json_to_typescript.download_cta"
+  | "json_to_typescript.json_help"
+  | "json_to_typescript.json_label"
+  | "json_to_typescript.json_placeholder"
+  | "json_to_typescript.root_help"
+  | "json_to_typescript.root_label"
+  | "json_to_typescript.run_cta"
+  | "json_to_typescript.title"
+  | "json_to_xlsx.byte_count"
+  | "json_to_xlsx.description"
+  | "json_to_xlsx.download_cta"
+  | "json_to_xlsx.json_help"
+  | "json_to_xlsx.json_label"
+  | "json_to_xlsx.row_count"
+  | "json_to_xlsx.title"
+  | "json_to_xml.description"
+  | "json_to_xml.json_label"
+  | "json_to_xml.root_name_label"
+  | "json_to_xml.title"
   | "json_to_yaml.description"
   | "json_to_yaml.indent_2"
   | "json_to_yaml.indent_4"
@@ -2288,6 +9111,23 @@ export type ToolsKey =
   | "json_to_yaml.sort_help"
   | "json_to_yaml.sort_label"
   | "json_to_yaml.title"
+  | "json_to_zod.code_aria"
+  | "json_to_zod.description"
+  | "json_to_zod.download_cta"
+  | "json_to_zod.json_help"
+  | "json_to_zod.json_label"
+  | "json_to_zod.json_placeholder"
+  | "json_to_zod.root_help"
+  | "json_to_zod.root_label"
+  | "json_to_zod.run_cta"
+  | "json_to_zod.title"
+  | "json_tree_view.collapse_all"
+  | "json_tree_view.description"
+  | "json_tree_view.expand_all"
+  | "json_tree_view.json_label"
+  | "json_tree_view.json_placeholder"
+  | "json_tree_view.run_cta"
+  | "json_tree_view.title"
   | "json_validate.description"
   | "json_validate.json_help"
   | "json_validate.json_label"
@@ -2298,6 +9138,36 @@ export type ToolsKey =
   | "json_validate.result.valid_title"
   | "json_validate.run_cta"
   | "json_validate.title"
+  | "jsonc_to_json.description"
+  | "jsonc_to_json.help"
+  | "jsonc_to_json.jsonc_label"
+  | "jsonc_to_json.jsonc_placeholder"
+  | "jsonc_to_json.title"
+  | "jsonld_validator.description"
+  | "jsonld_validator.errors_chip"
+  | "jsonld_validator.findings_heading"
+  | "jsonld_validator.info_chip"
+  | "jsonld_validator.input_help"
+  | "jsonld_validator.input_label"
+  | "jsonld_validator.input_placeholder"
+  | "jsonld_validator.no_findings"
+  | "jsonld_validator.run_cta"
+  | "jsonld_validator.source_chip"
+  | "jsonld_validator.title"
+  | "jsonld_validator.verdict_invalid"
+  | "jsonld_validator.verdict_valid"
+  | "jsonld_validator.warnings_chip"
+  | "jsonpath_tester.count_chip"
+  | "jsonpath_tester.description"
+  | "jsonpath_tester.json_label"
+  | "jsonpath_tester.path_help"
+  | "jsonpath_tester.path_label"
+  | "jsonpath_tester.title"
+  | "jsx_to_html.description"
+  | "jsx_to_html.help"
+  | "jsx_to_html.jsx_label"
+  | "jsx_to_html.jsx_placeholder"
+  | "jsx_to_html.title"
   | "jwt_decode.description"
   | "jwt_decode.header_heading"
   | "jwt_decode.lines_header"
@@ -2311,6 +9181,103 @@ export type ToolsKey =
   | "jwt_decode.token_placeholder"
   | "jwt_decode.unverified_note.description"
   | "jwt_decode.unverified_note.title"
+  | "keyword_density.count_header"
+  | "keyword_density.density_header"
+  | "keyword_density.description"
+  | "keyword_density.remove_stop_label"
+  | "keyword_density.text_label"
+  | "keyword_density.title"
+  | "keyword_density.top_label"
+  | "keyword_density.total_chip"
+  | "keyword_density.unique_chip"
+  | "keyword_density.word_header"
+  | "keyword_research.description"
+  | "keyword_research.input_help"
+  | "keyword_research.input_label"
+  | "keyword_research.input_placeholder"
+  | "keyword_research.title"
+  | "length_converter.description"
+  | "length_converter.from_label"
+  | "length_converter.swap_aria"
+  | "length_converter.title"
+  | "length_converter.to_label"
+  | "length_converter.unit_options.cm"
+  | "length_converter.unit_options.ft"
+  | "length_converter.unit_options.in"
+  | "length_converter.unit_options.km"
+  | "length_converter.unit_options.m"
+  | "length_converter.unit_options.mi"
+  | "length_converter.unit_options.mm"
+  | "length_converter.unit_options.nm"
+  | "length_converter.unit_options.um"
+  | "length_converter.unit_options.yd"
+  | "length_converter.value_label"
+  | "lighthouse_lite.description"
+  | "lighthouse_lite.input_help"
+  | "lighthouse_lite.input_label"
+  | "lighthouse_lite.input_placeholder"
+  | "lighthouse_lite.title"
+  | "linkedin_bio_generator.about_help"
+  | "linkedin_bio_generator.about_label"
+  | "linkedin_bio_generator.about_placeholder"
+  | "linkedin_bio_generator.description"
+  | "linkedin_bio_generator.title"
+  | "linkedin_post_generator.avatar_label"
+  | "linkedin_post_generator.comments_label"
+  | "linkedin_post_generator.controls_heading"
+  | "linkedin_post_generator.description"
+  | "linkedin_post_generator.download_cta"
+  | "linkedin_post_generator.headline_label"
+  | "linkedin_post_generator.image_label"
+  | "linkedin_post_generator.name_label"
+  | "linkedin_post_generator.preparing"
+  | "linkedin_post_generator.reactions_label"
+  | "linkedin_post_generator.reposts_label"
+  | "linkedin_post_generator.text_label"
+  | "linkedin_post_generator.time_label"
+  | "linkedin_post_generator.title"
+  | "linkedin_unicode_formatter.description"
+  | "linkedin_unicode_formatter.text_help"
+  | "linkedin_unicode_formatter.text_label"
+  | "linkedin_unicode_formatter.title"
+  | "list_randomizer.count_chip"
+  | "list_randomizer.description"
+  | "list_randomizer.items_help"
+  | "list_randomizer.items_label"
+  | "list_randomizer.items_placeholder"
+  | "list_randomizer.keep_empty_help"
+  | "list_randomizer.keep_empty_label"
+  | "list_randomizer.run_cta"
+  | "list_randomizer.seed_help"
+  | "list_randomizer.seed_label"
+  | "list_randomizer.seed_placeholder"
+  | "list_randomizer.seeded_badge"
+  | "list_randomizer.title"
+  | "list_randomizer.unchanged_chip"
+  | "loader_generator.color_label"
+  | "loader_generator.description"
+  | "loader_generator.duration_label"
+  | "loader_generator.preview_heading"
+  | "loader_generator.size_label"
+  | "loader_generator.title"
+  | "loader_generator.variant_label"
+  | "loader_generator.variant_options.bars"
+  | "loader_generator.variant_options.dots_bounce"
+  | "loader_generator.variant_options.dual_ring"
+  | "loader_generator.variant_options.ellipsis"
+  | "loader_generator.variant_options.fading_circle"
+  | "loader_generator.variant_options.pulse"
+  | "loader_generator.variant_options.ripple"
+  | "loader_generator.variant_options.spinner"
+  | "loan_calculator.description"
+  | "loan_calculator.monthly_chip"
+  | "loan_calculator.payments_chip"
+  | "loan_calculator.principal_label"
+  | "loan_calculator.rate_label"
+  | "loan_calculator.title"
+  | "loan_calculator.total_interest_chip"
+  | "loan_calculator.total_paid_chip"
+  | "loan_calculator.years_label"
   | "lorem_ipsum.count_help"
   | "lorem_ipsum.count_label"
   | "lorem_ipsum.description"
@@ -2321,6 +9288,72 @@ export type ToolsKey =
   | "lorem_ipsum.type_options.paragraphs"
   | "lorem_ipsum.type_options.sentences"
   | "lorem_ipsum.type_options.words"
+  | "lorem_picsum.blur_label"
+  | "lorem_picsum.description"
+  | "lorem_picsum.grayscale_label"
+  | "lorem_picsum.height_label"
+  | "lorem_picsum.help"
+  | "lorem_picsum.html_label"
+  | "lorem_picsum.markdown_label"
+  | "lorem_picsum.preview_aria"
+  | "lorem_picsum.run_cta"
+  | "lorem_picsum.seed_label"
+  | "lorem_picsum.title"
+  | "lorem_picsum.url_label"
+  | "lorem_picsum.width_label"
+  | "mac_address_lookup.description"
+  | "mac_address_lookup.field_is_globally_unique"
+  | "mac_address_lookup.field_is_locally_administered"
+  | "mac_address_lookup.field_is_multicast"
+  | "mac_address_lookup.field_is_unicast"
+  | "mac_address_lookup.field_mac"
+  | "mac_address_lookup.field_nic_specific"
+  | "mac_address_lookup.field_oui"
+  | "mac_address_lookup.field_vendor"
+  | "mac_address_lookup.input_help"
+  | "mac_address_lookup.input_label"
+  | "mac_address_lookup.input_placeholder"
+  | "mac_address_lookup.title"
+  | "markdown_formatter.blanks_help"
+  | "markdown_formatter.blanks_label"
+  | "markdown_formatter.bytes_chip"
+  | "markdown_formatter.description"
+  | "markdown_formatter.lines_chip"
+  | "markdown_formatter.markdown_label"
+  | "markdown_formatter.markdown_placeholder"
+  | "markdown_formatter.marker_label"
+  | "markdown_formatter.marker_options.*"
+  | "markdown_formatter.marker_options.+"
+  | "markdown_formatter.marker_options.-"
+  | "markdown_formatter.title"
+  | "markdown_preview.allow_images_help"
+  | "markdown_preview.allow_images_label"
+  | "markdown_preview.allow_links_help"
+  | "markdown_preview.allow_links_label"
+  | "markdown_preview.bytes_chip"
+  | "markdown_preview.chars_chip"
+  | "markdown_preview.copy_html_cta"
+  | "markdown_preview.description"
+  | "markdown_preview.markdown_help"
+  | "markdown_preview.markdown_label"
+  | "markdown_preview.markdown_placeholder"
+  | "markdown_preview.rendered_aria"
+  | "markdown_preview.rendered_heading"
+  | "markdown_preview.run_cta"
+  | "markdown_preview.title"
+  | "markdown_preview.view_html_label"
+  | "markdown_table_generator.cols_chip"
+  | "markdown_table_generator.csv_placeholder"
+  | "markdown_table_generator.description"
+  | "markdown_table_generator.format_label"
+  | "markdown_table_generator.format_options.csv"
+  | "markdown_table_generator.format_options.tsv"
+  | "markdown_table_generator.rows_chip"
+  | "markdown_table_generator.run_cta"
+  | "markdown_table_generator.text_help"
+  | "markdown_table_generator.text_label"
+  | "markdown_table_generator.title"
+  | "markdown_table_generator.tsv_placeholder"
   | "markdown_to_html.breaks_help"
   | "markdown_to_html.breaks_label"
   | "markdown_to_html.copy_html"
@@ -2337,6 +9370,19 @@ export type ToolsKey =
   | "markdown_to_html.text_label"
   | "markdown_to_html.text_placeholder"
   | "markdown_to_html.title"
+  | "markdown_to_pdf.description"
+  | "markdown_to_pdf.download_cta"
+  | "markdown_to_pdf.help"
+  | "markdown_to_pdf.markdown_label"
+  | "markdown_to_pdf.page_size_label"
+  | "markdown_to_pdf.pages_chip"
+  | "markdown_to_pdf.title"
+  | "matrix_toolkit.description"
+  | "matrix_toolkit.help"
+  | "matrix_toolkit.matrix_a_label"
+  | "matrix_toolkit.matrix_b_label"
+  | "matrix_toolkit.op_label"
+  | "matrix_toolkit.title"
   | "md5_hash.bytes"
   | "md5_hash.description"
   | "md5_hash.format_help"
@@ -2350,6 +9396,184 @@ export type ToolsKey =
   | "md5_hash.title"
   | "md5_hash.weak_warning_description"
   | "md5_hash.weak_warning_title"
+  | "meeting_time_planner.best_summary"
+  | "meeting_time_planner.date_label"
+  | "meeting_time_planner.description"
+  | "meeting_time_planner.grid_heading"
+  | "meeting_time_planner.plan_cta"
+  | "meeting_time_planner.title"
+  | "meeting_time_planner.work_end_label"
+  | "meeting_time_planner.work_start_label"
+  | "meeting_time_planner.zones_help"
+  | "meeting_time_planner.zones_label"
+  | "meta_description.description"
+  | "meta_description.text_help"
+  | "meta_description.text_label"
+  | "meta_description.text_placeholder"
+  | "meta_description.title"
+  | "meta_tag_generator.author_label"
+  | "meta_tag_generator.description"
+  | "meta_tag_generator.description_label"
+  | "meta_tag_generator.image_label"
+  | "meta_tag_generator.keywords_label"
+  | "meta_tag_generator.title"
+  | "meta_tag_generator.title_label"
+  | "meta_tag_generator.twitter_label"
+  | "meta_tag_generator.url_label"
+  | "mind_map_basic.add_branch"
+  | "mind_map_basic.branch_placeholder"
+  | "mind_map_basic.canvas_heading"
+  | "mind_map_basic.child_placeholder"
+  | "mind_map_basic.description"
+  | "mind_map_basic.editing"
+  | "mind_map_basic.input_heading"
+  | "mind_map_basic.png_err"
+  | "mind_map_basic.png_ok"
+  | "mind_map_basic.remove"
+  | "mind_map_basic.root_label"
+  | "mind_map_basic.svg_ok"
+  | "mind_map_basic.title"
+  | "mobi_to_pdf.description"
+  | "mobi_to_pdf.file_label"
+  | "mobi_to_pdf.title"
+  | "mobi_to_pdf.upload_hint"
+  | "morse_decode.description"
+  | "morse_decode.help"
+  | "morse_decode.morse_label"
+  | "morse_decode.morse_placeholder"
+  | "morse_decode.title"
+  | "morse_encode.description"
+  | "morse_encode.help"
+  | "morse_encode.text_label"
+  | "morse_encode.text_placeholder"
+  | "morse_encode.title"
+  | "nanoid_generator.alphabet_label"
+  | "nanoid_generator.count_label"
+  | "nanoid_generator.description"
+  | "nanoid_generator.generate_cta"
+  | "nanoid_generator.size_label"
+  | "nanoid_generator.title"
+  | "noindex_checker.description"
+  | "noindex_checker.html_label"
+  | "noindex_checker.title"
+  | "number_base_converter.base_options.binary"
+  | "number_base_converter.base_options.decimal"
+  | "number_base_converter.base_options.hex"
+  | "number_base_converter.base_options.octal"
+  | "number_base_converter.decimal_chip"
+  | "number_base_converter.description"
+  | "number_base_converter.from_label"
+  | "number_base_converter.title"
+  | "number_base_converter.to_label"
+  | "number_base_converter.value_label"
+  | "number_list_generator.count_chip"
+  | "number_list_generator.description"
+  | "number_list_generator.end_label"
+  | "number_list_generator.mode_label"
+  | "number_list_generator.mode_options.even"
+  | "number_list_generator.mode_options.fibonacci"
+  | "number_list_generator.mode_options.odd"
+  | "number_list_generator.mode_options.primes"
+  | "number_list_generator.mode_options.range"
+  | "number_list_generator.start_label"
+  | "number_list_generator.step_label"
+  | "number_list_generator.title"
+  | "number_sorter.count_chip"
+  | "number_sorter.dedupe_label"
+  | "number_sorter.description"
+  | "number_sorter.numbers_help"
+  | "number_sorter.numbers_label"
+  | "number_sorter.order_asc"
+  | "number_sorter.order_desc"
+  | "number_sorter.order_label"
+  | "number_sorter.title"
+  | "number_to_words.amount_help"
+  | "number_to_words.amount_label"
+  | "number_to_words.description"
+  | "number_to_words.title"
+  | "number_to_words_english.description"
+  | "number_to_words_english.help"
+  | "number_to_words_english.number_label"
+  | "number_to_words_english.number_placeholder"
+  | "number_to_words_english.title"
+  | "odt_to_docx.description"
+  | "odt_to_docx.file_label"
+  | "odt_to_docx.title"
+  | "odt_to_docx.upload_hint"
+  | "og_image_generator.accent_label"
+  | "og_image_generator.author_label"
+  | "og_image_generator.bg_label"
+  | "og_image_generator.controls_heading"
+  | "og_image_generator.description"
+  | "og_image_generator.download_cta"
+  | "og_image_generator.eyebrow_label"
+  | "og_image_generator.fg_label"
+  | "og_image_generator.logo_label"
+  | "og_image_generator.preparing"
+  | "og_image_generator.preview_heading"
+  | "og_image_generator.preview_note"
+  | "og_image_generator.subtitle_label"
+  | "og_image_generator.template_label"
+  | "og_image_generator.template_options.announce"
+  | "og_image_generator.template_options.dev_card"
+  | "og_image_generator.template_options.gradient"
+  | "og_image_generator.template_options.minimal"
+  | "og_image_generator.template_options.post"
+  | "og_image_generator.template_options.quote"
+  | "og_image_generator.title"
+  | "og_image_generator.title_label"
+  | "og_multi_platform_preview.description"
+  | "og_multi_platform_preview.description_label"
+  | "og_multi_platform_preview.image_label"
+  | "og_multi_platform_preview.title"
+  | "og_multi_platform_preview.title_label"
+  | "og_multi_platform_preview.url_label"
+  | "og_tag_previewer.description"
+  | "og_tag_previewer.description_label"
+  | "og_tag_previewer.image_label"
+  | "og_tag_previewer.preview_heading"
+  | "og_tag_previewer.site_name_label"
+  | "og_tag_previewer.tags_heading"
+  | "og_tag_previewer.title"
+  | "og_tag_previewer.title_label"
+  | "og_tag_previewer.url_label"
+  | "otp_generator.counter_chip"
+  | "otp_generator.counter_label"
+  | "otp_generator.description"
+  | "otp_generator.digits_label"
+  | "otp_generator.period_label"
+  | "otp_generator.refresh_cta"
+  | "otp_generator.secret_help"
+  | "otp_generator.secret_label"
+  | "otp_generator.secret_placeholder"
+  | "otp_generator.title"
+  | "otp_generator.type_label"
+  | "otp_generator.window_chip"
+  | "page_size_checker.assets_label"
+  | "page_size_checker.description"
+  | "page_size_checker.html_label"
+  | "page_size_checker.requests_label"
+  | "page_size_checker.title"
+  | "page_size_checker.total_label"
+  | "page_size_checker.url_help"
+  | "page_size_checker.url_label"
+  | "page_size_checker.url_placeholder"
+  | "pan_validator.description"
+  | "pan_validator.input_help"
+  | "pan_validator.input_label"
+  | "pan_validator.invalid_label"
+  | "pan_validator.title"
+  | "pan_validator.valid_label"
+  | "paraphrasing_tool.description"
+  | "paraphrasing_tool.text_help"
+  | "paraphrasing_tool.text_label"
+  | "paraphrasing_tool.text_placeholder"
+  | "paraphrasing_tool.title"
+  | "password_add.description"
+  | "password_add.file_label"
+  | "password_add.password_label"
+  | "password_add.title"
+  | "password_add.upload_hint"
   | "password_generator.charset_label"
   | "password_generator.description"
   | "password_generator.entropy_chip"
@@ -2364,6 +9588,284 @@ export type ToolsKey =
   | "password_generator.toggle_numbers"
   | "password_generator.toggle_symbols"
   | "password_generator.toggle_uppercase"
+  | "password_remove.description"
+  | "password_remove.file_label"
+  | "password_remove.password_label"
+  | "password_remove.title"
+  | "password_remove.upload_hint"
+  | "password_strength_checker.description"
+  | "password_strength_checker.password_help"
+  | "password_strength_checker.password_label"
+  | "password_strength_checker.password_placeholder"
+  | "password_strength_checker.title"
+  | "pattern_generator.color_a_label"
+  | "pattern_generator.color_b_label"
+  | "pattern_generator.description"
+  | "pattern_generator.pattern_label"
+  | "pattern_generator.pattern_options.checkered"
+  | "pattern_generator.pattern_options.diagonal"
+  | "pattern_generator.pattern_options.dots"
+  | "pattern_generator.pattern_options.grid"
+  | "pattern_generator.pattern_options.stripes"
+  | "pattern_generator.preview_heading"
+  | "pattern_generator.size_label"
+  | "pattern_generator.title"
+  | "pdf_compress.compressed_chip"
+  | "pdf_compress.description"
+  | "pdf_compress.help"
+  | "pdf_compress.original_chip"
+  | "pdf_compress.pdf_label"
+  | "pdf_compress.reduction_chip"
+  | "pdf_compress.title"
+  | "pdf_highlighter.clear_all"
+  | "pdf_highlighter.clear_page"
+  | "pdf_highlighter.description"
+  | "pdf_highlighter.empty"
+  | "pdf_highlighter.export"
+  | "pdf_highlighter.export_err"
+  | "pdf_highlighter.export_ok"
+  | "pdf_highlighter.file_label"
+  | "pdf_highlighter.input_heading"
+  | "pdf_highlighter.page_chip"
+  | "pdf_highlighter.render_err"
+  | "pdf_highlighter.title"
+  | "pdf_highlighter.view_heading"
+  | "pdf_input.clear_cta"
+  | "pdf_input.drop_help"
+  | "pdf_input.error_not_pdf"
+  | "pdf_input.error_too_large"
+  | "pdf_input.pick_cta"
+  | "pdf_input.replace_cta"
+  | "pdf_input.unnamed"
+  | "pdf_merger.add_cta"
+  | "pdf_merger.description"
+  | "pdf_merger.download_cta"
+  | "pdf_merger.help"
+  | "pdf_merger.pages_chip"
+  | "pdf_merger.title"
+  | "pdf_metadata.author_field"
+  | "pdf_metadata.creation_date_field"
+  | "pdf_metadata.creator_field"
+  | "pdf_metadata.description"
+  | "pdf_metadata.file_size_field"
+  | "pdf_metadata.keywords_field"
+  | "pdf_metadata.modification_date_field"
+  | "pdf_metadata.page_count_field"
+  | "pdf_metadata.pdf_label"
+  | "pdf_metadata.producer_field"
+  | "pdf_metadata.subject_field"
+  | "pdf_metadata.title"
+  | "pdf_metadata.title_field"
+  | "pdf_ocr.confidence_chip"
+  | "pdf_ocr.description"
+  | "pdf_ocr.help"
+  | "pdf_ocr.lang_help"
+  | "pdf_ocr.lang_label"
+  | "pdf_ocr.lang_options.deu"
+  | "pdf_ocr.lang_options.eng"
+  | "pdf_ocr.lang_options.fra"
+  | "pdf_ocr.lang_options.hin"
+  | "pdf_ocr.lang_options.ita"
+  | "pdf_ocr.lang_options.por"
+  | "pdf_ocr.lang_options.rus"
+  | "pdf_ocr.lang_options.spa"
+  | "pdf_ocr.pages_chip"
+  | "pdf_ocr.pdf_label"
+  | "pdf_ocr.running_cta"
+  | "pdf_ocr.title"
+  | "pdf_ocr.words_chip"
+  | "pdf_page_extract.description"
+  | "pdf_page_extract.download_cta"
+  | "pdf_page_extract.pages_chip"
+  | "pdf_page_extract.pdf_label"
+  | "pdf_page_extract.ranges_help"
+  | "pdf_page_extract.ranges_label"
+  | "pdf_page_extract.title"
+  | "pdf_rotate.degrees_label"
+  | "pdf_rotate.description"
+  | "pdf_rotate.download_cta"
+  | "pdf_rotate.pdf_label"
+  | "pdf_rotate.ranges_label"
+  | "pdf_rotate.ranges_placeholder"
+  | "pdf_rotate.title"
+  | "pdf_signature_check.description"
+  | "pdf_signature_check.file_label"
+  | "pdf_signature_check.help"
+  | "pdf_signature_check.title"
+  | "pdf_splitter.description"
+  | "pdf_splitter.download_cta"
+  | "pdf_splitter.pages_chip"
+  | "pdf_splitter.pdf_label"
+  | "pdf_splitter.ranges_help"
+  | "pdf_splitter.ranges_label"
+  | "pdf_splitter.title"
+  | "pdf_to_images.description"
+  | "pdf_to_images.pdf_label"
+  | "pdf_to_images.scale_help"
+  | "pdf_to_images.scale_label"
+  | "pdf_to_images.title"
+  | "pdf_to_text.chars_chip"
+  | "pdf_to_text.description"
+  | "pdf_to_text.help"
+  | "pdf_to_text.pages_chip"
+  | "pdf_to_text.pdf_label"
+  | "pdf_to_text.title"
+  | "pdf_to_text.words_chip"
+  | "pdf_watermark.description"
+  | "pdf_watermark.download_cta"
+  | "pdf_watermark.opacity_label"
+  | "pdf_watermark.pdf_label"
+  | "pdf_watermark.rotation_label"
+  | "pdf_watermark.size_label"
+  | "pdf_watermark.text_label"
+  | "pdf_watermark.title"
+  | "percentage_calculator.description"
+  | "percentage_calculator.mode_label"
+  | "percentage_calculator.mode_options.change"
+  | "percentage_calculator.mode_options.of"
+  | "percentage_calculator.mode_options.ratio"
+  | "percentage_calculator.new_label"
+  | "percentage_calculator.old_label"
+  | "percentage_calculator.part_label"
+  | "percentage_calculator.percent_label"
+  | "percentage_calculator.title"
+  | "percentage_calculator.total_label"
+  | "percentage_grade_calculator.description"
+  | "percentage_grade_calculator.empty"
+  | "percentage_grade_calculator.grade_label"
+  | "percentage_grade_calculator.input_heading"
+  | "percentage_grade_calculator.marks_label"
+  | "percentage_grade_calculator.percentage_label"
+  | "percentage_grade_calculator.system_australia"
+  | "percentage_grade_calculator.system_india"
+  | "percentage_grade_calculator.system_label"
+  | "percentage_grade_calculator.system_uk"
+  | "percentage_grade_calculator.system_us"
+  | "percentage_grade_calculator.title"
+  | "percentage_grade_calculator.total_label"
+  | "phone_formatter.description"
+  | "phone_formatter.field_digits"
+  | "phone_formatter.field_domestic"
+  | "phone_formatter.field_e164"
+  | "phone_formatter.field_input"
+  | "phone_formatter.field_international"
+  | "phone_formatter.field_international_compact"
+  | "phone_formatter.field_international_dashed"
+  | "phone_formatter.field_operator_circle"
+  | "phone_formatter.input_help"
+  | "phone_formatter.input_label"
+  | "phone_formatter.input_placeholder"
+  | "phone_formatter.title"
+  | "pin_code_lookup.count_label"
+  | "pin_code_lookup.description"
+  | "pin_code_lookup.district_label"
+  | "pin_code_lookup.help"
+  | "pin_code_lookup.pin_label"
+  | "pin_code_lookup.state_label"
+  | "pin_code_lookup.title"
+  | "plagiarism.verdict_high"
+  | "plagiarism.verdict_low"
+  | "plagiarism.verdict_minimal"
+  | "plagiarism.verdict_moderate"
+  | "plagiarism_checker_basic.description"
+  | "plagiarism_checker_basic.empty"
+  | "plagiarism_checker_basic.formula_hint"
+  | "plagiarism_checker_basic.input_heading"
+  | "plagiarism_checker_basic.no_shared"
+  | "plagiarism_checker_basic.privacy_chip"
+  | "plagiarism_checker_basic.shared_heading"
+  | "plagiarism_checker_basic.shared_more"
+  | "plagiarism_checker_basic.shingle_label"
+  | "plagiarism_checker_basic.shingle_pct"
+  | "plagiarism_checker_basic.text_a_label"
+  | "plagiarism_checker_basic.text_a_placeholder"
+  | "plagiarism_checker_basic.text_b_label"
+  | "plagiarism_checker_basic.text_b_placeholder"
+  | "plagiarism_checker_basic.title"
+  | "plagiarism_checker_basic.word_pct"
+  | "png_to_ico.description"
+  | "png_to_ico.download_cta"
+  | "png_to_ico.help"
+  | "png_to_ico.image_label"
+  | "png_to_ico.title"
+  | "podcast_transcribe.description"
+  | "podcast_transcribe.file_label"
+  | "podcast_transcribe.title"
+  | "podcast_transcribe.upload_hint"
+  | "pomodoro_timer.description"
+  | "pomodoro_timer.focus_min"
+  | "pomodoro_timer.long_every"
+  | "pomodoro_timer.long_min"
+  | "pomodoro_timer.mute_aria"
+  | "pomodoro_timer.pause"
+  | "pomodoro_timer.pause_aria"
+  | "pomodoro_timer.phase_focus"
+  | "pomodoro_timer.phase_long"
+  | "pomodoro_timer.phase_short"
+  | "pomodoro_timer.reset_aria"
+  | "pomodoro_timer.session_chip"
+  | "pomodoro_timer.settings_aria"
+  | "pomodoro_timer.settings_heading"
+  | "pomodoro_timer.short_min"
+  | "pomodoro_timer.skip"
+  | "pomodoro_timer.start"
+  | "pomodoro_timer.start_aria"
+  | "pomodoro_timer.title"
+  | "pomodoro_timer.unmute_aria"
+  | "port_checker.common_label"
+  | "port_checker.description"
+  | "port_checker.host_label"
+  | "port_checker.host_placeholder"
+  | "port_checker.latency_label"
+  | "port_checker.port_label"
+  | "port_checker.result_closed"
+  | "port_checker.result_open"
+  | "port_checker.title"
+  | "power_unit_converter.description"
+  | "power_unit_converter.title"
+  | "pptx_to_pdf.description"
+  | "pptx_to_pdf.file_label"
+  | "pptx_to_pdf.title"
+  | "pptx_to_pdf.upload_hint"
+  | "prefix_suffix_lines.description"
+  | "prefix_suffix_lines.prefix_help"
+  | "prefix_suffix_lines.prefix_label"
+  | "prefix_suffix_lines.prefix_placeholder"
+  | "prefix_suffix_lines.suffix_help"
+  | "prefix_suffix_lines.suffix_label"
+  | "prefix_suffix_lines.suffix_placeholder"
+  | "prefix_suffix_lines.text_label"
+  | "prefix_suffix_lines.text_placeholder"
+  | "prefix_suffix_lines.title"
+  | "preprocessor_converter.description"
+  | "preprocessor_converter.from_label"
+  | "preprocessor_converter.input_label"
+  | "preprocessor_converter.title"
+  | "preprocessor_converter.to_label"
+  | "prime_checker.description"
+  | "prime_checker.factors_label"
+  | "prime_checker.help"
+  | "prime_checker.next_label"
+  | "prime_checker.number_label"
+  | "prime_checker.number_placeholder"
+  | "prime_checker.prev_label"
+  | "prime_checker.run_cta"
+  | "prime_checker.title"
+  | "prime_checker.verdict_not_prime"
+  | "prime_checker.verdict_prime"
+  | "profile_photo_maker.description"
+  | "profile_photo_maker.image_label"
+  | "profile_photo_maker.output_alt"
+  | "profile_photo_maker.shape_label"
+  | "profile_photo_maker.shape_options.circle"
+  | "profile_photo_maker.shape_options.square"
+  | "profile_photo_maker.size_label"
+  | "profile_photo_maker.title"
+  | "punctuation_remover.description"
+  | "punctuation_remover.help"
+  | "punctuation_remover.text_label"
+  | "punctuation_remover.text_placeholder"
+  | "punctuation_remover.title"
   | "qr_code_generator.bytes"
   | "qr_code_generator.color_dark_help"
   | "qr_code_generator.color_dark_label"
@@ -2391,6 +9893,117 @@ export type ToolsKey =
   | "qr_code_generator.text_label"
   | "qr_code_generator.text_placeholder"
   | "qr_code_generator.title"
+  | "query_string_parser.count_chip"
+  | "query_string_parser.description"
+  | "query_string_parser.query_help"
+  | "query_string_parser.query_label"
+  | "query_string_parser.title"
+  | "radians_degrees_converter.degrees_label"
+  | "radians_degrees_converter.description"
+  | "radians_degrees_converter.from_label"
+  | "radians_degrees_converter.from_options.degrees"
+  | "radians_degrees_converter.from_options.radians"
+  | "radians_degrees_converter.radians_label"
+  | "radians_degrees_converter.run_cta"
+  | "radians_degrees_converter.swap_aria"
+  | "radians_degrees_converter.title"
+  | "radians_degrees_converter.trig_label"
+  | "radians_degrees_converter.value_label"
+  | "random_color.count_help"
+  | "random_color.count_label"
+  | "random_color.description"
+  | "random_color.title"
+  | "random_color.type_label"
+  | "random_color.type_options.hex"
+  | "random_color.type_options.hsl"
+  | "random_color.type_options.rgb"
+  | "random_color_utility.count_label"
+  | "random_color_utility.description"
+  | "random_color_utility.format_label"
+  | "random_color_utility.format_options.all"
+  | "random_color_utility.format_options.hex"
+  | "random_color_utility.format_options.hsl"
+  | "random_color_utility.format_options.rgb"
+  | "random_color_utility.seed_label"
+  | "random_color_utility.seed_placeholder"
+  | "random_color_utility.title"
+  | "random_data.copy_json"
+  | "random_data.count_label"
+  | "random_data.description"
+  | "random_data.generate_cta"
+  | "random_data.title"
+  | "random_emoji.category_label"
+  | "random_emoji.category_options.all"
+  | "random_emoji.category_options.animals"
+  | "random_emoji.category_options.faces"
+  | "random_emoji.category_options.flags"
+  | "random_emoji.category_options.food"
+  | "random_emoji.category_options.nature"
+  | "random_emoji.category_options.objects"
+  | "random_emoji.category_options.sports"
+  | "random_emoji.category_options.symbols"
+  | "random_emoji.category_options.travel"
+  | "random_emoji.count_label"
+  | "random_emoji.description"
+  | "random_emoji.generate_cta"
+  | "random_emoji.title"
+  | "random_mac_generator.count_label"
+  | "random_mac_generator.description"
+  | "random_mac_generator.generate_cta"
+  | "random_mac_generator.no_separator"
+  | "random_mac_generator.separator_label"
+  | "random_mac_generator.title"
+  | "random_number.count_chip"
+  | "random_number.count_label"
+  | "random_number.description"
+  | "random_number.float_label"
+  | "random_number.max_label"
+  | "random_number.min_label"
+  | "random_number.title"
+  | "random_picker.count_label"
+  | "random_picker.description"
+  | "random_picker.dup_label"
+  | "random_picker.items_help"
+  | "random_picker.items_label"
+  | "random_picker.pick_cta"
+  | "random_picker.title"
+  | "random_sentence_generator.count_label"
+  | "random_sentence_generator.description"
+  | "random_sentence_generator.generate_cta"
+  | "random_sentence_generator.title"
+  | "random_team_generator.description"
+  | "random_team_generator.names_label"
+  | "random_team_generator.shuffle_cta"
+  | "random_team_generator.team_count_label"
+  | "random_team_generator.team_n"
+  | "random_team_generator.title"
+  | "random_word_generator.count_help"
+  | "random_word_generator.count_label"
+  | "random_word_generator.description"
+  | "random_word_generator.title"
+  | "random_word_generator.words_chip"
+  | "readme_generator.description"
+  | "readme_generator.project_help"
+  | "readme_generator.project_label"
+  | "readme_generator.project_placeholder"
+  | "readme_generator.title"
+  | "reddit_video_downloader.description"
+  | "reddit_video_downloader.input_help"
+  | "reddit_video_downloader.input_label"
+  | "reddit_video_downloader.input_placeholder"
+  | "reddit_video_downloader.title"
+  | "redirect_checker.description"
+  | "redirect_checker.final_label"
+  | "redirect_checker.summary"
+  | "redirect_checker.title"
+  | "redirect_checker.url_help"
+  | "redirect_checker.url_label"
+  | "redirect_checker.url_placeholder"
+  | "regex_generator.description"
+  | "regex_generator.description_label"
+  | "regex_generator.description_placeholder"
+  | "regex_generator.flavor_label"
+  | "regex_generator.title"
   | "regex_tester.bytes"
   | "regex_tester.count"
   | "regex_tester.count_plural"
@@ -2412,6 +10025,15 @@ export type ToolsKey =
   | "regex_tester.text_label"
   | "regex_tester.text_placeholder"
   | "regex_tester.title"
+  | "regex_to_english.copy_cta"
+  | "regex_to_english.description"
+  | "regex_to_english.parts_chip"
+  | "regex_to_english.parts_heading"
+  | "regex_to_english.regex_help"
+  | "regex_to_english.regex_label"
+  | "regex_to_english.regex_placeholder"
+  | "regex_to_english.run_cta"
+  | "regex_to_english.title"
   | "remove_empty_lines.description"
   | "remove_empty_lines.help"
   | "remove_empty_lines.text_label"
@@ -2422,6 +10044,146 @@ export type ToolsKey =
   | "reverse_lines.text_label"
   | "reverse_lines.text_placeholder"
   | "reverse_lines.title"
+  | "rgb_to_hex.copy_hex"
+  | "rgb_to_hex.description"
+  | "rgb_to_hex.help"
+  | "rgb_to_hex.rgb_label"
+  | "rgb_to_hex.rgb_placeholder"
+  | "rgb_to_hex.title"
+  | "robots_txt_generator.add_rule_cta"
+  | "robots_txt_generator.allow_label"
+  | "robots_txt_generator.crawl_delay_label"
+  | "robots_txt_generator.description"
+  | "robots_txt_generator.disallow_label"
+  | "robots_txt_generator.rule_header"
+  | "robots_txt_generator.sitemap_label"
+  | "robots_txt_generator.title"
+  | "robots_txt_generator.user_agent_label"
+  | "roman_numeral_converter.description"
+  | "roman_numeral_converter.direction_label"
+  | "roman_numeral_converter.direction_options.to_integer"
+  | "roman_numeral_converter.direction_options.to_roman"
+  | "roman_numeral_converter.title"
+  | "roman_numeral_converter.value_label"
+  | "rot13_cipher.description"
+  | "rot13_cipher.shift_help"
+  | "rot13_cipher.shift_label"
+  | "rot13_cipher.text_label"
+  | "rot13_cipher.text_placeholder"
+  | "rot13_cipher.title"
+  | "rsa_keypair_generator.description"
+  | "rsa_keypair_generator.generating_cta"
+  | "rsa_keypair_generator.private_label"
+  | "rsa_keypair_generator.public_label"
+  | "rsa_keypair_generator.run_cta"
+  | "rsa_keypair_generator.size_chip"
+  | "rsa_keypair_generator.size_help"
+  | "rsa_keypair_generator.size_label"
+  | "rsa_keypair_generator.size_options.1024"
+  | "rsa_keypair_generator.size_options.2048"
+  | "rsa_keypair_generator.size_options.3072"
+  | "rsa_keypair_generator.size_options.4096"
+  | "rsa_keypair_generator.title"
+  | "rsa_keypair_generator.warning_body"
+  | "rsa_keypair_generator.warning_title"
+  | "rtf_to_docx.description"
+  | "rtf_to_docx.file_label"
+  | "rtf_to_docx.title"
+  | "rtf_to_docx.upload_hint"
+  | "sample_size_calculator.confidence_label"
+  | "sample_size_calculator.description"
+  | "sample_size_calculator.infinite_label"
+  | "sample_size_calculator.moe_label"
+  | "sample_size_calculator.population_label"
+  | "sample_size_calculator.population_placeholder"
+  | "sample_size_calculator.proportion_label"
+  | "sample_size_calculator.recommended_label"
+  | "sample_size_calculator.title"
+  | "schema_markup_generator.copy_html_cta"
+  | "schema_markup_generator.copy_json_cta"
+  | "schema_markup_generator.description"
+  | "schema_markup_generator.fields_label"
+  | "schema_markup_generator.html_heading"
+  | "schema_markup_generator.json_heading"
+  | "schema_markup_generator.title"
+  | "schema_markup_generator.type_label"
+  | "scientific_calculator.backspace"
+  | "scientific_calculator.clear"
+  | "scientific_calculator.description"
+  | "scientific_calculator.equals"
+  | "scientific_calculator.history_clear"
+  | "scientific_calculator.history_empty"
+  | "scientific_calculator.history_heading"
+  | "scientific_calculator.input_heading"
+  | "scientific_calculator.placeholder"
+  | "scientific_calculator.title"
+  | "scientific_calculator.toggle_mode"
+  | "scientific_notation.description"
+  | "scientific_notation.direction_label"
+  | "scientific_notation.direction_options.to_number"
+  | "scientific_notation.direction_options.to_scientific"
+  | "scientific_notation.precision_label"
+  | "scientific_notation.title"
+  | "scientific_notation.value_label"
+  | "script_writer.description"
+  | "script_writer.duration_label"
+  | "script_writer.format_label"
+  | "script_writer.format_options.ad"
+  | "script_writer.format_options.explainer"
+  | "script_writer.format_options.podcast"
+  | "script_writer.format_options.reels"
+  | "script_writer.format_options.tiktok"
+  | "script_writer.format_options.youtube"
+  | "script_writer.title"
+  | "script_writer.topic_label"
+  | "script_writer.topic_placeholder"
+  | "security_headers_analyzer.col_detail"
+  | "security_headers_analyzer.col_header"
+  | "security_headers_analyzer.col_status"
+  | "security_headers_analyzer.description"
+  | "security_headers_analyzer.error_generic"
+  | "security_headers_analyzer.grade_fail"
+  | "security_headers_analyzer.grade_pass"
+  | "security_headers_analyzer.grade_warn"
+  | "security_headers_analyzer.input_help"
+  | "security_headers_analyzer.input_label"
+  | "security_headers_analyzer.input_placeholder"
+  | "security_headers_analyzer.present_no"
+  | "security_headers_analyzer.present_yes"
+  | "security_headers_analyzer.result_checks_heading"
+  | "security_headers_analyzer.result_final_url"
+  | "security_headers_analyzer.result_grade"
+  | "security_headers_analyzer.result_score"
+  | "security_headers_analyzer.result_status"
+  | "security_headers_analyzer.run_cta"
+  | "security_headers_analyzer.running"
+  | "security_headers_analyzer.title"
+  | "security_headers_analyzer.url_label"
+  | "seo_content_checker.alt_coverage"
+  | "seo_content_checker.density"
+  | "seo_content_checker.description"
+  | "seo_content_checker.html_label"
+  | "seo_content_checker.keyword_count"
+  | "seo_content_checker.keyword_label"
+  | "seo_content_checker.kw_in_desc"
+  | "seo_content_checker.kw_in_first_100"
+  | "seo_content_checker.kw_in_h1"
+  | "seo_content_checker.kw_in_title"
+  | "seo_content_checker.title"
+  | "seo_content_checker.word_count"
+  | "serp_previewer.desc_length_chip"
+  | "serp_previewer.description"
+  | "serp_previewer.description_label"
+  | "serp_previewer.preview_heading"
+  | "serp_previewer.title"
+  | "serp_previewer.title_label"
+  | "serp_previewer.title_length_chip"
+  | "serp_previewer.url_label"
+  | "serp_rank.description"
+  | "serp_rank.keyword_label"
+  | "serp_rank.keyword_placeholder"
+  | "serp_rank.title"
+  | "serp_rank.url_label"
   | "sha1_hash.bytes"
   | "sha1_hash.description"
   | "sha1_hash.format_help"
@@ -2462,10 +10224,13 @@ export type ToolsKey =
   | "shell.copied"
   | "shell.copy_failed"
   | "shell.copy_output"
+  | "shell.download_cta"
   | "shell.duration_ms"
+  | "shell.error_ffmpeg_blocked"
   | "shell.error_not_implemented"
   | "shell.error_unknown"
   | "shell.error_validation"
+  | "shell.ffmpeg_progress_hint"
   | "shell.input_heading"
   | "shell.output_heading"
   | "shell.output_placeholder"
@@ -2473,6 +10238,18 @@ export type ToolsKey =
   | "shell.reset"
   | "shell.run_cta"
   | "shell.running_cta"
+  | "sitemap_generator.count_chip"
+  | "sitemap_generator.description"
+  | "sitemap_generator.download_cta"
+  | "sitemap_generator.title"
+  | "sitemap_generator.urls_help"
+  | "sitemap_generator.urls_label"
+  | "social_image_resizer.description"
+  | "social_image_resizer.help"
+  | "social_image_resizer.image_label"
+  | "social_image_resizer.presets_heading"
+  | "social_image_resizer.resize_cta"
+  | "social_image_resizer.title"
   | "sort_lines.description"
   | "sort_lines.mode_label"
   | "sort_lines.mode_options.asc"
@@ -2482,6 +10259,32 @@ export type ToolsKey =
   | "sort_lines.text_label"
   | "sort_lines.text_placeholder"
   | "sort_lines.title"
+  | "speech_to_text.append_label"
+  | "speech_to_text.clear"
+  | "speech_to_text.description"
+  | "speech_to_text.download"
+  | "speech_to_text.empty_placeholder"
+  | "speech_to_text.error_prefix"
+  | "speech_to_text.input_heading"
+  | "speech_to_text.interim_label"
+  | "speech_to_text.lang_label"
+  | "speech_to_text.start"
+  | "speech_to_text.state_idle"
+  | "speech_to_text.state_recording"
+  | "speech_to_text.stop"
+  | "speech_to_text.title"
+  | "speech_to_text.unsupported"
+  | "speed_converter.description"
+  | "speed_converter.from_label"
+  | "speed_converter.swap_aria"
+  | "speed_converter.title"
+  | "speed_converter.to_label"
+  | "speed_converter.unit_options.fps"
+  | "speed_converter.unit_options.kmh"
+  | "speed_converter.unit_options.knot"
+  | "speed_converter.unit_options.mph"
+  | "speed_converter.unit_options.mps"
+  | "speed_converter.value_label"
   | "sql_format.bytes"
   | "sql_format.description"
   | "sql_format.dialect_chip"
@@ -2503,6 +10306,98 @@ export type ToolsKey =
   | "sql_format.sql_label"
   | "sql_format.sql_placeholder"
   | "sql_format.title"
+  | "sql_generator.description"
+  | "sql_generator.dialect_label"
+  | "sql_generator.request_help"
+  | "sql_generator.request_label"
+  | "sql_generator.request_placeholder"
+  | "sql_generator.title"
+  | "sql_minify.code_aria"
+  | "sql_minify.description"
+  | "sql_minify.download_cta"
+  | "sql_minify.keep_comments_help"
+  | "sql_minify.keep_comments_label"
+  | "sql_minify.minified_chip"
+  | "sql_minify.original_chip"
+  | "sql_minify.reduction_chip"
+  | "sql_minify.run_cta"
+  | "sql_minify.sql_help"
+  | "sql_minify.sql_label"
+  | "sql_minify.sql_placeholder"
+  | "sql_minify.title"
+  | "sql_to_csv.description"
+  | "sql_to_csv.input_label"
+  | "sql_to_csv.title"
+  | "sql_to_json.description"
+  | "sql_to_json.input_label"
+  | "sql_to_json.title"
+  | "ssl_cert_decoder.description"
+  | "ssl_cert_decoder.fingerprint_field"
+  | "ssl_cert_decoder.issuer_field"
+  | "ssl_cert_decoder.pem_help"
+  | "ssl_cert_decoder.pem_label"
+  | "ssl_cert_decoder.pub_key_field"
+  | "ssl_cert_decoder.sans_heading"
+  | "ssl_cert_decoder.serial_field"
+  | "ssl_cert_decoder.signature_field"
+  | "ssl_cert_decoder.subject_field"
+  | "ssl_cert_decoder.title"
+  | "ssl_cert_decoder.valid_from_field"
+  | "ssl_cert_decoder.valid_until_field"
+  | "ssl_cert_format_converter.description"
+  | "ssl_cert_format_converter.input_label"
+  | "ssl_cert_format_converter.title"
+  | "ssl_cert_format_converter.to_label"
+  | "stopwatch.heading"
+  | "stopwatch.lap_cta"
+  | "stopwatch.laps_heading"
+  | "stopwatch.pause_cta"
+  | "stopwatch.reset_cta"
+  | "stopwatch.start_cta"
+  | "stopwatch.title"
+  | "string_escape.description"
+  | "string_escape.format_label"
+  | "string_escape.format_options.html"
+  | "string_escape.format_options.json"
+  | "string_escape.format_options.url"
+  | "string_escape.mode_label"
+  | "string_escape.mode_options.escape"
+  | "string_escape.mode_options.unescape"
+  | "string_escape.run_cta"
+  | "string_escape.text_label"
+  | "string_escape.text_placeholder"
+  | "string_escape.title"
+  | "string_length.copy_counts"
+  | "string_length.counts.bytes_utf16"
+  | "string_length.counts.bytes_utf8"
+  | "string_length.counts.characters"
+  | "string_length.counts.characters_no_spaces"
+  | "string_length.description"
+  | "string_length.text_help"
+  | "string_length.text_label"
+  | "string_length.text_placeholder"
+  | "string_length.title"
+  | "structured_data_tester.description"
+  | "structured_data_tester.html_label"
+  | "structured_data_tester.no_issues"
+  | "structured_data_tester.title"
+  | "structured_data_tester.total_chip"
+  | "subnet_calculator.cidr_help"
+  | "subnet_calculator.cidr_label"
+  | "subnet_calculator.description"
+  | "subnet_calculator.title"
+  | "svg_blob_generator.bytes_chip"
+  | "svg_blob_generator.description"
+  | "svg_blob_generator.download_cta"
+  | "svg_blob_generator.fill_label"
+  | "svg_blob_generator.points_label"
+  | "svg_blob_generator.preview_heading"
+  | "svg_blob_generator.randomness_label"
+  | "svg_blob_generator.regenerate_cta"
+  | "svg_blob_generator.seed_label"
+  | "svg_blob_generator.size_label"
+  | "svg_blob_generator.stroke_label"
+  | "svg_blob_generator.title"
   | "svg_optimize.code_aria"
   | "svg_optimize.copy_cta"
   | "svg_optimize.description"
@@ -2522,6 +10417,61 @@ export type ToolsKey =
   | "svg_optimize.svg_label"
   | "svg_optimize.svg_placeholder"
   | "svg_optimize.title"
+  | "svg_path_simplify.bytes_chip"
+  | "svg_path_simplify.description"
+  | "svg_path_simplify.download_cta"
+  | "svg_path_simplify.paths_chip"
+  | "svg_path_simplify.points_chip"
+  | "svg_path_simplify.svg_label"
+  | "svg_path_simplify.svg_placeholder"
+  | "svg_path_simplify.title"
+  | "svg_path_simplify.tolerance_help"
+  | "svg_path_simplify.tolerance_label"
+  | "svg_pattern_generator.background_label"
+  | "svg_pattern_generator.bytes_chip"
+  | "svg_pattern_generator.description"
+  | "svg_pattern_generator.download_cta"
+  | "svg_pattern_generator.foreground_label"
+  | "svg_pattern_generator.height_label"
+  | "svg_pattern_generator.kind_label"
+  | "svg_pattern_generator.kind_options.diagonals"
+  | "svg_pattern_generator.kind_options.dots"
+  | "svg_pattern_generator.kind_options.grid"
+  | "svg_pattern_generator.kind_options.triangles"
+  | "svg_pattern_generator.kind_options.waves"
+  | "svg_pattern_generator.preview_heading"
+  | "svg_pattern_generator.tile_label"
+  | "svg_pattern_generator.title"
+  | "svg_pattern_generator.width_label"
+  | "svg_sprite_generator.bytes_chip"
+  | "svg_sprite_generator.copy_usage_cta"
+  | "svg_sprite_generator.description"
+  | "svg_sprite_generator.download_cta"
+  | "svg_sprite_generator.hidden_label"
+  | "svg_sprite_generator.items_help"
+  | "svg_sprite_generator.items_label"
+  | "svg_sprite_generator.sprite_id_label"
+  | "svg_sprite_generator.title"
+  | "svg_sprite_generator.usage_heading"
+  | "svg_stroke_to_fill.changed_chip"
+  | "svg_stroke_to_fill.description"
+  | "svg_stroke_to_fill.svg_label"
+  | "svg_stroke_to_fill.title"
+  | "svg_to_jsx.bytes_chip"
+  | "svg_to_jsx.description"
+  | "svg_to_jsx.mode_label"
+  | "svg_to_jsx.mode_options.component"
+  | "svg_to_jsx.mode_options.fragment"
+  | "svg_to_jsx.name_label"
+  | "svg_to_jsx.svg_label"
+  | "svg_to_jsx.svg_placeholder"
+  | "svg_to_jsx.title"
+  | "svg_to_jsx.typescript_label"
+  | "svg_to_pdf.description"
+  | "svg_to_pdf.download_cta"
+  | "svg_to_pdf.help"
+  | "svg_to_pdf.svg_label"
+  | "svg_to_pdf.title"
   | "svg_to_png.background_help"
   | "svg_to_png.background_label"
   | "svg_to_png.background_placeholder"
@@ -2541,6 +10491,77 @@ export type ToolsKey =
   | "svg_to_png.svg_label"
   | "svg_to_png.svg_placeholder"
   | "svg_to_png.title"
+  | "svg_view.bytes_chip"
+  | "svg_view.description"
+  | "svg_view.height_label"
+  | "svg_view.preview_heading"
+  | "svg_view.stats_heading"
+  | "svg_view.svg_label"
+  | "svg_view.svg_placeholder"
+  | "svg_view.tag_counts_label"
+  | "svg_view.title"
+  | "svg_view.viewbox_label"
+  | "svg_view.width_label"
+  | "switch_generator.color_off_label"
+  | "switch_generator.color_on_label"
+  | "switch_generator.description"
+  | "switch_generator.height_label"
+  | "switch_generator.off_label"
+  | "switch_generator.on_label"
+  | "switch_generator.preview_heading"
+  | "switch_generator.title"
+  | "switch_generator.width_label"
+  | "tab_to_space.description"
+  | "tab_to_space.mode_label"
+  | "tab_to_space.mode_options.space_to_tab"
+  | "tab_to_space.mode_options.tab_to_space"
+  | "tab_to_space.text_label"
+  | "tab_to_space.text_placeholder"
+  | "tab_to_space.title"
+  | "tab_to_space.width_help"
+  | "tab_to_space.width_label"
+  | "tailwind_color_picker.any_name"
+  | "tailwind_color_picker.any_shade"
+  | "tailwind_color_picker.description"
+  | "tailwind_color_picker.distance_chip"
+  | "tailwind_color_picker.error_title"
+  | "tailwind_color_picker.help"
+  | "tailwind_color_picker.hex_label"
+  | "tailwind_color_picker.lookup_heading"
+  | "tailwind_color_picker.name_label"
+  | "tailwind_color_picker.nearest_heading"
+  | "tailwind_color_picker.nearest_match"
+  | "tailwind_color_picker.palette_heading"
+  | "tailwind_color_picker.placeholder"
+  | "tailwind_color_picker.run_cta"
+  | "tailwind_color_picker.shade_label"
+  | "tailwind_color_picker.title"
+  | "tailwind_color_picker.your_input"
+  | "tan_validator.description"
+  | "tan_validator.field_check_letter"
+  | "tan_validator.field_city_code"
+  | "tan_validator.field_first_letter_of_name"
+  | "tan_validator.field_serial"
+  | "tan_validator.field_tan"
+  | "tan_validator.input_help"
+  | "tan_validator.input_label"
+  | "tan_validator.input_placeholder"
+  | "tan_validator.title"
+  | "temperature_converter.description"
+  | "temperature_converter.from_label"
+  | "temperature_converter.swap_aria"
+  | "temperature_converter.title"
+  | "temperature_converter.to_label"
+  | "temperature_converter.unit_options.c"
+  | "temperature_converter.unit_options.f"
+  | "temperature_converter.unit_options.k"
+  | "temperature_converter.unit_options.r"
+  | "temperature_converter.value_label"
+  | "text_detection.description"
+  | "text_detection.text_help"
+  | "text_detection.text_label"
+  | "text_detection.text_placeholder"
+  | "text_detection.title"
   | "text_diff.copy_unified"
   | "text_diff.description"
   | "text_diff.help"
@@ -2570,6 +10591,19 @@ export type ToolsKey =
   | "text_reverser.text_label"
   | "text_reverser.text_placeholder"
   | "text_reverser.title"
+  | "text_rewriter.description"
+  | "text_rewriter.text_label"
+  | "text_rewriter.text_placeholder"
+  | "text_rewriter.title"
+  | "text_rewriter.tone_label"
+  | "text_rewriter.tone_options.academic"
+  | "text_rewriter.tone_options.casual"
+  | "text_rewriter.tone_options.concise"
+  | "text_rewriter.tone_options.formal"
+  | "text_rewriter.tone_options.friendly"
+  | "text_rewriter.tone_options.humorous"
+  | "text_rewriter.tone_options.persuasive"
+  | "text_rewriter.tone_options.professional"
   | "text_splitter.count_chip"
   | "text_splitter.delimiter_help"
   | "text_splitter.delimiter_label"
@@ -2579,6 +10613,31 @@ export type ToolsKey =
   | "text_splitter.text_label"
   | "text_splitter.text_placeholder"
   | "text_splitter.title"
+  | "text_summarizer.description"
+  | "text_summarizer.length_label"
+  | "text_summarizer.length_options.1"
+  | "text_summarizer.length_options.10"
+  | "text_summarizer.length_options.3"
+  | "text_summarizer.length_options.5"
+  | "text_summarizer.text_help"
+  | "text_summarizer.text_label"
+  | "text_summarizer.text_placeholder"
+  | "text_summarizer.title"
+  | "text_to_binary.description"
+  | "text_to_binary.separator_help"
+  | "text_to_binary.separator_label"
+  | "text_to_binary.separator_placeholder"
+  | "text_to_binary.text_label"
+  | "text_to_binary.text_placeholder"
+  | "text_to_binary.title"
+  | "text_to_handwriting.description"
+  | "text_to_handwriting.download_cta"
+  | "text_to_handwriting.font_label"
+  | "text_to_handwriting.ink_label"
+  | "text_to_handwriting.paper_label"
+  | "text_to_handwriting.size_label"
+  | "text_to_handwriting.text_label"
+  | "text_to_handwriting.title"
   | "text_to_slug.description"
   | "text_to_slug.help"
   | "text_to_slug.separator_help"
@@ -2586,6 +10645,220 @@ export type ToolsKey =
   | "text_to_slug.text_label"
   | "text_to_slug.text_placeholder"
   | "text_to_slug.title"
+  | "text_to_speech.description"
+  | "text_to_speech.input_heading"
+  | "text_to_speech.pause"
+  | "text_to_speech.pitch_label"
+  | "text_to_speech.play"
+  | "text_to_speech.rate_label"
+  | "text_to_speech.resume"
+  | "text_to_speech.state_idle"
+  | "text_to_speech.state_paused"
+  | "text_to_speech.state_playing"
+  | "text_to_speech.stop"
+  | "text_to_speech.text_label"
+  | "text_to_speech.text_placeholder"
+  | "text_to_speech.title"
+  | "text_to_speech.unsupported"
+  | "text_to_speech.voice_label"
+  | "text_to_speech.volume_label"
+  | "tfidf_content_tool.analyze_cta"
+  | "tfidf_content_tool.bigrams_heading"
+  | "tfidf_content_tool.description"
+  | "tfidf_content_tool.stats"
+  | "tfidf_content_tool.terms_heading"
+  | "tfidf_content_tool.text_help"
+  | "tfidf_content_tool.text_label"
+  | "tfidf_content_tool.title"
+  | "tfidf_content_tool.top_n_label"
+  | "time_duration_calculator.description"
+  | "time_duration_calculator.title"
+  | "time_duration_calculator.unit_label"
+  | "time_duration_calculator.value_label"
+  | "timetable_builder.add"
+  | "timetable_builder.add_heading"
+  | "timetable_builder.day"
+  | "timetable_builder.day_friday"
+  | "timetable_builder.day_monday"
+  | "timetable_builder.day_saturday"
+  | "timetable_builder.day_sunday"
+  | "timetable_builder.day_thursday"
+  | "timetable_builder.day_tuesday"
+  | "timetable_builder.day_wednesday"
+  | "timetable_builder.description"
+  | "timetable_builder.empty"
+  | "timetable_builder.end"
+  | "timetable_builder.err_subject"
+  | "timetable_builder.err_time"
+  | "timetable_builder.export_png"
+  | "timetable_builder.grid_heading"
+  | "timetable_builder.png_err"
+  | "timetable_builder.png_ok"
+  | "timetable_builder.room"
+  | "timetable_builder.start"
+  | "timetable_builder.subject"
+  | "timetable_builder.time"
+  | "timetable_builder.title"
+  | "timezone_converter.datetime_label"
+  | "timezone_converter.description"
+  | "timezone_converter.from_tz_label"
+  | "timezone_converter.help"
+  | "timezone_converter.title"
+  | "timezone_converter.to_tz_label"
+  | "tip_calculator.bill_label"
+  | "tip_calculator.description"
+  | "tip_calculator.people_label"
+  | "tip_calculator.per_person_chip"
+  | "tip_calculator.tip_chip"
+  | "tip_calculator.tip_percent_label"
+  | "tip_calculator.title"
+  | "tip_calculator.total_chip"
+  | "title_generator.description"
+  | "title_generator.title"
+  | "title_generator.topic_help"
+  | "title_generator.topic_label"
+  | "title_generator.topic_placeholder"
+  | "title_tag_checker.canonical_field"
+  | "title_tag_checker.description"
+  | "title_tag_checker.description_field"
+  | "title_tag_checker.html_label"
+  | "title_tag_checker.title"
+  | "title_tag_checker.title_field"
+  | "to_docx.description"
+  | "to_docx.file_label"
+  | "to_docx.title"
+  | "to_docx.upload_hint"
+  | "token_counter.chars_label"
+  | "token_counter.cpt_label"
+  | "token_counter.description"
+  | "token_counter.model_help"
+  | "token_counter.model_label"
+  | "token_counter.text_label"
+  | "token_counter.title"
+  | "token_counter.tokens_label"
+  | "token_counter.words_label"
+  | "toml_to_json.description"
+  | "toml_to_json.title"
+  | "toml_to_json.toml_label"
+  | "traceroute_simulator.description"
+  | "traceroute_simulator.input_help"
+  | "traceroute_simulator.input_label"
+  | "traceroute_simulator.input_placeholder"
+  | "traceroute_simulator.title"
+  | "transcribe.description"
+  | "transcribe.file_label"
+  | "transcribe.title"
+  | "transcribe.upload_hint"
+  | "translator.description"
+  | "translator.target_label"
+  | "translator.text_label"
+  | "translator.text_placeholder"
+  | "translator.title"
+  | "triangle_generator.color_label"
+  | "triangle_generator.description"
+  | "triangle_generator.direction_label"
+  | "triangle_generator.direction_options.down"
+  | "triangle_generator.direction_options.left"
+  | "triangle_generator.direction_options.right"
+  | "triangle_generator.direction_options.up"
+  | "triangle_generator.preview_heading"
+  | "triangle_generator.size_label"
+  | "triangle_generator.title"
+  | "tsv_converter.cols_chip"
+  | "tsv_converter.description"
+  | "tsv_converter.header_label"
+  | "tsv_converter.rows_chip"
+  | "tsv_converter.target_label"
+  | "tsv_converter.target_options.csv"
+  | "tsv_converter.target_options.json"
+  | "tsv_converter.title"
+  | "tsv_converter.tsv_label"
+  | "tsv_to_csv.description"
+  | "tsv_to_csv.help"
+  | "tsv_to_csv.rows_chip"
+  | "tsv_to_csv.title"
+  | "tsv_to_csv.tsv_label"
+  | "tsv_to_csv.tsv_placeholder"
+  | "tsv_to_json.description"
+  | "tsv_to_json.has_header_help"
+  | "tsv_to_json.has_header_label"
+  | "tsv_to_json.rows_chip"
+  | "tsv_to_json.title"
+  | "tsv_to_json.tsv_label"
+  | "tsv_to_json.tsv_placeholder"
+  | "tweet_generator.description"
+  | "tweet_generator.draft_label"
+  | "tweet_generator.hashtags_label"
+  | "tweet_generator.mentions_label"
+  | "tweet_generator.title"
+  | "tweet_generator.weighted_chip"
+  | "tweet_threading_helper.count_chip"
+  | "tweet_threading_helper.description"
+  | "tweet_threading_helper.max_label"
+  | "tweet_threading_helper.number_label"
+  | "tweet_threading_helper.text_label"
+  | "tweet_threading_helper.title"
+  | "twitter_bio_generator.about_help"
+  | "twitter_bio_generator.about_label"
+  | "twitter_bio_generator.about_placeholder"
+  | "twitter_bio_generator.description"
+  | "twitter_bio_generator.title"
+  | "twitter_character_counter.code_points_chip"
+  | "twitter_character_counter.description"
+  | "twitter_character_counter.max_label"
+  | "twitter_character_counter.over_by"
+  | "twitter_character_counter.raw_chip"
+  | "twitter_character_counter.remaining_chip"
+  | "twitter_character_counter.text_label"
+  | "twitter_character_counter.title"
+  | "twitter_character_counter.weighted_chip"
+  | "txt_to_pdf.description"
+  | "txt_to_pdf.download_cta"
+  | "txt_to_pdf.font_size_label"
+  | "txt_to_pdf.page_size_label"
+  | "txt_to_pdf.pages_chip"
+  | "txt_to_pdf.text_label"
+  | "txt_to_pdf.title"
+  | "ulid_generator.count_chip"
+  | "ulid_generator.count_help"
+  | "ulid_generator.count_label"
+  | "ulid_generator.description"
+  | "ulid_generator.title"
+  | "universal_caption_generator.description"
+  | "universal_caption_generator.platform_label"
+  | "universal_caption_generator.title"
+  | "universal_caption_generator.topic_help"
+  | "universal_caption_generator.topic_label"
+  | "universal_caption_generator.topic_placeholder"
+  | "unix_timestamp_converter.description"
+  | "unix_timestamp_converter.direction_label"
+  | "unix_timestamp_converter.direction_options.to_iso"
+  | "unix_timestamp_converter.direction_options.to_unix"
+  | "unix_timestamp_converter.iso_label"
+  | "unix_timestamp_converter.title"
+  | "unix_timestamp_converter.unix_label"
+  | "upi_id_validator.description"
+  | "upi_id_validator.field_handle"
+  | "upi_id_validator.field_handle_type"
+  | "upi_id_validator.field_is_known_psp"
+  | "upi_id_validator.field_psp"
+  | "upi_id_validator.field_psp_name"
+  | "upi_id_validator.field_upi_id"
+  | "upi_id_validator.input_help"
+  | "upi_id_validator.input_label"
+  | "upi_id_validator.input_placeholder"
+  | "upi_id_validator.title"
+  | "url_builder.add_param_cta"
+  | "url_builder.description"
+  | "url_builder.hash_label"
+  | "url_builder.host_label"
+  | "url_builder.key_placeholder"
+  | "url_builder.params_label"
+  | "url_builder.path_label"
+  | "url_builder.port_label"
+  | "url_builder.protocol_label"
+  | "url_builder.title"
+  | "url_builder.value_placeholder"
   | "url_decode.description"
   | "url_decode.length"
   | "url_decode.run_cta"
@@ -2604,12 +10877,169 @@ export type ToolsKey =
   | "url_encode.text_label"
   | "url_encode.text_placeholder"
   | "url_encode.title"
+  | "url_extractor.copy_all_cta"
+  | "url_extractor.count_chip"
+  | "url_extractor.description"
+  | "url_extractor.text_label"
+  | "url_extractor.title"
+  | "url_extractor.unique_label"
+  | "url_parser.description"
+  | "url_parser.title"
+  | "url_parser.url_label"
+  | "url_to_pdf.description"
+  | "url_to_pdf.input_help"
+  | "url_to_pdf.input_label"
+  | "url_to_pdf.input_placeholder"
+  | "url_to_pdf.title"
+  | "url_validator_bulk.description"
+  | "url_validator_bulk.summary"
+  | "url_validator_bulk.title"
+  | "url_validator_bulk.urls_label"
   | "uuid_v4_generator.count_chip"
   | "uuid_v4_generator.count_help"
   | "uuid_v4_generator.count_label"
   | "uuid_v4_generator.description"
   | "uuid_v4_generator.run_cta"
   | "uuid_v4_generator.title"
+  | "uuid_v5_generator.copy_all_cta"
+  | "uuid_v5_generator.count_help"
+  | "uuid_v5_generator.count_label"
+  | "uuid_v5_generator.description"
+  | "uuid_v5_generator.name_help"
+  | "uuid_v5_generator.name_label"
+  | "uuid_v5_generator.name_placeholder"
+  | "uuid_v5_generator.namespace_help"
+  | "uuid_v5_generator.namespace_label"
+  | "uuid_v5_generator.namespace_options.DNS"
+  | "uuid_v5_generator.namespace_options.OID"
+  | "uuid_v5_generator.namespace_options.URL"
+  | "uuid_v5_generator.namespace_options.X500"
+  | "uuid_v5_generator.run_cta"
+  | "uuid_v5_generator.title"
+  | "vehicle_reg_parser.description"
+  | "vehicle_reg_parser.field_district_code"
+  | "vehicle_reg_parser.field_format"
+  | "vehicle_reg_parser.field_formatted"
+  | "vehicle_reg_parser.field_plate"
+  | "vehicle_reg_parser.field_registration_year"
+  | "vehicle_reg_parser.field_serial_number"
+  | "vehicle_reg_parser.field_series"
+  | "vehicle_reg_parser.field_state_code"
+  | "vehicle_reg_parser.field_state_name"
+  | "vehicle_reg_parser.field_vehicle_category_hint"
+  | "vehicle_reg_parser.input_help"
+  | "vehicle_reg_parser.input_label"
+  | "vehicle_reg_parser.input_placeholder"
+  | "vehicle_reg_parser.title"
+  | "video_compress.description"
+  | "video_compress.file_label"
+  | "video_compress.title"
+  | "video_compress.upload_hint"
+  | "video_convert.description"
+  | "video_convert.file_label"
+  | "video_convert.format_label"
+  | "video_convert.title"
+  | "video_convert.upload_hint"
+  | "video_extract_audio.description"
+  | "video_extract_audio.file_label"
+  | "video_extract_audio.title"
+  | "video_extract_audio.upload_hint"
+  | "video_input.clear_cta"
+  | "video_input.drop_help"
+  | "video_input.error_not_video"
+  | "video_input.error_too_large"
+  | "video_input.pick_cta"
+  | "video_input.replace_cta"
+  | "video_input.unnamed"
+  | "video_mute.description"
+  | "video_mute.file_label"
+  | "video_mute.title"
+  | "video_mute.upload_hint"
+  | "video_resize.description"
+  | "video_resize.file_label"
+  | "video_resize.height_label"
+  | "video_resize.title"
+  | "video_resize.upload_hint"
+  | "video_resize.width_label"
+  | "video_screenshot.description"
+  | "video_screenshot.format_label"
+  | "video_screenshot.output_alt"
+  | "video_screenshot.time_label"
+  | "video_screenshot.title"
+  | "video_screenshot.video_label"
+  | "video_subtitles.description"
+  | "video_subtitles.file_label"
+  | "video_subtitles.title"
+  | "video_subtitles.upload_hint"
+  | "video_thumbnail.description"
+  | "video_thumbnail.output_alt"
+  | "video_thumbnail.time_label"
+  | "video_thumbnail.title"
+  | "video_thumbnail.video_label"
+  | "video_thumbnail.width_label"
+  | "video_to_gif.description"
+  | "video_to_gif.file_label"
+  | "video_to_gif.title"
+  | "video_to_gif.upload_hint"
+  | "video_trim.description"
+  | "video_trim.end_label"
+  | "video_trim.file_label"
+  | "video_trim.start_label"
+  | "video_trim.title"
+  | "video_trim.upload_hint"
+  | "volume_converter.description"
+  | "volume_converter.from_label"
+  | "volume_converter.swap_aria"
+  | "volume_converter.title"
+  | "volume_converter.to_label"
+  | "volume_converter.unit_options.cup"
+  | "volume_converter.unit_options.floz"
+  | "volume_converter.unit_options.gal-uk"
+  | "volume_converter.unit_options.gal-us"
+  | "volume_converter.unit_options.l"
+  | "volume_converter.unit_options.m3"
+  | "volume_converter.unit_options.ml"
+  | "volume_converter.unit_options.pt"
+  | "volume_converter.unit_options.qt"
+  | "volume_converter.unit_options.tbsp"
+  | "volume_converter.unit_options.tsp"
+  | "volume_converter.value_label"
+  | "website_analyzer.analyze_cta"
+  | "website_analyzer.description"
+  | "website_analyzer.html_help"
+  | "website_analyzer.html_label"
+  | "website_analyzer.results_heading"
+  | "website_analyzer.title"
+  | "website_analyzer.title_label"
+  | "week_number_calculator.date_label"
+  | "week_number_calculator.day_of_week_label"
+  | "week_number_calculator.day_of_year_label"
+  | "week_number_calculator.days_remaining_label"
+  | "week_number_calculator.description"
+  | "week_number_calculator.iso_week_label"
+  | "week_number_calculator.quarter_label"
+  | "week_number_calculator.title"
+  | "week_number_calculator.us_week_label"
+  | "week_number_calculator.weeks_in_year_label"
+  | "weight_converter.description"
+  | "weight_converter.from_label"
+  | "weight_converter.swap_aria"
+  | "weight_converter.title"
+  | "weight_converter.to_label"
+  | "weight_converter.unit_options.g"
+  | "weight_converter.unit_options.kg"
+  | "weight_converter.unit_options.lb"
+  | "weight_converter.unit_options.mg"
+  | "weight_converter.unit_options.oz"
+  | "weight_converter.unit_options.st"
+  | "weight_converter.unit_options.t"
+  | "weight_converter.value_label"
+  | "whatsapp_chat_generator.add_cta"
+  | "whatsapp_chat_generator.description"
+  | "whatsapp_chat_generator.messages_label"
+  | "whatsapp_chat_generator.sender_placeholder"
+  | "whatsapp_chat_generator.text_placeholder"
+  | "whatsapp_chat_generator.title"
   | "whitespace_remover.description"
   | "whitespace_remover.mode_help"
   | "whitespace_remover.mode_label"
@@ -2619,6 +11049,25 @@ export type ToolsKey =
   | "whitespace_remover.text_label"
   | "whitespace_remover.text_placeholder"
   | "whitespace_remover.title"
+  | "whois_lookup.description"
+  | "whois_lookup.domain_label"
+  | "whois_lookup.handle_chip"
+  | "whois_lookup.help"
+  | "whois_lookup.nameservers_heading"
+  | "whois_lookup.registrant_heading"
+  | "whois_lookup.registrar_heading"
+  | "whois_lookup.title"
+  | "wifi_qr_generator.description"
+  | "wifi_qr_generator.help"
+  | "wifi_qr_generator.hidden_label"
+  | "wifi_qr_generator.password_label"
+  | "wifi_qr_generator.security_label"
+  | "wifi_qr_generator.security_options.WEP"
+  | "wifi_qr_generator.security_options.WPA"
+  | "wifi_qr_generator.security_options.nopass"
+  | "wifi_qr_generator.ssid_label"
+  | "wifi_qr_generator.ssid_placeholder"
+  | "wifi_qr_generator.title"
   | "word_counter.copy_counts"
   | "word_counter.counts.characters"
   | "word_counter.counts.characters_no_spaces"
@@ -2631,6 +11080,96 @@ export type ToolsKey =
   | "word_counter.text_label"
   | "word_counter.text_placeholder"
   | "word_counter.title"
+  | "word_frequency_counter.case_sensitive_help"
+  | "word_frequency_counter.case_sensitive_label"
+  | "word_frequency_counter.col_count"
+  | "word_frequency_counter.col_word"
+  | "word_frequency_counter.copy_csv"
+  | "word_frequency_counter.description"
+  | "word_frequency_counter.text_label"
+  | "word_frequency_counter.text_placeholder"
+  | "word_frequency_counter.title"
+  | "word_frequency_counter.total_label"
+  | "word_frequency_counter.unique_label"
+  | "word_to_number.description"
+  | "word_to_number.help"
+  | "word_to_number.text_label"
+  | "word_to_number.text_placeholder"
+  | "word_to_number.title"
+  | "working_hours_calculator.description"
+  | "working_hours_calculator.end_label"
+  | "working_hours_calculator.holiday_days_label"
+  | "working_hours_calculator.holidays_help"
+  | "working_hours_calculator.holidays_label"
+  | "working_hours_calculator.hours_per_day_label"
+  | "working_hours_calculator.start_label"
+  | "working_hours_calculator.title"
+  | "working_hours_calculator.total_days_label"
+  | "working_hours_calculator.weekend_days_label"
+  | "working_hours_calculator.working_days_label"
+  | "working_hours_calculator.working_hours_label"
+  | "world_time_clock.add_heading"
+  | "world_time_clock.add_label"
+  | "world_time_clock.heading"
+  | "world_time_clock.help"
+  | "world_time_clock.invalid_tz"
+  | "world_time_clock.title"
+  | "xlsx_to_csv.clear_cta"
+  | "xlsx_to_csv.description"
+  | "xlsx_to_csv.download_cta"
+  | "xlsx_to_csv.drop_help"
+  | "xlsx_to_csv.pick_cta"
+  | "xlsx_to_csv.replace_cta"
+  | "xlsx_to_csv.rows_chip"
+  | "xlsx_to_csv.sheet_label"
+  | "xlsx_to_csv.title"
+  | "xlsx_to_html.description"
+  | "xlsx_to_html.file_label"
+  | "xlsx_to_html.show_source"
+  | "xlsx_to_html.title"
+  | "xlsx_to_html.upload_hint"
+  | "xlsx_to_json.description"
+  | "xlsx_to_json.file_label"
+  | "xlsx_to_json.row_count"
+  | "xlsx_to_json.title"
+  | "xlsx_to_json.upload_hint"
+  | "xml_entity_encode.description"
+  | "xml_entity_encode.mode_label"
+  | "xml_entity_encode.mode_options.decode"
+  | "xml_entity_encode.mode_options.encode"
+  | "xml_entity_encode.run_cta"
+  | "xml_entity_encode.text_label"
+  | "xml_entity_encode.text_placeholder"
+  | "xml_entity_encode.title"
+  | "xml_format.description"
+  | "xml_format.title"
+  | "xml_format.xml_label"
+  | "xml_to_csv.cols_chip"
+  | "xml_to_csv.description"
+  | "xml_to_csv.rows_chip"
+  | "xml_to_csv.title"
+  | "xml_to_csv.xml_help"
+  | "xml_to_csv.xml_label"
+  | "xml_to_json.description"
+  | "xml_to_json.title"
+  | "xml_to_json.xml_help"
+  | "xml_to_json.xml_label"
+  | "xml_to_yaml.description"
+  | "xml_to_yaml.input_label"
+  | "xml_to_yaml.title"
+  | "xpath_tester.description"
+  | "xpath_tester.no_matches"
+  | "xpath_tester.nodes_chip"
+  | "xpath_tester.nodes_label"
+  | "xpath_tester.run_cta"
+  | "xpath_tester.scalar_label"
+  | "xpath_tester.title"
+  | "xpath_tester.type_chip"
+  | "xpath_tester.xml_label"
+  | "xpath_tester.xml_placeholder"
+  | "xpath_tester.xpath_help"
+  | "xpath_tester.xpath_label"
+  | "xpath_tester.xpath_placeholder"
   | "yaml_formatter.action_help"
   | "yaml_formatter.action_label"
   | "yaml_formatter.action_options.format"
@@ -2657,25 +11196,56 @@ export type ToolsKey =
   | "yaml_to_json.title"
   | "yaml_to_json.yaml_help"
   | "yaml_to_json.yaml_label"
-  | "yaml_to_json.yaml_placeholder";
+  | "yaml_to_json.yaml_placeholder"
+  | "youtube_description_generator.description"
+  | "youtube_description_generator.title"
+  | "youtube_description_generator.topic_help"
+  | "youtube_description_generator.topic_label"
+  | "youtube_description_generator.topic_placeholder"
+  | "youtube_thumbnail_grabber.description"
+  | "youtube_thumbnail_grabber.help"
+  | "youtube_thumbnail_grabber.title"
+  | "youtube_thumbnail_grabber.url_label"
+  | "youtube_title_generator.description"
+  | "youtube_title_generator.title"
+  | "youtube_title_generator.topic_help"
+  | "youtube_title_generator.topic_label"
+  | "youtube_title_generator.topic_placeholder"
+  | "youtube_transcript.description"
+  | "youtube_transcript.input_help"
+  | "youtube_transcript.input_label"
+  | "youtube_transcript.input_placeholder"
+  | "youtube_transcript.title";
 
 export type Namespace =
   | "auth"
+  | "comments"
   | "common"
+  | "dashboard"
   | "errors"
+  | "favorites"
   | "integrations.drive"
+  | "media-lab"
   | "nav"
+  | "pricing"
   | "profile"
+  | "reports"
   | "sharing"
   | "tools";
 
 export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "auth" ? AuthKey :
+  Ns extends "comments" ? CommentsKey :
   Ns extends "common" ? CommonKey :
+  Ns extends "dashboard" ? DashboardKey :
   Ns extends "errors" ? ErrorsKey :
+  Ns extends "favorites" ? FavoritesKey :
   Ns extends "integrations.drive" ? IntegrationsDriveKey :
+  Ns extends "media-lab" ? MediaLabKey :
   Ns extends "nav" ? NavKey :
+  Ns extends "pricing" ? PricingKey :
   Ns extends "profile" ? ProfileKey :
+  Ns extends "reports" ? ReportsKey :
   Ns extends "sharing" ? SharingKey :
   Ns extends "tools" ? ToolsKey :
   never;
@@ -2691,11 +11261,17 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     returnNull: false;
  *     resources: {
  *     auth: AuthResource;
+ *     comments: CommentsResource;
  *     common: CommonResource;
+ *     dashboard: DashboardResource;
  *     errors: ErrorsResource;
+ *     favorites: FavoritesResource;
  *     integrations.drive: IntegrationsDriveResource;
+ *     media-lab: MediaLabResource;
  *     nav: NavResource;
+ *     pricing: PricingResource;
  *     profile: ProfileResource;
+ *     reports: ReportsResource;
  *     sharing: SharingResource;
  *     tools: ToolsResource;
  *     };

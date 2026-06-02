@@ -493,6 +493,457 @@ async function pngToIco(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// json_to_markdown — flatten JSON to nested markdown lists with code blocks.
+// ──────────────────────────────────────────────────────────────────────
+function jsonToMarkdown(inputs: RunInputs): RunOutputs {
+  const raw = requireString(inputs, 'json');
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch (e) { throw new Error(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  function render(value: unknown, depth: number): string {
+    const indent = '  '.repeat(depth);
+    if (value === null) return `${indent}- _null_\n`;
+    if (typeof value !== 'object') {
+      if (typeof value === 'string') return `${indent}- ${value}\n`;
+      return `${indent}- ${String(value)}\n`;
+    }
+    if (Array.isArray(value)) {
+      if (value.length === 0) return `${indent}- _[]_\n`;
+      return value.map((v) => render(v, depth)).join('');
+    }
+    const obj = value as Record<string, unknown>;
+    return Object.entries(obj).map(([k, v]) => {
+      if (v !== null && typeof v === 'object') {
+        return `${indent}- **${k}:**\n${render(v, depth + 1)}`;
+      }
+      return `${indent}- **${k}:** ${typeof v === 'string' ? v : String(v)}\n`;
+    }).join('');
+  }
+  const markdown = render(parsed, 0);
+  return { markdown, output: markdown, byte_size: markdown.length };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// json_to_sql / csv_to_sql / sql_to_json / sql_to_csv — INSERT-row codecs.
+// ──────────────────────────────────────────────────────────────────────
+function sqlEscape(v: unknown): string {
+  if (v === null || v === undefined) return 'NULL';
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  return `'${String(v).replace(/'/g, "''")}'`;
+}
+function sqlIdent(name: string): string {
+  // Strip non-safe chars; wrap in double quotes for safety with reserved words.
+  const safe = name.replace(/[^a-zA-Z0-9_]/g, '_');
+  return /^[a-zA-Z_]/.test(safe) ? safe : `_${safe}`;
+}
+function jsonToSql(inputs: RunInputs): RunOutputs {
+  const raw = requireString(inputs, 'json');
+  const table = sqlIdent(asString(inputs.table, 'data'));
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch (e) { throw new Error(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  const rows = Array.isArray(parsed) ? parsed : [parsed];
+  if (rows.length === 0) return { sql: `-- No rows`, output: '', row_count: 0 };
+  // Collect columns across all rows for consistent INSERTs
+  const cols = new Set<string>();
+  for (const r of rows) {
+    if (r && typeof r === 'object' && !Array.isArray(r)) Object.keys(r).forEach((k) => cols.add(k));
+  }
+  const colList = [...cols];
+  const colSql = colList.map(sqlIdent).join(', ');
+  const stmts: string[] = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) continue;
+    const obj = r as Record<string, unknown>;
+    const vals = colList.map((c) => sqlEscape(obj[c])).join(', ');
+    stmts.push(`INSERT INTO ${table} (${colSql}) VALUES (${vals});`);
+  }
+  const sql = stmts.join('\n');
+  return { sql, output: sql, row_count: stmts.length, column_count: colList.length, columns: colList };
+}
+function csvToSql(inputs: RunInputs): RunOutputs {
+  const text = requireString(inputs, 'csv');
+  const table = sqlIdent(asString(inputs.table, 'data'));
+  const delim = asString(inputs.delimiter, ',');
+  const rows = parseCsv(text, delim);
+  if (rows.length < 2) throw new Error('CSV must have a header row and at least one data row.');
+  const headers = rows[0]!.map(sqlIdent);
+  const colSql = headers.join(', ');
+  const stmts: string[] = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i]!;
+    const vals = r.map((v) => sqlEscape(v)).join(', ');
+    stmts.push(`INSERT INTO ${table} (${colSql}) VALUES (${vals});`);
+  }
+  const sql = stmts.join('\n');
+  return { sql, output: sql, row_count: stmts.length, columns: headers };
+}
+function sqlToJson(inputs: RunInputs): RunOutputs {
+  const text = requireString(inputs, 'sql');
+  const insertRe = /INSERT\s+INTO\s+[`"]?(\w+)[`"]?\s*\(([^)]+)\)\s*VALUES\s*([\s\S]+?);/gi;
+  const rows: Array<Record<string, unknown>> = [];
+  let m: RegExpExecArray | null;
+  const tables = new Set<string>();
+  while ((m = insertRe.exec(text)) !== null) {
+    const [, table, colsRaw, valuesRaw] = m;
+    tables.add(table!);
+    const cols = colsRaw!.split(',').map((c) => c.trim().replace(/^[`"]|[`"]$/g, ''));
+    // Parse value-tuple groups: (...) ,? (...) ,?
+    const tupleRe = /\(([\s\S]+?)\)/g;
+    let t: RegExpExecArray | null;
+    while ((t = tupleRe.exec(valuesRaw!)) !== null) {
+      const tuple = t[1]!;
+      const vals = splitSqlValues(tuple);
+      const obj: Record<string, unknown> = {};
+      cols.forEach((c, i) => { obj[c] = parseSqlValue(vals[i] ?? null); });
+      rows.push(obj);
+    }
+  }
+  const json = JSON.stringify(rows, null, 2);
+  return { json, output: json, row_count: rows.length, tables: [...tables] };
+}
+function splitSqlValues(s: string): string[] {
+  // Split on commas, respecting single-quoted strings + escaped quotes.
+  const out: string[] = [];
+  let cur = '';
+  let inStr = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === "'" && s[i - 1] !== '\\') {
+      inStr = !inStr;
+      cur += c;
+    } else if (c === ',' && !inStr) {
+      out.push(cur.trim());
+      cur = '';
+    } else cur += c;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function parseSqlValue(v: string | null): unknown {
+  if (v === null) return null;
+  const trimmed = v.trim();
+  if (trimmed.toUpperCase() === 'NULL') return null;
+  if (/^[+-]?\d+$/.test(trimmed)) return Number(trimmed);
+  if (/^[+-]?\d*\.\d+$/.test(trimmed)) return Number(trimmed);
+  if (trimmed === 'TRUE' || trimmed === 'true') return true;
+  if (trimmed === 'FALSE' || trimmed === 'false') return false;
+  // Strip quotes
+  if (trimmed.startsWith("'") && trimmed.endsWith("'")) {
+    return trimmed.slice(1, -1).replace(/''/g, "'");
+  }
+  return trimmed;
+}
+function sqlToCsv(inputs: RunInputs): RunOutputs {
+  const jsonOut = sqlToJson(inputs) as { json: string; row_count: number };
+  const rows = JSON.parse(jsonOut.json) as Array<Record<string, unknown>>;
+  if (rows.length === 0) return { csv: '', output: '', row_count: 0 };
+  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+  function csvEscape(v: unknown): string {
+    if (v === null || v === undefined) return '';
+    const s = String(v);
+    if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  }
+  const lines = [cols.join(','), ...rows.map((r) => cols.map((c) => csvEscape(r[c])).join(','))];
+  const csv = lines.join('\n');
+  return { csv, output: csv, row_count: rows.length };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// csv_to_xml — wrap rows as <row><col1>val</col1>…</row>.
+// ──────────────────────────────────────────────────────────────────────
+function csvToXml(inputs: RunInputs): RunOutputs {
+  const text = requireString(inputs, 'csv');
+  const delim = asString(inputs.delimiter, ',');
+  const rowTag = asString(inputs.row_tag, 'row');
+  const rootTag = asString(inputs.root_tag, 'rows');
+  const rows = parseCsv(text, delim);
+  if (rows.length < 1) throw new Error('CSV must have at least a header row.');
+  const headers = rows[0]!.map((h) => h.replace(/[^a-zA-Z0-9_]/g, '_') || 'col');
+  const inner = rows.slice(1).map((r) => {
+    const cells = headers.map((h, i) => `  <${h}>${escapeHtml(r[i] ?? '')}</${h}>`).join('\n');
+    return `<${rowTag}>\n${cells}\n</${rowTag}>`;
+  }).join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<${rootTag}>\n${inner}\n</${rootTag}>`;
+  return { xml, output: xml, row_count: rows.length - 1 };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// xml_to_yaml — XML → JS object → YAML.
+// ──────────────────────────────────────────────────────────────────────
+function xmlToYaml(inputs: RunInputs): RunOutputs {
+  const xml = requireString(inputs, 'xml');
+  if (typeof DOMParser === 'undefined') throw new Error('xml_to_yaml requires a browser environment.');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const errEl = doc.querySelector('parsererror');
+  if (errEl) throw new Error(`XML parse error: ${errEl.textContent ?? 'unknown'}`);
+  function elToObj(el: Element): unknown {
+    const children = Array.from(el.children);
+    if (children.length === 0) {
+      const text = el.textContent?.trim() ?? '';
+      // Try to coerce
+      if (/^-?\d+$/.test(text)) return Number(text);
+      if (text === 'true' || text === 'false') return text === 'true';
+      return text;
+    }
+    const obj: Record<string, unknown[]> = {};
+    for (const ch of children) {
+      const name = ch.tagName;
+      (obj[name] ||= []).push(elToObj(ch));
+    }
+    // Collapse single-element arrays
+    const collapsed: Record<string, unknown> = {};
+    for (const [k, arr] of Object.entries(obj)) {
+      collapsed[k] = arr.length === 1 ? arr[0]! : arr;
+    }
+    return collapsed;
+  }
+  const obj = doc.documentElement ? { [doc.documentElement.tagName]: elToObj(doc.documentElement) } : {};
+  // Serialize as YAML (small inline implementation)
+  function yamlOf(v: unknown, indent = 0): string {
+    const pad = '  '.repeat(indent);
+    if (v === null || v === undefined) return 'null';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (Array.isArray(v)) {
+      if (v.length === 0) return '[]';
+      return v.map((x) => `\n${pad}- ${yamlOf(x, indent + 1).replace(/^\n/, '')}`).join('');
+    }
+    const entries = Object.entries(v as Record<string, unknown>);
+    if (entries.length === 0) return '{}';
+    return entries.map(([k, val]) => {
+      const out = yamlOf(val, indent + 1);
+      if (out.startsWith('\n')) return `\n${pad}${k}:${out}`;
+      return `\n${pad}${k}: ${out}`;
+    }).join('').replace(/^\n/, '');
+  }
+  const yaml = yamlOf(obj);
+  return { yaml, output: yaml };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// html_to_json — DOM tree as JSON.
+// html_to_yaml — same but YAML.
+// html_to_pug — heuristic conversion (tag.class#id > children).
+// ──────────────────────────────────────────────────────────────────────
+function htmlElToObj(el: Element): Record<string, unknown> {
+  const obj: Record<string, unknown> = { tag: el.tagName.toLowerCase() };
+  const attrs: Record<string, string> = {};
+  for (const a of Array.from(el.attributes)) attrs[a.name] = a.value;
+  if (Object.keys(attrs).length > 0) obj.attrs = attrs;
+  const children: unknown[] = [];
+  for (const node of Array.from(el.childNodes)) {
+    if (node.nodeType === 1) children.push(htmlElToObj(node as Element));
+    else if (node.nodeType === 3) {
+      const t = node.textContent ?? '';
+      if (t.trim()) children.push(t);
+    }
+  }
+  if (children.length > 0) obj.children = children;
+  return obj;
+}
+function htmlToJson(inputs: RunInputs): RunOutputs {
+  const html = requireString(inputs, 'html');
+  if (typeof DOMParser === 'undefined') throw new Error('html_to_json requires a browser environment.');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const root = doc.body?.firstElementChild ?? doc.body ?? doc.documentElement;
+  if (!root) throw new Error('No HTML elements found.');
+  const obj = htmlElToObj(root);
+  const json = JSON.stringify(obj, null, 2);
+  return { json, output: json };
+}
+function htmlToYaml(inputs: RunInputs): RunOutputs {
+  const { output: jsonOutput } = htmlToJson(inputs) as { output: string };
+  const obj = JSON.parse(jsonOutput);
+  // Reuse yamlOf via xmlToYaml's helper inline
+  function yamlOf(v: unknown, indent = 0): string {
+    const pad = '  '.repeat(indent);
+    if (v === null) return 'null';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (Array.isArray(v)) {
+      if (v.length === 0) return '[]';
+      return v.map((x) => `\n${pad}- ${yamlOf(x, indent + 1).replace(/^\n/, '')}`).join('');
+    }
+    const entries = Object.entries(v as Record<string, unknown>);
+    if (entries.length === 0) return '{}';
+    return entries.map(([k, val]) => {
+      const o = yamlOf(val, indent + 1);
+      if (o.startsWith('\n')) return `\n${pad}${k}:${o}`;
+      return `\n${pad}${k}: ${o}`;
+    }).join('').replace(/^\n/, '');
+  }
+  const yaml = yamlOf(obj);
+  return { yaml, output: yaml };
+}
+function htmlToPug(inputs: RunInputs): RunOutputs {
+  const html = requireString(inputs, 'html');
+  if (typeof DOMParser === 'undefined') throw new Error('html_to_pug requires a browser environment.');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  function renderEl(el: Element, depth: number): string {
+    const pad = '  '.repeat(depth);
+    const tag = el.tagName.toLowerCase();
+    const classes = el.classList.length > 0 ? '.' + Array.from(el.classList).join('.') : '';
+    const id = el.id ? `#${el.id}` : '';
+    const otherAttrs = Array.from(el.attributes).filter((a) => a.name !== 'class' && a.name !== 'id');
+    const attrStr = otherAttrs.length > 0 ? `(${otherAttrs.map((a) => `${a.name}="${a.value.replace(/"/g, '\\"')}"`).join(', ')})` : '';
+    const head = `${pad}${tag === 'div' && (classes || id) ? '' : tag}${id}${classes}${attrStr}`;
+    const children = Array.from(el.childNodes);
+    const textOnly = children.length === 1 && children[0]!.nodeType === 3;
+    if (textOnly) return `${head} ${children[0]!.textContent?.trim() ?? ''}\n`;
+    if (children.length === 0) return `${head}\n`;
+    const sub = children.map((n) => {
+      if (n.nodeType === 1) return renderEl(n as Element, depth + 1);
+      if (n.nodeType === 3) {
+        const t = n.textContent?.trim();
+        return t ? `${'  '.repeat(depth + 1)}| ${t}\n` : '';
+      }
+      return '';
+    }).join('');
+    return `${head}\n${sub}`;
+  }
+  const root = doc.body?.firstElementChild ?? doc.body ?? doc.documentElement;
+  if (!root) throw new Error('No HTML elements found.');
+  const pug = renderEl(root, 0);
+  return { pug, output: pug };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// xlsx_to_html — re-use xlsx via xlsx_to_csv → csv_to_html_table.
+// xlsx_to_json — xlsx_to_csv output → JSON.
+// json_to_xlsx — JSON rows → SheetJS workbook.
+// ──────────────────────────────────────────────────────────────────────
+async function xlsxToHtml(inputs: RunInputs): Promise<RunOutputs> {
+  const csvOut = (await xlsxToCsv(inputs)) as { csv?: string };
+  const html = csvToHtmlTable({ csv: csvOut.csv ?? '' }) as { html?: string };
+  return { html: html.html ?? '', output: html.html ?? '' };
+}
+async function xlsxToJson(inputs: RunInputs): Promise<RunOutputs> {
+  const csvOut = (await xlsxToCsv(inputs)) as { csv?: string };
+  const csv = csvOut.csv ?? '';
+  const rows = parseCsv(csv, ',');
+  if (rows.length < 1) return { json: '[]', output: '[]', row_count: 0 };
+  const [headers, ...data] = rows;
+  const objs = data.map((r) => {
+    const o: Record<string, string> = {};
+    headers!.forEach((h, i) => { o[h] = r[i] ?? ''; });
+    return o;
+  });
+  const json = JSON.stringify(objs, null, 2);
+  return { json, output: json, row_count: objs.length };
+}
+async function jsonToXlsx(inputs: RunInputs): Promise<RunOutputs> {
+  const raw = requireString(inputs, 'json');
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch (e) { throw new Error(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  const rows = Array.isArray(parsed) ? parsed : [parsed];
+  if (rows.length === 0) throw new Error('JSON must be a non-empty array of objects.');
+  const XLSX = await import('xlsx');
+  const ws = XLSX.utils.json_to_sheet(rows as Record<string, unknown>[]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  const arr = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+  const bytes = new Uint8Array(arr);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]!);
+  const base64 = typeof btoa === 'function' ? btoa(bin) : Buffer.from(bytes).toString('base64');
+  const dataUrl = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${base64}`;
+  return { data_url: dataUrl, output: dataUrl, row_count: rows.length, byte_size: bytes.length };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// docx_to_html — mammoth.js (already a dep) converts .docx → HTML.
+// ──────────────────────────────────────────────────────────────────────
+async function docxToHtml(inputs: RunInputs): Promise<RunOutputs> {
+  const docx = requireString(inputs, 'docx');
+  const bytes = dataUrlToBytes(docx);
+  const mammothMod = await import('mammoth');
+  const mammoth = mammothMod.default;
+  let result: { value: string; messages: Array<{ message: string; type: string }> };
+  try {
+    result = await mammoth.convertToHtml({
+      arrayBuffer: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+    });
+  } catch (e) {
+    throw new Error(`Failed to read .docx: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  const warnings = result.messages.filter((m) => m.type === 'warning').map((m) => m.message);
+  return {
+    html: result.value,
+    output: result.value,
+    byte_size: result.value.length,
+    mammoth_warnings: warnings,
+    warning_count: warnings.length,
+  };
+}
+
+// Helper used by docxToHtml + docxToPdf — reads a data URL into bytes.
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx < 0) throw new Error('Invalid data URL.');
+  const b64 = dataUrl.slice(commaIdx + 1);
+  const bin = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// image_batch_convert — convert N images (data URLs) to a target format
+// in one pass via canvas. Output is an array of converted data URLs.
+// ──────────────────────────────────────────────────────────────────────
+async function imageBatchConvert(inputs: RunInputs): Promise<RunOutputs> {
+  const imagesRaw = inputs.images;
+  if (!Array.isArray(imagesRaw) || imagesRaw.length === 0) {
+    throw new Error(`Input 'images' must be a non-empty array of data URLs.`);
+  }
+  const format = asString(inputs.format, 'png').toLowerCase();
+  const quality = Math.max(0.1, Math.min(1, Number(inputs.quality ?? 0.92)));
+  if (typeof document === 'undefined') throw new Error('image_batch_convert requires a browser.');
+  const mime = ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' } as Record<string, string>)[format] ?? 'image/png';
+  const ext = format === 'jpeg' ? 'jpg' : format;
+
+  const results: Array<{ index: number; ok: boolean; data_url?: string; byte_size?: number; original_size?: number; reduction_pct?: number; error?: string }> = [];
+  for (let i = 0; i < imagesRaw.length; i++) {
+    const src = imagesRaw[i];
+    if (typeof src !== 'string') { results.push({ index: i, ok: false, error: 'Not a data URL' }); continue; }
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      const loaded = new Promise<void>((res, rej) => {
+        img.onload = () => res();
+        img.onerror = () => rej(new Error('Image failed to load'));
+      });
+      img.src = src;
+      await loaded;
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas 2D unavailable');
+      if (format === 'jpg' || format === 'jpeg') {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0);
+      const out = canvas.toDataURL(mime, quality);
+      const origSize = Math.floor((src.length * 3) / 4);
+      const newSize = Math.floor((out.length * 3) / 4);
+      results.push({
+        index: i, ok: true, data_url: out, byte_size: newSize, original_size: origSize,
+        reduction_pct: origSize > 0 ? Math.round(((origSize - newSize) / origSize) * 1000) / 10 : 0,
+      });
+    } catch (e) {
+      results.push({ index: i, ok: false, error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  const okCount = results.filter((r) => r.ok).length;
+  return {
+    results, total: imagesRaw.length, success_count: okCount, failure_count: imagesRaw.length - okCount,
+    target_format: ext,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
@@ -510,6 +961,21 @@ const HANDLERS: Record<string, ToolHandler> = {
   'file_conversion.csv_to_xlsx': csvToXlsx,
   'file_conversion.ico_to_png': icoToPng,
   'file_conversion.png_to_ico': pngToIco,
+  'file_conversion.json_to_markdown': jsonToMarkdown,
+  'file_conversion.json_to_sql': jsonToSql,
+  'file_conversion.csv_to_sql': csvToSql,
+  'file_conversion.sql_to_json': sqlToJson,
+  'file_conversion.sql_to_csv': sqlToCsv,
+  'file_conversion.csv_to_xml': csvToXml,
+  'file_conversion.xml_to_yaml': xmlToYaml,
+  'file_conversion.html_to_json': htmlToJson,
+  'file_conversion.html_to_yaml': htmlToYaml,
+  'file_conversion.html_to_pug': htmlToPug,
+  'file_conversion.xlsx_to_html': xlsxToHtml,
+  'file_conversion.xlsx_to_json': xlsxToJson,
+  'file_conversion.json_to_xlsx': jsonToXlsx,
+  'file_conversion.docx_to_html': docxToHtml,
+  'file_conversion.image_batch_convert': imageBatchConvert,
 };
 
 export const FILE_CONVERSION_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));

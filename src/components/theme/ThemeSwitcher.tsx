@@ -28,7 +28,9 @@
 // No call-site changes were needed in this component.
 
 import { useMemo, useState } from 'react';
-import { Check, Palette, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { ArrowUpRight, Check, Palette, RotateCcw, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -41,6 +43,15 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useThemeStore, DEFAULT_THEME_ID } from '@/stores/themeStore';
 import { getAllThemes, type Theme } from '@/lib/themes';
+
+/**
+ * Anchor target for the full paginated theme gallery on the profile
+ * page. The Profile page mounts the `ThemeGallery` component (search +
+ * pagination + larger cards) under `#profile-theme-gallery-slot` — see
+ * `src/pages/settings/Profile.tsx`. The header dropdown stays compact;
+ * users who want to browse all 262+ themes follow this link.
+ */
+const PROFILE_THEME_GALLERY_HREF = '/settings/profile#profile-theme-gallery-slot';
 
 interface Swatch {
   primary: string;
@@ -84,12 +95,26 @@ function ThemeRow({
 }
 
 export function ThemeSwitcher() {
+  const { t } = useTranslation('nav');
   const themeId = useThemeStore((s) => s.themeId);
   const setTheme = useThemeStore((s) => s.setTheme);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
   const themes: Theme[] = useMemo(() => getAllThemes(), []);
+  const isDefaultActive = themeId === DEFAULT_THEME_ID;
+
+  const handleResetDefault = () => {
+    setTheme(DEFAULT_THEME_ID);
+    setOpen(false);
+  };
+
+  const handleBrowseAll = () => {
+    // <Link> handles the navigation; we just close the dropdown so the
+    // popover doesn't linger on top of the profile page after the route
+    // change.
+    setOpen(false);
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -157,6 +182,48 @@ export function ThemeSwitcher() {
           )}
         </div>
 
+        <DropdownMenuSeparator />
+        {/* Footer: quick actions ("Reset to default", "Browse all in
+            profile") + theme counter. The "Browse all" Link navigates to
+            the Profile page where <ThemeGallery /> mounts the full
+            paginated grid (search + 4-up cards + pagination). The
+            dropdown closes on either action so the popover doesn't
+            linger on top of the destination. */}
+        <div className="flex flex-col gap-1 px-2 py-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-8 justify-start gap-2 px-2 text-xs"
+            onClick={handleResetDefault}
+            disabled={isDefaultActive}
+            data-testid="theme-switcher-reset-default"
+            aria-label={t('header.theme_reset_default', {
+              defaultValue: 'Reset to default theme',
+            })}
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="flex-1 text-left">
+              {t('header.theme_reset_default', { defaultValue: 'Reset to default theme' })}
+            </span>
+          </Button>
+          <Button
+            asChild
+            variant="secondary"
+            size="sm"
+            className="h-8 justify-start gap-2 px-2 text-xs"
+            data-testid="theme-switcher-browse-all"
+          >
+            <Link to={PROFILE_THEME_GALLERY_HREF} onClick={handleBrowseAll}>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="flex-1 text-left">
+                {t('header.theme_browse_all', {
+                  defaultValue: 'Browse all themes in profile',
+                })}
+              </span>
+            </Link>
+          </Button>
+        </div>
         <DropdownMenuSeparator />
         <div className="px-3 py-2 text-[10px] text-muted-foreground flex items-center justify-between">
           <span>{themes.length + 1} themes</span>

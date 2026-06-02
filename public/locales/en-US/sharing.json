@@ -32,5 +32,21 @@
     "title": "Embed this share",
     "description": "Paste this snippet into your site to embed the result. The iframe respects the share's privacy mode — private shares stay private.",
     "snippet_label": "Embed snippet"
+  },
+  "button_label": "Share this tool",
+  "viewer": {
+    "shared_result_chip": "Shared tool result",
+    "meta": "Tool: {tool} · Views: {views}",
+    "inputs_heading": "Inputs",
+    "outputs_heading": "Result",
+    "open_tool": "Open this tool",
+    "browse_tools": "Browse tools",
+    "expires_at": "Expires on {date}",
+    "revoked_title": "This share is no longer available",
+    "revoked_body": "The share owner revoked this link, or it has expired.",
+    "notfound_title": "Share not found",
+    "notfound_body": "The short code doesn't match any active share.",
+    "error_title": "Could not load this share",
+    "error_body": "Please try again shortly."
   }
 }

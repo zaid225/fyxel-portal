@@ -21,7 +21,20 @@
 //
 // This test pins all three branches.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// Mock the engagement overlay — it pulls Clerk via FavoriteButton, and this
+// dispatcher test doesn't stand up a ClerkProvider. The overlay is verified
+// independently elsewhere; in dispatcher tests we just want a no-op mount.
+vi.mock('@/components/tools/ToolEngagementOverlay', () => ({
+  ToolEngagementOverlay: () => null,
+}));
+// Same reason for the comments section — it reads Clerk hooks and auto-mounts
+// under the page (via ToolCommentsMount). Without this no-op it crashes the tree
+// during the async settle. CommentsSection has its own dedicated test coverage.
+vi.mock('@/components/comments/CommentsSection', () => ({
+  CommentsSection: () => null,
+}));
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

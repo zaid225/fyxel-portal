@@ -27,12 +27,13 @@
 //     points.
 
 import { useCallback } from 'react';
+import { useAuth as useClerkAuth, useUser } from '@clerk/clerk-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useAuthStore } from '@/stores/authStore';
+import { useAuthStore, type User } from '@/stores/authStore';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { telemetry } from '@/lib/telemetry';
 import { UserMenuTrigger } from './UserMenuTrigger';
@@ -42,24 +43,46 @@ import { SignedOutCTAs } from './SignedOutCTAs';
 import { MobileUserMenu } from './MobileUserMenu';
 
 export function UserMenu() {
-  const user = useAuthStore((s) => s.user);
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  // BUG FIX 2026-06-02: read auth state from Clerk's source-of-truth, NOT
+  // useAuthStore. The store lags Clerk by one render cycle (useAuth's
+  // mirror effect runs AFTER mount), so on the first paint of a public
+  // route a signed-in user briefly saw <SignedOutCTAs /> ("Sign in / Sign
+  // up") before the store sync flipped it. Reading useClerkAuth().isSignedIn
+  // is synchronous post-isLoaded — no flicker, no race.
+  //
+  // We still prefer the store user (post /api/me hydration) for the richer
+  // shape (id/email/firstName/lastName). When the store hasn't synced yet,
+  // we materialise a minimal User from Clerk so the menu has something to
+  // render immediately after sign-in.
+  const { isLoaded: clerkLoaded, isSignedIn } = useClerkAuth();
+  const { isLoaded: userLoaded, user: clerkUser } = useUser();
+  const storeUser = useAuthStore((s) => s.user);
   const isMobile = useIsMobile();
 
   // T-HDR-13 — PRD-14 §12 row 1. Fire `header.profile_menu.opened` once per
-  // open transition (Radix calls onOpenChange with `true` on open, `false`
-  // on close; we filter to opens only). Kept controlled-from-the-outside is
-  // unnecessary — Radix manages its own open state and exposes the
-  // transition to us via this callback.
+  // open transition.
   const handleOpenChange = useCallback((nextOpen: boolean) => {
     if (nextOpen) {
       telemetry.profileMenuOpened({ viewport: 'desktop' });
     }
   }, []);
 
-  if (!isAuthenticated || !user) {
+  // While Clerk is initialising, render nothing — Header.tsx owns the boot
+  // skeleton upstream. This branch should be ~0 ms in production.
+  if (!clerkLoaded || !userLoaded) {
+    return null;
+  }
+
+  if (!isSignedIn) {
     return <SignedOutCTAs />;
   }
+
+  const user: User = storeUser ?? {
+    id: clerkUser?.id ?? '',
+    email: clerkUser?.primaryEmailAddress?.emailAddress ?? '',
+    firstName: clerkUser?.firstName ?? undefined,
+    lastName: clerkUser?.lastName ?? undefined,
+  };
 
   if (isMobile) {
     return <MobileUserMenu user={user} />;

@@ -214,6 +214,15 @@ const CATEGORY_META: Readonly<
       'Validators for Indian government IDs: PAN, Aadhaar, GST. All local — no network calls, no PII leaves the browser.',
     sort_order: 120,
   },
+  student: {
+    id: 'cat_student',
+    slug: 'student',
+    name: 'Student & Academic',
+    icon: 'GraduationCap',
+    description:
+      'School and college calculators, study aids, note tools, and exam helpers — all client-side. GPA, percentage/grade, Pomodoro timer, fraction/decimal converter, plus AI-powered writing aids in follow-up iterations.',
+    sort_order: 125,
+  },
   seo: {
     id: 'cat_seo',
     slug: 'seo',
@@ -249,6 +258,15 @@ const CATEGORY_META: Readonly<
     description:
       'Client-side PDF manipulation via pdf-lib: merge, split, rotate, extract pages, add watermark, convert images and SVG to PDF. OCR / compression / docx conversion stay server-bound.',
     sort_order: 25,
+  },
+  media: {
+    id: 'cat_media',
+    slug: 'media',
+    name: 'Media Tools',
+    icon: 'Video',
+    description:
+      'Client-side single-frame extraction from video via the native decoder + Canvas: screenshot at a timestamp, thumbnail maker. Transcode / trim / compress / GIF stay server-bound.',
+    sort_order: 110,
   },
   ai: {
     id: 'cat_ai',

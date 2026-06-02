@@ -579,6 +579,229 @@ function radiansDegreesConverter(inputs: RunInputs): RunOutputs {
 }
 
 // ───────────────────────────────────────────────────────────────────────
+// bitwise_calculator — AND/OR/XOR/NOT/shifts in any base.
+// ───────────────────────────────────────────────────────────────────────
+function bitwiseCalculator(inputs: RunInputs): RunOutputs {
+  const a = Number(inputs.a);
+  const b = Number(inputs.b);
+  const op = asString(inputs.op, 'and').toLowerCase();
+  if (!Number.isFinite(a)) throw new Error(`Input 'a' must be a number`);
+  if (!Number.isFinite(b) && op !== 'not') throw new Error(`Input 'b' must be a number`);
+  let result: number;
+  switch (op) {
+    case 'and': result = a & b; break;
+    case 'or': result = a | b; break;
+    case 'xor': result = a ^ b; break;
+    case 'not': result = ~a; break;
+    case 'lshift': result = a << b; break;
+    case 'rshift': result = a >> b; break;
+    case 'urshift': result = a >>> b; break;
+    default: throw new Error(`Unknown op '${op}'. Use and|or|xor|not|lshift|rshift|urshift.`);
+  }
+  // Format in multiple bases. Use >>> 0 for 32-bit unsigned binary view.
+  const u32 = result >>> 0;
+  return {
+    op, a, b: op === 'not' ? null : b, result,
+    binary: u32.toString(2).padStart(32, '0').replace(/(.{8})/g, '$1 ').trim(),
+    octal: u32.toString(8),
+    hex: '0x' + u32.toString(16).toUpperCase(),
+    decimal: result,
+  };
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// geometry_calculator — circle/rectangle/triangle/sphere area & perimeter.
+// ───────────────────────────────────────────────────────────────────────
+function geometryCalculator(inputs: RunInputs): RunOutputs {
+  const shape = asString(inputs.shape, 'circle').toLowerCase();
+  function n(key: string): number {
+    const v = Number(inputs[key]);
+    if (!Number.isFinite(v) || v < 0) throw new Error(`Input '${key}' must be a positive number`);
+    return v;
+  }
+  switch (shape) {
+    case 'circle': {
+      const r = n('radius');
+      return { shape, radius: r, area: Math.PI * r * r, perimeter: 2 * Math.PI * r, diameter: 2 * r };
+    }
+    case 'rectangle': {
+      const w = n('width'); const h = n('height');
+      return { shape, width: w, height: h, area: w * h, perimeter: 2 * (w + h), diagonal: Math.sqrt(w * w + h * h) };
+    }
+    case 'square': {
+      const s = n('side');
+      return { shape, side: s, area: s * s, perimeter: 4 * s, diagonal: s * Math.SQRT2 };
+    }
+    case 'triangle': {
+      const a = n('a'); const b = n('b'); const c = n('c');
+      if (a + b <= c || a + c <= b || b + c <= a) throw new Error('Invalid triangle: sides do not satisfy triangle inequality.');
+      const s = (a + b + c) / 2;
+      const area = Math.sqrt(s * (s - a) * (s - b) * (s - c));
+      return { shape, a, b, c, perimeter: a + b + c, area, semi_perimeter: s };
+    }
+    case 'sphere': {
+      const r = n('radius');
+      return { shape, radius: r, surface_area: 4 * Math.PI * r * r, volume: (4 / 3) * Math.PI * r ** 3 };
+    }
+    case 'cube': {
+      const s = n('side');
+      return { shape, side: s, surface_area: 6 * s * s, volume: s ** 3, diagonal: s * Math.sqrt(3) };
+    }
+    case 'cylinder': {
+      const r = n('radius'); const h = n('height');
+      return { shape, radius: r, height: h, lateral_area: 2 * Math.PI * r * h, total_area: 2 * Math.PI * r * (r + h), volume: Math.PI * r * r * h };
+    }
+    default: throw new Error(`Unknown shape '${shape}'. Use circle|rectangle|square|triangle|sphere|cube|cylinder.`);
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// matrix_toolkit — add/subtract/multiply/transpose/determinant.
+// ───────────────────────────────────────────────────────────────────────
+function parseMatrix(s: string): number[][] {
+  return s.trim().split(/\r?\n/).map((row) => row.split(/[,\s]+/).filter(Boolean).map(Number));
+}
+function matrixToolkit(inputs: RunInputs): RunOutputs {
+  const op = asString(inputs.op, 'transpose').toLowerCase();
+  const a = parseMatrix(asString(inputs.a, ''));
+  if (a.length === 0 || a[0]!.length === 0) throw new Error(`Matrix 'a' is required (rows separated by newlines, cells by spaces/commas).`);
+  function tx(m: number[][]): number[][] {
+    return m[0]!.map((_, j) => m.map((row) => row[j]!));
+  }
+  function det(m: number[][]): number {
+    if (m.length !== m[0]!.length) throw new Error('Determinant requires a square matrix.');
+    const n = m.length;
+    if (n === 1) return m[0]![0]!;
+    if (n === 2) return m[0]![0]! * m[1]![1]! - m[0]![1]! * m[1]![0]!;
+    let total = 0;
+    for (let c = 0; c < n; c++) {
+      const sub = m.slice(1).map((row) => row.filter((_, j) => j !== c));
+      total += ((-1) ** c) * m[0]![c]! * det(sub);
+    }
+    return total;
+  }
+  if (op === 'transpose') return { op, a, result: tx(a), rows: a[0]!.length, cols: a.length };
+  if (op === 'determinant') return { op, a, result: det(a), is_square: a.length === a[0]!.length };
+  const b = parseMatrix(asString(inputs.b, ''));
+  if (b.length === 0) throw new Error(`Matrix 'b' is required for ${op}.`);
+  if (op === 'add' || op === 'subtract') {
+    if (a.length !== b.length || a[0]!.length !== b[0]!.length) throw new Error(`${op} requires matching dimensions.`);
+    const sign = op === 'add' ? 1 : -1;
+    const result = a.map((row, i) => row.map((v, j) => v + sign * b[i]![j]!));
+    return { op, a, b, result };
+  }
+  if (op === 'multiply') {
+    if (a[0]!.length !== b.length) throw new Error(`multiply requires A.cols === B.rows.`);
+    const result: number[][] = [];
+    for (let i = 0; i < a.length; i++) {
+      result.push([]);
+      for (let j = 0; j < b[0]!.length; j++) {
+        let sum = 0;
+        for (let k = 0; k < b.length; k++) sum += a[i]![k]! * b[k]![j]!;
+        result[i]!.push(sum);
+      }
+    }
+    return { op, a, b, result };
+  }
+  throw new Error(`Unknown op '${op}'. Use add|subtract|multiply|transpose|determinant.`);
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// sample_size_calculator — Cochran formula for surveys.
+// n = (Z² × p × (1-p)) / E². Finite-population correction applied if N given.
+// ───────────────────────────────────────────────────────────────────────
+function sampleSizeCalculator(inputs: RunInputs): RunOutputs {
+  const confidence = Math.max(50, Math.min(99.9, asNumber(inputs.confidence, 95)));
+  const marginOfError = Math.max(0.01, Math.min(50, asNumber(inputs.margin_of_error, 5))) / 100;
+  const p = Math.max(0.01, Math.min(0.99, asNumber(inputs.population_proportion, 0.5)));
+  const N = asNumber(inputs.population_size, 0);
+  // Z scores for common confidence levels
+  const Z_MAP: Record<string, number> = { '80': 1.282, '85': 1.440, '90': 1.645, '95': 1.96, '97': 2.17, '99': 2.576, '99.5': 2.807, '99.9': 3.291 };
+  const Z = Z_MAP[String(confidence)] ?? 1.96;
+  const n0 = (Z * Z * p * (1 - p)) / (marginOfError * marginOfError);
+  let n = n0;
+  if (N > 0) n = n0 / (1 + (n0 - 1) / N);
+  return {
+    confidence_pct: confidence,
+    z_score: Z,
+    margin_of_error_pct: marginOfError * 100,
+    population_proportion: p,
+    population_size: N || null,
+    sample_size_infinite: Math.ceil(n0),
+    sample_size_recommended: Math.ceil(n),
+    formula: 'n = (Z² × p × (1-p)) / E²',
+  };
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// time_duration_calculator — convert any duration between units.
+// ───────────────────────────────────────────────────────────────────────
+function timeDurationCalculator(inputs: RunInputs): RunOutputs {
+  const value = asNumber(inputs.value, 0);
+  const unit = asString(inputs.unit, 'seconds').toLowerCase();
+  // Convert everything to milliseconds, then to every unit.
+  const TO_MS: Record<string, number> = {
+    nanoseconds: 1e-6, microseconds: 1e-3, milliseconds: 1,
+    seconds: 1000, minutes: 60_000, hours: 3_600_000,
+    days: 86_400_000, weeks: 604_800_000, months: 2_629_746_000, years: 31_556_952_000,
+  };
+  if (!(unit in TO_MS)) throw new Error(`Unknown unit '${unit}'.`);
+  const ms = value * TO_MS[unit]!;
+  const out: Record<string, number> = {};
+  for (const [u, factor] of Object.entries(TO_MS)) out[u] = ms / factor;
+  return { input: { value, unit }, milliseconds: ms, ...out };
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Unit converters — electrical, engineering, power, fuel efficiency.
+// All factor-table conversions.
+// ───────────────────────────────────────────────────────────────────────
+const ELECTRICAL: Record<string, number> = {
+  // base unit: volts (potential), amps (current), ohms (resistance), watts (power) — we do voltage here
+  V: 1, mV: 0.001, kV: 1000, MV: 1_000_000, uV: 1e-6,
+};
+function electricalUnitConverter(inputs: RunInputs): RunOutputs {
+  const v = asNumber(inputs.value, 0); const from = asString(inputs.from, 'V'); const to = asString(inputs.to, 'mV');
+  if (!(from in ELECTRICAL) || !(to in ELECTRICAL)) throw new Error(`Unknown unit. Use V/mV/kV/MV/uV.`);
+  const result = v * ELECTRICAL[from]! / ELECTRICAL[to]!;
+  return { value: v, from, to, result, all_units: Object.fromEntries(Object.keys(ELECTRICAL).map((u) => [u, v * ELECTRICAL[from]! / ELECTRICAL[u]!])) };
+}
+
+const POWER: Record<string, number> = {
+  W: 1, mW: 0.001, kW: 1000, MW: 1_000_000, GW: 1e9, hp: 745.7, BTU_per_hour: 0.293_071, kcal_per_hour: 1.163,
+};
+function powerUnitConverter(inputs: RunInputs): RunOutputs {
+  const v = asNumber(inputs.value, 0); const from = asString(inputs.from, 'kW'); const to = asString(inputs.to, 'hp');
+  if (!(from in POWER) || !(to in POWER)) throw new Error(`Unknown power unit. Use W/mW/kW/MW/GW/hp/BTU_per_hour/kcal_per_hour.`);
+  return { value: v, from, to, result: v * POWER[from]! / POWER[to]!, all_units: Object.fromEntries(Object.keys(POWER).map((u) => [u, v * POWER[from]! / POWER[u]!])) };
+}
+
+const FUEL: Record<string, { toKpL: (v: number) => number; fromKpL: (v: number) => number }> = {
+  // base: kilometers per litre
+  kmpl:    { toKpL: (v) => v,           fromKpL: (v) => v },
+  mpg_us:  { toKpL: (v) => v * 0.425144, fromKpL: (v) => v / 0.425144 },
+  mpg_imp: { toKpL: (v) => v * 0.354006, fromKpL: (v) => v / 0.354006 },
+  L_per_100km: { toKpL: (v) => 100 / v, fromKpL: (v) => 100 / v },
+};
+function fuelEfficiencyConverter(inputs: RunInputs): RunOutputs {
+  const v = asNumber(inputs.value, 0); const from = asString(inputs.from, 'mpg_us'); const to = asString(inputs.to, 'kmpl');
+  if (!(from in FUEL) || !(to in FUEL)) throw new Error(`Unknown unit. Use kmpl/mpg_us/mpg_imp/L_per_100km.`);
+  const kpl = FUEL[from]!.toKpL(v);
+  const result = FUEL[to]!.fromKpL(kpl);
+  return { value: v, from, to, result, all_units: Object.fromEntries(Object.keys(FUEL).map((u) => [u, FUEL[u]!.fromKpL(kpl)])) };
+}
+
+const ENGINEERING: Record<string, number> = {
+  // pressure base: pascal
+  Pa: 1, kPa: 1000, MPa: 1_000_000, bar: 100_000, psi: 6894.76, atm: 101_325, mmHg: 133.322, inHg: 3386.39,
+};
+function engineeringUnitConverter(inputs: RunInputs): RunOutputs {
+  const v = asNumber(inputs.value, 0); const from = asString(inputs.from, 'bar'); const to = asString(inputs.to, 'psi');
+  if (!(from in ENGINEERING) || !(to in ENGINEERING)) throw new Error(`Unknown pressure unit.`);
+  return { value: v, from, to, result: v * ENGINEERING[from]! / ENGINEERING[to]!, all_units: Object.fromEntries(Object.keys(ENGINEERING).map((u) => [u, v * ENGINEERING[from]! / ENGINEERING[u]!])) };
+}
+
+// ───────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ───────────────────────────────────────────────────────────────────────
 
@@ -604,6 +827,15 @@ const HANDLERS: Record<string, ToolHandler> = {
   'math.prime_checker': primeChecker,
   'math.fibonacci_sequence': fibonacciSequence,
   'math.radians_degrees_converter': radiansDegreesConverter,
+  'math.bitwise_calculator': bitwiseCalculator,
+  'math.geometry_calculator': geometryCalculator,
+  'math.matrix_toolkit': matrixToolkit,
+  'math.sample_size_calculator': sampleSizeCalculator,
+  'math.time_duration_calculator': timeDurationCalculator,
+  'math.electrical_unit_converter': electricalUnitConverter,
+  'math.power_unit_converter': powerUnitConverter,
+  'math.fuel_efficiency_converter': fuelEfficiencyConverter,
+  'math.engineering_unit_converter': engineeringUnitConverter,
 };
 
 export const MATH_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));

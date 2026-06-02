@@ -10,6 +10,8 @@
     "search_placeholder": "टूल खोजें",
     "notifications": "सूचनाएँ",
     "theme_toggle": "थीम बदलें",
+    "theme_browse_all": "Browse all themes in profile",
+    "theme_reset_default": "Reset to default theme",
     "language_picker": "भाषा",
     "account_menu": "खाता मेन्यू"
   },

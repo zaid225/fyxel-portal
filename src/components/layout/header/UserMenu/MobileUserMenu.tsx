@@ -73,11 +73,13 @@ import {
   Check,
   CreditCard,
   ExternalLink,
+  Flag,
   FolderOpen,
   LogOut,
   Megaphone,
   Moon,
   Palette,
+  Settings as SettingsIcon,
   Shield,
   ShieldCheck,
   Sun,
@@ -333,13 +335,35 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
             </>
           )}
 
-          {/* Primary account group */}
+          {/* Primary account group — 2026-06-02 user request: surface
+              Profile, Preferences, Settings, My reports, Billing here so
+              all account destinations are reachable from the avatar
+              dropdown (the sidebar Account group was removed in the same
+              batch). Mirrors UserMenuItems.tsx desktop ordering. */}
           <div className="py-1">
             <SheetMenuLink
               icon={<UserIcon className="h-4 w-4" aria-hidden="true" />}
               label="Profile"
               to="/settings/profile"
               onActivate={() => trackItem('profile')}
+            />
+            <SheetMenuLink
+              icon={<Palette className="h-4 w-4" aria-hidden="true" />}
+              label="Preferences"
+              to="/settings/preferences"
+              onActivate={() => trackItem('preferences')}
+            />
+            <SheetMenuLink
+              icon={<SettingsIcon className="h-4 w-4" aria-hidden="true" />}
+              label="Settings"
+              to="/settings/account"
+              onActivate={() => trackItem('settings')}
+            />
+            <SheetMenuLink
+              icon={<Flag className="h-4 w-4" aria-hidden="true" />}
+              label="My reports"
+              to="/reports"
+              onActivate={() => trackItem('my_reports')}
             />
             {showBilling && (
               <SheetMenuLink

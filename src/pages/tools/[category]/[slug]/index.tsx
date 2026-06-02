@@ -32,7 +32,7 @@
 // the same dispatcher. See `src/pages/tools/_shipped/index.ts` for the
 // registry contract.
 
-import { Suspense, useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Loader2, Play } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,6 +48,9 @@ import { resolveCategoryIcon } from '@/lib/category-icons';
 import { cn } from '@/lib/utils';
 import { getShippedToolPage } from '@/pages/tools/_shipped';
 import { findShippedToolFallback } from '@/pages/tools/_shipped/fallback-manifest';
+import { ToolCommentsMount } from '@/components/tools/ToolCommentsMount';
+import { ToolReportMount } from '@/components/tools/ToolReportMount';
+import { ToolShareMount } from '@/components/tools/ToolShareMount';
 
 export default function ToolDetailPage() {
   const { category: categorySlug, slug } = useParams<{ category: string; slug: string }>();
@@ -177,6 +180,10 @@ function renderShipped(
     return (
       <Suspense fallback={<ToolPageLazyFallback />}>
         <ShippedPage category={category} tool={tool} />
+        <ToolEngagementMount toolSlug={tool.slug} toolName={tool.name} />
+        <ToolShareMount toolId={tool.id} toolSlug={tool.slug} toolName={tool.name} />
+        <ToolReportMount toolSlug={tool.slug} toolName={tool.name} />
+        <ToolCommentsMount tool={tool} />
       </Suspense>
     );
   }
@@ -194,6 +201,31 @@ function ToolPageLazyFallback() {
     </div>
   );
 }
+
+/**
+ * Floating engagement affordance — view beacon on mount + sticky FavoriteButton.
+ *
+ * Why a floating overlay (not inside ToolPageShell):
+ *   - Mounting these in the shell would force every per-tool unit test
+ *     (~135) to wrap its `render()` in a ClerkProvider. Keeping them
+ *     here means the dispatcher (which already lives inside Clerk via
+ *     App.tsx) is the only Clerk-coupled mount point.
+ *   - The FavoriteButton is positioned as a fixed bottom-right floating
+ *     action; the view beacon is fire-and-forget on mount.
+ *
+ * Lazy-loaded so the Clerk-dependent code never enters the shared
+ * lazy-page chunk for tool pages.
+ */
+function ToolEngagementMount({ toolSlug, toolName }: { toolSlug: string; toolName: string }) {
+  return (
+    <Suspense fallback={null}>
+      <LazyToolEngagement toolSlug={toolSlug} toolName={toolName} />
+    </Suspense>
+  );
+}
+const LazyToolEngagement = lazy(() =>
+  import('@/components/tools/ToolEngagementOverlay').then((m) => ({ default: m.ToolEngagementOverlay })),
+);
 
 function ToolDetailView({ category, tool }: { category: PublicCategory; tool: PublicTool }) {
   const CategoryIcon = resolveCategoryIcon(category.icon);

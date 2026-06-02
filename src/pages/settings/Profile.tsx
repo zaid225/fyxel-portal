@@ -39,6 +39,7 @@ import { Button } from '@/components/ui/button';
 import { DangerZoneCard } from '@/components/settings/DangerZoneCard';
 import { AvatarEditor } from '@/components/settings/AvatarEditor';
 import { ProfileForm } from '@/components/settings/ProfileForm';
+import { ThemeGallery } from '@/components/settings/ThemeGallery';
 
 /** Deep-link target for the linked-accounts card. Centralised so future
  *  callers (header dropdown deep-links, support runbooks) can import the
@@ -72,6 +73,24 @@ export default function Profile() {
         </h2>
         <AvatarEditor />
         <ProfileForm />
+      </section>
+
+      {/* Theme gallery — 2026-06-02 user-requested addition.
+          ─────────────────────────────────────────────────
+          Paginated grid of all 262+ tweakcn theme presets (12 per page,
+          search across name/id/category). One-click apply commits to
+          preferencesStore → /api/me/preferences DB sync. Sits above the
+          linked-accounts card so theme exploration is one of the most
+          prominent profile-page surfaces. */}
+      <section
+        aria-labelledby="profile-theme-gallery-heading"
+        className="mb-8"
+        data-testid="profile-theme-gallery-slot"
+      >
+        <h2 id="profile-theme-gallery-heading" className="sr-only">
+          Theme gallery
+        </h2>
+        <ThemeGallery />
       </section>
 
       {/* Linked accounts — T-PROF-AUG-03.

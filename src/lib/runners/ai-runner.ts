@@ -52,14 +52,6 @@ function requireString(inputs: RunInputs, key: string): string {
   if (typeof v !== 'string' || v.length === 0) throw new ValidationError(`Input '${key}' must be a non-empty string`);
   return v;
 }
-function asNumber(v: unknown, dflt: number): number {
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'string' && v.trim() !== '') {
-    const n = Number(v);
-    if (Number.isFinite(n)) return n;
-  }
-  return dflt;
-}
 
 // ──────────────────────────────────────────────────────────────────────
 // SYSTEM PROMPTS — token-efficient, 1-2 sentences each.
@@ -77,6 +69,36 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
   'ai.paraphrasing_tool': `Paraphrase the user text. Different words, same meaning. Match the original register. Output only the paraphrase.`,
   'ai.script_writer': `Write a {format} script: {duration}. Include scene/shot directions where relevant, dialogue, and a hook in the first 5 seconds. Original — no template phrases.`,
   'ai.content_improver': `Improve the user text for clarity, concision, and flow. Fix grammar without changing voice. Output only the improved version.`,
+  'ai.commit_message': `Write a Conventional-Commits message for the given diff. Format: <type>(<scope>): <subject>. Types: feat fix docs style refactor perf test build ci chore. Subject ≤ 72 chars, imperative mood, no period. Add a body only if non-obvious; reference issues with "Closes #N" if mentioned. Output only the message.`,
+  'ai.error_explainer': `Explain the error message in plain English. Cover: (1) what triggered it, (2) the underlying cause, (3) 1-3 concrete fixes. Be specific. No fluff. Max 6 sentences.`,
+  'ai.grammar_fixer': `Fix grammar, spelling, and punctuation in the user text. Preserve the voice, register, and meaning exactly. Output ONLY the corrected text — no explanation, no commentary.`,
+  'ai.meta_description': `Write an SEO meta description for the page topic / content. 150-160 chars. Include the primary keyword naturally. End with a clear value proposition or CTA. Output only the description.`,
+  'ai.title_generator': `Generate 5 catchy titles for the given topic / content. Each ≤ 60 chars. Vary the angles (question, list, how-to, contrarian, emotional). Output as a numbered list, no preamble.`,
+  'ai.text_detection': `Analyze whether the user text is likely AI-generated or human-written. Output exactly this shape on three lines: VERDICT: <AI|HUMAN|MIXED>\\nCONFIDENCE: <0-100>%\\nREASONS: <2-4 short bullet points>. Look for: burstiness (sentence length variation), perplexity (vocabulary surprise), AI tells (transitional phrases, balanced lists, hedging), and personal voice. No preamble.`,
+  'social_media.ai_hashtag_generator': `Generate {count} relevant, search-worthy hashtags for the given topic / caption. Mix size tiers: 30% big (>1M posts), 50% medium (100k-1M), 20% niche (<100k). Output one hashtag per line, starting with #, no commentary. Do not include banned/shadow-banned tags.`,
+  'social_media.instagram_bio_generator': `Write 3 Instagram bio variants for the user's profile description. Each MUST: be ≤150 characters (Instagram's hard cap), include 1-2 well-placed emojis (not at the start), use distinct line breaks where it adds clarity, and end with either a soft CTA or a one-word identity statement. Vary the angle (curiosity / authority / playful). Output as a numbered list, no preamble.`,
+  'social_media.linkedin_bio_generator': `Write a LinkedIn About section for the user's professional description. Structure: (1) Hook line capturing what they do + for whom. (2) 2-3 short paragraphs covering value delivered, signature wins, and methodology. (3) "Currently:" line with present focus. (4) "Open to:" line with what they want next. ≤2600 chars total. No buzzword chains. Output only the bio text, no preamble.`,
+  'social_media.youtube_title_generator': `Generate 7 high-CTR YouTube titles for the video topic. Each MUST: be ≤60 chars (avoid truncation in search), front-load the keyword, and use ONE of these proven hooks per title — number list, contrarian, question, transformation ("How I…"), reveal, comparison, urgency. No clickbait that doesn't match the content. Output as a numbered list, no preamble.`,
+  // AI batch 3 — 6 more AI tools
+  'ai.alt_text_generator': `Describe the image in 1 concise sentence (8-15 words) for use as the alt attribute. Be specific: subject, action, key visual context. No "image of", "picture of", or "showing" prefixes. No commentary, no quotes. Output only the alt text.`,
+  'ai.code_bug_finder': `Find bugs in the code. For each bug: (1) Severity (critical/major/minor). (2) Line reference. (3) One-line explanation. (4) Suggested fix as a short code snippet. Look for: null/undefined access, off-by-one, race conditions, missing error handling, SQL injection, XSS, leaky resources, infinite loops, broken auth. Output as a numbered list. If no bugs, say "No bugs found." No preamble.`,
+  'ai.image_caption': `Write a social-media caption for the image. 2-3 sentences. Include 1-2 emojis. End with 5-8 relevant hashtags on a new line. Be specific to the visible content. No "image of" prefixes. Output only the caption + hashtag block.`,
+  'ai.json_schema_from_description': `Generate a JSON Schema (draft 2020-12) from the user's natural-language description of a data shape. Include: $schema, $id, title, type, required, properties with appropriate type/format/pattern/enum/minimum/maximum constraints. Add description fields for non-obvious properties. Output ONLY the JSON, no preamble, no commentary, no fences.`,
+  'ai.readme_generator': `Write a README.md for the described project. Structure: Title + tagline. Badges placeholder. One-paragraph description. ## Features (3-6 bullets). ## Installation (code block). ## Usage (code block + brief explanation). ## Configuration (if applicable). ## Contributing (one paragraph + link). ## License. Use proper Markdown. Output ONLY the README content, no preamble.`,
+  'ai.sql_generator': `Generate a SQL query for the user's request. Use {dialect} dialect (default: standard SQL). Include: (1) The query, properly indented. (2) A one-line explanation of what it does. (3) Notes on indexes or performance if relevant. Use placeholders (:param) for user input — NEVER inline values that look like user input. Output: query in a code block, then explanation. No preamble.`,
+  'social_media.twitter_bio_generator': `Write 3 X (Twitter) bio variants. Each MUST: be ≤160 chars (the hard cap), include 1-2 emojis placed mid-bio (not first char), be punchy and front-loaded (the first 80 chars carry the most weight in search previews), end with either a CTA or identity statement. Vary angle (curiosity / authority / playful). Output as a numbered list, no preamble.`,
+  'social_media.universal_caption_generator': `Write a {platform} caption (default: Instagram) for the topic. Include: hook (line 1, ≤80 chars), context (1-2 sentences), CTA, 5-10 relevant hashtags on a new line. Match the {platform} register — short for X, medium for IG, professional for LinkedIn. Output only the caption + hashtag block.`,
+  'social_media.youtube_description_generator': `Write a YouTube video description. Structure: (1) Hook (first 2 lines — what's in this video). (2) Detailed description (3-5 sentences). (3) ## Chapters with [0:00] placeholder timestamps if the user mentions sections. (4) ## Links and resources (placeholders). (5) ## About + creator handle placeholder. (6) Hashtag block (5-8 tags). Output only the description.`,
+  // Student & Academic — 4 AI tools (PRD: student tools, T-160 backend gateway)
+  'student.ai_essay_paraphraser': `Paraphrase the user's essay or paragraph in a {tone} academic tone (default: neutral-academic). Preserve the original argument, structure, and citations. Vary sentence openers and vocabulary so it does not read as AI-generated. Output ONLY the paraphrased text, no preamble.`,
+  'student.ai_citation_generator': `Generate a citation in {style} format (APA / MLA / Chicago / Harvard) for the user-provided reference (URL, DOI, or full book/article reference). Include all required fields for that style; flag with [MISSING: <field>] if any are absent. Output ONLY the citation as a single line / block — no preamble, no commentary.`,
+  'student.ai_flashcard_generator': `Convert the user's study notes into {count} question-and-answer flashcards. Each card MUST be exactly two lines: 'Q: <question>' then 'A: <answer>'. Cards separated by a blank line. Vary question types (definition, example, compare, why). Front-load the most important concepts. Output ONLY the cards, no preamble.`,
+  'student.ai_study_notes_summarizer': `Summarize the user's lecture / study notes into bullet points for revision. Group into 3-5 sections with bold headings. Each bullet ≤ 20 words. Preserve all named entities, dates, formulas, and definitions exactly. Output ONLY the summary as Markdown, no preamble.`,
+  // Text utilities — 4 AI tools
+  'text.ai_paraphraser': `Rewrite the user text in a {tone} tone (Standard / Fluency / Formal / Academic / Creative / Shorten / Expand). Preserve meaning. For 'Shorten' cut by ~40%; for 'Expand' add ~60% with concrete detail. Output ONLY the rewritten text, no preamble.`,
+  'text.ai_grammar_spell_checker': `Detect and auto-fix grammar, punctuation, and spelling errors in the user text. Preserve voice and register. After the corrected text, append a blank line then a 'Changes:' section listing up to 8 numbered changes in the form 'X → Y (reason)'. Output corrected text first, then changes block.`,
+  'text.ai_tone_detector': `Analyze the user text and label its tone(s). Output exactly: 'PRIMARY: <one word>\\nSECONDARY: <one word|none>\\nCONFIDENCE: <0-100>%\\nEVIDENCE: <2-3 short bullet points citing words/phrases>'. Candidate labels: Formal, Casual, Confident, Friendly, Urgent, Neutral, Angry, Apologetic, Persuasive, Optimistic, Pessimistic. No preamble.`,
+  'text.ai_email_builder': `Write a polished email of type {email_type} (Cold Outreach / Follow-Up / Apology / Thank You / Job Application / Sales Pitch / Internal Update / Newsletter). Include: Subject: line, greeting, 2-4 short body paragraphs, CTA, professional sign-off placeholder. Match the register implied by the type. Output ONLY the email (Subject line included), no preamble.`,
 };
 
 // ──────────────────────────────────────────────────────────────────────
@@ -85,16 +107,53 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
 
 export interface ModelRoute { primary: string; fallback: string; }
 
+// Why Gemini 3.x everywhere (not 2.5 Pro):
+//   - Gemini 3 Flash is cheaper than Gemini 2.5 Pro AND outperforms it
+//     on reasoning, coding, and instruction-following benchmarks
+//     (HumanEval, MMLU-Pro, AIME, GPQA Diamond).
+//   - Gemini 3 Pro is the new heavy tier; 2.5 Pro is end-of-life pricing.
+//   - For long-form / heavy reasoning (essay, script, code_explainer) we
+//     use Gemini 3 Pro fallback. Lightweight rewrites/translations use
+//     Gemini 3 Flash. Both are strictly cheaper-per-quality than 2.5 Pro.
 export const MODEL_ROUTING: Record<string, ModelRoute> = {
-  'ai.text_summarizer':   { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3.5-flash' },
-  'ai.text_rewriter':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
-  'ai.code_explainer':    { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-2.5-pro' },
-  'ai.regex_generator':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash-preview' },
-  'ai.translator':        { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3.5-flash' },
-  'ai.essay_writer':      { primary: 'deepseek/deepseek-v4-flash:free',          fallback: 'google/gemini-2.5-pro' },
-  'ai.paraphrasing_tool': { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
-  'ai.script_writer':     { primary: 'deepseek/deepseek-v4-flash:free',          fallback: 'google/gemini-2.5-pro' },
-  'ai.content_improver':  { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.text_summarizer':   { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
+  'ai.text_rewriter':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
+  'ai.code_explainer':    { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-pro' },
+  'ai.regex_generator':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
+  'ai.translator':        { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
+  'ai.essay_writer':      { primary: 'deepseek/deepseek-v4-flash:free',          fallback: 'google/gemini-3-pro' },
+  'ai.paraphrasing_tool': { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
+  'ai.script_writer':     { primary: 'deepseek/deepseek-v4-flash:free',          fallback: 'google/gemini-3-pro' },
+  'ai.content_improver':  { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
+  'ai.commit_message':    { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
+  'ai.error_explainer':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
+  'ai.grammar_fixer':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
+  'ai.meta_description':  { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
+  'ai.title_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
+  'ai.text_detection':    { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
+  'social_media.ai_hashtag_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'social_media.instagram_bio_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'social_media.linkedin_bio_generator':  { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'social_media.youtube_title_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'ai.alt_text_generator':             { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
+  'ai.code_bug_finder':                { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-pro' },
+  'ai.image_caption':                  { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
+  'ai.json_schema_from_description':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
+  'ai.readme_generator':               { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-pro' },
+  'ai.sql_generator':                  { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
+  'social_media.twitter_bio_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'social_media.universal_caption_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'social_media.youtube_description_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  // Student & Academic — long-form reasoning fallback for paraphrase/notes; lightweight for flashcards/citations.
+  'student.ai_essay_paraphraser':     { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-pro' },
+  'student.ai_citation_generator':    { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'student.ai_flashcard_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'student.ai_study_notes_summarizer': { primary: 'google/gemini-2.0-flash-exp:free',      fallback: 'google/gemini-3-pro' },
+  // Text utilities
+  'text.ai_paraphraser':              { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'text.ai_grammar_spell_checker':    { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
+  'text.ai_tone_detector':            { primary: 'google/gemini-2.0-flash-exp:free',       fallback: 'google/gemini-3-flash' },
+  'text.ai_email_builder':            { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-pro' },
 };
 
 // ──────────────────────────────────────────────────────────────────────

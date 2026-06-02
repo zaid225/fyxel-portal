@@ -78,15 +78,17 @@ prompts stay in lockstep.
 
 | tool_id | Primary (free) | Fallback (paid) | Inputs |
 |---|---|---|---|
-| `ai.text_summarizer` | `google/gemini-2.0-flash-exp:free` | `google/gemini-3.5-flash` | `text`, `length` (1\|3\|5\|10 sentences) |
-| `ai.text_rewriter` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text`, `tone` |
-| `ai.code_explainer` | `qwen/qwen3-coder:free` | `google/gemini-2.5-pro` | `text` (code body) |
-| `ai.regex_generator` | `qwen/qwen3-coder:free` | `google/gemini-3-flash-preview` | `text` (description), `flavor` |
-| `ai.translator` | `google/gemini-2.0-flash-exp:free` | `google/gemini-3.5-flash` | `text`, `target_lang` |
-| `ai.essay_writer` | `deepseek/deepseek-v4-flash:free` | `google/gemini-2.5-pro` | `text` (topic), `word_count` |
-| `ai.paraphrasing_tool` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text` |
-| `ai.script_writer` | `deepseek/deepseek-v4-flash:free` | `google/gemini-2.5-pro` | `text` (topic), `format`, `duration` |
-| `ai.content_improver` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text` |
+| `ai.text_summarizer` | `google/gemini-2.0-flash-exp:free` | `google/gemini-3-flash` | `text`, `length` (1\|3\|5\|10 sentences) |
+| `ai.text_rewriter` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3-flash` | `text`, `tone` |
+| `ai.code_explainer` | `qwen/qwen3-coder:free` | `google/gemini-3-pro` | `text` (code body) |
+| `ai.regex_generator` | `qwen/qwen3-coder:free` | `google/gemini-3-flash` | `text` (description), `flavor` |
+| `ai.translator` | `google/gemini-2.0-flash-exp:free` | `google/gemini-3-flash` | `text`, `target_lang` |
+| `ai.essay_writer` | `deepseek/deepseek-v4-flash:free` | `google/gemini-3-pro` | `text` (topic), `word_count` |
+| `ai.paraphrasing_tool` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3-flash` | `text` |
+| `ai.script_writer` | `deepseek/deepseek-v4-flash:free` | `google/gemini-3-pro` | `text` (topic), `format`, `duration` |
+| `ai.content_improver` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3-flash` | `text` |
+
+**Why Gemini 3 not 2.5 Pro?** Gemini 3 Flash is cheaper *and* benchmarks higher than 2.5 Pro on reasoning, coding, and instruction-following. Gemini 3 Pro replaces 2.5 Pro at the heavy tier. There is no scenario in this catalog where 2.5 Pro is the right choice over 3.x.
 
 Two tools run **locally** in the FE (no backend call):
 

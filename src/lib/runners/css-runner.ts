@@ -1041,42 +1041,111 @@ function gridGenerator(inputs: RunInputs): RunOutputs {
   };
 }
 
-// ────────────────────────────────────────────────────────────────────────
-// 15. css.preprocessor_converter — library-gated (NOT_IMPLEMENTED)
-// ────────────────────────────────────────────────────────────────────────
-//
-// CSS→CSS pass-through short-circuit is supported so the smoke test can
-// exercise the dispatch contract without pulling in `less`/`sass`. Any
-// other from/to pair throws NotImplementedError naming the library the
-// per-tool task needs to wire.
-
-function preprocessorConverter(inputs: RunInputs): RunOutputs {
-  const from = asString(inputs.from, '').toLowerCase();
-  const to = asString(inputs.to, '').toLowerCase();
-  const code = asString(inputs.code, '');
-  const VALID = ['css', 'less', 'scss', 'sass', 'stylus'];
-  if (!VALID.includes(from)) {
-    throw new ValidationError(`'from' must be one of ${VALID.join(', ')}; got '${from}'`);
-  }
-  if (!VALID.includes(to)) {
-    throw new ValidationError(`'to' must be one of ${VALID.join(', ')}; got '${to}'`);
-  }
-  if (from === to) {
-    return { code, from, to, byte_size: code.length };
-  }
-  throw new NotImplementedError(
-    `css.preprocessor_converter ${from} → ${to} requires the preprocessor library — ` +
-      `wire 'less' (for less↔css) and 'sass' (for scss/sass↔css) in TOOL-css.preprocessor_converter`,
-  );
-}
+// css.preprocessor_converter — implemented below near dispatch (heuristic transforms).
 
 // ────────────────────────────────────────────────────────────────────────
 // Tool dispatch map.
 // ────────────────────────────────────────────────────────────────────────
 
+// ────────────────────────────────────────────────────────────────────────
+// preprocessor_converter — heuristic transforms between SCSS / SASS / LESS.
+// css↔preprocessor and stylus require a real compiler — they throw
+// NotImplementedError. Only same-family conversions (scss↔less, scss↔sass)
+// are supported via token rewriting.
+// ────────────────────────────────────────────────────────────────────────
+function preprocessorConverter(inputs: RunInputs): RunOutputs {
+  const text = asString(inputs.input, '') || asString(inputs.text, '') || asString(inputs.code, '');
+  const from = asString(inputs.from, 'scss').toLowerCase();
+  const to = asString(inputs.to, 'less').toLowerCase();
+  const VALID = ['css', 'less', 'scss', 'sass', 'stylus'];
+  if (!VALID.includes(from)) throw new ValidationError(`'from' must be one of ${VALID.join(', ')}; got '${from}'`);
+  if (!VALID.includes(to)) throw new ValidationError(`'to' must be one of ${VALID.join(', ')}; got '${to}'`);
+  if (from === to) return { code: text, output: text, from, to, byte_size: text.length };
+  if (from === 'css' || to === 'css' || from === 'stylus' || to === 'stylus') {
+    throw new NotImplementedError(
+      `css.preprocessor_converter ${from} → ${to} requires a real sass/less compiler. Same-family conversions (scss↔less, scss↔sass) are supported client-side.`,
+    );
+  }
+  let s = text;
+  // SCSS <-> LESS: $ <-> @ for variables.
+  // Both use {} blocks and ; — only the prefix differs for variables.
+  if (from === 'scss' && to === 'less') {
+    // Convert $var to @var (variable refs + declarations)
+    s = s.replace(/\$([a-zA-Z_][a-zA-Z0-9_-]*)/g, '@$1');
+    // @import for SCSS partials -> LESS equivalent (no change needed; both use @import)
+    // SCSS @if/@else have no LESS equivalent — leave as-is with a comment
+    if (/@if\s/.test(s) || /@for\s/.test(s) || /@each\s/.test(s)) {
+      s = `// NOTE: SCSS control flow (@if/@for/@each) does not have a direct LESS equivalent.\n${s}`;
+    }
+  } else if (from === 'less' && to === 'scss') {
+    // Convert @var to $var BUT preserve @import / @media / @keyframes
+    s = s.replace(/@([a-zA-Z_][a-zA-Z0-9_-]*)/g, (full, name) => {
+      if (['import', 'media', 'keyframes', 'charset', 'page', 'supports', 'document', 'font-face', 'namespace'].includes(name)) {
+        return full;
+      }
+      return `$${name}`;
+    });
+    // LESS .mixin(args); -> @mixin in SCSS = different syntax. Comment.
+    if (/\.[a-zA-Z_][a-zA-Z0-9_-]*\s*\([^)]*\)\s*;/.test(s)) {
+      s = `// NOTE: LESS mixin calls (.name();) translated 1:1. SCSS @include syntax may be preferred.\n${s}`;
+    }
+  } else if (from === 'scss' && to === 'sass') {
+    // SCSS -> SASS (indented): strip braces/semicolons. Replace { with newline + indent, } with dedent.
+    let depth = 0;
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '{') { depth++; out += '\n'; continue; }
+      if (c === '}') { depth--; continue; }
+      if (c === ';') { out += '\n'; continue; }
+      if (c === '\n') {
+        const next = s[i + 1] ?? '';
+        if (next === '\n' || next === '') out += '\n';
+        else out += '\n' + '  '.repeat(depth);
+        continue;
+      }
+      out += c;
+    }
+    s = out.split('\n').map((l) => l.replace(/^\s+$/, '')).join('\n').replace(/\n{3,}/g, '\n\n');
+  } else if (from === 'sass' && to === 'scss') {
+    // SASS -> SCSS: add braces/semicolons by indentation.
+    const lines = s.split('\n');
+    const stack: number[] = [];
+    let out = '';
+    for (const line of lines) {
+      const ind = line.search(/\S/);
+      if (ind === -1) { out += '\n'; continue; }
+      const content = line.trim();
+      // Close braces for outdents
+      while (stack.length > 0 && ind <= stack[stack.length - 1]!) {
+        stack.pop();
+        out += '  '.repeat(stack.length) + '}\n';
+      }
+      // Is this a selector/rule-block (no colon outside :hover, or ends without value) or a declaration?
+      const isBlock = !content.includes(':') || /[\s,>+~]/.test(content.replace(/:[a-z-]+/g, ''));
+      if (isBlock && lines.indexOf(line) < lines.length - 1) {
+        const nextIdx = lines.findIndex((l, j) => j > lines.indexOf(line) && l.search(/\S/) > ind);
+        if (nextIdx !== -1) {
+          out += '  '.repeat(stack.length) + content + ' {\n';
+          stack.push(ind);
+          continue;
+        }
+      }
+      out += '  '.repeat(stack.length) + content + ';\n';
+    }
+    while (stack.length > 0) {
+      stack.pop();
+      out += '  '.repeat(stack.length) + '}\n';
+    }
+    s = out;
+  }
+  return { output: s, from, to };
+}
+
 type ToolHandler = (inputs: RunInputs) => RunOutputs;
 
 const HANDLERS: Record<string, ToolHandler> = {
+  'css.preprocessor_converter': preprocessorConverter,
   'css.gradient_generator': gradientGenerator,
   'css.box_shadow_generator': boxShadowGenerator,
   'css.border_radius_playground': borderRadiusPlayground,
@@ -1091,7 +1160,6 @@ const HANDLERS: Record<string, ToolHandler> = {
   'css.pattern_generator': patternGenerator,
   'css.flexbox_generator': flexboxGenerator,
   'css.grid_generator': gridGenerator,
-  'css.preprocessor_converter': preprocessorConverter,
 };
 
 /** Inventory `tool_id`s this runner is responsible for. Used by tests to

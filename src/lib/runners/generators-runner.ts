@@ -633,7 +633,7 @@ async function qrCodeGenerator(inputs: RunInputs): Promise<RunOutputs> {
 const BARCODE_FORMATS = ['CODE128', 'CODE39', 'EAN13', 'EAN8', 'UPC', 'ITF14', 'MSI', 'pharmacode', 'codabar'] as const;
 type BarcodeFormat = (typeof BARCODE_FORMATS)[number];
 
-function barcodeGenerator(inputs: RunInputs): RunOutputs {
+async function barcodeGenerator(inputs: RunInputs): Promise<RunOutputs> {
   const text = requireString(inputs, 'text');
   const rawFormat = asString(inputs.format, 'CODE128').toUpperCase();
   // jsbarcode is case-sensitive: CODE128/CODE39/EAN13/UPC use uppercase, pharmacode/codabar lowercase.
@@ -645,12 +645,16 @@ function barcodeGenerator(inputs: RunInputs): RunOutputs {
   if (typeof document === 'undefined') {
     throw new NotImplementedError(`barcode_generator requires a browser (canvas).`);
   }
-  /* eslint-disable @typescript-eslint/no-require-imports */
-  const JsBarcode = (require('jsbarcode') as { default?: unknown } as { default: unknown }).default ?? require('jsbarcode');
-  /* eslint-enable @typescript-eslint/no-require-imports */
+  // Dynamic ESM import — `require()` is undefined in the Vite/browser ESM
+  // runtime and was the source of the "require not defined" error users hit.
+  // jsbarcode 3.x ships a CJS-style default export; both interop shapes are
+  // handled below.
+  const mod = (await import('jsbarcode')) as { default?: unknown };
+  const JsBarcode = (mod.default ?? mod) as
+    (canvas: HTMLCanvasElement, text: string, opts: Record<string, unknown>) => void;
   const canvas = document.createElement('canvas');
   try {
-    (JsBarcode as (canvas: HTMLCanvasElement, text: string, opts: Record<string, unknown>) => void)(canvas, text, {
+    JsBarcode(canvas, text, {
       format,
       displayValue: asBool(inputs.display_value, true),
       width: clamp(Math.round(asNumber(inputs.bar_width, 2)), 1, 4),

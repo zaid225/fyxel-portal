@@ -341,19 +341,18 @@ describe('encoding_security-runner — telemetry emit', () => {
     );
   });
 
-  it('stamps errorCode=NOT_IMPLEMENTED on the failed telemetry payload', async () => {
-    // Sentinel swap: bip39_passphrase promoted 2026-05-30 (lazy-import bip39).
-    // `pdf_signature_check` is the remaining NOT_IMPLEMENTED handler.
-    await run({
-      toolId: 'encoding_security.pdf_signature_check',
-      inputs: { pdf_base64: '' },
-    });
+  it('stamps errorCode=UNKNOWN_TOOL on the failed telemetry payload', async () => {
+    // History: pdf_signature_check was the last NOT_IMPLEMENTED gate;
+    // shipped client-side via magic-byte check on 2026-06-02. No
+    // NOT_IMPLEMENTED handlers remain in this runner — UNKNOWN_TOOL is
+    // now the canonical failure path.
+    await run({ toolId: 'encoding_security.does_not_exist', inputs: {} });
     expect(captureMock).toHaveBeenCalledTimes(2);
     const [failedName, failedPayload] = captureMock.mock.calls[1]!;
     expect(failedName).toBe('tool.run.failed');
     expect(failedPayload).toEqual(
       expect.objectContaining({
-        errorCode: 'NOT_IMPLEMENTED',
+        errorCode: 'UNKNOWN_TOOL',
       }),
     );
   });

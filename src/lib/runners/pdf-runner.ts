@@ -550,12 +550,270 @@ async function pdfCompress(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// 15. file_conversion.html_to_pdf — render HTML to PDF via html2canvas → pdf-lib.
+//
+// Strategy: write the HTML into a sandboxed iframe (off-screen but in the
+// document so styles compute), let the browser lay it out, snapshot via
+// html2canvas, then embed the PNG into a pdf-lib PDF at the chosen page
+// size. This handles inline CSS, fonts already loaded in the page, and
+// most layout. External CSS / fonts and remote images obey CORS — we set
+// useCORS=true so cross-origin assets only render when the host serves
+// the proper headers. No backend, no upload.
+// ──────────────────────────────────────────────────────────────────────
+async function htmlToPdf(inputs: RunInputs): Promise<RunOutputs> {
+  const html = requireString(inputs, 'html');
+  const pageSize = asString(inputs.page_size, 'a4'); // 'a4' or 'letter'
+  return renderHtmlToPdf(html, pageSize, { sanitize: true });
+}
+
+// Internal helper shared by html_to_pdf and docx_to_pdf. Sanitization is
+// opt-out so callers that already control the HTML (e.g. mammoth.js output
+// from docx_to_pdf) can skip the DOMPurify step.
+async function renderHtmlToPdf(
+  html: string,
+  pageSize: string,
+  opts: { sanitize: boolean },
+): Promise<RunOutputs> {
+  if (typeof document === 'undefined') {
+    throw new NotImplementedError(`renderHtmlToPdf requires a browser environment.`);
+  }
+  const html2canvasMod = await import('html2canvas');
+  const html2canvas = html2canvasMod.default;
+
+  let safeHtml = html;
+  if (opts.sanitize) {
+    const DOMPurifyMod = await import('dompurify');
+    const DOMPurify = DOMPurifyMod.default;
+  // Sanitize the user's HTML before injecting into the live DOM.
+  // The off-screen host is still in our origin — an unsanitized
+  // `<img onerror>` or `<script>` would execute with our auth context.
+  // DOMPurify with default config strips scripts, event handlers, and
+  // dangerous URI schemes (javascript:, data: in unsafe contexts), while
+  // preserving styling tags, classes, and inline `style` attributes so
+  // the rendered PDF still looks like the user's input.
+  safeHtml = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus'],
+    });
+  }
+
+  // Off-screen render host. Position absolute → out of layout flow but
+  // still in the DOM so styles compute.
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-99999px;top:0;width:794px;background:white;color:black;font-family:sans-serif;padding:0;';
+  host.innerHTML = safeHtml;
+  document.body.appendChild(host);
+
+  let canvas: HTMLCanvasElement;
+  try {
+    canvas = await html2canvas(host, {
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      // 2x scale for crisper text in the PDF.
+      scale: 2,
+    });
+  } catch (e) {
+    document.body.removeChild(host);
+    throw new ValidationError(`html2canvas failed: ${e instanceof Error ? e.message : String(e)}`);
+  } finally {
+    if (host.parentNode) document.body.removeChild(host);
+  }
+
+  // Convert canvas → PNG bytes → pdf-lib.
+  const pngDataUrl = canvas.toDataURL('image/png');
+  const pngBytes = dataUrlToBytes(pngDataUrl);
+
+  const doc = await PDFDocument.create();
+  const png = await doc.embedPng(pngBytes);
+  const PAGE_W = pageSize === 'letter' ? 612 : 595;
+  const PAGE_H = pageSize === 'letter' ? 792 : 842;
+  const MARGIN = 24;
+  const contentW = PAGE_W - MARGIN * 2;
+  const aspect = png.width / png.height;
+  const imgW = contentW;
+  const imgH = imgW / aspect;
+  // Slice the tall image across as many pages as needed.
+  const contentH = PAGE_H - MARGIN * 2;
+  const pageImgH = contentH;
+  const totalPages = Math.max(1, Math.ceil(imgH / pageImgH));
+  // We can't easily slice an embedded PNG in pdf-lib — instead crop the
+  // canvas per page before embedding.
+  const totalDoc = await PDFDocument.create();
+  const sliceCanvas = document.createElement('canvas');
+  const sliceCtx = sliceCanvas.getContext('2d');
+  if (!sliceCtx) throw new Error('Canvas 2D context unavailable');
+  const sliceHeightPx = Math.floor(canvas.width / aspect * (pageImgH / imgW));
+  let renderedPages = 0;
+  for (let i = 0; i < totalPages; i++) {
+    const srcY = i * sliceHeightPx;
+    const srcH = Math.min(sliceHeightPx, canvas.height - srcY);
+    if (srcH <= 0) break;
+    sliceCanvas.width = canvas.width;
+    sliceCanvas.height = srcH;
+    sliceCtx.fillStyle = '#ffffff';
+    sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+    sliceCtx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
+    const sliceBytes = dataUrlToBytes(sliceCanvas.toDataURL('image/png'));
+    const slicePng = await totalDoc.embedPng(sliceBytes);
+    const page = totalDoc.addPage([PAGE_W, PAGE_H]);
+    const drawH = (srcH / canvas.width) * imgW;
+    page.drawImage(slicePng, { x: MARGIN, y: PAGE_H - MARGIN - drawH, width: imgW, height: drawH });
+    renderedPages += 1;
+  }
+  const bytes = await totalDoc.save();
+  // Suppress unused warning — doc was used for sizing only.
+  void doc;
+  return {
+    data_url: bytesToDataUrl(bytes, 'application/pdf'),
+    page_count: renderedPages,
+    byte_size: bytes.length,
+    source_canvas_px: { width: canvas.width, height: canvas.height },
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 16. pdf.ocr — extract text from image-based PDFs via tesseract.js.
+//
+// Strategy: render each PDF page to a canvas via pdf.js (already wired),
+// then feed the canvas to Tesseract for OCR. Slow (~1-3s/page in browser)
+// but accurate for printed text. Adds ~10MB lazy chunk; only loads when
+// the tool runs. Language defaults to English; a future iteration can
+// expose `lang` in inputs once the language download UX is wired.
+// ──────────────────────────────────────────────────────────────────────
+async function pdfOcr(inputs: RunInputs): Promise<RunOutputs> {
+  const pdf = requireString(inputs, 'pdf');
+  const lang = asString(inputs.lang, 'eng');
+  const bytes = dataUrlToBytes(pdf);
+  const pdfjs = await loadPdfJs();
+  let doc: PdfJsDoc;
+  try { doc = await pdfjs.getDocument({ data: bytes }).promise; }
+  catch (e) { throw new ValidationError(`Failed to load PDF: ${e instanceof Error ? e.message : String(e)}`); }
+
+  const tesseractMod = await import('tesseract.js');
+  const worker = await tesseractMod.createWorker(lang);
+
+  try {
+    const pageTexts: string[] = [];
+    const confidences: number[] = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas 2D context unavailable');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      const { data } = await worker.recognize(canvas);
+      pageTexts.push(data.text);
+      if (typeof data.confidence === 'number') confidences.push(data.confidence);
+    }
+    const full = pageTexts.join('\n\n--- Page Break ---\n\n');
+    const avgConfidence = confidences.length > 0
+      ? Math.round(confidences.reduce((a, b) => a + b, 0) / confidences.length * 10) / 10
+      : 0;
+    return {
+      text: full,
+      page_count: doc.numPages,
+      char_count: full.length,
+      word_count: full.split(/\s+/).filter(Boolean).length,
+      avg_confidence: avgConfidence,
+      lang,
+    };
+  } finally {
+    await worker.terminate();
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 17. file_conversion.docx_to_pdf — convert .docx to PDF via mammoth + html_to_pdf.
+//
+// Strategy: mammoth.js produces semantic HTML from the .docx XML. We then
+// feed that HTML through the existing renderHtmlToPdf pipeline (html2canvas
+// → pdf-lib). Mammoth's output is already trusted (it strips embedded
+// scripts / event handlers by design), so we skip DOMPurify on the second
+// pass to preserve list/table semantics that DOMPurify can rewrite.
+//
+// Inputs:
+//   - docx: data URL of an uploaded .docx file
+//   - page_size: 'a4' | 'letter'
+// ──────────────────────────────────────────────────────────────────────
+async function docxToPdf(inputs: RunInputs): Promise<RunOutputs> {
+  const docx = requireString(inputs, 'docx');
+  const pageSize = asString(inputs.page_size, 'a4');
+  if (typeof document === 'undefined') {
+    throw new NotImplementedError(`docx_to_pdf requires a browser environment.`);
+  }
+  const docxBytes = dataUrlToBytes(docx);
+  // mammoth.js consumes an ArrayBuffer or Buffer; pass a fresh ArrayBuffer
+  // slice so the view is not detached.
+  const mammothMod = await import('mammoth');
+  const mammoth = mammothMod.default;
+  let result: { value: string; messages: Array<{ message: string; type: string }> };
+  try {
+    result = await mammoth.convertToHtml({
+      arrayBuffer: docxBytes.buffer.slice(
+        docxBytes.byteOffset,
+        docxBytes.byteOffset + docxBytes.byteLength,
+      ) as ArrayBuffer,
+    });
+  } catch (e) {
+    throw new ValidationError(`Failed to read .docx: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  // Wrap mammoth's body fragment in minimal styling so the off-screen
+  // render matches typical Word output (line height, body font).
+  const wrappedHtml = `<div style="font-family:'Segoe UI',Arial,sans-serif;font-size:11pt;line-height:1.5;color:#000;padding:24px;">${result.value}</div>`;
+  const pdf = await renderHtmlToPdf(wrappedHtml, pageSize, { sanitize: false });
+  // Surface mammoth warnings (unsupported styles, missing fonts, etc.)
+  // so the user understands fidelity differences.
+  const warnings = result.messages.filter((m) => m.type === 'warning').map((m) => m.message);
+  return {
+    ...pdf,
+    mammoth_warnings: warnings,
+    warning_count: warnings.length,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// pdf.metadata — read document info (title, author, subject, etc.) + page
+// count + file size from a PDF. Uses pdf-lib (already a dep) to parse.
+// ──────────────────────────────────────────────────────────────────────
+async function pdfMetadata(inputs: RunInputs): Promise<RunOutputs> {
+  const pdf = requireString(inputs, 'pdf');
+  const bytes = dataUrlToBytes(pdf);
+  let doc;
+  try { doc = await PDFDocument.load(bytes, { ignoreEncryption: true }); }
+  catch (e) { throw new ValidationError(`Failed to load PDF: ${e instanceof Error ? e.message : String(e)}`); }
+  const fmtDate = (d: Date | undefined): string | null => {
+    if (!d) return null;
+    try { return d.toISOString(); } catch { return null; }
+  };
+  return {
+    title: doc.getTitle() ?? null,
+    author: doc.getAuthor() ?? null,
+    subject: doc.getSubject() ?? null,
+    keywords: doc.getKeywords() ?? null,
+    creator: doc.getCreator() ?? null,
+    producer: doc.getProducer() ?? null,
+    creation_date: fmtDate(doc.getCreationDate()),
+    modification_date: fmtDate(doc.getModificationDate()),
+    page_count: doc.getPageCount(),
+    file_size_bytes: bytes.length,
+    file_size_kb: Math.round(bytes.length / 1024),
+    pdf_version: 'PDF 1.4+', // pdf-lib doesn't expose version directly
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
 type ToolHandler = (inputs: RunInputs) => RunOutputs | Promise<RunOutputs>;
 
 const HANDLERS: Record<string, ToolHandler> = {
+  'pdf.metadata': pdfMetadata,
   'pdf.merger': pdfMerger,
   'pdf.splitter': pdfSplitter,
   'pdf.rotate': pdfRotate,
@@ -567,9 +825,12 @@ const HANDLERS: Record<string, ToolHandler> = {
   'svg.svg_to_pdf': svgToPdf,
   'file_conversion.txt_to_pdf': txtToPdf,
   'file_conversion.markdown_to_pdf': markdownToPdf,
+  'file_conversion.html_to_pdf': htmlToPdf,
+  'file_conversion.docx_to_pdf': docxToPdf,
   'pdf.to_text': pdfToText,
   'pdf.to_images': pdfToImages,
   'pdf.compress': pdfCompress,
+  'pdf.ocr': pdfOcr,
 };
 
 export const PDF_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));

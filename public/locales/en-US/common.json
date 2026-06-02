@@ -160,5 +160,22 @@
     "terms": "By continuing you agree to our <0>terms</0> and <1>privacy</1>.",
     "favorites_count": "{count, plural, =0{No favorites yet} one{# favorite} other{# favorites}}",
     "run_outcome": "{outcome, select, success{Conversion succeeded} failure{Conversion failed} cancelled{Conversion cancelled} other{Conversion status unknown}}"
+  },
+  "favorites": {
+    "favorite": "Favorite",
+    "favorited": "Favorited",
+    "favorite_label": "Favorite {{toolName}}",
+    "unfavorite_label": "Unfavorite {{toolName}}",
+    "added": "Added to favorites",
+    "removed": "Removed from favorites",
+    "toggle_failed": "Could not update favorites",
+    "sign_in_prompt": "Sign in to save your favorites",
+    "sign_in_cta": "Sign in"
+  },
+  "engagement": {
+    "views": "views",
+    "favorites": "favorites",
+    "comments": "comments",
+    "stats_aria": "{{views}} views, {{favorites}} favorites, {{comments}} comments"
   }
 }

@@ -135,6 +135,14 @@ export const PERMISSIONS = {
   // FEEDBACK_* in Batch 03 Slot 1.
   /** View subscription / invoice / payment details (admin billing surface). */
   BILLING_VIEW: 'billing.view',
+  /**
+   * Apply non-refund billing mutations — drift repair (apply provider state,
+   * accept/ignore/escalate), subscription resync, manual reconcile-job trigger.
+   * Per PRD-07d §8.2, this key gates the bulk of /admin/billing/reconciliation/*
+   * write paths. Money-moving actions (refund initiation, push-internal-to-provider)
+   * additionally require BILLING_REFUND. Backend-authoritative.
+   */
+  BILLING_MANAGE: 'billing.manage',
   /** Issue refund against a Razorpay payment (sensitive — audited + freshness-gated). */
   BILLING_REFUND: 'billing.refund',
 

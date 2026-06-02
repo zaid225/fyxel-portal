@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Play } from 'lucide-react';
 import { toast } from 'sonner';
-import DOMPurify from 'dompurify';
+import DOMPurify, { type Config } from 'dompurify';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,10 +26,10 @@ import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 // scope DOMPurify to that exact subset so any future runner regression
 // or in-flight tampering cannot inject anything else (script tags, event
 // handlers, data:/javascript: URLs, style sinks, etc).
-const BIONIC_SANITIZE_OPTS = {
+const BIONIC_SANITIZE_OPTS: Config = {
   ALLOWED_TAGS: ['b'],
-  ALLOWED_ATTR: [] as string[],
-} as const;
+  ALLOWED_ATTR: [],
+};
 
 export interface BionicReadingPageProps { category: PublicCategory; tool: PublicTool; }
 export default function BionicReadingPage({ category, tool }: BionicReadingPageProps) {

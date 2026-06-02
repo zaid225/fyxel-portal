@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "namespace": "favorites",
+    "description": "Copy for /favorites page + favorites-related empty/error states (T-247 / PRD-14 §5.4).",
+    "task": "T-247"
+  },
+  "page": {
+    "title": "Favorites",
+    "subtitle": "Tools you have starred for quick access.",
+    "count": "{count, plural, one {# favorite} other {# favorites}}"
+  },
+  "filter": {
+    "heading": "Categories",
+    "all": "All"
+  },
+  "empty": {
+    "title": "No favorites yet",
+    "body": "Star tools to add them here. Look for the ★ on any tool page.",
+    "cta": "Browse tools"
+  },
+  "error": {
+    "title": "Could not load favorites",
+    "body": "Please retry shortly."
+  }
+}

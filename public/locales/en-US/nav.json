@@ -1,7 +1,7 @@
 {
   "_meta": {
     "namespace": "nav",
-    "description": "Portal sidebar + header navigation labels. Eager-loaded on boot. Mirrors src/components/layout/Sidebar.tsx nav groups. Per PRD-17 §5.4.",
+    "description": "Portal sidebar + header navigation labels. Eager-loaded on boot. Mirrors src/components/layout/Sidebar.tsx nav groups. Per PRD-17 \u00a75.4.",
     "task": "T-201"
   },
   "primary_landmark": "Primary",
@@ -10,12 +10,14 @@
     "search_placeholder": "Search tools",
     "notifications": "Notifications",
     "theme_toggle": "Toggle theme",
+    "theme_browse_all": "Browse all themes in profile",
+    "theme_reset_default": "Reset to default theme",
     "language_picker": "Language",
     "account_menu": "Account menu"
   },
   "search": {
     "trigger_label": "Search tools",
-    "placeholder": "Search {{count}} tools…",
+    "placeholder": "Search {{count}} tools\u2026",
     "scope_all": "All categories",
     "scope_label": "Search scope",
     "section_recent": "Recently used",
@@ -26,7 +28,7 @@
     "group_count": "{{count}} results",
     "no_results": "No tools match \"{{query}}\".",
     "no_results_hint": "Try a broader term or browse a category:",
-    "loading": "Loading tools…",
+    "loading": "Loading tools\u2026",
     "error_title": "Couldn't load tools.",
     "error_retry": "Retry",
     "results_status": "{{count}} results"
@@ -37,6 +39,7 @@
   },
   "group": {
     "workspace": "Workspace",
+    "recent": "Recent",
     "tools": "Tools",
     "account": "Account"
   },
@@ -56,7 +59,10 @@
     "settings": "Settings",
     "billing": "Billing",
     "help": "Help",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "profile": "Profile",
+    "preferences": "Preferences",
+    "my_reports": "My reports"
   },
   "badge": {
     "coming_soon": "Coming soon",
@@ -71,7 +77,7 @@
     "empty_category": "No tools active in this category yet.",
     "error_title": "Couldn't load tools.",
     "error_hint": "Check your connection and try again.",
-    "no_results": "No tools match “{{query}}”.",
+    "no_results": "No tools match \u201c{{query}}\u201d.",
     "retry": "Retry"
   },
   "announcement": {

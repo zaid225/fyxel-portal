@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "namespace": "dashboard",
+    "description": "Copy for /dashboard widgets (T-248 / PRD-14 §5.5).",
+    "task": "T-248"
+  },
+  "page": {
+    "title": "Dashboard",
+    "subtitle": "Your tool activity, favorites, and trending picks — all in one place."
+  },
+  "favorites": {
+    "title": "Favorites",
+    "description": "Tools you've starred for quick access.",
+    "see_all": "All favorites",
+    "empty": "No favorites yet. Star ★ a tool to see it here.",
+    "empty_cta": "Browse tools",
+    "error": "Could not load favorites — please retry shortly."
+  },
+  "recent": {
+    "title": "Recent",
+    "description": "Tools you've used recently across all categories.",
+    "see_all": "Full history",
+    "empty": "No recent activity. Try a tool to start building your history.",
+    "empty_cta": "Browse tools",
+    "error": "Could not load recent — please retry shortly."
+  },
+  "trending": {
+    "title": "Trending",
+    "description": "What other users are running this week.",
+    "see_all": "All tools",
+    "empty": "Trending data is warming up — check back later.",
+    "empty_cta": "Browse tools",
+    "error": "Could not load trending — please retry shortly.",
+    "view_count": "{count, plural, one {# run} other {# runs}}"
+  },
+  "actions": {
+    "title": "Quick actions",
+    "description": "Jump straight to anywhere on Nexvert.",
+    "tools_label": "Browse tools",
+    "tools_desc": "All 286 utilities by category.",
+    "favorites_label": "My favorites",
+    "favorites_desc": "Your starred tools.",
+    "history_label": "Run history",
+    "history_desc": "Past conversions + re-run.",
+    "settings_label": "Settings",
+    "settings_desc": "Account + preferences."
+  }
+}

@@ -1,0 +1,25 @@
+// AI Hashtag Generator (social_media.ai_hashtag_generator).
+import { useTranslation } from 'react-i18next';
+import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { AiPromptShell } from '@/components/tools/AiPromptShell';
+import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
+
+export interface AiHashtagGeneratorPageProps { category: PublicCategory; tool: PublicTool; }
+export default function AiHashtagGeneratorPage({ category, tool }: AiHashtagGeneratorPageProps) {
+  return (<ToolPageShell category={category} tool={tool}><Body slug={`/tools/${category.slug}/${tool.slug}`} /></ToolPageShell>);
+}
+function Body({ slug }: { slug: string }) {
+  const { t } = useTranslation('tools');
+  return (
+    <AiPromptShell
+      toolId="social_media.ai_hashtag_generator"
+      toolFullSlug={slug}
+      testidPrefix="ahg"
+      inputLabel={t('ai_hashtag_generator.topic_label')}
+      inputPlaceholder={t('ai_hashtag_generator.topic_placeholder')}
+      inputHelp={t('ai_hashtag_generator.topic_help')}
+      inputRows={5}
+      extraInputs={{ count: 15 }}
+    />
+  );
+}

@@ -30,7 +30,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { Button } from '@/components/ui/button';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
-import { useAuthStore } from '@/stores/authStore';
 import { Logo } from './Logo';
 import { GlobalSearch } from './header/GlobalSearch';
 import { HeaderBell } from './header/HeaderBell';
@@ -61,8 +60,12 @@ export function Header({
   showLogo = true,
 }: HeaderProps) {
   const { t } = useTranslation(['nav']);
-  const { isLoaded: clerkLoaded } = useClerkAuth();
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  // BUG FIX 2026-06-02: read isSignedIn directly from Clerk (not from the
+  // useAuthStore mirror which lags by one render cycle). This fixes the
+  // "header chrome shows signed-out CTAs for a frame after a signed-in
+  // user hits a public route" flicker.
+  const { isLoaded: clerkLoaded, isSignedIn } = useClerkAuth();
+  const isAuthenticated = !!isSignedIn;
 
   // T-HDR-09 / PRD-14 §8 row 1 — render the skeleton while Clerk is still
   // initialising. Today <ClerkProvider> gates the whole app tree behind

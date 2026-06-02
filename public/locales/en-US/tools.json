@@ -2,7 +2,34 @@
   "_meta": {
     "namespace": "tools",
     "description": "Per-tool runner UI copy (input labels, run/copy CTAs, error states, tool-specific labels). Lazy-loaded by tool page shells. First entry seeded by TOOL-text.case_converter; future P0 / P1 TOOL-* iterations append.",
-    "tasks": ["TOOL-text.case_converter", "TOOL-text.word_counter", "TOOL-text.character_counter", "TOOL-text.find_replace", "TOOL-text.text_diff", "TOOL-text.text_to_slug", "TOOL-text.lorem_ipsum", "TOOL-json_data.json_format", "TOOL-json_data.json_minify", "TOOL-json_data.json_validate", "TOOL-json_data.json_to_csv", "TOOL-json_data.csv_to_json", "TOOL-encoding_security.base64_encode", "TOOL-encoding_security.base64_decode", "TOOL-encoding_security.url_encode (2026-05-29)", "TOOL-encoding_security.url_decode (2026-05-29)", "TOOL-encoding_security.jwt_decode (2026-05-29)", "TOOL-encoding_security.html_entities_encode (2026-05-29)", "TOOL-text.markdown_to_html (2026-05-29)", "TOOL-encoding_security.html_entities_decode (2026-05-29)", "TOOL-encoding_security.uuid_v4_generator (2026-05-29)", "TOOL-encoding_security.md5_hash (2026-05-29)", "TOOL-encoding_security.sha1_hash (2026-05-29)", "TOOL-encoding_security.sha256_hash (2026-05-29)", "TOOL-encoding_security.sha512_hash (2026-05-29)", "TOOL-encoding_security.password_generator (2026-05-29)"]
+    "tasks": [
+      "TOOL-text.case_converter",
+      "TOOL-text.word_counter",
+      "TOOL-text.character_counter",
+      "TOOL-text.find_replace",
+      "TOOL-text.text_diff",
+      "TOOL-text.text_to_slug",
+      "TOOL-text.lorem_ipsum",
+      "TOOL-json_data.json_format",
+      "TOOL-json_data.json_minify",
+      "TOOL-json_data.json_validate",
+      "TOOL-json_data.json_to_csv",
+      "TOOL-json_data.csv_to_json",
+      "TOOL-encoding_security.base64_encode",
+      "TOOL-encoding_security.base64_decode",
+      "TOOL-encoding_security.url_encode (2026-05-29)",
+      "TOOL-encoding_security.url_decode (2026-05-29)",
+      "TOOL-encoding_security.jwt_decode (2026-05-29)",
+      "TOOL-encoding_security.html_entities_encode (2026-05-29)",
+      "TOOL-text.markdown_to_html (2026-05-29)",
+      "TOOL-encoding_security.html_entities_decode (2026-05-29)",
+      "TOOL-encoding_security.uuid_v4_generator (2026-05-29)",
+      "TOOL-encoding_security.md5_hash (2026-05-29)",
+      "TOOL-encoding_security.sha1_hash (2026-05-29)",
+      "TOOL-encoding_security.sha256_hash (2026-05-29)",
+      "TOOL-encoding_security.sha512_hash (2026-05-29)",
+      "TOOL-encoding_security.password_generator (2026-05-29)"
+    ]
   },
   "shell": {
     "run_cta": "Run",
@@ -20,6 +47,9 @@
     "error_unknown": "Something went wrong. Please try again.",
     "error_validation": "Please check your input and try again.",
     "error_not_implemented": "This tool isn't ready yet — check back soon.",
+    "error_ffmpeg_blocked": "ffmpeg.wasm unavailable in this environment",
+    "download_cta": "Download",
+    "ffmpeg_progress_hint": "First run downloads the ffmpeg.wasm core (~30 MB). Subsequent runs are instant.",
     "duration_ms": "{ms}ms"
   },
   "case_converter": {
@@ -2151,9 +2181,16 @@
     "to_label": "To",
     "swap_aria": "Swap from and to units",
     "unit_options": {
-      "m": "Metres (m)", "cm": "Centimetres (cm)", "mm": "Millimetres (mm)", "km": "Kilometres (km)",
-      "in": "Inches (in)", "ft": "Feet (ft)", "yd": "Yards (yd)", "mi": "Miles (mi)",
-      "nm": "Nanometres (nm)", "um": "Micrometres (μm)"
+      "m": "Metres (m)",
+      "cm": "Centimetres (cm)",
+      "mm": "Millimetres (mm)",
+      "km": "Kilometres (km)",
+      "in": "Inches (in)",
+      "ft": "Feet (ft)",
+      "yd": "Yards (yd)",
+      "mi": "Miles (mi)",
+      "nm": "Nanometres (nm)",
+      "um": "Micrometres (μm)"
     }
   },
   "weight_converter": {
@@ -2164,8 +2201,13 @@
     "to_label": "To",
     "swap_aria": "Swap from and to units",
     "unit_options": {
-      "g": "Grams (g)", "kg": "Kilograms (kg)", "mg": "Milligrams (mg)", "t": "Metric tonnes (t)",
-      "lb": "Pounds (lb)", "oz": "Ounces (oz)", "st": "Stone (st)"
+      "g": "Grams (g)",
+      "kg": "Kilograms (kg)",
+      "mg": "Milligrams (mg)",
+      "t": "Metric tonnes (t)",
+      "lb": "Pounds (lb)",
+      "oz": "Ounces (oz)",
+      "st": "Stone (st)"
     }
   },
   "temperature_converter": {
@@ -2176,7 +2218,10 @@
     "to_label": "To",
     "swap_aria": "Swap from and to units",
     "unit_options": {
-      "c": "Celsius (°C)", "f": "Fahrenheit (°F)", "k": "Kelvin (K)", "r": "Rankine (°R)"
+      "c": "Celsius (°C)",
+      "f": "Fahrenheit (°F)",
+      "k": "Kelvin (K)",
+      "r": "Rankine (°R)"
     }
   },
   "volume_converter": {
@@ -2187,9 +2232,17 @@
     "to_label": "To",
     "swap_aria": "Swap from and to units",
     "unit_options": {
-      "l": "Litres (L)", "ml": "Millilitres (mL)", "m3": "Cubic metres (m³)",
-      "gal-us": "US gallons", "gal-uk": "UK gallons", "pt": "US pints", "qt": "US quarts",
-      "cup": "US cups", "floz": "US fluid ounces", "tbsp": "US tablespoons", "tsp": "US teaspoons"
+      "l": "Litres (L)",
+      "ml": "Millilitres (mL)",
+      "m3": "Cubic metres (m³)",
+      "gal-us": "US gallons",
+      "gal-uk": "UK gallons",
+      "pt": "US pints",
+      "qt": "US quarts",
+      "cup": "US cups",
+      "floz": "US fluid ounces",
+      "tbsp": "US tablespoons",
+      "tsp": "US teaspoons"
     }
   },
   "area_converter": {
@@ -2200,9 +2253,15 @@
     "to_label": "To",
     "swap_aria": "Swap from and to units",
     "unit_options": {
-      "m2": "Square metres (m²)", "cm2": "Square centimetres (cm²)", "mm2": "Square millimetres (mm²)", "km2": "Square kilometres (km²)",
-      "in2": "Square inches (in²)", "ft2": "Square feet (ft²)", "yd2": "Square yards (yd²)",
-      "ac": "Acres", "ha": "Hectares"
+      "m2": "Square metres (m²)",
+      "cm2": "Square centimetres (cm²)",
+      "mm2": "Square millimetres (mm²)",
+      "km2": "Square kilometres (km²)",
+      "in2": "Square inches (in²)",
+      "ft2": "Square feet (ft²)",
+      "yd2": "Square yards (yd²)",
+      "ac": "Acres",
+      "ha": "Hectares"
     }
   },
   "speed_converter": {
@@ -2213,8 +2272,11 @@
     "to_label": "To",
     "swap_aria": "Swap from and to units",
     "unit_options": {
-      "mps": "Metres / second (m/s)", "kmh": "Kilometres / hour (km/h)", "mph": "Miles / hour (mph)",
-      "knot": "Knots (kn)", "fps": "Feet / second (ft/s)"
+      "mps": "Metres / second (m/s)",
+      "kmh": "Kilometres / hour (km/h)",
+      "mph": "Miles / hour (mph)",
+      "knot": "Knots (kn)",
+      "fps": "Feet / second (ft/s)"
     }
   },
   "data_size_converter": {
@@ -2226,8 +2288,16 @@
     "swap_aria": "Swap from and to units",
     "unit_options": {
       "b": "Bytes (B)",
-      "kb": "Kilobytes (KB)", "mb": "Megabytes (MB)", "gb": "Gigabytes (GB)", "tb": "Terabytes (TB)", "pb": "Petabytes (PB)",
-      "kib": "Kibibytes (KiB)", "mib": "Mebibytes (MiB)", "gib": "Gibibytes (GiB)", "tib": "Tebibytes (TiB)", "pib": "Pebibytes (PiB)"
+      "kb": "Kilobytes (KB)",
+      "mb": "Megabytes (MB)",
+      "gb": "Gigabytes (GB)",
+      "tb": "Terabytes (TB)",
+      "pb": "Petabytes (PB)",
+      "kib": "Kibibytes (KiB)",
+      "mib": "Mebibytes (MiB)",
+      "gib": "Gibibytes (GiB)",
+      "tib": "Tebibytes (TiB)",
+      "pib": "Pebibytes (PiB)"
     }
   },
   "number_base_converter": {
@@ -2565,13 +2635,20 @@
   },
   "instagram_post_generator": {
     "title": "Instagram Post Generator",
-    "description": "Build a 1080×1080 Instagram post card with title + subtitle + footer. Word-wrapped, centered, with configurable background and text colors. Output is a PNG ready to upload — no Canva account needed.",
-    "title_label": "Title",
-    "subtitle_label": "Subtitle (optional)",
-    "footer_label": "Footer (e.g. @handle)",
-    "bg_label": "Background",
-    "fg_label": "Text color",
-    "download_cta": "Download 1080×1080 PNG"
+    "description": "Build a pixel-faithful Instagram post preview — profile header with verified badge, image, action bar, caption with @mentions + #hashtags styled, like and comment counts, and timestamp. Download as PNG.",
+    "controls_heading": "Post details",
+    "username_label": "Username",
+    "location_label": "Location",
+    "avatar_label": "Profile photo",
+    "image_label": "Post image",
+    "caption_label": "Caption",
+    "likes_label": "Likes",
+    "comments_label": "Comments",
+    "time_label": "Time ago",
+    "verified_label": "Verified badge",
+    "upload_hint": "Upload an image to preview",
+    "preparing": "Capturing…",
+    "download_cta": "Download PNG"
   },
   "instagram_story_generator": {
     "title": "Instagram Story Generator",
@@ -3405,5 +3482,1801 @@
     "to_label": "To timezone",
     "help": "Use IANA names like UTC, America/New_York, Asia/Kolkata, Europe/London.",
     "offset_label": "UTC offset"
+  },
+  "pdf_ocr": {
+    "title": "PDF OCR",
+    "description": "Extract text from scanned or image-based PDFs entirely in your browser via Tesseract.js — no upload, no server.",
+    "pdf_label": "Upload PDF",
+    "lang_label": "Language",
+    "lang_help": "Each language downloads a ~5 MB model on first use, then caches.",
+    "lang_options": {
+      "eng": "English",
+      "spa": "Spanish",
+      "fra": "French",
+      "deu": "German",
+      "por": "Portuguese",
+      "ita": "Italian",
+      "hin": "Hindi",
+      "rus": "Russian"
+    },
+    "help": "OCR runs locally — ~1–3 seconds per page. First run downloads the language model.",
+    "running_cta": "Running OCR…",
+    "pages_chip": "{{n}} pages",
+    "words_chip": "{{n}} words",
+    "confidence_chip": "{{n}}% confidence"
+  },
+  "html_to_pdf": {
+    "title": "HTML to PDF",
+    "description": "Paste any HTML markup and convert it to a downloadable PDF — runs entirely in your browser via html2canvas and pdf-lib.",
+    "html_label": "HTML markup",
+    "html_placeholder": "<h1>Hello</h1><p>Paste any HTML here…</p>",
+    "html_help": "Inline CSS is supported. External images obey CORS — hosts must serve cross-origin headers.",
+    "size_label": "Page size",
+    "size_options": {
+      "a4": "A4",
+      "letter": "Letter"
+    },
+    "download_cta": "Download PDF",
+    "pages_chip": "{{n}} pages",
+    "bytes_chip": "{{n}} KB"
+  },
+  "docx_to_pdf": {
+    "title": "DOCX to PDF",
+    "description": "Convert a Word .docx file to PDF entirely in your browser via mammoth.js + pdf-lib. No upload, no server.",
+    "file_label": "Choose .docx file",
+    "file_help": "Mammoth handles paragraphs, headings, lists, tables, and basic formatting. Complex layouts (text boxes, columns, equations) may not survive the round-trip.",
+    "size_label": "Page size",
+    "size_options": {
+      "a4": "A4",
+      "letter": "Letter"
+    },
+    "idle_placeholder": "Upload a .docx to preview the converted PDF here.",
+    "warnings_title": "{count, plural, one {# fidelity warning} other {# fidelity warnings}}",
+    "warnings_more": "…and {{n}} more",
+    "download_cta": "Download PDF",
+    "pages_chip": "{{n}} pages",
+    "bytes_chip": "{{n}} KB"
+  },
+  "jsonld_validator": {
+    "title": "JSON-LD Schema Validator",
+    "description": "Validate JSON-LD structured data for SEO rich snippets. Paste raw JSON-LD or a full HTML page — the validator extracts every <script type=\"application/ld+json\"> block, parses it, checks the @context and @type, and verifies that each Schema.org type (Article, Product, Recipe, Event, FAQPage, BreadcrumbList, Organization, LocalBusiness, Person, WebSite, Review) declares the properties Google's Rich Results spec requires. 100% client-side — no API key, no rate limit, your data never leaves the browser.",
+    "input_label": "JSON-LD or HTML",
+    "input_placeholder": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Article\",\n  ...\n}",
+    "input_help": "Paste a single JSON-LD object, an array of objects, a @graph blob, or a full HTML page — the validator finds and lints every JSON-LD block.",
+    "run_cta": "Validate",
+    "verdict_valid": "Valid — no required-property errors found",
+    "verdict_invalid": "Invalid — required properties missing or malformed",
+    "source_chip": "{blocks, plural, one {# block} other {# blocks}} found ({source} input)",
+    "errors_chip": "{count, plural, one {# error} other {# errors}}",
+    "warnings_chip": "{count, plural, one {# warning} other {# warnings}}",
+    "info_chip": "{count, plural, one {# info} other {# info}}",
+    "findings_heading": "Findings",
+    "no_findings": "No issues found — your JSON-LD looks good for rich snippets."
+  },
+  "http_header_viewer": {
+    "title": "HTTP Header Viewer",
+    "description": "Inspect every HTTP response header for any URL — useful for caching, security, and CDN debugging. Requires a backend proxy because browsers can't read cross-origin headers without explicit CORS permission.",
+    "url_label": "URL",
+    "url_placeholder": "https://example.com",
+    "url_help": "The backend proxy fetches the URL server-side and returns the full response header set."
+  },
+  "page_size_checker": {
+    "title": "Page Size Checker",
+    "description": "Measure the total transfer size of a page — HTML + linked stylesheets, scripts, images, and fonts — to catch performance regressions. Backend-fetched because cross-origin asset sizes aren't observable from the browser.",
+    "url_label": "URL",
+    "url_placeholder": "https://example.com",
+    "url_help": "Backend renders the page server-side and tallies every request.",
+    "total_label": "Total",
+    "html_label": "HTML",
+    "requests_label": "Requests",
+    "assets_label": "Asset types"
+  },
+  "redirect_checker": {
+    "title": "Redirect Checker",
+    "description": "Trace the full redirect chain for a URL — every 3xx hop, final destination, and status code. Backend-fetched because browsers automatically follow redirects without exposing the chain.",
+    "url_label": "URL",
+    "url_placeholder": "https://example.com",
+    "url_help": "Backend follows redirects manually and returns every hop.",
+    "summary": "{n, plural, =0 {No redirects} one {# hop} other {# hops}}",
+    "final_label": "Final destination"
+  },
+  "website_analyzer": {
+    "title": "Website Analyzer",
+    "description": "Run 17 SEO + accessibility + performance checks against any HTML page — entirely in your browser. Paste page source (View Source → copy) and get a 0-100 score with pass/warn/fail breakdown.",
+    "html_label": "Page HTML",
+    "html_help": "Open your page → View Source → copy-paste here. Or paste any HTML fragment.",
+    "analyze_cta": "Analyze",
+    "results_heading": "Audit results",
+    "title_label": "Title & description"
+  },
+  "port_checker": {
+    "title": "Port Checker",
+    "description": "Check whether a TCP port is open on a remote host. Browsers can't open raw sockets, so the backend performs the connection attempt and returns the result.",
+    "host_label": "Host",
+    "host_placeholder": "example.com or 192.168.1.1",
+    "port_label": "Port",
+    "common_label": "Common ports:",
+    "result_open": "Port {{port}} is open on {{host}}",
+    "result_closed": "Port {{port}} is closed or filtered on {{host}}",
+    "latency_label": "Latency: {{ms}} ms"
+  },
+  "commit_message": {
+    "title": "AI Commit Message Generator",
+    "description": "Generate a Conventional Commits message from a git diff. Paste the diff and the AI produces a well-formatted commit subject + optional body.",
+    "diff_label": "Git diff",
+    "diff_placeholder": "diff --git a/foo.ts b/foo.ts\n@@ -1,3 +1,5 @@\n...",
+    "diff_help": "Paste the output of `git diff --cached` or any unified diff."
+  },
+  "error_explainer": {
+    "title": "AI Error Message Explainer",
+    "description": "Paste any cryptic error message — stack traces, compiler errors, system messages — and get a plain-English explanation plus 1-3 fixes.",
+    "error_label": "Error message",
+    "error_placeholder": "TypeError: Cannot read property 'foo' of undefined…",
+    "error_help": "Stack traces are fine. Longer context yields better explanations."
+  },
+  "grammar_fixer": {
+    "title": "AI Grammar Fixer",
+    "description": "Fix grammar, spelling, and punctuation while preserving your voice. The AI returns only the corrected text — no commentary.",
+    "text_label": "Text to fix",
+    "text_placeholder": "Paste the text that needs grammar fixes…",
+    "text_help": "Works in any language the model supports (English, Spanish, Hindi, French, German, etc.)."
+  },
+  "meta_description": {
+    "title": "AI Meta Description Generator",
+    "description": "Generate a 150-160 character SEO meta description for any page topic. Includes the primary keyword and a clear value proposition.",
+    "text_label": "Page topic or content",
+    "text_placeholder": "A blog post about choosing between PostgreSQL and MySQL for a SaaS startup…",
+    "text_help": "Either describe the page topic or paste a content sample — the AI extracts the angle."
+  },
+  "title_generator": {
+    "title": "AI Title Generator",
+    "description": "Generate 5 catchy titles for any topic or content. Variety of angles — question, list, how-to, contrarian, emotional. Each ≤ 60 chars.",
+    "topic_label": "Topic or content",
+    "topic_placeholder": "Tutorial on configuring Postgres for high-write workloads…",
+    "topic_help": "Specifics improve the output (audience, format, hook)."
+  },
+  "text_detection": {
+    "title": "AI Text Detection",
+    "description": "Estimate whether a passage is AI-generated. Returns verdict (AI / Human / Mixed), a confidence percentage, and 2-4 specific signals the model used.",
+    "text_label": "Text to analyze",
+    "text_placeholder": "Paste the text you want to classify…",
+    "text_help": "Best results with ≥ 200 words. Note: no detector is 100% — use as a signal, not proof."
+  },
+  "cin_validator": {
+    "title": "CIN Validator",
+    "description": "Validate the 21-character Corporate Identification Number issued by India's Ministry of Corporate Affairs. Decodes listing status, industry code, state, year of incorporation, ownership type, and registration number.",
+    "input_label": "CIN",
+    "input_placeholder": "U72200KA2010PTC053989",
+    "input_help": "21 characters. Format: U/L + 5-digit industry + 2-letter state + 4-digit year + 3-letter ownership + 6-digit reg.",
+    "field_cin": "CIN",
+    "field_listing": "Listing status",
+    "field_industry_code": "Industry code",
+    "field_state_code": "State code",
+    "field_year_of_incorporation": "Year of incorporation",
+    "field_ownership_code": "Ownership code",
+    "field_ownership_name": "Ownership type",
+    "field_registration_number": "Registration number"
+  },
+  "tan_validator": {
+    "title": "TAN Validator",
+    "description": "Validate India's 10-character Tax Deduction Account Number (TAN). Decodes the city code, first letter of name, serial number, and check letter.",
+    "input_label": "TAN",
+    "input_placeholder": "PUNE12345C",
+    "input_help": "10 characters: 4 letters + 5 digits + 1 letter.",
+    "field_tan": "TAN",
+    "field_city_code": "City code",
+    "field_first_letter_of_name": "First letter of name",
+    "field_serial": "Serial",
+    "field_check_letter": "Check letter"
+  },
+  "fssai_validator": {
+    "title": "FSSAI License Validator",
+    "description": "Validate the 14-digit FSSAI license number for Indian food business operators. Decodes license category (State/Central), issue year, state code, unit type, and serial.",
+    "input_label": "FSSAI License",
+    "input_placeholder": "10012345678901",
+    "input_help": "14 digits. Digit 1 = category (1 State, 2 Central). Digits 2-3 = year. 4-5 = state code. 6-7 = unit type. 8-14 = serial.",
+    "field_fssai": "FSSAI",
+    "field_license_category": "License category",
+    "field_issue_year": "Issue year",
+    "field_state_code": "State code",
+    "field_unit_type_code": "Unit type code",
+    "field_serial": "Serial"
+  },
+  "phone_formatter": {
+    "title": "Indian Phone Number Formatter",
+    "description": "Format and validate Indian mobile numbers. Accepts +91, 91, 0, or bare 10 digits with any spacing. Returns canonical international, E.164, and domestic forms.",
+    "input_label": "Phone number",
+    "input_placeholder": "+91 98765 43210",
+    "input_help": "Must be a 10-digit Indian mobile starting with 6/7/8/9.",
+    "field_input": "Input",
+    "field_digits": "Digits (10)",
+    "field_international": "International (spaced)",
+    "field_international_compact": "International (compact)",
+    "field_international_dashed": "International (dashed)",
+    "field_domestic": "Domestic (0-prefix)",
+    "field_e164": "E.164",
+    "field_operator_circle": "Operator hint"
+  },
+  "inr_formatter": {
+    "title": "INR Formatter (Lakh / Crore)",
+    "description": "Format any number using the Indian numbering system. Last 3 digits then groups of 2 (1,00,000 = 1 Lakh; 1,00,00,000 = 1 Crore). Also shows the Lakh/Crore word equivalent.",
+    "amount_label": "Amount",
+    "amount_help": "Plain number or with ₹/commas — both work.",
+    "formatted_label": "Formatted",
+    "plain_label": "Plain",
+    "words_label": "Lakh/Crore"
+  },
+  "emi_calculator": {
+    "title": "EMI Calculator",
+    "description": "Calculate Equated Monthly Installment for any loan. Returns EMI, total payment over the tenure, total interest paid, and interest as a percentage of total payment.",
+    "principal_label": "Principal (₹)",
+    "rate_label": "Annual rate (%)",
+    "tenure_label": "Tenure (months)",
+    "emi_label": "Monthly EMI",
+    "total_label": "Total payment",
+    "interest_label": "Total interest",
+    "interest_pct_label": "Interest %"
+  },
+  "gst_calculator": {
+    "title": "GST Calculator",
+    "description": "Compute India's Goods and Services Tax for any amount. Supports inclusive and exclusive modes. Splits into CGST + SGST (intra-state) and shows the equivalent IGST (inter-state).",
+    "amount_label": "Amount (₹)",
+    "rate_label": "GST rate",
+    "mode_label": "Mode",
+    "mode_options": {
+      "exclusive": "Exclusive (add GST)",
+      "inclusive": "Inclusive (extract GST)"
+    },
+    "net_label": "Net amount",
+    "gst_label": "GST amount",
+    "gross_label": "Gross amount"
+  },
+  "number_to_words": {
+    "title": "Number to Words (Indian)",
+    "description": "Convert a number to its Indian English word equivalent using the Lakh/Crore system. Handles paise. Useful for cheque writing and invoices.",
+    "amount_label": "Amount",
+    "amount_help": "Up to 99,99,99,99,999 (about 99 Crore). Decimals → paise."
+  },
+  "income_tax_estimator": {
+    "title": "India Income Tax Estimator (FY 2025-26)",
+    "description": "Estimate your income tax under India's New or Old Regime for FY 2025-26 (AY 2026-27). Applies Budget 2025 slabs, rebate u/s 87A, surcharge thresholds, and 4% Health & Education Cess. New regime caps surcharge at 25%.",
+    "gross_label": "Gross annual income (₹)",
+    "regime_label": "Regime",
+    "regime_new": "New Regime (default)",
+    "regime_old": "Old Regime",
+    "new_regime_note": "New Regime ignores 80C, 80D, HRA, and most other deductions — only standard deduction (₹75,000) applies. Rebate u/s 87A makes tax zero for taxable income up to ₹12,00,000.",
+    "deductions_heading": "Deductions (Old Regime)",
+    "d80c_label": "80C (max ₹1,50,000)",
+    "d80d_label": "80D (max ₹75,000)",
+    "hra_label": "HRA exempt",
+    "other_label": "Other deductions",
+    "calculate_cta": "Calculate tax",
+    "total_tax_label": "Total tax payable",
+    "in_hand_annual_label": "In-hand annual",
+    "in_hand_monthly_label": "In-hand monthly",
+    "taxable_label": "Taxable income",
+    "deductions_label": "Total deductions",
+    "effective_rate_label": "Effective rate",
+    "slab_tax_label": "Slab tax",
+    "rebate_label": "Rebate (87A)",
+    "surcharge_label": "Surcharge",
+    "cess_label": "Health & Edu Cess (4%)",
+    "breakdown_heading": "Slab-by-slab breakdown",
+    "from_label": "From",
+    "to_label": "To",
+    "rate_label": "Rate",
+    "tax_label": "Tax",
+    "fy_note": "Based on {{fy}} slabs per Finance Act 2025 (Budget 2025). For planning only — consult a tax professional for filing."
+  },
+  "dice_roller": {
+    "title": "Dice Roller",
+    "description": "Roll dice using tabletop notation. Supports NdM, +/- modifiers, kh/kl (keep highest/lowest), and ! (exploding). Examples: 1d20, 4d6+2, 2d20kh1, 6d10!.",
+    "notation_label": "Dice notation",
+    "notation_help": "Format: NdM (+modifier) (kh/klN) (!). Click a preset for examples.",
+    "roll_cta": "Roll"
+  },
+  "nanoid_generator": {
+    "title": "NanoID Generator",
+    "description": "Generate URL-safe NanoID strings with configurable length and alphabet. Default 21 chars from a 64-symbol alphabet. Use no-lookalikes for receipts/coupons.",
+    "size_label": "Length",
+    "count_label": "How many",
+    "alphabet_label": "Alphabet",
+    "generate_cta": "Generate"
+  },
+  "number_sorter": {
+    "title": "Number Sorter",
+    "description": "Sort a list of numbers ascending or descending. Optionally dedupe. Shows count, sum, mean.",
+    "numbers_label": "Numbers",
+    "numbers_help": "Separate by commas, spaces, semicolons, or newlines.",
+    "order_label": "Order",
+    "order_asc": "Ascending",
+    "order_desc": "Descending",
+    "dedupe_label": "Remove duplicates",
+    "count_chip": "{{n}} items"
+  },
+  "number_list_generator": {
+    "title": "Number List Generator",
+    "description": "Generate a number sequence — range, evens, odds, primes, or Fibonacci. Pure JS, no upload, instant.",
+    "mode_label": "Mode",
+    "mode_options": {
+      "range": "Range",
+      "even": "Even",
+      "odd": "Odd",
+      "primes": "Primes",
+      "fibonacci": "Fibonacci"
+    },
+    "start_label": "Start",
+    "end_label": "End",
+    "step_label": "Step",
+    "count_chip": "{{n}} numbers"
+  },
+  "random_picker": {
+    "title": "Random Picker",
+    "description": "Pick N random items from a list — with or without replacement. Use it for raffles, team draws, daily standups, anything.",
+    "items_label": "Items",
+    "items_help": "One item per line.",
+    "count_label": "Pick how many",
+    "dup_label": "Allow duplicates",
+    "pick_cta": "Pick"
+  },
+  "random_team_generator": {
+    "title": "Random Team Generator",
+    "description": "Split a list of people into balanced random teams. Round-robin assignment after a secure-RNG shuffle.",
+    "names_label": "Names",
+    "team_count_label": "Number of teams",
+    "shuffle_cta": "Shuffle teams",
+    "team_n": "Team {{n}}"
+  },
+  "random_sentence_generator": {
+    "title": "Random Sentence Generator",
+    "description": "Generate quirky placeholder sentences from a curated subject + verb + action + object corpus. Useful for UI mocks, tests, and writing prompts.",
+    "count_label": "How many",
+    "generate_cta": "Generate"
+  },
+  "random_emoji": {
+    "title": "Random Emoji",
+    "description": "Generate random emoji from a chosen category — faces, animals, food, travel, symbols, flags, sports, objects, nature, or all.",
+    "category_label": "Category",
+    "category_options": {
+      "all": "All",
+      "faces": "Faces",
+      "animals": "Animals",
+      "food": "Food",
+      "travel": "Travel",
+      "symbols": "Symbols",
+      "flags": "Flags",
+      "sports": "Sports",
+      "objects": "Objects",
+      "nature": "Nature"
+    },
+    "count_label": "How many",
+    "generate_cta": "Generate"
+  },
+  "fake_ip_generator": {
+    "title": "Fake IP Generator",
+    "description": "Generate random IPv4 or IPv6 addresses for testing, mocks, and seeds. IPv4 avoids 0.x, 127.x, and the common private ranges for realism.",
+    "version_label": "Version",
+    "count_label": "How many",
+    "generate_cta": "Generate"
+  },
+  "fake_iban_generator": {
+    "title": "Fake IBAN Generator",
+    "description": "Generate structurally valid IBANs for 23 countries. ISO 13616 mod-97 check digits are computed correctly — your test suite will accept these as well-formed.",
+    "country_label": "Country",
+    "help": "Generated numbers are syntactically valid but not registered with any real bank.",
+    "generate_cta": "Generate"
+  },
+  "fake_credit_card": {
+    "title": "Fake Credit Card",
+    "description": "Generate Luhn-valid test card numbers for Visa, Mastercard, Amex, Discover, JCB, and RuPay. Includes CVV + future expiry date.",
+    "brand_label": "Brand",
+    "disclaimer_title": "For testing only",
+    "disclaimer_body": "These cards are Luhn-valid but not issued by any real bank. Do not attempt real transactions.",
+    "expires_label": "Expires",
+    "generate_cta": "Generate"
+  },
+  "fake_person_generator": {
+    "title": "Fake Person Generator",
+    "description": "Generate a realistic-looking fake identity: name, email, phone, date of birth. For test fixtures and seed data.",
+    "gender_label": "Gender",
+    "gender_any": "Any",
+    "gender_female": "Female",
+    "gender_male": "Male",
+    "name_label": "Name",
+    "email_label": "Email",
+    "phone_label": "Phone",
+    "dob_label": "DOB",
+    "disclaimer_title": "For testing only",
+    "disclaimer_body": "All values are randomly generated; any resemblance to a real person is coincidental.",
+    "generate_cta": "Generate"
+  },
+  "fake_address_generator": {
+    "title": "Fake Address Generator",
+    "description": "Generate a fake street address from a curated city list spanning India, UK, US, Canada, Australia, Germany, and Japan. Returns the full address as one line.",
+    "disclaimer_title": "For testing only",
+    "disclaimer_body": "Street numbers and street names are randomly generated; the city + postal are real cities but the combination is fictional.",
+    "generate_cta": "Generate"
+  },
+  "random_data": {
+    "title": "Random Data Generator",
+    "description": "Generate a table of N fake records combining UUID, name, email, phone, IP, city, and country. Copy as JSON for seeding test databases.",
+    "count_label": "Row count",
+    "generate_cta": "Generate",
+    "copy_json": "Copy as JSON"
+  },
+  "bio_character_counter": {
+    "title": "Bio Character Counter",
+    "description": "Check your bio length against every major social platform at once — Instagram, X, LinkedIn, TikTok, YouTube, Threads, GitHub, Pinterest, Facebook. Live count with overflow indicators.",
+    "input_heading": "Your bio",
+    "text_label": "Bio text",
+    "limits_heading": "Platform limits",
+    "words_chip": "{{n}} words",
+    "lines_chip": "{{n}} lines",
+    "empty_state": "Type a bio to see live character counts for every platform."
+  },
+  "caption_character_counter": {
+    "title": "Caption Character Counter",
+    "description": "Count caption length, hashtags, mentions, URLs, and emoji against every major platform's post limit — Instagram, X, LinkedIn, TikTok, Threads, Facebook, YouTube, Pinterest. Live & multi-platform.",
+    "input_heading": "Your caption",
+    "text_label": "Caption text",
+    "limits_heading": "Platform post limits",
+    "hashtags_heading": "Hashtags found",
+    "empty_state": "Type a caption to see live limits + hashtag analysis."
+  },
+  "fancy_text_generator": {
+    "title": "Fancy Text Generator",
+    "description": "Convert plain text to 15 Unicode font styles — bold, italic, script, fraktur, double-struck, monospace, fullwidth, circled, strikethrough, and more. Paste into any platform that supports Unicode.",
+    "input_heading": "Plain text",
+    "text_label": "Text",
+    "text_placeholder": "Type something…",
+    "help": "Most platforms (Instagram bio, X, LinkedIn, Discord) accept these Unicode variants. Some screen readers may not — use sparingly.",
+    "variants_heading": "Variants",
+    "empty_state": "Type to see all 15 Unicode style variants."
+  },
+  "instagram_engagement_calculator": {
+    "title": "Instagram Engagement Calculator",
+    "description": "Compute Instagram engagement rate from likes, comments, saves, and shares. Returns standard ER ((likes+comments)/followers) plus a full ER that includes saves+shares, with industry-tier benchmarking.",
+    "input_heading": "Post metrics",
+    "followers_label": "Followers",
+    "likes_label": "Likes",
+    "comments_label": "Comments",
+    "saves_label": "Saves",
+    "shares_label": "Shares",
+    "calculate_cta": "Calculate ER",
+    "er_label": "Engagement rate",
+    "full_er_label": "Full engagement rate",
+    "full_er_help": "Includes saves + shares — increasingly weighted by Instagram's algorithm in 2024-25.",
+    "tier_low": "Low",
+    "tier_good": "Good",
+    "tier_high": "High",
+    "tier_exceptional": "Exceptional",
+    "benchmark_note": "Industry benchmark"
+  },
+  "ai_hashtag_generator": {
+    "title": "AI Hashtag Generator",
+    "description": "Generate ~15 relevant hashtags for any topic or caption using AI. Mixes big, medium, and niche tags to maximize discoverability without triggering shadow-ban heuristics.",
+    "topic_label": "Topic or caption",
+    "topic_placeholder": "Behind the scenes of a SaaS launch — late-night debugging, customer interviews, and small wins.",
+    "topic_help": "Specifics improve the output — audience, niche, format, mood."
+  },
+  "instagram_bio_generator": {
+    "title": "Instagram Bio Generator",
+    "description": "Generate 3 distinct Instagram bio variants that fit the 150-char cap, use line breaks well, place emojis tactically, and vary the angle (curiosity / authority / playful).",
+    "about_label": "About yourself / your brand",
+    "about_placeholder": "Designer turned indie founder. Build tools for creators. Cat parent.",
+    "about_help": "Describe what you do, who it's for, and your personality. The AI picks the best 150 chars."
+  },
+  "linkedin_bio_generator": {
+    "title": "LinkedIn Bio Generator",
+    "description": "Generate a LinkedIn About section using the four-block structure: hook → value paragraphs → currently → open to. Stays under the 2,600-char limit with no buzzword chains.",
+    "about_label": "Your professional background",
+    "about_placeholder": "Senior product engineer, 8 years building dev tools at fintech + SaaS startups. Led platform migration that cut latency 40%. Open to founding engineer roles at AI infra companies.",
+    "about_help": "Share role, years, signature wins, and what you want next. The AI shapes it into the canonical LinkedIn About format."
+  },
+  "linkedin_post_generator": {
+    "title": "LinkedIn Post Generator",
+    "description": "Build a faithful LinkedIn feed-post preview — profile header, headline, time, post text with mention/hashtag styling, reactions bar, comment + repost counts, and the four action buttons. Download as PNG.",
+    "controls_heading": "Post details",
+    "name_label": "Your name",
+    "headline_label": "Headline (under name)",
+    "time_label": "Time ago",
+    "avatar_label": "Profile photo",
+    "image_label": "Post image (optional)",
+    "text_label": "Post text",
+    "reactions_label": "Reactions",
+    "comments_label": "Comments",
+    "reposts_label": "Reposts",
+    "preparing": "Capturing…",
+    "download_cta": "Download PNG"
+  },
+  "imessage_chat_generator": {
+    "title": "iMessage Chat Generator",
+    "description": "Generate a faithful iOS Messages preview. Lines prefixed with > are sent (blue, right); others are received (gray, left). Optional contact header with avatar initial. Downloadable as PNG.",
+    "controls_heading": "Chat script",
+    "contact_label": "Contact name",
+    "status_label": "Status line",
+    "script_label": "Conversation",
+    "script_help": "Prefix a line with > to make it a sent (blue) message. Anything else is received (gray).",
+    "show_header_label": "Show iMessage header",
+    "preparing": "Capturing…",
+    "download_cta": "Download PNG"
+  },
+  "og_image_generator": {
+    "title": "OG Image Generator",
+    "description": "Generate Open Graph (1200×630) images for social sharing. Six templates: gradient, minimal, dev card, quote, announce, post. Live preview, custom colors, optional logo. Downloadable as PNG.",
+    "controls_heading": "Image content",
+    "preview_heading": "Live preview (1200 × 630)",
+    "preview_note": "Preview is scaled to 50% of the actual exported size. Download produces the full 1200×630 PNG.",
+    "template_label": "Template",
+    "template_options": {
+      "gradient": "Gradient",
+      "minimal": "Minimal",
+      "dev_card": "Dev Card",
+      "quote": "Quote",
+      "announce": "Announce",
+      "post": "Post"
+    },
+    "eyebrow_label": "Eyebrow / category",
+    "title_label": "Title",
+    "subtitle_label": "Subtitle",
+    "author_label": "Author / handle",
+    "bg_label": "Background",
+    "accent_label": "Accent",
+    "fg_label": "Text",
+    "logo_label": "Logo (optional)",
+    "preparing": "Rendering…",
+    "download_cta": "Download PNG (1200×630)"
+  },
+  "handle_availability_checker": {
+    "title": "Handle / Username Availability Checker",
+    "description": "Check whether a username is available on every major social platform at once — Instagram, X, TikTok, YouTube, LinkedIn, Threads, GitHub, Twitch, Pinterest. Backend-fetched because each platform's API is CORS-locked.",
+    "handle_label": "Handle / username",
+    "handle_help": "Backend checks the handle against each platform's public profile endpoint. Some platforms rate-limit; results may be marked 'unknown'.",
+    "status_available": "Available",
+    "status_taken": "Taken",
+    "status_invalid": "Invalid for platform",
+    "status_unknown": "Unknown",
+    "view_profile": "View profile",
+    "summary": "{{available}} of {{total}} platforms available"
+  },
+  "title_tag_checker": {
+    "title": "Title Tag Checker",
+    "description": "Validate <title>, meta description, og:title, twitter:title, and canonical URL from pasted HTML. Flags missing tags and length issues against Google + social platform recommendations.",
+    "html_label": "Page HTML",
+    "title_field": "Title",
+    "description_field": "Description",
+    "canonical_field": "Canonical"
+  },
+  "structured_data_tester": {
+    "title": "Structured Data Tester",
+    "description": "Find every JSON-LD, Microdata, and RDFa block on a page and validate each against Schema.org required properties. Reports per-block errors + warnings.",
+    "html_label": "Page HTML",
+    "total_chip": "{{n}} blocks",
+    "no_issues": "✓ No issues — valid structured data."
+  },
+  "tfidf_content_tool": {
+    "title": "TF-IDF Content Tool",
+    "description": "Compute TF-IDF scores for any text. Splits on blank lines into a paragraph-corpus, identifies the highest-signal terms + bigrams. Useful for SEO content gaps and topical coverage analysis.",
+    "text_label": "Text",
+    "text_help": "Separate paragraphs with blank lines. Each paragraph becomes one document for IDF.",
+    "top_n_label": "Top N terms",
+    "analyze_cta": "Analyze",
+    "terms_heading": "Top terms by TF-IDF",
+    "bigrams_heading": "Top bigrams",
+    "stats": "{{tokens}} tokens · {{unique}} unique · {{docs}} paragraphs"
+  },
+  "accessibility_checker": {
+    "title": "Accessibility Checker",
+    "description": "Run 15+ WCAG 2.1 accessibility checks against pasted HTML — missing alt text, unlabelled form controls, empty links, heading hierarchy, aria-hidden focus traps, autoplay media, and more.",
+    "html_label": "Page HTML",
+    "html_help": "Paste your full page source. Some checks (color contrast) require computed styles and aren't run here — pair this with axe-core in a browser.",
+    "audit_cta": "Run audit",
+    "results_heading": "WCAG findings",
+    "no_issues": "✓ No issues found."
+  },
+  "week_number_calculator": {
+    "title": "Week Number Calculator",
+    "description": "Compute ISO 8601 + US week numbers for any date, plus day-of-year, days-remaining, day-of-week, quarter, and weeks-in-year.",
+    "date_label": "Date",
+    "iso_week_label": "ISO Week",
+    "us_week_label": "US Week",
+    "day_of_week_label": "Day of week",
+    "day_of_year_label": "Day of year",
+    "days_remaining_label": "Days remaining",
+    "quarter_label": "Quarter",
+    "weeks_in_year_label": "Weeks in year"
+  },
+  "working_hours_calculator": {
+    "title": "Working Hours Calculator",
+    "description": "Compute working days + working hours between two dates, excluding weekends and a custom holiday list. Configurable hours-per-day.",
+    "start_label": "Start date",
+    "end_label": "End date",
+    "hours_per_day_label": "Hours per day",
+    "holidays_label": "Holidays",
+    "holidays_help": "Comma-separated YYYY-MM-DD dates that should be excluded as holidays.",
+    "working_days_label": "Working days",
+    "working_hours_label": "Working hours",
+    "total_days_label": "Total days",
+    "weekend_days_label": "Weekend days",
+    "holiday_days_label": "Holiday days"
+  },
+  "meeting_time_planner": {
+    "title": "Meeting Time Planner",
+    "description": "Find the best meeting time across multiple timezones. Renders an hour-by-hour grid showing local time in each zone and highlights the slots where everyone is in working hours.",
+    "zones_label": "Timezones",
+    "zones_help": "One IANA timezone per line — e.g. America/New_York, Europe/London, Asia/Kolkata.",
+    "date_label": "Meeting date",
+    "work_start_label": "Work start (24h)",
+    "work_end_label": "Work end (24h)",
+    "plan_cta": "Find overlap",
+    "grid_heading": "Hour-by-hour grid",
+    "best_summary": "Best overlap: {{count}} of {{total}} zones in working hours."
+  },
+  "vehicle_reg_parser": {
+    "title": "Indian Vehicle Registration Parser",
+    "description": "Parse and decode Indian vehicle registration plates. Supports standard AA-NN-AA-NNNN format + BH-series + EV special plates. Decodes state, district, series, and serial.",
+    "input_label": "Plate number",
+    "input_placeholder": "MH 12 AB 1234",
+    "input_help": "Standard: 2-letter state + 1-2 digit district + 1-3 letter series + 4-digit serial. Or BH-series: NN BH NNNN AA.",
+    "field_plate": "Plate",
+    "field_format": "Format",
+    "field_state_code": "State code",
+    "field_state_name": "State",
+    "field_district_code": "District code",
+    "field_series": "Series",
+    "field_serial_number": "Serial",
+    "field_registration_year": "Registration year",
+    "field_vehicle_category_hint": "Category hint",
+    "field_formatted": "Formatted"
+  },
+  "inr_currency_converter": {
+    "title": "INR Currency Converter",
+    "description": "Convert any amount between INR and 12+ currencies — USD, EUR, GBP, AED, SGD, AUD, CAD, JPY, CNY, CHF, NZD, SAR. Live forex rates via backend (NOT_IMPLEMENTED until backend ships).",
+    "amount_label": "Amount",
+    "from_label": "From",
+    "to_label": "To",
+    "rate_label": "1 {{from}} = {{rate}} {{to}}",
+    "as_of_label": "Rates as of {{date}}"
+  },
+  "youtube_title_generator": {
+    "title": "YouTube Title Generator",
+    "description": "Generate 7 high-CTR YouTube titles for any video topic. Each title is under 60 characters, uses a proven hook (list, contrarian, question, transformation, reveal, comparison, urgency), and front-loads the keyword.",
+    "topic_label": "Video topic",
+    "topic_placeholder": "Why I switched from VS Code to Zed — 30 days in.",
+    "topic_help": "Describe the content + audience. The AI varies angle across 7 titles."
+  },
+  "alt_text_generator": {
+    "title": "AI Alt Text Generator",
+    "description": "Generate concise, accessibility-friendly alt text for any image. Describe what's in the image and the AI produces an 8-15 word alt attribute with no \"image of\" prefix.",
+    "image_label": "What's in the image?",
+    "image_placeholder": "A golden retriever puppy sleeping on a blue striped couch with a chew toy nearby.",
+    "image_help": "Describe the subject, action, and key visual context. The AI produces a screen-reader-friendly alt attribute."
+  },
+  "code_bug_finder": {
+    "title": "AI Code Bug Finder",
+    "description": "Paste code, get a list of likely bugs with severity, line refs, explanations, and suggested fixes. Catches null/undefined access, off-by-one, race conditions, missing error handling, SQL injection, XSS, leaky resources, and more.",
+    "code_label": "Code",
+    "code_placeholder": "function getUser(id) {\n  const user = users.find(u => u.id == id);\n  return user.name;\n}",
+    "code_help": "Any language. Include enough surrounding context that the AI can spot dependencies."
+  },
+  "image_caption": {
+    "title": "AI Image Caption",
+    "description": "Generate a 2-3 sentence social-media caption for any image with relevant hashtags. Describe what's in the photo and the AI writes the post text.",
+    "description_label": "What's in the image?",
+    "description_placeholder": "Sunset over a calm lake, mountains in the distance, two kayakers paddling in silhouette.",
+    "description_help": "Be specific. The AI's caption quality scales with the detail in your description."
+  },
+  "json_schema_from_description": {
+    "title": "AI JSON Schema From Description",
+    "description": "Describe a data shape in plain English and get a valid JSON Schema (draft 2020-12) back. Includes $schema, type, required, properties, formats, patterns, and constraints.",
+    "description_label": "Data shape",
+    "description_placeholder": "A user object: id (UUID), email (required, valid email), age (integer 0-150), role (admin | editor | viewer), createdAt (ISO 8601 timestamp), preferences (optional object with theme: light|dark|auto).",
+    "description_help": "List fields with their types, constraints, and which are required. The more specific, the better the schema."
+  },
+  "readme_generator": {
+    "title": "AI README Generator",
+    "description": "Generate a polished README.md from a project description. Includes Title, badges placeholder, description, Features, Installation, Usage, Configuration, Contributing, and License sections.",
+    "project_label": "Project description",
+    "project_placeholder": "A CLI tool that converts CSV to SQL INSERT statements. Written in Rust. Supports MySQL, PostgreSQL, SQLite dialects.",
+    "project_help": "Include: what it does, language/stack, install command, basic usage, and any standout features."
+  },
+  "sql_generator": {
+    "title": "AI SQL Generator",
+    "description": "Generate SQL queries from natural-language requests. Supports 8 dialects (standard, postgres, mysql, sqlite, mssql, oracle, bigquery, snowflake). Uses parameter placeholders, never inlines user input.",
+    "request_label": "What query do you need?",
+    "request_placeholder": "Top 10 customers by total order value in the last 90 days, with order count and average order value.",
+    "request_help": "Describe the result shape, tables (if known), and any filters. The AI infers a reasonable schema if you don't specify one.",
+    "dialect_label": "SQL dialect"
+  },
+  "twitter_bio_generator": {
+    "title": "Twitter / X Bio Generator",
+    "description": "Generate 3 X (Twitter) bio variants — each under the 160-char hard cap, with strategically placed emojis and a clear CTA or identity statement. Varies angle across curiosity, authority, playful.",
+    "about_label": "About yourself / your brand",
+    "about_placeholder": "Backend engineer · ex-Twilio · building open-source dev tools · cat parent",
+    "about_help": "What you do + a sliver of personality. The AI tightens to ≤160 chars."
+  },
+  "universal_caption_generator": {
+    "title": "Universal Caption Generator",
+    "description": "Generate a platform-tuned caption for any topic across 8 social platforms. Each caption matches the platform's register: punchy for X, mid-length + hashtags for IG, professional for LinkedIn.",
+    "topic_label": "Topic",
+    "topic_placeholder": "Our company just hit 10,000 customers. Behind-the-scenes story about the late-night pivots that got us here.",
+    "topic_help": "Topic + tone + any key facts. The AI shapes platform-specific output.",
+    "platform_label": "Platform"
+  },
+  "youtube_description_generator": {
+    "title": "YouTube Description Generator",
+    "description": "Generate a full YouTube video description: hook, detailed description, chapters placeholder, links and resources block, About + creator handle, and hashtag block.",
+    "topic_label": "Video topic + key beats",
+    "topic_placeholder": "Tutorial on setting up a Rust dev environment on Linux. Covers rustup, VS Code config, and 3 must-have crates.",
+    "topic_help": "Topic + chapters / key sections / any links you want included. The AI structures the description."
+  },
+  "upi_id_validator": {
+    "title": "UPI ID Validator",
+    "description": "Validate Indian UPI Virtual Payment Addresses (VPAs). Decodes the handle, PSP (provider) code, and resolves the PSP name when known (oksbi/okhdfcbank/ybl/paytm/apl and 20+ others).",
+    "input_label": "UPI ID",
+    "input_placeholder": "user@oksbi or 9876543210@paytm",
+    "input_help": "Format: handle@psp. The handle can be a custom string or a 10-digit mobile.",
+    "field_upi_id": "UPI ID",
+    "field_handle": "Handle",
+    "field_psp": "PSP code",
+    "field_psp_name": "PSP",
+    "field_handle_type": "Handle type",
+    "field_is_known_psp": "Known PSP"
+  },
+  "email_extractor": {
+    "title": "Email Extractor",
+    "description": "Find every email address in pasted text. Returns unique emails, total occurrences, and groups by domain. Pure JS — your text never leaves the browser.",
+    "text_label": "Text",
+    "extract_cta": "Extract emails",
+    "found_chip": "{{unique}} unique · {{total}} total",
+    "by_domain_heading": "By domain",
+    "none_found": "No email addresses found."
+  },
+  "domain_extractor": {
+    "title": "Domain Extractor",
+    "description": "Extract every domain name from pasted text or URLs. Captures bare domains (example.com) plus those embedded in URLs (https://example.com/page).",
+    "text_label": "Text",
+    "extract_cta": "Extract domains",
+    "found_chip": "{{n}} domains",
+    "none_found": "No domains found."
+  },
+  "href_extractor": {
+    "title": "Href Extractor",
+    "description": "Pull every <a href=\"…\"> value from pasted HTML and classify each as absolute, root-relative, protocol-relative, fragment, mailto, or relative.",
+    "html_label": "HTML",
+    "extract_cta": "Extract hrefs",
+    "found_chip": "{{n}} links found"
+  },
+  "ip_format_converter": {
+    "title": "IP Format Converter",
+    "description": "Convert an IPv4 address between dotted-decimal (192.168.1.1), 32-bit integer (3232235777), hex (0xC0A80101), and 32-bit binary. Accepts any of those formats as input.",
+    "input_label": "IP address",
+    "input_placeholder": "192.168.1.1",
+    "input_help": "Accepted: dotted-decimal, integer, hex (0x…), or 32-bit binary.",
+    "field_input": "Input",
+    "field_dotted_decimal": "Dotted decimal",
+    "field_integer": "Integer",
+    "field_hex": "Hex",
+    "field_binary": "Binary (per octet)",
+    "field_binary_packed": "Binary (packed)"
+  },
+  "random_mac_generator": {
+    "title": "Random MAC Generator",
+    "description": "Generate one or more random locally-administered MAC addresses (the LAA bit is set, multicast bit cleared). Configurable separator (:, -, ., none).",
+    "count_label": "How many",
+    "separator_label": "Separator",
+    "no_separator": "No separator",
+    "generate_cta": "Generate"
+  },
+  "url_validator_bulk": {
+    "title": "URL Validator (Bulk)",
+    "description": "Validate dozens of URLs at once against RFC 3986. For each URL: pass/fail, protocol, host, path, HTTPS flag. Pure JS via the URL constructor.",
+    "urls_label": "URLs (one per line)",
+    "summary": "{{valid}} valid · {{invalid}} invalid · {{https}} HTTPS"
+  },
+  "mac_address_lookup": {
+    "title": "MAC Address Lookup",
+    "description": "Look up the OUI (organizationally unique identifier) of a MAC address against a small built-in vendor table. Also flags unicast/multicast and globally-unique/locally-administered.",
+    "input_label": "MAC address",
+    "input_placeholder": "00:1B:21:00:00:00",
+    "input_help": "Format: AA:BB:CC:DD:EE:FF or AA-BB-CC-DD-EE-FF.",
+    "field_mac": "MAC",
+    "field_oui": "OUI",
+    "field_nic_specific": "NIC-specific",
+    "field_vendor": "Vendor",
+    "field_is_multicast": "Multicast",
+    "field_is_unicast": "Unicast",
+    "field_is_locally_administered": "Locally administered",
+    "field_is_globally_unique": "Globally unique"
+  },
+  "electrical_unit_converter": {
+    "title": "Electrical Unit Converter",
+    "description": "Convert electrical voltage between volts (V), millivolts (mV), kilovolts (kV), megavolts (MV), and microvolts (uV)."
+  },
+  "power_unit_converter": {
+    "title": "Power Unit Converter",
+    "description": "Convert power between watts (W), kilowatts (kW), megawatts (MW), gigawatts (GW), horsepower (hp), BTU/hour, and kcal/hour."
+  },
+  "fuel_efficiency_converter": {
+    "title": "Fuel Efficiency Converter",
+    "description": "Convert fuel efficiency between US MPG, Imperial MPG, kmpl (km per litre), and L/100km."
+  },
+  "engineering_unit_converter": {
+    "title": "Engineering Unit Converter — Pressure",
+    "description": "Convert pressure between Pa, kPa, MPa, bar, psi, atm, mmHg, and inHg."
+  },
+  "bitwise_calculator": {
+    "title": "Bitwise Calculator",
+    "description": "Compute bitwise AND, OR, XOR, NOT, and left/right/unsigned-right shifts on two integers. Returns the result in decimal, 32-bit binary, octal, and hex.",
+    "op_label": "Operation",
+    "decimal_label": "Decimal",
+    "binary_label": "Binary (32-bit)",
+    "hex_label": "Hex",
+    "octal_label": "Octal"
+  },
+  "sample_size_calculator": {
+    "title": "Sample Size Calculator",
+    "description": "Compute the survey sample size needed for a given confidence level + margin of error using the Cochran formula. Applies finite-population correction when population size is supplied.",
+    "confidence_label": "Confidence level",
+    "moe_label": "Margin of error (%)",
+    "proportion_label": "Population proportion",
+    "population_label": "Population size",
+    "population_placeholder": "Leave blank for ∞",
+    "recommended_label": "Recommended n",
+    "infinite_label": "Infinite population n"
+  },
+  "time_duration_calculator": {
+    "title": "Time Duration Calculator",
+    "description": "Convert any time duration between 10 units — nanoseconds to years. Enter a value in any unit and see it expressed in every other unit simultaneously.",
+    "value_label": "Value",
+    "unit_label": "Unit"
+  },
+  "json_to_markdown": {
+    "title": "JSON to Markdown",
+    "description": "Convert any JSON value into a clean nested Markdown bullet list. Objects become bold keys, arrays expand into bullets, primitives render inline.",
+    "input_label": "JSON"
+  },
+  "json_to_sql": {
+    "title": "JSON to SQL INSERT",
+    "description": "Convert an array of JSON objects into SQL INSERT statements. Columns are collected across all rows so sparse keys still generate consistent INSERTs.",
+    "input_label": "JSON (array of objects)"
+  },
+  "csv_to_sql": {
+    "title": "CSV to SQL INSERT",
+    "description": "Convert a CSV file into SQL INSERT statements. Header row becomes columns, every data row becomes one INSERT.",
+    "input_label": "CSV (with header row)"
+  },
+  "sql_to_json": {
+    "title": "SQL INSERT to JSON",
+    "description": "Parse a batch of SQL INSERT statements and produce a JSON array of row objects. Tries to coerce integers, floats, booleans, and NULLs.",
+    "input_label": "SQL INSERT statements"
+  },
+  "sql_to_csv": {
+    "title": "SQL INSERT to CSV",
+    "description": "Parse SQL INSERT statements into a CSV file with proper RFC 4180 escaping for commas, quotes, and newlines.",
+    "input_label": "SQL INSERT statements"
+  },
+  "csv_to_xml": {
+    "title": "CSV to XML",
+    "description": "Convert CSV to XML. Header row becomes element tag names, each data row becomes a <row> element with one child per column.",
+    "input_label": "CSV (with header row)"
+  },
+  "xml_to_yaml": {
+    "title": "XML to YAML",
+    "description": "Parse XML and emit equivalent YAML. Elements become keys, single-element containers collapse, numeric text values are coerced to numbers.",
+    "input_label": "XML"
+  },
+  "html_to_json": {
+    "title": "HTML to JSON",
+    "description": "Convert HTML markup into a JSON DOM tree: each element becomes a tag/attrs/children object. Text nodes are preserved as strings.",
+    "input_label": "HTML"
+  },
+  "html_to_yaml": {
+    "title": "HTML to YAML",
+    "description": "Same as HTML to JSON but emits YAML instead. Easier to read for nested HTML structures.",
+    "input_label": "HTML"
+  },
+  "html_to_pug": {
+    "title": "HTML to Pug",
+    "description": "Convert HTML markup into Pug (formerly Jade) syntax. Handles tag.class#id shorthand, nested children, and attribute lists.",
+    "input_label": "HTML"
+  },
+  "xlsx_to_json": {
+    "title": "XLSX to JSON",
+    "description": "Convert an Excel spreadsheet to a JSON array of row objects. First sheet, first row taken as headers. 100% client-side via SheetJS.",
+    "file_label": "Upload .xlsx",
+    "upload_hint": "Drop an Excel file here.",
+    "row_count": "{{n}} rows"
+  },
+  "xlsx_to_html": {
+    "title": "XLSX to HTML Table",
+    "description": "Convert an Excel spreadsheet into an HTML table with thead/tbody. DOMPurify-sanitized preview plus copyable source.",
+    "file_label": "Upload .xlsx",
+    "upload_hint": "Drop an Excel file here.",
+    "show_source": "Show HTML source"
+  },
+  "json_to_xlsx": {
+    "title": "JSON to XLSX",
+    "description": "Convert a JSON array of objects into a downloadable .xlsx file. Keys become column headers; values fill the cells. 100% client-side via SheetJS.",
+    "json_label": "JSON (array of objects)",
+    "json_help": "Each object becomes one row. The union of all keys becomes the column header set.",
+    "download_cta": "Download .xlsx",
+    "row_count": "{{n}} rows",
+    "byte_count": "{{n}} KB"
+  },
+  "noindex_checker": {
+    "title": "Noindex Checker",
+    "description": "Paste HTML and surface every robots-related directive (meta robots, meta googlebot, noindex, nofollow, noarchive, nosnippet). Reports whether the page is indexable.",
+    "html_label": "Page HTML"
+  },
+  "favicon_checker": {
+    "title": "Favicon Checker",
+    "description": "Paste HTML to inventory every favicon link tag on the page (main, apple-touch-icon, mask-icon, manifest). Flags gaps for iOS, Safari pinned-tabs, and PWA install.",
+    "html_label": "Page HTML",
+    "complete": "Favicon set is complete — all 4 modern slots covered."
+  },
+  "pdf_signature_check": {
+    "title": "PDF Signature Check",
+    "description": "Verify that an uploaded file is a valid PDF by checking magic bytes (%PDF-), the EOF marker, and the binary marker. Reports the PDF version, file size, and an encryption hint without unpacking the document.",
+    "file_label": "Upload PDF",
+    "help": "Only the first 4 KB are read for structural validation. The file never leaves the browser."
+  },
+  "preprocessor_converter": {
+    "title": "CSS Preprocessor Converter",
+    "description": "Convert between SCSS, SASS (indented), and LESS. Heuristic token-level transforms — variable prefixes ($/@), brace/semicolon insertion for SASS, and reserved at-rule preservation for LESS.",
+    "from_label": "From",
+    "to_label": "To",
+    "input_label": "Source code"
+  },
+  "svg_stroke_to_fill": {
+    "title": "SVG Stroke to Fill",
+    "description": "Convert every stroke=\"…\" attribute on a parsed SVG to fill=\"…\". Useful when migrating outline icons (Lucide-style) to a solid/filled glyph style. Strips stroke-width, linecap, linejoin and friends.",
+    "svg_label": "SVG source",
+    "changed_chip": "{{n}} elements converted"
+  },
+  "text_to_handwriting": {
+    "title": "Text to Handwriting",
+    "description": "Render any text as handwriting on a canvas with notebook-paper guidelines and per-character jitter. Configurable font (Caveat, Homemade Apple, Dancing Script, Brush Script), ink color, paper color, and font size.",
+    "text_label": "Text",
+    "font_label": "Font",
+    "size_label": "Size",
+    "ink_label": "Ink",
+    "paper_label": "Paper",
+    "download_cta": "Download PNG"
+  },
+  "pdf_metadata": {
+    "title": "PDF Metadata",
+    "description": "Read document info (title, author, subject, keywords, creator, producer), creation + modification dates, page count, and file size from any PDF. Pure pdf-lib, no server.",
+    "pdf_label": "Upload PDF",
+    "title_field": "Title",
+    "author_field": "Author",
+    "subject_field": "Subject",
+    "keywords_field": "Keywords",
+    "creator_field": "Creator",
+    "producer_field": "Producer",
+    "creation_date_field": "Created",
+    "modification_date_field": "Modified",
+    "page_count_field": "Page count",
+    "file_size_field": "Size (KB)"
+  },
+  "image_metadata": {
+    "title": "Image Metadata",
+    "description": "Read EXIF + XMP + IPTC + GPS metadata from any JPEG / PNG / WebP / HEIC. Surfaces camera model, lens, shutter speed, ISO, focal length, GPS coordinates (when present), copyright, and color profile.",
+    "image_label": "Upload image"
+  },
+  "geometry_calculator": {
+    "title": "Geometry Calculator",
+    "description": "Compute area, perimeter, volume, surface area, and diagonals for circles, rectangles, squares, triangles, spheres, cubes, and cylinders. Triangles use Heron's formula with side-validation.",
+    "shape_label": "Shape"
+  },
+  "matrix_toolkit": {
+    "title": "Matrix Toolkit",
+    "description": "Add, subtract, multiply, transpose, or take the determinant of matrices. Dimensions are inferred from input. Determinant uses recursive cofactor expansion.",
+    "op_label": "Operation",
+    "matrix_a_label": "Matrix A",
+    "matrix_b_label": "Matrix B",
+    "help": "One row per line. Separate cells with spaces or commas. Add/subtract require matching dimensions; multiply requires A.cols == B.rows; determinant requires a square matrix."
+  },
+  "code_formatter": {
+    "title": "Code Formatter",
+    "description": "Hub for every language formatter in the catalog — HTML, CSS, JS, SQL, and YAML beautify + minify.",
+    "intro": "Pick a language to format or minify. Each opens a dedicated runner.",
+    "html_beautify": "HTML Beautify",
+    "html_beautify_desc": "Pretty-print HTML with configurable indentation.",
+    "html_minify": "HTML Minify",
+    "html_minify_desc": "Remove whitespace, comments, and redundant attributes.",
+    "css_beautify": "CSS Beautify",
+    "css_beautify_desc": "Format CSS with consistent indentation and spacing.",
+    "css_minify": "CSS Minify",
+    "css_minify_desc": "Strip whitespace + comments; merge selectors.",
+    "js_beautify": "JS Beautify",
+    "js_beautify_desc": "Pretty-print JavaScript / TypeScript.",
+    "js_minify": "JS Minify",
+    "js_minify_desc": "Aggressive minification (mangle + dead-code elimination).",
+    "sql_format": "SQL Format",
+    "sql_format_desc": "Format SQL with keyword capitalization + indentation.",
+    "sql_minify": "SQL Minify",
+    "sql_minify_desc": "Collapse SQL to a single line.",
+    "yaml_formatter": "YAML Formatter",
+    "yaml_formatter_desc": "Re-emit YAML with canonical indentation."
+  },
+  "json_to_code_hub": {
+    "title": "JSON to Code Hub",
+    "description": "Hub for generating typed code from JSON across 3 target languages — TypeScript, Go, and Python.",
+    "intro": "Pick a target language to generate a type definition from JSON.",
+    "typescript": "JSON → TypeScript",
+    "typescript_desc": "Generate TypeScript interfaces from a JSON sample.",
+    "go": "JSON → Go",
+    "go_desc": "Generate Go structs with struct tags.",
+    "python": "JSON → Python",
+    "python_desc": "Generate Python dataclasses or TypedDict."
+  },
+  "image_filters": {
+    "title": "Image Filters",
+    "description": "Apply brightness, contrast, saturation, grayscale, sepia, invert, hue-rotate, and blur to an image. Runs entirely in your browser via Canvas filters — no upload, no library. Drag the sliders for a live preview, then export PNG.",
+    "image_label": "Image",
+    "preview_alt": "Live filtered preview",
+    "output_alt": "Filtered image",
+    "reset": "Reset filters",
+    "controls": {
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "saturate": "Saturation",
+      "grayscale": "Grayscale",
+      "sepia": "Sepia",
+      "invert": "Invert",
+      "hue_rotate": "Hue rotate",
+      "blur": "Blur"
+    }
+  },
+  "profile_photo_maker": {
+    "title": "Profile Photo Maker",
+    "description": "Turn any image into a clean profile picture: center-cropped to a perfect square and resized to your chosen dimensions, with an optional circular mask. Runs 100% in your browser via Canvas — no upload.",
+    "image_label": "Image",
+    "output_alt": "Profile photo",
+    "shape_label": "Shape",
+    "shape_options": {
+      "circle": "Circle (transparent corners, PNG)",
+      "square": "Square"
+    },
+    "size_label": "Output size (px)"
+  },
+  "video_input": {
+    "pick_cta": "Choose video",
+    "replace_cta": "Replace",
+    "clear_cta": "Clear",
+    "drop_help": "Drop a video here, or click to choose. Runs in your browser — nothing is uploaded. Max 100 MB.",
+    "unnamed": "Video file",
+    "error_too_large": "Video is larger than the allowed size ({bytes} bytes).",
+    "error_not_video": "Selected file is not a video."
+  },
+  "video_screenshot": {
+    "title": "Video Screenshot",
+    "description": "Capture the exact frame at any timestamp from a video, at full source resolution. Runs 100% in your browser via the native video decoder + Canvas — no upload. Export as PNG or JPEG.",
+    "video_label": "Video",
+    "time_label": "Timestamp (seconds)",
+    "format_label": "Format",
+    "output_alt": "Captured frame"
+  },
+  "video_thumbnail": {
+    "title": "Video Thumbnail Maker",
+    "description": "Grab a frame from a video and downscale it to a clean thumbnail at your chosen width (aspect preserved). Runs entirely in your browser — no upload, no library. Exports JPEG.",
+    "video_label": "Video",
+    "time_label": "Timestamp (seconds)",
+    "width_label": "Thumbnail width",
+    "output_alt": "Video thumbnail"
+  },
+  "backlink_extractor": {
+    "title": "Backlink Extractor",
+    "description": "Pull every outbound (cross-domain) link from pasted HTML. Groups by destination domain and flags rel=nofollow/sponsored/ugc.",
+    "html_label": "Page HTML",
+    "source_label": "Source domain (optional)",
+    "source_help": "Internal links to this domain are excluded. Leave blank to count all http(s) anchors.",
+    "total_chip": "{{n}} outbound links",
+    "top_domains_heading": "Top destination domains"
+  },
+  "seo_content_checker": {
+    "title": "SEO Content Checker",
+    "description": "Audit pasted HTML against a target keyword. Reports density, title/H1/description placement, image alt coverage, and a 0-100 content quality score with weighted SEO signals.",
+    "html_label": "Page HTML",
+    "keyword_label": "Target keyword",
+    "word_count": "Words",
+    "alt_coverage": "Alt coverage",
+    "keyword_count": "Keyword hits",
+    "density": "Density",
+    "kw_in_title": "Keyword in title",
+    "kw_in_desc": "Keyword in meta description",
+    "kw_in_h1": "Keyword in H1",
+    "kw_in_first_100": "Keyword in first 100 words"
+  },
+  "ssl_cert_decoder": {
+    "title": "SSL Certificate Decoder",
+    "description": "Paste a PEM-encoded X.509 certificate and decode subject, issuer, validity, SANs, signature algorithm, public key algorithm, and SHA-256 fingerprint. Parsed entirely in your browser via pkijs.",
+    "pem_label": "Certificate (PEM)",
+    "pem_help": "Or paste bare base64 DER without headers — both are accepted.",
+    "subject_field": "Subject",
+    "issuer_field": "Issuer",
+    "serial_field": "Serial",
+    "valid_from_field": "Valid from",
+    "valid_until_field": "Valid until",
+    "signature_field": "Signature algorithm",
+    "pub_key_field": "Public key algorithm",
+    "fingerprint_field": "SHA-256 fingerprint",
+    "sans_heading": "Subject Alternative Names ({{n}})"
+  },
+  "ssl_cert_format_converter": {
+    "title": "SSL Certificate Format Converter",
+    "description": "Convert X.509 certificates between PEM (text + BEGIN/END markers) and DER (bare base64) formats. Auto-detects the input format. Pure base64 wrap/unwrap — no parse needed.",
+    "to_label": "Target format",
+    "input_label": "Certificate (PEM or DER base64)"
+  },
+  "image_splitter": {
+    "title": "Image Splitter",
+    "description": "Split any image into an N×M grid of tile images via canvas. Each tile is downloadable as PNG/JPG/WebP. Useful for image puzzles, Instagram carousels, and texture atlases.",
+    "image_label": "Upload image",
+    "cols_label": "Columns",
+    "rows_label": "Rows",
+    "format_label": "Output format",
+    "tile_count": "{{n}} tiles generated"
+  },
+  "docx_to_html": {
+    "title": "DOCX to HTML",
+    "description": "Convert any .docx file to semantic HTML via mammoth.js. Preserves paragraphs, headings, lists, tables, bold/italic. Renders a DOMPurify-sanitized preview and exposes the raw HTML source for copying.",
+    "file_label": "Upload .docx",
+    "upload_hint": "Drop a Word document here.",
+    "warnings_title": "{count, plural, one {# fidelity warning} other {# fidelity warnings}}",
+    "show_source": "Show HTML source"
+  },
+  "image_batch_convert": {
+    "title": "Image Batch Convert",
+    "description": "Convert N images to PNG, JPG, or WebP in one batch via canvas. Reports per-file byte-size delta vs. source. Drag multiple files in at once.",
+    "files_label": "Upload images",
+    "upload_hint": "Drop multiple image files.",
+    "selected_chip": "{{n}} files selected",
+    "format_label": "Output format",
+    "quality_label": "Quality (0.1-1.0)",
+    "summary": "{{ok}} of {{total}} converted successfully"
+  },
+  "backlink_checker": {
+    "title": "Backlink Checker",
+    "description": "Server-bound backlink checker — requires backend route. Until then, the form ships but the Run button surfaces NOT_IMPLEMENTED.",
+    "input_label": "URL",
+    "input_placeholder": "https://example.com",
+    "input_help": "Backend fetches the URL server-side and returns the result."
+  },
+  "keyword_research": {
+    "title": "Keyword Research",
+    "description": "Server-bound keyword research — requires backend route.",
+    "input_label": "Seed keyword",
+    "input_placeholder": "Seed keyword",
+    "input_help": "Backend processes the query server-side."
+  },
+  "lighthouse_lite": {
+    "title": "Lighthouse Lite",
+    "description": "Server-bound Lighthouse audit — requires backend route. Until then, the form ships but the Run button surfaces NOT_IMPLEMENTED.",
+    "input_label": "URL",
+    "input_placeholder": "https://example.com",
+    "input_help": "Backend fetches the URL server-side and returns the result."
+  },
+  "serp_rank": {
+    "title": "SERP Rank",
+    "description": "Server-bound SERP rank checker — requires backend.",
+    "url_label": "URL",
+    "keyword_label": "Keyword",
+    "keyword_placeholder": "target keyword"
+  },
+  "http2_checker": {
+    "title": "HTTP/2 Checker",
+    "description": "Server-bound HTTP/2 protocol checker — requires backend route. Until then, the form ships but the Run button surfaces NOT_IMPLEMENTED.",
+    "input_label": "URL",
+    "input_placeholder": "https://example.com",
+    "input_help": "Backend probes the URL server-side and reports HTTP/2 support, ALPN, and stream parameters."
+  },
+  "http_request_inspector": {
+    "title": "HTTP Request Inspector",
+    "description": "Server-bound request inspector — replays a request server-side and returns full request/response details. Requires backend route.",
+    "input_label": "URL",
+    "input_placeholder": "https://example.com",
+    "input_help": "Backend issues the request and returns headers, body, timing, and redirect chain.",
+    "url_label": "URL",
+    "method_label": "Method",
+    "run_cta": "Inspect request",
+    "running": "Inspecting…",
+    "result_status": "Status",
+    "result_final_url": "Final URL",
+    "result_content_type": "Content type",
+    "result_content_length": "Content length",
+    "result_timing": "Timing (ms)",
+    "result_redirect_heading": "Redirect chain",
+    "result_headers_heading": "Response headers",
+    "col_header": "Header",
+    "col_value": "Value",
+    "col_url": "URL",
+    "col_status": "Status",
+    "error_generic": "Could not inspect that URL."
+  },
+  "security_headers_analyzer": {
+    "title": "Security Headers Analyzer",
+    "description": "Server-bound security header audit — fetches the URL and scores CSP / HSTS / X-Frame-Options / Referrer-Policy / Permissions-Policy. Requires backend route.",
+    "input_label": "URL",
+    "input_placeholder": "https://example.com",
+    "input_help": "Backend fetches the URL and analyzes response headers.",
+    "url_label": "URL",
+    "run_cta": "Analyze headers",
+    "running": "Analyzing…",
+    "result_score": "Security score",
+    "result_grade": "Grade",
+    "result_final_url": "Final URL",
+    "result_status": "HTTP status",
+    "result_checks_heading": "Header checks",
+    "col_header": "Header",
+    "col_status": "Status",
+    "col_detail": "Detail",
+    "present_yes": "Present",
+    "present_no": "Missing",
+    "grade_pass": "Pass",
+    "grade_warn": "Warn",
+    "grade_fail": "Fail",
+    "error_generic": "Could not analyze that URL."
+  },
+  "traceroute_simulator": {
+    "title": "Traceroute Simulator",
+    "description": "Server-bound traceroute — runs from a backend node and returns each hop's IP/RTT. Requires backend route.",
+    "input_label": "Host or IP",
+    "input_placeholder": "example.com",
+    "input_help": "Backend runs traceroute from a server node."
+  },
+  "password_add": {
+    "title": "PDF Password Add",
+    "description": "Server-bound PDF encryption — adds a user password to a PDF via qpdf. Requires backend route.",
+    "file_label": "Upload PDF",
+    "upload_hint": "Drop a PDF here.",
+    "password_label": "Password"
+  },
+  "password_remove": {
+    "title": "PDF Password Remove",
+    "description": "Server-bound PDF decryption — removes the password from a PDF you know the password for. Requires backend route.",
+    "file_label": "Upload PDF",
+    "upload_hint": "Drop a PDF here.",
+    "password_label": "Password"
+  },
+  "to_docx": {
+    "title": "PDF to DOCX",
+    "description": "Server-bound PDF→DOCX conversion via pandoc / LibreOffice. Requires backend route. The form ships; backend wires the actual processing.",
+    "file_label": "Upload PDF",
+    "upload_hint": "Drop a PDF here."
+  },
+  "url_to_pdf": {
+    "title": "URL to PDF",
+    "description": "Server-bound URL→PDF renderer via headless Chrome / Playwright. Requires backend route.",
+    "input_label": "URL",
+    "input_placeholder": "https://example.com",
+    "input_help": "Backend renders the page and returns a PDF."
+  },
+  "transcribe": {
+    "title": "Transcribe",
+    "description": "Server-bound audio/video transcription via Whisper. Requires backend route.",
+    "file_label": "Upload audio or video",
+    "upload_hint": "Drop a file here."
+  },
+  "podcast_transcribe": {
+    "title": "Podcast Transcribe",
+    "description": "Server-bound podcast transcription with speaker labels. Requires backend route.",
+    "file_label": "Upload audio",
+    "upload_hint": "Drop an audio file here."
+  },
+  "youtube_transcript": {
+    "title": "YouTube Transcript",
+    "description": "Server-bound YouTube transcript extractor. Requires backend route.",
+    "input_label": "YouTube URL",
+    "input_placeholder": "https://youtube.com/watch?v=…",
+    "input_help": "Backend fetches captions when available."
+  },
+  "video_mute": {
+    "title": "Video Mute",
+    "description": "Server-bound video mute via ffmpeg — strips the audio track. Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file."
+  },
+  "video_resize": {
+    "title": "Video Resize",
+    "description": "Server-bound video resize via ffmpeg. Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file.",
+    "width_label": "Width (px)",
+    "height_label": "Height (px)"
+  },
+  "video_trim": {
+    "title": "Video Trim",
+    "description": "Server-bound video trim via ffmpeg. Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file.",
+    "start_label": "Start (seconds)",
+    "end_label": "End (seconds)"
+  },
+  "video_subtitles": {
+    "title": "Video Subtitles",
+    "description": "Server-bound video subtitling — Whisper-generated + burned-in via ffmpeg. Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file."
+  },
+  "video_compress": {
+    "title": "Video Compress",
+    "description": "Server-bound video compression via ffmpeg (CRF-based). Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file."
+  },
+  "video_convert": {
+    "title": "Video Convert",
+    "description": "Server-bound video container conversion via ffmpeg (mp4 / webm / mov / avi / mkv). Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file.",
+    "format_label": "Target format"
+  },
+  "video_extract_audio": {
+    "title": "Video Extract Audio",
+    "description": "Server-bound audio track extraction via ffmpeg. Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file."
+  },
+  "video_to_gif": {
+    "title": "Video to GIF",
+    "description": "Server-bound video→GIF conversion via ffmpeg with palette optimization. Requires backend route.",
+    "file_label": "Upload video",
+    "upload_hint": "Drop a video file."
+  },
+  "gif_to_video": {
+    "title": "GIF to Video",
+    "description": "Server-bound GIF→MP4/WebM via ffmpeg. Requires backend route.",
+    "file_label": "Upload GIF",
+    "upload_hint": "Drop a GIF file."
+  },
+  "audio_convert": {
+    "title": "Audio Convert",
+    "description": "Server-bound audio codec conversion via ffmpeg (mp3 / wav / ogg / flac / m4a). Requires backend route.",
+    "file_label": "Upload audio",
+    "upload_hint": "Drop an audio file.",
+    "format_label": "Target format"
+  },
+  "audio_trim": {
+    "title": "Audio Trim",
+    "description": "Server-bound audio trim via ffmpeg. Requires backend route.",
+    "file_label": "Upload audio",
+    "upload_hint": "Drop an audio file.",
+    "start_label": "Start (seconds)",
+    "end_label": "End (seconds)"
+  },
+  "animated_convert": {
+    "title": "Animated Convert",
+    "description": "Server-bound animated-image format conversion via ffmpeg (gif / webp / mp4 / webm). Requires backend route.",
+    "file_label": "Upload file",
+    "upload_hint": "Drop a file here.",
+    "format_label": "Target format"
+  },
+  "azw3_to_pdf": {
+    "title": "AZW3 to PDF",
+    "description": "Server-bound Kindle AZW3 → PDF via Calibre. Requires backend route.",
+    "file_label": "Upload .azw3",
+    "upload_hint": "Drop a Kindle AZW3 file."
+  },
+  "epub_to_pdf": {
+    "title": "EPUB to PDF",
+    "description": "Server-bound EPUB → PDF via Calibre / pandoc. Requires backend route.",
+    "file_label": "Upload .epub",
+    "upload_hint": "Drop an EPUB file."
+  },
+  "mobi_to_pdf": {
+    "title": "MOBI to PDF",
+    "description": "Server-bound MOBI → PDF via Calibre. Requires backend route.",
+    "file_label": "Upload .mobi",
+    "upload_hint": "Drop a MOBI file."
+  },
+  "pptx_to_pdf": {
+    "title": "PPTX to PDF",
+    "description": "Server-bound PPTX → PDF via LibreOffice headless. Requires backend route.",
+    "file_label": "Upload .pptx",
+    "upload_hint": "Drop a PPTX file."
+  },
+  "odt_to_docx": {
+    "title": "ODT to DOCX",
+    "description": "Server-bound ODT → DOCX via LibreOffice headless. Requires backend route.",
+    "file_label": "Upload .odt",
+    "upload_hint": "Drop an ODT file."
+  },
+  "rtf_to_docx": {
+    "title": "RTF to DOCX",
+    "description": "Server-bound RTF → DOCX via LibreOffice headless. Requires backend route.",
+    "file_label": "Upload .rtf",
+    "upload_hint": "Drop an RTF file."
+  },
+  "image_bg_remover": {
+    "title": "Image Background Remover",
+    "description": "Server-bound background removal via rembg / U²-Net. Requires backend route + GPU model server.",
+    "file_label": "Upload image",
+    "upload_hint": "Drop an image."
+  },
+  "image_blur_faces": {
+    "title": "Image Blur Faces",
+    "description": "Server-bound face detection + blur via MediaPipe / RetinaFace. Requires backend route + face detector.",
+    "file_label": "Upload image",
+    "upload_hint": "Drop an image."
+  },
+  "image_object_remover": {
+    "title": "Image Object Remover",
+    "description": "Server-bound object inpainting — requires backend route + a real inpainting model (e.g. LaMa / SDXL).",
+    "image_label": "Original image",
+    "mask_label": "Mask (white = remove)",
+    "mask_help": "Paint white over the area to remove; black elsewhere."
+  },
+  "image_upscaler": {
+    "title": "Image Upscaler",
+    "description": "Server-bound super-resolution upscaling via Real-ESRGAN / SwinIR. Requires backend route + GPU model server.",
+    "file_label": "Upload image",
+    "upload_hint": "Drop an image."
+  },
+  "image_watermark_remove": {
+    "title": "Image Watermark Remove",
+    "description": "Server-bound watermark removal via inpainting model. Requires backend route + GPU.",
+    "file_label": "Upload image",
+    "upload_hint": "Drop an image."
+  },
+  "ai_screenshot_to_code": {
+    "title": "AI Screenshot to Code",
+    "description": "Server-bound vision-LM → code generation. Pass a UI screenshot, get HTML/CSS or JSX back. Requires backend route + a vision model.",
+    "file_label": "Upload screenshot",
+    "upload_hint": "Drop a UI screenshot."
+  },
+  "hsn_code_search": {
+    "title": "HSN Code Search",
+    "description": "Search Indian GST HSN/SAC codes by product or service description. Requires backend route + the HSN database.",
+    "input_label": "Product or service",
+    "input_placeholder": "e.g. laptop, consulting services",
+    "input_help": "Backend matches against the GST HSN/SAC database."
+  },
+  "reddit_video_downloader": {
+    "title": "Reddit Video Downloader",
+    "description": "Server-bound Reddit video downloader — merges video + audio tracks Reddit serves separately. Requires backend route.",
+    "input_label": "Reddit post URL",
+    "input_placeholder": "https://www.reddit.com/r/…",
+    "input_help": "Backend resolves the dash video + audio streams."
+  },
+  "gpa_calculator": {
+    "title": "GPA Calculator",
+    "description": "Compute weighted GPA / CGPA across four grading scales (4.0, 5.0, 10.0, percentage). Enter each course's credits and grade — the calculator handles letter-grade lookup, scale conversion, and running totals. All math runs in your browser; nothing is uploaded.",
+    "input_heading": "Courses",
+    "scale_label": "Grading scale",
+    "rows_label": "Add each course",
+    "name_placeholder": "Course name (optional)",
+    "credits_placeholder": "Credits",
+    "grade_placeholder": "Grade",
+    "remove_row": "Remove row",
+    "add_row": "Add course",
+    "reset": "Reset",
+    "gpa_label": "GPA",
+    "credits_label": "Total credits",
+    "credits_chip": "{count} credits counted",
+    "rows_chip": "{count, plural, one {# course} other {# courses}}",
+    "invalid_chip": "{count, plural, one {# row with unrecognized grade} other {# rows with unrecognized grade}}",
+    "empty": "Enter credits and grades for at least one course to compute the GPA.",
+    "hint_4_0": "Enter letters: A+, A, A-, B+, B, B-, C+, C, C-, D+, D, F.",
+    "hint_5_0": "Enter letters: HD (5.0), D (4.0), Cr (3.0), P (2.0), F.",
+    "hint_10_0": "Enter letters: A+, A, B+, B, C+, C, D, F.",
+    "hint_pct": "Enter percentages 0–100 (e.g. 85, 72.5)."
+  },
+  "percentage_grade_calculator": {
+    "title": "Percentage & Grade Calculator",
+    "description": "Turn raw marks into a percentage and letter grade. Choose your grading system (US, UK, India, Australia) and the calculator returns both the percentage and the matching grade tier with its descriptive label.",
+    "input_heading": "Marks",
+    "marks_label": "Marks scored",
+    "total_label": "Total marks",
+    "system_label": "Grading system",
+    "system_us": "US (A–F)",
+    "system_uk": "UK (1st / 2:1 / 2:2)",
+    "system_india": "India (A+ / A / B+ / B / C)",
+    "system_australia": "Australia (HD / D / Cr / P)",
+    "percentage_label": "Percentage",
+    "grade_label": "Grade",
+    "empty": "Enter marks scored and total marks to compute the percentage and grade."
+  },
+  "pomodoro_timer": {
+    "title": "Pomodoro Timer",
+    "description": "Classic Pomodoro study cycle — 25-minute focus blocks separated by 5-minute short breaks and a 15-minute long break every fourth session. Includes a circular progress ring, browser-tab live countdown, gentle two-tone chime on phase change (mutable), and tunable durations.",
+    "phase_focus": "Focus",
+    "phase_short": "Short break",
+    "phase_long": "Long break",
+    "session_chip": "Session {n}",
+    "start": "Start",
+    "pause": "Pause",
+    "skip": "Skip",
+    "start_aria": "Start timer",
+    "pause_aria": "Pause timer",
+    "reset_aria": "Reset",
+    "mute_aria": "Mute chime",
+    "unmute_aria": "Unmute chime",
+    "settings_aria": "Settings",
+    "settings_heading": "Settings",
+    "focus_min": "Focus (min)",
+    "short_min": "Short break (min)",
+    "long_min": "Long break (min)",
+    "long_every": "Long break every"
+  },
+  "fraction_decimal_converter": {
+    "title": "Fraction ↔ Decimal Converter",
+    "description": "Convert between fractions and decimals in three modes — fraction → decimal (3/4 → 0.75; supports mixed numbers like 1 3/4), decimal → fraction (0.75 → 3/4 via best low-denominator approximation), and simplify (6/8 → 3/4). All math runs in your browser.",
+    "heading": "Fraction ↔ Decimal",
+    "tab_frac2dec": "Fraction → Decimal",
+    "tab_dec2frac": "Decimal → Fraction",
+    "tab_simplify": "Simplify",
+    "frac_label": "Fraction (e.g. 3/4 or 1 3/4)",
+    "dec_label": "Decimal (e.g. 0.75)",
+    "simplify_label": "Fraction to simplify (e.g. 6/8)",
+    "decimal_label": "Decimal",
+    "fraction_label": "Fraction",
+    "simplified": "Simplified",
+    "mixed": "Mixed",
+    "already_simplified": "Already in simplest form",
+    "zero_div": "Denominator cannot be zero.",
+    "parse_error": "Could not parse — use 3/4 or 1 3/4 form.",
+    "parse_error_decimal": "Enter a valid decimal (e.g. 0.5, -1.25, 3.14)."
+  },
+  "essay_word_counter_readability": {
+    "title": "Essay Word Counter + Readability",
+    "description": "Paste your essay and instantly see words, sentences, paragraphs, syllables, reading time (silent + read-aloud), Flesch Reading Ease, Flesch–Kincaid grade, and the Gunning Fog index. All math runs in your browser.",
+    "input_heading": "Essay text",
+    "text_label": "Paste your essay",
+    "text_placeholder": "Type or paste essay text here…",
+    "words": "Words",
+    "sentences": "Sentences",
+    "paragraphs": "Paragraphs",
+    "syllables": "Syllables",
+    "characters": "Characters",
+    "characters_no_spaces": "Characters (no spaces)",
+    "reading_time": "Reading time",
+    "aloud_time": "Read aloud",
+    "readability_heading": "Readability",
+    "flesch_ease": "Flesch Reading Ease",
+    "flesch_kincaid": "Flesch–Kincaid Grade",
+    "flesch_kincaid_hint": "US school grade required",
+    "gunning_fog": "Gunning Fog",
+    "gunning_fog_hint": "Years of formal education",
+    "empty": "Paste essay text above to see counts and readability scores."
+  },
+  "essay": {
+    "flesch_very_easy": "Very easy (5th grade)",
+    "flesch_easy": "Easy (6th grade)",
+    "flesch_fairly_easy": "Fairly easy (7th grade)",
+    "flesch_plain": "Plain English (8th–9th grade)",
+    "flesch_fairly_difficult": "Fairly difficult (10th–12th grade)",
+    "flesch_difficult": "Difficult (college)",
+    "flesch_very_confusing": "Very confusing (graduate)"
+  },
+  "plagiarism_checker_basic": {
+    "title": "Plagiarism Checker (basic)",
+    "description": "Compare two text blocks for shared phrases and similarity percentage. Uses Jaccard similarity over n-gram shingles plus longest-matching-phrase detection. Self-check only — texts never leave your browser. For comparing against the public web you need a server-side proxy.",
+    "input_heading": "Compare two text blocks",
+    "text_a_label": "Text A (your draft)",
+    "text_a_placeholder": "Paste your essay here…",
+    "text_b_label": "Text B (source / reference)",
+    "text_b_placeholder": "Paste the source text to compare against…",
+    "shingle_label": "Phrase length (n-gram, 2–8)",
+    "shingle_pct": "Phrase overlap",
+    "word_pct": "Word overlap (stop-words stripped)",
+    "shared_heading": "Shared phrases",
+    "shared_more": "… {n} more shared phrases",
+    "no_shared": "No matching phrases at this n-gram length.",
+    "formula_hint": "Jaccard similarity over {n}-grams from {aTokens} ↔ {bTokens} tokens",
+    "privacy_chip": "Self-check only — texts never leave your browser.",
+    "empty": "Paste both Text A and Text B above to see the similarity score and shared phrases."
+  },
+  "plagiarism": {
+    "verdict_high": "High similarity — significant overlap",
+    "verdict_moderate": "Moderate similarity — review highlighted phrases",
+    "verdict_low": "Low similarity — minor overlap",
+    "verdict_minimal": "Minimal similarity — texts appear distinct"
+  },
+  "text_to_speech": {
+    "title": "Text to Speech",
+    "description": "Read any text aloud using your browser's built-in speech synthesizer. Pick a voice, adjust rate, pitch, and volume. No third-party SDK, no API call — the audio is generated entirely by your OS.",
+    "input_heading": "Text to read aloud",
+    "text_label": "Text",
+    "text_placeholder": "Paste or type text to be read aloud…",
+    "voice_label": "Voice",
+    "rate_label": "Rate",
+    "pitch_label": "Pitch",
+    "volume_label": "Volume",
+    "play": "Read aloud",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "state_idle": "Idle",
+    "state_playing": "Playing",
+    "state_paused": "Paused",
+    "unsupported": "Your browser does not expose the Speech Synthesis API. Try Chrome, Edge, Safari, or Firefox on a desktop OS."
+  },
+  "speech_to_text": {
+    "title": "Speech to Text",
+    "description": "Live transcription from your microphone using the browser's Web Speech Recognition API. No upload, no third-party SDK loaded by Nexvert — the audio goes through your OS / browser's built-in recognizer. Pick a language, toggle interim results, append or replace mode, then copy or download as .txt.",
+    "input_heading": "Speech to text",
+    "lang_label": "Language",
+    "interim_label": "Show interim results",
+    "append_label": "Append to existing text",
+    "start": "Start recording",
+    "stop": "Stop recording",
+    "download": "Download .txt",
+    "clear": "Clear",
+    "state_idle": "Idle",
+    "state_recording": "Recording",
+    "error_prefix": "Recognition error",
+    "unsupported": "Your browser does not expose the Speech Recognition API. Try Chrome, Edge, or Safari on a desktop OS.",
+    "empty_placeholder": "Click \"Start recording\" and speak. Transcript appears here."
+  },
+  "scientific_calculator": {
+    "title": "Scientific Calculator",
+    "description": "Recursive-descent expression parser with trig, logs, factorials, and memory.",
+    "input_heading": "Expression",
+    "placeholder": "e.g. sin(45) + sqrt(2) * pi",
+    "equals": "=",
+    "backspace": "⌫",
+    "clear": "C",
+    "history_heading": "History",
+    "history_empty": "No calculations yet.",
+    "history_clear": "Clear history",
+    "toggle_mode": "Toggle angle mode (deg/rad)"
+  },
+  "graphing_calculator": {
+    "title": "Graphing Calculator",
+    "description": "Plot y = f(x) equations on a 2-D canvas. Scroll to zoom.",
+    "input_heading": "Equations",
+    "placeholder": "e.g. sin(x), x^2, ln(x)",
+    "add_equation": "Add equation",
+    "reset": "Reset view",
+    "plot_heading": "Plot",
+    "hint": "Scroll over the canvas to zoom.",
+    "bad_equations": "{count, plural, one {# equation failed to parse.} other {# equations failed to parse.}}"
+  },
+  "timetable_builder": {
+    "title": "Timetable / Schedule Builder",
+    "description": "Build a weekly class schedule, color-code subjects, export as PNG.",
+    "add_heading": "Add a class block",
+    "subject": "Subject",
+    "day": "Day",
+    "start": "Start",
+    "end": "End",
+    "room": "Room",
+    "day_monday": "Monday",
+    "day_tuesday": "Tuesday",
+    "day_wednesday": "Wednesday",
+    "day_thursday": "Thursday",
+    "day_friday": "Friday",
+    "day_saturday": "Saturday",
+    "day_sunday": "Sunday",
+    "add": "Add",
+    "export_png": "Export PNG",
+    "grid_heading": "Weekly schedule",
+    "time": "Time",
+    "empty": "Add a class block to start building your schedule.",
+    "err_subject": "Subject is required",
+    "err_time": "End time must be after start",
+    "png_ok": "Exported PNG",
+    "png_err": "Export failed"
+  },
+  "mind_map_basic": {
+    "title": "Mind Map Builder",
+    "description": "Radial SVG mind map with central idea and branching sub-ideas.",
+    "input_heading": "Build your map",
+    "root_label": "Central idea",
+    "branch_placeholder": "New branch…",
+    "add_branch": "Add branch",
+    "canvas_heading": "Mind map",
+    "editing": "Editing branch",
+    "child_placeholder": "Sub-idea…",
+    "remove": "Remove branch",
+    "svg_ok": "Exported SVG",
+    "png_ok": "Exported PNG",
+    "png_err": "PNG export failed"
+  },
+  "pdf_highlighter": {
+    "title": "PDF Highlighter & Annotator",
+    "description": "Upload a PDF, paint highlights, export an annotated PDF.",
+    "input_heading": "Open PDF",
+    "file_label": "Choose a PDF file",
+    "page_chip": "Page {p} / {total}",
+    "clear_page": "Clear page",
+    "clear_all": "Clear all",
+    "export": "Export PDF",
+    "view_heading": "Preview",
+    "empty": "Upload a PDF to start annotating.",
+    "render_err": "Could not render PDF",
+    "export_ok": "Exported annotated PDF",
+    "export_err": "Export failed"
+  },
+  "handwriting_ocr": {
+    "title": "Handwriting to Text (OCR)",
+    "description": "In-browser OCR via Tesseract.js — handwritten and printed text supported.",
+    "input_heading": "Upload image",
+    "file_label": "Image file",
+    "lang_label": "Language",
+    "run": "Extract text",
+    "running": "Running",
+    "confidence": "Confidence",
+    "notice": "Runs entirely in your browser. The first run downloads ~5 MB of language data.",
+    "preview_heading": "Image preview",
+    "output_heading": "Extracted text",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copy_err": "Copy failed",
+    "download": "Download .txt",
+    "empty": "Upload an image and click Extract text to see results.",
+    "err_no_image": "Pick an image first.",
+    "err": "OCR failed",
+    "ok": "OCR complete"
+  },
+  "email_template_gallery": {
+    "title": "Email Template Gallery",
+    "description": "Pre-built HTML email templates exportable in 12 formats.",
+    "input_heading": "Choose template",
+    "template_label": "Template",
+    "format_label": "Export format",
+    "tab_preview": "Preview",
+    "tab_source": "Source",
+    "copy": "Copy",
+    "download": "Download",
+    "copied": "Copied",
+    "copy_err": "Copy failed",
+    "preview_heading": "Preview",
+    "source_heading": "Source"
+  },
+  "ai_essay_paraphraser": {
+    "title": "Essay Paraphraser",
+    "description": "Rephrase essays or paragraphs in an academic tone.",
+    "text_label": "Paste essay or paragraph",
+    "text_placeholder": "Paste the passage to paraphrase…",
+    "tone_label": "Academic tone"
+  },
+  "ai_citation_generator": {
+    "title": "Citation Generator",
+    "description": "Generate APA, MLA, Chicago, Harvard, IEEE, or Vancouver citations from a URL, DOI, or reference.",
+    "text_label": "Reference (URL / DOI / book or article details)",
+    "text_placeholder": "e.g. https://doi.org/10.1145/3318464.3389730  or  Smith, J. (2024). Title. Publisher.",
+    "style_label": "Citation style"
+  },
+  "ai_flashcard_generator": {
+    "title": "Flashcard Generator",
+    "description": "Paste notes and generate a Q&A flashcard set.",
+    "text_label": "Paste study notes",
+    "text_placeholder": "Paste notes / reading material…",
+    "count_label": "Number of flashcards (3–40)"
+  },
+  "ai_study_notes_summarizer": {
+    "title": "Study Notes Summarizer",
+    "description": "Bullet-point summary of lecture / study notes for revision.",
+    "text_label": "Paste lecture / study notes",
+    "text_placeholder": "Paste full notes — the summarizer preserves dates, names, formulas, and definitions."
+  },
+  "ai_paraphraser": {
+    "title": "AI Paraphraser",
+    "description": "Rewrite text in multiple tones — Standard, Fluency, Formal, Academic, Creative, Shorten, Expand.",
+    "text_label": "Paste text to rewrite",
+    "text_placeholder": "Paste the text…",
+    "tone_label": "Tone / mode"
+  },
+  "ai_grammar_spell_checker": {
+    "title": "AI Grammar & Spell Checker",
+    "description": "Detect and auto-fix grammar, punctuation, and spelling errors with inline suggestions.",
+    "text_label": "Paste text to check",
+    "text_placeholder": "Paste text — the checker returns the corrected version plus a list of changes."
+  },
+  "ai_tone_detector": {
+    "title": "AI Tone Detector",
+    "description": "Analyse text and label its tone — Formal, Casual, Confident, Friendly, and more.",
+    "text_label": "Paste text to analyse",
+    "text_placeholder": "Paste a message, email, or paragraph…"
+  },
+  "ai_email_builder": {
+    "title": "AI Email Builder",
+    "description": "Turn a brief into a polished email with chosen template type.",
+    "text_label": "Brief / context for the email",
+    "text_placeholder": "Describe the recipient, your goal, and any key points…",
+    "type_label": "Email type"
   }
 }

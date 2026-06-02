@@ -49,6 +49,9 @@ export type HeaderViewport = 'desktop' | 'mobile';
 export type HeaderMenuItemId =
   | 'verify_email'
   | 'profile'
+  | 'preferences'
+  | 'settings'
+  | 'my_reports'
   | 'billing'
   | 'sessions_security'
   | 'notifications'

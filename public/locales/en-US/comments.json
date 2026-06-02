@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "namespace": "comments",
+    "description": "Copy for the tool-page <CommentsSection> + sub-components (T-235 / PRD-13).",
+    "task": "T-235"
+  },
+  "section": {
+    "heading": "Comments",
+    "count": "({count, plural, one {# comment} other {# comments}})"
+  },
+  "sort": {
+    "aria_label": "Sort comments",
+    "top": "Top",
+    "new": "Newest",
+    "old": "Oldest"
+  },
+  "author": {
+    "unknown": "Unknown user"
+  },
+  "badge": {
+    "pinned": "Pinned"
+  },
+  "edited": "edited",
+  "deleted_notice": "[Comment removed]",
+  "replies_count": "{count, plural, one {# reply} other {# replies}}",
+  "actions": {
+    "reply": "Reply",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm_delete": "Confirm?"
+  },
+  "like": {
+    "aria": "Like comment",
+    "sign_in_prompt": "Sign in to like comments."
+  },
+  "delete": {
+    "aria": "Delete comment",
+    "confirm_aria": "Confirm delete",
+    "success": "Comment deleted.",
+    "error": "Could not delete comment — please retry."
+  },
+  "reply": {
+    "sign_in_prompt": "Sign in to reply.",
+    "coming_soon": "Reply composer ships in the next iteration (T-237)."
+  },
+  "edit": {
+    "coming_soon": "Edit composer ships in the next iteration (T-237)."
+  },
+  "empty": {
+    "body": "No comments yet. Be the first to share your thoughts."
+  },
+  "error": {
+    "title": "Could not load comments",
+    "body": "Something went wrong fetching this thread. Please retry."
+  },
+  "pagination": {
+    "label": "Page {page} of {total}",
+    "prev": "Prev",
+    "next": "Next"
+  },
+  "mutation": {
+    "in_flight": "Updating…"
+  }
+}

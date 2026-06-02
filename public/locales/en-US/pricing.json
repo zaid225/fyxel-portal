@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "namespace": "pricing",
+    "description": "Copy for the public /pricing page — plan catalog rendered in INR/USD (PRD-07 billing phase 2a).",
+    "task": "billing-pricing-page"
+  },
+  "title": "Simple pricing, ad-free for everyone",
+  "subtitle": "All your tools in one place. Pay only to lift the limits — never to remove ads.",
+  "loading": "Loading plans…",
+  "error": "Couldn't load plans. Please try again.",
+  "footnote": "Prices in INR are billed via UPI/Razorpay in India. USD prices billed internationally. Taxes may apply.",
+  "popular": "Most popular",
+  "free_label": "Free",
+  "currency": {
+    "inr": "₹ INR",
+    "usd": "$ USD"
+  },
+  "cycle": {
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "save": "Save up to 33%"
+  },
+  "per_month": "/mo",
+  "per_year": "/yr",
+  "per_seat_month": "/seat/mo",
+  "per_seat_year": "/seat/yr",
+  "mo_eff": "{sym}{price}/mo billed yearly",
+  "annual_only": "Annual billing on card",
+  "cta": {
+    "start_free": "Start free",
+    "upgrade": "Upgrade"
+  },
+  "plans": {
+    "free": { "name": "Free", "tagline": "Try everything, ad-free." },
+    "starter": { "name": "Starter", "tagline": "Lift the limits." },
+    "pro": { "name": "Pro", "tagline": "Premium AI, video, sharing." },
+    "team": { "name": "Team", "tagline": "Collaboration for your whole team." }
+  },
+  "feat": {
+    "ad_free": "100% ad-free",
+    "tools_standard": "Core tools (PDF, convert, text, SEO)",
+    "tools_all": "All tools unlocked",
+    "ai": "{day}/day · {mo}/mo AI runs",
+    "ai_unlimited": "Unlimited AI runs",
+    "premium": "{n} premium-AI runs/mo",
+    "premium_unlimited": "Unlimited premium AI",
+    "video": "{n} video minutes/mo",
+    "video_unlimited": "Unlimited video",
+    "file": "Up to {size} files",
+    "file_unlimited": "Unlimited file size",
+    "batch": "Batch up to {n} files",
+    "drafts": "{n} saved drafts",
+    "drafts_unlimited": "Unlimited saved drafts",
+    "no_watermark": "No watermark on exports",
+    "sharing": "Share with data",
+    "priority": "Priority processing"
+  }
+}

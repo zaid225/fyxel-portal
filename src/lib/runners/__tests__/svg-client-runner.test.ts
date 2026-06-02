@@ -336,14 +336,16 @@ describe('svg-client-runner — library-gated tools', () => {
     expect(result.errorMessage).toMatch(/pdf-lib|jspdf/i);
   });
 
-  it('svg_stroke_to_fill surfaces NOT_IMPLEMENTED', async () => {
+  it('svg_stroke_to_fill converts stroke attrs to fill (shipped 2026-06-02)', async () => {
     const result = await run({
       toolId: 'svg.svg_stroke_to_fill',
-      inputs: { svg: '<svg><path d="M0 0L1 1"/></svg>' },
+      inputs: { svg: '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L1 1" stroke="#000"/></svg>' },
     });
-    expect(result.ok).toBe(false);
-    if (result.ok) throw new Error('expected ok=false');
-    expect(result.errorCode).toBe('NOT_IMPLEMENTED');
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error('expected ok=true');
+    expect(result.outputs.svg).toContain('fill="#000"');
+    expect(result.outputs.svg).not.toContain('stroke=');
+    expect(result.outputs.changed_count).toBe(1);
   });
 });
 

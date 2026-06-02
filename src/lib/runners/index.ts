@@ -39,6 +39,7 @@ import { randomDataRunner } from './random-data';
 import { aiRunner } from './ai-runner';
 import { fileConversionRunner } from './file-conversion-runner';
 import { imageCanvasRunner } from './image-canvas-runner';
+import { mediaClientRunner } from './media-client-runner';
 import { indiaRunner } from './india-runner';
 import { mathRunner } from './math-runner';
 import { networkingRunner } from './networking-runner';
@@ -49,6 +50,7 @@ import { stringEscapeRunner } from './string-escape';
 import { timeDateRunner } from './time-date-runner';
 import { svgClientRunner } from './svg-client-runner';
 import { textRunner } from './text-runner';
+import { proxyRunner } from './proxy-runner';
 
 /**
  * The active client-side runner set. Keyed by inventory `runner_key`.
@@ -81,8 +83,10 @@ export const RUNNERS: Readonly<Record<string, RunnerModule>> = Object.freeze({
   [seoRunner.key]: seoRunner,
   [fileConversionRunner.key]: fileConversionRunner,
   [imageCanvasRunner.key]: imageCanvasRunner,
+  [mediaClientRunner.key]: mediaClientRunner,
   [pdfRunner.key]: pdfRunner,
   [aiRunner.key]: aiRunner,
+  [proxyRunner.key]: proxyRunner,
 });
 
 /**
@@ -117,6 +121,8 @@ export {
   seoRunner,
   fileConversionRunner,
   imageCanvasRunner,
+  mediaClientRunner,
   pdfRunner,
   aiRunner,
+  proxyRunner,
 };
