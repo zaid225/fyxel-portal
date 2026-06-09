@@ -1113,25 +1113,52 @@ function svgToPdf(_inputs: RunInputs): RunOutputs {
   );
 }
 
-// ────────────────────────────────────────────────────────────────────────
-// 10. svg.svg_stroke_to_fill  (NOT_IMPLEMENTED — needs path math)
-// ────────────────────────────────────────────────────────────────────────
-
-function svgStrokeToFill(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    `svg.svg_stroke_to_fill requires real path math (svg-path-bbox + ` +
-      `paper.js-class stroke outliner). TOOL-svg.svg_stroke_to_fill owns ` +
-      `the lib wiring.`,
-  );
-}
+// svg.svg_stroke_to_fill — implemented below near dispatch (attribute rewrite).
 
 // ────────────────────────────────────────────────────────────────────────
 // Tool dispatch map.
 // ────────────────────────────────────────────────────────────────────────
 
+// ────────────────────────────────────────────────────────────────────────
+// svg_stroke_to_fill — convert all stroke="" attrs to fill="" on the parsed
+// SVG tree. Useful when imported icons render with strokes but the design
+// system expects filled glyphs (e.g. Lucide → Heroicons-solid style).
+// ────────────────────────────────────────────────────────────────────────
+function svgStrokeToFill(inputs: { input?: unknown; svg?: unknown }): { svg: string; output: string; changed_count: number } {
+  const raw = typeof inputs.svg === 'string' ? inputs.svg : typeof inputs.input === 'string' ? inputs.input : '';
+  if (!raw.trim()) throw new Error(`Paste an SVG to convert.`);
+  if (typeof DOMParser === 'undefined') throw new Error(`Browser required.`);
+  const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
+  if (doc.querySelector('parsererror')) throw new Error(`Invalid SVG.`);
+  let changed = 0;
+  // Walk every element; for each with stroke= or stroke-* but no fill, convert.
+  doc.querySelectorAll('*').forEach((el) => {
+    const stroke = el.getAttribute('stroke');
+    const strokeWidth = el.getAttribute('stroke-width');
+    if (stroke && stroke !== 'none') {
+      // Promote stroke to fill
+      if (!el.hasAttribute('fill') || el.getAttribute('fill') === 'none') {
+        el.setAttribute('fill', stroke);
+        changed++;
+      }
+      el.removeAttribute('stroke');
+      if (strokeWidth) el.removeAttribute('stroke-width');
+      el.removeAttribute('stroke-linecap');
+      el.removeAttribute('stroke-linejoin');
+      el.removeAttribute('stroke-miterlimit');
+      el.removeAttribute('stroke-dasharray');
+      el.removeAttribute('stroke-dashoffset');
+    }
+  });
+  const serializer = new XMLSerializer();
+  const out = serializer.serializeToString(doc.documentElement);
+  return { svg: out, output: out, changed_count: changed };
+}
+
 type ToolHandler = (inputs: RunInputs) => RunOutputs | Promise<RunOutputs>;
 
 const HANDLERS: Record<string, ToolHandler> = {
+  'svg.svg_stroke_to_fill': svgStrokeToFill as unknown as ToolHandler,
   'svg.svg_optimize': svgOptimize,
   'svg.svg_blob_generator': svgBlobGenerator,
   'svg.svg_pattern_generator': svgPatternGenerator,
@@ -1141,7 +1168,6 @@ const HANDLERS: Record<string, ToolHandler> = {
   'svg.svg_path_simplify': svgPathSimplify,
   'svg.svg_to_png': svgToPng,
   'svg.svg_to_pdf': svgToPdf,
-  'svg.svg_stroke_to_fill': svgStrokeToFill,
 };
 
 /** Inventory `tool_id`s this runner is responsible for. Used by tests to

@@ -1,0 +1,76 @@
+{
+  "_meta": {
+    "namespace": "media-lab",
+    "description": "Copy for the /media-lab page — server-side video/audio conversion via the node-processor-app media API.",
+    "task": "media-integration"
+  },
+  "title": "Media Lab",
+  "subtitle": "Server-side video & audio conversion. Files upload directly to storage; processing runs on the media engine.",
+  "tool_label": "Tool",
+  "file_label": "File",
+  "drive_import": {
+    "or_label": "or"
+  },
+  "convert_cta": "Convert",
+  "working_cta": "Working…",
+  "reset_cta": "Reset",
+  "file_meta": "{name} · {size} MB",
+  "status": {
+    "uploading": "Uploading",
+    "queued": "Queued",
+    "processing": "Processing",
+    "percent": "{value}%"
+  },
+  "result": {
+    "done_title": "Done",
+    "done_desc": "Your file is ready.",
+    "download_cta": "Download {name}",
+    "failed_title": "Conversion failed",
+    "unknown_error": "Unknown error"
+  },
+  "fields": {
+    "format": "Output format",
+    "container": "Container",
+    "quality": "Quality",
+    "fps": "FPS",
+    "width": "Width (px)",
+    "start": "Start (s)",
+    "end": "End (s)",
+    "mode": "Mode",
+    "output": "Output"
+  },
+  "tools": {
+    "extract_audio": {
+      "label": "Extract audio from video",
+      "description": "Pull the audio track out of a video file."
+    },
+    "audio_convert": {
+      "label": "Audio converter",
+      "description": "Convert between mp3, aac, flac, wav and ogg."
+    },
+    "video_format_convert": {
+      "label": "Video format converter",
+      "description": "MP4, AVI, MOV, MKV and WEBM (stream-copy when possible)."
+    },
+    "video_compress": {
+      "label": "Video compressor",
+      "description": "Reduce file size with a quality preset."
+    },
+    "video_to_gif": {
+      "label": "Video to GIF",
+      "description": "Make a GIF from a video clip."
+    },
+    "gif_to_video": {
+      "label": "GIF to video",
+      "description": "Turn an animated GIF into mp4 or webm."
+    },
+    "video_trim": {
+      "label": "Video trimmer",
+      "description": "Cut a sub-clip by start and end seconds."
+    },
+    "audio_cut_merge": {
+      "label": "Audio cutter",
+      "description": "Trim an audio clip by start and end seconds."
+    }
+  }
+}

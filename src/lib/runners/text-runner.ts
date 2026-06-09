@@ -762,12 +762,7 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-// text.text_to_handwriting — library-gated
-function textToHandwriting(_inputs: RunInputs): RunOutputs {
-  throw new NotImplementedError(
-    "text.text_to_handwriting needs 'jspdf' + a handwriting font. Wire in the TOOL-text-text-to-handwriting iteration (server-side preferred).",
-  );
-}
+// text.text_to_handwriting — implemented below near dispatch map (canvas-based).
 
 // text.comma_separator
 function commaSeparator(inputs: RunInputs): RunOutputs {
@@ -921,6 +916,81 @@ function wordToNumber(inputs: RunInputs): RunOutputs {
 // ────────────────────────────────────────────────────────────────────────
 // Tool dispatch map.
 // ────────────────────────────────────────────────────────────────────────
+
+// ────────────────────────────────────────────────────────────────────────
+// text_to_handwriting — render text in a cursive web-safe font on canvas.
+// Outputs a PNG data URL. Pure-JS — no server, no font upload.
+// ────────────────────────────────────────────────────────────────────────
+function textToHandwriting(inputs: { text?: unknown; font?: unknown; size?: unknown; ink?: unknown; paper?: unknown; line_height?: unknown; jitter?: unknown }): { png_data_url: string; output: string; width: number; height: number } {
+  const text = typeof inputs.text === 'string' ? inputs.text : '';
+  if (!text) throw new Error(`Input 'text' is required.`);
+  const font = typeof inputs.font === 'string' ? inputs.font : 'Caveat';
+  const size = typeof inputs.size === 'number' ? inputs.size : 32;
+  const ink = typeof inputs.ink === 'string' ? inputs.ink : '#1e3a8a';
+  const paper = typeof inputs.paper === 'string' ? inputs.paper : '#fefce8';
+  const lineHeightFactor = typeof inputs.line_height === 'number' ? inputs.line_height : 1.6;
+  const jitter = typeof inputs.jitter === 'number' ? inputs.jitter : 1.5;
+  if (typeof document === 'undefined') throw new Error(`text_to_handwriting requires a browser.`);
+  // Build canvas. Pick a width that suits typical browser inserts.
+  const canvas = document.createElement('canvas');
+  const padding = 40;
+  const targetWidth = 800;
+  canvas.width = targetWidth;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable.');
+  // Use the user's chosen font + system handwriting fallbacks.
+  const fontStack = `"${font}", "Caveat", "Homemade Apple", "Dancing Script", "Brush Script MT", cursive`;
+  ctx.font = `${size}px ${fontStack}`;
+  ctx.fillStyle = paper;
+  // Wrap text by measuring word widths.
+  const words = text.replace(/\r\n/g, '\n').split(/(\n)/);
+  const maxLineWidth = targetWidth - padding * 2;
+  const lines: string[] = [];
+  let current = '';
+  for (const seg of words) {
+    if (seg === '\n') { lines.push(current); current = ''; continue; }
+    for (const word of seg.split(/\s+/).filter(Boolean)) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width > maxLineWidth) {
+        if (current) lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+  }
+  if (current) lines.push(current);
+  const lineHeight = size * lineHeightFactor;
+  canvas.height = padding * 2 + lines.length * lineHeight;
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Draw faint horizontal guidelines (notebook-paper effect).
+  ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < lines.length; i++) {
+    const y = padding + (i + 1) * lineHeight - lineHeight * 0.2;
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(canvas.width - padding, y);
+    ctx.stroke();
+  }
+  // Re-apply font (canvas resets on size change).
+  ctx.font = `${size}px ${fontStack}`;
+  ctx.fillStyle = ink;
+  // Draw lines with a subtle per-char jitter for the hand-written feel.
+  for (let i = 0; i < lines.length; i++) {
+    const baseY = padding + (i + 1) * lineHeight - lineHeight * 0.3;
+    let x = padding;
+    for (const ch of lines[i]!) {
+      const dy = (Math.random() - 0.5) * jitter;
+      const dx = (Math.random() - 0.5) * jitter * 0.5;
+      ctx.fillText(ch, x + dx, baseY + dy);
+      x += ctx.measureText(ch).width;
+    }
+  }
+  const dataUrl = canvas.toDataURL('image/png');
+  return { png_data_url: dataUrl, output: dataUrl, width: canvas.width, height: canvas.height };
+}
 
 type ToolHandler = (inputs: RunInputs) => RunOutputs | Promise<RunOutputs>;
 

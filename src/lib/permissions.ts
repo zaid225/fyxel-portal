@@ -76,6 +76,23 @@ export const PERMISSIONS = {
   ORG_INVITE: 'org.invite',
   /** Remove a member from the org (or change their org-scoped role). */
   ORG_REMOVE_MEMBER: 'org.remove_member',
+  // --- Teams-plan member lifecycle (Phase A, 2026-06-03 plan
+  // §4.3) — these gate the bulk-invite + member-management surface
+  // surfaced inside /orgs/:slug/members. All routes that consume
+  // these keys must ALSO go through the `requireTeamsPlan` middleware
+  // — permission grant alone is not sufficient; the active org's
+  // subscription plan must be `'team'`. See planning/2026-06-03-PLAN-
+  // teams-plan-org-management.md §4.3.
+  /** Revoke a pending invitation (soft-revoke; row retained for audit). */
+  ORG_REVOKE_INVITATION: 'org.revoke_invitation',
+  /** Deactivate a member — retains the row + audit trail; blocks API access via middleware until reactivated. */
+  ORG_DEACTIVATE_MEMBER: 'org.deactivate_member',
+  /** Reactivate a previously-deactivated member (returns them to `active`). */
+  ORG_REACTIVATE_MEMBER: 'org.reactivate_member',
+  /** Hard-delete a member from the org — owner-only by default; GDPR-irreversible. */
+  ORG_PERMANENTLY_DELETE_MEMBER: 'org.permanently_delete_member',
+  /** Change a member's tool-scope (`all` vs `limited` + the `tools_allowed` list). */
+  ORG_MANAGE_TOOL_SCOPE: 'org.manage_tool_scope',
 
   // --- platform organizations (PRD-batch-04 Slot 2, T-121) --------------
   // Three keys per planning/004-batch-04-platform-collaboration/tasks.md
@@ -135,6 +152,14 @@ export const PERMISSIONS = {
   // FEEDBACK_* in Batch 03 Slot 1.
   /** View subscription / invoice / payment details (admin billing surface). */
   BILLING_VIEW: 'billing.view',
+  /**
+   * Apply non-refund billing mutations — drift repair (apply provider state,
+   * accept/ignore/escalate), subscription resync, manual reconcile-job trigger.
+   * Per PRD-07d §8.2, this key gates the bulk of /admin/billing/reconciliation/*
+   * write paths. Money-moving actions (refund initiation, push-internal-to-provider)
+   * additionally require BILLING_REFUND. Backend-authoritative.
+   */
+  BILLING_MANAGE: 'billing.manage',
   /** Issue refund against a Razorpay payment (sensitive — audited + freshness-gated). */
   BILLING_REFUND: 'billing.refund',
 

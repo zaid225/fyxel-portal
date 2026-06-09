@@ -40,6 +40,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { telemetry } from '@/lib/telemetry';
+import { useConsentStore } from '@/stores/consentStore';
 
 interface PosthogShim {
   capture?: unknown;
@@ -67,10 +68,17 @@ function clearPosthog(): void {
 
 beforeEach(() => {
   clearPosthog();
+  // T-402: every event in lib/telemetry.ts is the `analytics` consent
+  // category, and `capture()` is gated on it (privacy-default-deny). These
+  // specs assert emission behaviour, so grant analytics consent first; the
+  // gate itself is exercised separately in consentStore.test.ts +
+  // telemetry.consent.test.ts.
+  useConsentStore.getState().acceptAll();
 });
 
 afterEach(() => {
   clearPosthog();
+  useConsentStore.getState().reset();
 });
 
 // ---------------------------------------------------------------------------

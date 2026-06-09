@@ -17,7 +17,7 @@
 //   - AI hub visual distinction (§7.3, §9.3).
 //   - Featured / Recently used rows (§14.2 dashboard surfaces, not catalog).
 
-import { useEffect, useMemo } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,6 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToolsCatalog, type PublicCategory } from '@/hooks/useToolsCatalog';
 import { resolveCategoryIcon } from '@/lib/category-icons';
 import { cn } from '@/lib/utils';
+import { SuitesNav } from '@/components/suites/SuitesNav';
 
 export default function ToolsCatalogPage() {
   const query = useToolsCatalog();
@@ -53,6 +54,13 @@ export default function ToolsCatalogPage() {
           {query.data && totalTools > 0 ? ` ${totalTools} tools across ${query.data.length} categories.` : null}
         </p>
       </header>
+
+      {/* SUITES-01 — curated suite discovery strip (§33). Wrapped in its own
+          Suspense boundary so the lazy `catalog` namespace fetch never blocks
+          the category grid below; falls back to nothing while loading. */}
+      <Suspense fallback={null}>
+        <SuitesNav />
+      </Suspense>
 
       {query.isPending ? (
         <CatalogSkeleton />

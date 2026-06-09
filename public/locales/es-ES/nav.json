@@ -10,6 +10,8 @@
     "search_placeholder": "Buscar herramientas",
     "notifications": "Notificaciones",
     "theme_toggle": "Cambiar tema",
+    "theme_browse_all": "Browse all themes in profile",
+    "theme_reset_default": "Reset to default theme",
     "language_picker": "Idioma",
     "account_menu": "Menú de la cuenta"
   },
@@ -56,7 +58,8 @@
     "settings": "Configuración",
     "billing": "Facturación",
     "help": "Ayuda",
-    "sign_out": "Cerrar sesión"
+    "sign_out": "Cerrar sesión",
+    "my_shares": "My shares"
   },
   "badge": {
     "coming_soon": "Próximamente",

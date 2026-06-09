@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 
 export interface ValidatorShellProps {
   toolId: string;
@@ -48,8 +49,14 @@ export function ValidatorShell({
     const inputs: Record<string, unknown> = {};
     inputs[inputKey] = value;
     const result = await runner.run({ toolId, toolSlug: toolFullSlug, inputs });
-    if (result.ok) setState({ status: 'success', outputs: result.outputs, errorCode: null, errorMessage: null, durationMs: result.durationMs });
-    else setState({ ...INITIAL, status: 'error', errorCode: result.errorCode, errorMessage: result.errorMessage, durationMs: result.durationMs });
+    if (result.ok) {
+      setState({ status: 'success', outputs: result.outputs, errorCode: null, errorMessage: null, durationMs: result.durationMs });
+      // Capture the run so "Share this tool" mints a non-blank share —
+      // validators produce a compact structured verdict, ideal to embed.
+      recordToolRun(toolFullSlug, { inputSnapshot: inputs, outputSnapshot: result.outputs });
+    } else {
+      setState({ ...INITIAL, status: 'error', errorCode: result.errorCode, errorMessage: result.errorMessage, durationMs: result.durationMs });
+    }
   }
   async function copy(v: unknown) {
     if (v === null || v === undefined) return;

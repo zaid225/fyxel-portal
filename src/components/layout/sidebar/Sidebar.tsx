@@ -1,17 +1,25 @@
 // Sidebar (sidebar PRD §5; T-NAV-04 desktop collapse plumbing).
 //
-// Composition: <nav> with three groups —
+// Composition: <nav> with two groups —
 //   1. Workspace (static: Dashboard, Drafts, History)
-//   2. Tools     (registry-driven accordion + search — the brain)
-//   3. Account   (static: Settings, Billing)
+//   2. Tools     (registry-driven accordion — the brain)
+//
+// 2026-06-02 user-requested change: the Account group (Profile / Preferences
+// / Settings / My reports / Billing) was REMOVED from the sidebar and lives
+// ONLY in the avatar dropdown. The user prefers the sidebar to focus on
+// content navigation (workspace + tool catalog) and to keep account /
+// identity surfaces consolidated under the profile dropdown where they
+// belong cognitively. ACCOUNT_NAV is still exported so the dropdown can
+// reuse the same i18n keys + icons + hrefs, but it is no longer rendered
+// inside the sidebar tree. See `src/components/layout/header/UserMenu/
+// UserMenuItems.tsx` for the consumer.
 //
 // `onNavigate` is threaded to every NavLink so the mobile Sheet can
 // auto-close when a destination is tapped. The list scrolls within the
-// available height; the search box stays inline at the top of the Tools
-// group (not sticky — the PRD keeps the section compact).
+// available height.
 //
 // `collapsed` is the desktop icon-rail signal. When true, group headers
-// and the Tools search/accordion collapse to icon-only rows; categories
+// and the Tools accordion collapse to icon-only rows; categories
 // become buttons that ask the Layout to expand via `onRequestExpand`. The
 // mobile Sheet never passes `collapsed=true` — Sheet IS the expanded view.
 
@@ -20,8 +28,8 @@ import { cn } from '@/lib/utils';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { StaticNav } from './StaticNav';
 import { ToolsNav } from './ToolsNav';
+import { RecentToolsGroup } from './RecentToolsGroup';
 import { WORKSPACE_NAV } from './workspace-nav';
-import { ACCOUNT_NAV } from './account-nav';
 
 interface SidebarProps {
   className?: string;
@@ -64,18 +72,12 @@ export function Sidebar({
           collapsed={collapsed}
         />
 
+        <RecentToolsGroup onNavigate={onNavigate} collapsed={collapsed} />
+
         <ToolsNav
           onNavigate={onNavigate}
           collapsed={collapsed}
           onRequestExpand={onRequestExpand}
-        />
-
-        <StaticNav
-          fallback="Account"
-          i18nKey="group.account"
-          items={ACCOUNT_NAV}
-          onNavigate={onNavigate}
-          collapsed={collapsed}
         />
       </nav>
     </TooltipProvider>

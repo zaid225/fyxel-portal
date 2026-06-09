@@ -26,7 +26,7 @@ const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input> & { hideIcon?: boolean }
 >(({ className, hideIcon, ...props }, ref) => (
-  <div className="flex items-center" cmdk-input-wrapper="">
+  <div className="flex min-w-0 flex-1 items-center" cmdk-input-wrapper="">
     {!hideIcon && <Search className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
     <CommandPrimitive.Input
       ref={ref}

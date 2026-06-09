@@ -113,6 +113,20 @@
       "cancel": "Keep importing"
     }
   },
+  "importButton": {
+    "idle": "Import from Google Drive",
+    "loading": "Opening Drive…",
+    "connect": "Connect Google Drive",
+    "upgrade": "Import from Google Drive (Pro)"
+  },
+  "saveToDrive": {
+    "idle": "Save to Google Drive",
+    "loading": "Saving to Drive…",
+    "connect": "Connect Google Drive",
+    "saved": "Saved to Drive",
+    "open": "Open",
+    "upgrade": "Save to Google Drive (Pro)"
+  },
   "export": {
     "buttonLabel": "Save to Drive",
     "buttonLoading": "Saving to Drive…",
@@ -180,6 +194,7 @@
       "DRIVE_EXPORT_OVERSIZE": "This file is larger than your plan allows for Drive saves.",
       "DRIVE_SCOPE_UPGRADE_NEEDED": "Extra Drive permission needed to use this feature.",
       "DRIVE_TOKEN_REFRESH_FAIL": "Drive connection temporarily unavailable. Try again.",
+      "DRIVE_PLAN_REQUIRED": "Google Drive is a Pro feature. Upgrade your plan to connect, import, or save to Drive.",
       "DRIVE_UNKNOWN": "Something went wrong. Try again."
     },
     "action": {
@@ -190,7 +205,8 @@
       "openDrive": "Open Google Drive",
       "contactSupport": "Contact support",
       "dismiss": "Dismiss",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "upgrade": "Upgrade to Pro"
     }
   },
   "states": {

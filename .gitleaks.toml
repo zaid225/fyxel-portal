@@ -1,0 +1,63 @@
+# gitleaks config — Nexvert secret hygiene (PRD-22 §3).
+# Extends gitleaks' built-in ruleset and adds Nexvert-specific provider rules.
+#
+# Run locally:  pnpm exec gitleaks protect --staged --redact --config .gitleaks.toml
+# CI runs `gitleaks detect` via .github/workflows/secret-scan.yml.
+#
+# NOTE (deviation from PRD-22 §3): the PRD also listed a `cloudflare-api-token`
+# rule (`[A-Za-z0-9_-]{40}`) and a `postmark-key` rule (bare UUID). Both are too
+# broad — they match any 40-char token / any UUID and produce constant false
+# positives (commit SHAs, generated IDs, UUIDs in seed/test data), which would
+# make the required `gitleaks-ci` status check unusable. They are intentionally
+# omitted; Cloudflare/Postmark leaks are still caught by the built-in ruleset
+# (`useDefault`) plus GitHub Push Protection (PRD-22 §4).
+
+title = "Nexvert gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures + docs"
+paths = [
+  '''(.*?)(test|spec|fixture|example)(.*?)(\.json|\.md|\.ts)$''',
+  '''README\.md$''',
+  '''SECURITY\.md$''',
+  '''\.gitleaks\.toml$''',
+]
+
+[[rules]]
+id = "razorpay-key-id"
+description = "Razorpay key_id"
+regex = '''rzp_(test|live)_[A-Za-z0-9]{14,18}'''
+tags = ["razorpay", "key"]
+
+[[rules]]
+id = "razorpay-key-secret"
+description = "Razorpay key_secret (heuristic — 20+ char base62 after 'secret'/'webhook')"
+regex = '''(?i)razorpay[_-]?(secret|webhook)[_-]?(secret)?["'\s:=]+[A-Za-z0-9]{20,}'''
+tags = ["razorpay", "secret"]
+
+[[rules]]
+id = "openrouter-key"
+description = "OpenRouter API key"
+regex = '''sk-or-v1-[A-Za-z0-9]{32,}'''
+tags = ["openrouter"]
+
+[[rules]]
+id = "clerk-secret-key"
+description = "Clerk secret key"
+regex = '''sk_(test|live)_[A-Za-z0-9]{32,}'''
+tags = ["clerk"]
+
+[[rules]]
+id = "openai-anthropic-key"
+description = "OpenAI / Anthropic API key"
+regex = '''sk-(ant-)?[A-Za-z0-9]{32,}'''
+tags = ["openai", "anthropic"]
+
+[[rules]]
+id = "private-key"
+description = "Private key block"
+regex = '''-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----'''
+tags = ["private-key"]

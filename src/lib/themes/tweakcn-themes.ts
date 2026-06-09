@@ -6,12 +6,18 @@ export interface ThemeColors {
   secondary: string;
   accent: string;
   muted: string;
+  /** Optional preview background swatch (used by the synthetic "default"
+   *  entry in the settings ThemeGallery; tweakcn themes omit it). */
+  background?: string;
 }
 
 export interface Theme {
   id: string;
   name: string;
   colors: ThemeColors;
+  /** Optional grouping label for the settings gallery filter (e.g. 'system').
+   *  Tweakcn themes omit it; the synthetic default entry sets it. */
+  category?: string;
   cssVars: {
     theme: Record<string, string>;
     light: Record<string, string>;

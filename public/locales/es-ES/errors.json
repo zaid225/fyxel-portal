@@ -2,7 +2,9 @@
   "_meta": {
     "namespace": "errors",
     "description": "Spanish (es-ES) translation of the errors namespace. Authored under PRD-17 §18.3 / task T-205. Keys are stable backend error CODES (§7.1) — do not translate the keys themselves.",
-    "task": "T-205"
+    "task": "T-205",
+    "pendingKeys": ["LEGAL_VERSION_GONE"],
+    "nextOwner": "translator"
   },
   "UNKNOWN": "Algo ha salido mal. Inténtalo de nuevo.",
   "NETWORK_ERROR": "No podemos conectar con Nexvert ahora mismo. Comprueba tu conexión e inténtalo de nuevo.",
@@ -26,6 +28,10 @@
   "PAYLOAD_TOO_LARGE": "Ese archivo es demasiado grande. Tamaño máximo: {max}.",
   "UNSUPPORTED_FORMAT": "No admitimos ese formato.",
   "CONVERSION_FAILED": "No hemos podido convertir ese archivo. Inténtalo de nuevo o contacta con soporte.",
+  "VALIDATION_FAILED": "Parte de la información que introdujiste no es válida. Revísala e inténtalo de nuevo.",
+  "MODEL_UNAVAILABLE": "El modelo de IA no está disponible temporalmente. Inténtalo de nuevo en un momento.",
+  "TOOL_RUN_FAILED": "Esa ejecución de la herramienta de IA no se completó. Inténtalo de nuevo.",
+  "NOT_IMPLEMENTED": "Esta función aún no está disponible. Vuelve pronto.",
   "AI_PROVIDER_ERROR": "El servicio de IA está teniendo problemas ahora mismo. Inténtalo de nuevo en un momento.",
   "AI_QUOTA_EXCEEDED": "Has usado tu cuota de IA para este periodo. Mejora tu plan para continuar.",
   "RATE_LIMIT_EXCEEDED": "Vas un poco rápido. Espera un momento e inténtalo de nuevo.",
@@ -42,5 +48,13 @@
   "SESSION_EXPIRED": "Tu sesión ha expirado. Inicia sesión de nuevo.",
   "MFA_REQUIRED": "Se requiere autenticación multifactor.",
   "MFA_FAILED": "Ese código no coincide. Inténtalo de nuevo.",
-  "MAINTENANCE_MODE": "Nexvert está en mantenimiento breve. Volveremos enseguida."
+  "MAINTENANCE_MODE": "Nexvert está en mantenimiento breve. Volveremos enseguida.",
+  "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
+  "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
+  "LEGAL_VERSION_GONE": "This item is no longer available.",
+  "SELF_IMPERSONATION_FORBIDDEN": "You can’t impersonate yourself.",
+  "TARGET_USER_NOT_FOUND": "That user could not be found.",
+  "ELEVATED_TARGET_FORBIDDEN": "You can’t impersonate a user who holds an elevated role or permission.",
+  "INVALID_SECOND_APPROVER": "The second approver must be a different admin who holds the impersonation permission.",
+  "SUPPORT_TICKET_CONSENT_MISSING": "A valid support ticket is required for this consent type."
 }

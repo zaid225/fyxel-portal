@@ -2,7 +2,9 @@
   "_meta": {
     "namespace": "errors",
     "description": "Hindi (hi-IN) translation of the errors namespace. Authored under PRD-17 §18.3 / task T-205. Keys are stable backend error CODES (§7.1) — do not translate the keys themselves. Errors is eager-loaded so this file ships even though Hindi is partial elsewhere.",
-    "task": "T-205"
+    "task": "T-205",
+    "pendingKeys": ["LEGAL_VERSION_GONE"],
+    "nextOwner": "translator"
   },
   "UNKNOWN": "कुछ ग़लत हो गया। कृपया पुनः प्रयास करें।",
   "NETWORK_ERROR": "हम अभी Nexvert तक नहीं पहुँच पा रहे हैं। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
@@ -26,6 +28,10 @@
   "PAYLOAD_TOO_LARGE": "वह फ़ाइल बहुत बड़ी है। अधिकतम आकार: {max}।",
   "UNSUPPORTED_FORMAT": "हम उस फ़ॉर्मैट का समर्थन नहीं करते।",
   "CONVERSION_FAILED": "हम वह फ़ाइल कन्वर्ट नहीं कर सके। कृपया पुनः प्रयास करें या सहायता से संपर्क करें।",
+  "VALIDATION_FAILED": "आपके द्वारा दर्ज की गई कुछ जानकारी मान्य नहीं है। कृपया जाँचें और पुनः प्रयास करें।",
+  "MODEL_UNAVAILABLE": "एआई मॉडल अस्थायी रूप से अनुपलब्ध है। कृपया कुछ देर में पुनः प्रयास करें।",
+  "TOOL_RUN_FAILED": "वह एआई टूल रन पूरा नहीं हुआ। कृपया पुनः प्रयास करें।",
+  "NOT_IMPLEMENTED": "यह सुविधा अभी उपलब्ध नहीं है। कृपया जल्द ही पुनः देखें।",
   "AI_PROVIDER_ERROR": "एआई सेवा में अभी समस्या है। कृपया कुछ देर में पुनः प्रयास करें।",
   "AI_QUOTA_EXCEEDED": "आपने इस अवधि के लिए अपना एआई कोटा उपयोग कर लिया है। जारी रखने के लिए अपना प्लान अपग्रेड करें।",
   "RATE_LIMIT_EXCEEDED": "आप थोड़ा तेज़ चल रहे हैं। कृपया एक क्षण रुकें और पुनः प्रयास करें।",
@@ -42,5 +48,13 @@
   "SESSION_EXPIRED": "आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।",
   "MFA_REQUIRED": "मल्टी-फ़ैक्टर प्रमाणीकरण आवश्यक है।",
   "MFA_FAILED": "वह कोड मेल नहीं खाता। कृपया पुनः प्रयास करें।",
-  "MAINTENANCE_MODE": "Nexvert थोड़े समय के लिए रखरखाव में है। हम जल्द ही वापस आएँगे।"
+  "MAINTENANCE_MODE": "Nexvert थोड़े समय के लिए रखरखाव में है। हम जल्द ही वापस आएँगे।",
+  "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
+  "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
+  "LEGAL_VERSION_GONE": "This item is no longer available.",
+  "SELF_IMPERSONATION_FORBIDDEN": "You can’t impersonate yourself.",
+  "TARGET_USER_NOT_FOUND": "That user could not be found.",
+  "ELEVATED_TARGET_FORBIDDEN": "You can’t impersonate a user who holds an elevated role or permission.",
+  "INVALID_SECOND_APPROVER": "The second approver must be a different admin who holds the impersonation permission.",
+  "SUPPORT_TICKET_CONSENT_MISSING": "A valid support ticket is required for this consent type."
 }

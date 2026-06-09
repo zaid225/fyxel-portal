@@ -58,6 +58,25 @@ export function Layout({ children, showSidebar = true }: LayoutProps) {
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Single-scroll guarantee. The app shell is a fixed-height (100dvh)
+  // `overflow-hidden` container whose <main> owns the only scroll region
+  // (`overflow-y-auto` below). But the document itself could still present a
+  // SECOND scrollbar — the 100dvh shell vs `#root{height:100%}` can differ by
+  // a hair, and `html{scrollbar-gutter:stable}` reserves a gutter — which read
+  // as a "double scroll" on every tool page. Locking the document's overflow
+  // while this shell is mounted makes <main> the single scroll surface. It is
+  // restored on unmount, so the document-flow layouts (FullWidthLayout /
+  // AuthLayout / CanvasLayout) keep their normal page scroll. `scrollbar-
+  // gutter: stable` still reserves the gutter, so Radix dialogs don't shift.
+  useEffect(() => {
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = prevOverflow;
+    };
+  }, []);
+
   // Persisted desktop collapse state — drives the aside width + the inner
   // Sidebar's compact rendering. Mobile path never reads it (mobile uses
   // the Sheet which always shows the full sidebar).

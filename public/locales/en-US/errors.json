@@ -26,6 +26,10 @@
   "PAYLOAD_TOO_LARGE": "That file is too large. Maximum size: {max}.",
   "UNSUPPORTED_FORMAT": "We don't support that format.",
   "CONVERSION_FAILED": "We couldn't convert that file. Please try again or contact support.",
+  "VALIDATION_FAILED": "Some of the information you entered isn't valid. Please review and try again.",
+  "MODEL_UNAVAILABLE": "The AI model is temporarily unavailable. Please try again in a moment.",
+  "TOOL_RUN_FAILED": "That AI tool run didn't complete. Please try again.",
+  "NOT_IMPLEMENTED": "This feature isn't available yet. Please check back soon.",
   "AI_PROVIDER_ERROR": "The AI service is having trouble right now. Please try again in a moment.",
   "AI_QUOTA_EXCEEDED": "You've used your AI quota for this period. Upgrade your plan to keep going.",
   "RATE_LIMIT_EXCEEDED": "You're going a little too fast. Please wait a moment and try again.",
@@ -33,6 +37,7 @@
   "PLAN_REQUIRED": "This feature is available on a higher plan.",
   "DUPLICATE_ENTRY": "That already exists.",
   "CONFLICT": "Someone else updated this at the same time. Refresh and try again.",
+  "LEGAL_VERSION_GONE": "This item is no longer available.",
   "STORAGE_UNAVAILABLE": "Storage is temporarily unavailable. Please try again in a moment.",
   "DOWNLOAD_FAILED": "We couldn't prepare that download. Please try again.",
   "UPLOAD_FAILED": "We couldn't upload that file. Please try again.",
@@ -42,5 +47,12 @@
   "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
   "MFA_REQUIRED": "Multi-factor authentication is required.",
   "MFA_FAILED": "That code didn't match. Please try again.",
-  "MAINTENANCE_MODE": "Nexvert is briefly under maintenance. We'll be back shortly."
+  "MAINTENANCE_MODE": "Nexvert is briefly under maintenance. We'll be back shortly.",
+  "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
+  "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
+  "SELF_IMPERSONATION_FORBIDDEN": "You can’t impersonate yourself.",
+  "TARGET_USER_NOT_FOUND": "That user could not be found.",
+  "ELEVATED_TARGET_FORBIDDEN": "You can’t impersonate a user who holds an elevated role or permission.",
+  "INVALID_SECOND_APPROVER": "The second approver must be a different admin who holds the impersonation permission.",
+  "SUPPORT_TICKET_CONSENT_MISSING": "A valid support ticket is required for this consent type."
 }

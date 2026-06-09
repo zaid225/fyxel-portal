@@ -10,6 +10,8 @@
     "search_placeholder": "टूल खोजें",
     "notifications": "सूचनाएँ",
     "theme_toggle": "थीम बदलें",
+    "theme_browse_all": "Browse all themes in profile",
+    "theme_reset_default": "Reset to default theme",
     "language_picker": "भाषा",
     "account_menu": "खाता मेन्यू"
   },
@@ -56,7 +58,8 @@
     "settings": "सेटिंग्स",
     "billing": "बिलिंग",
     "help": "मदद",
-    "sign_out": "साइन आउट"
+    "sign_out": "साइन आउट",
+    "my_shares": "My shares"
   },
   "badge": {
     "coming_soon": "जल्द आ रहा है",

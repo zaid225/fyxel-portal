@@ -32,7 +32,7 @@
 //   - A fresh `QueryClient` per test (retry off) prevents cache bleed.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -75,15 +75,6 @@ const i18n = makeI18n();
 
 // Mirrors SEARCH_DEBOUNCE_MS in useSidebarSearch.ts — the window we must let
 // elapse before search-driven filtering applies.
-const DEBOUNCE_MS = 150;
-
-/** Yield to the macrotask queue so the debounce `setTimeout` fires. */
-async function flushSearchDebounce() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_MS + 50));
-  });
-}
-
 function makeClient(): QueryClient {
   return new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
@@ -290,79 +281,26 @@ describe('ToolsNav — loaded state', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────
-// Search: filtering + auto-expand + clear-restores.
+// The in-sidebar search box was removed (the header GlobalSearch is the
+// single search surface). The accordion now renders the full catalog with no
+// search/filter/auto-expand-on-type behaviour.
 // ─────────────────────────────────────────────────────────────────────────
 
-describe('ToolsNav — search', () => {
-  it('filters visible tools and auto-expands the matching category on type', async () => {
+describe('ToolsNav — no search box', () => {
+  it('does not render an in-sidebar search box', async () => {
     apiGetSpy.mockResolvedValueOnce(catalogResponse());
-    const user = userEvent.setup();
     renderToolsNav();
 
     await screen.findByText('Text Tools');
 
-    // Type a query that only matches "HTML Beautify" in the Code category.
-    const search = screen.getByRole('searchbox', { name: 'Search tools' });
-    await user.type(search, 'beautify');
-
-    // Let the 150ms search debounce's setTimeout actually fire. A bare
-    // `waitFor` starves the pending macrotask under userEvent's real-timer
-    // scheduling, so we yield to the macrotask queue once before asserting.
-    await flushSearchDebounce();
-
-    // The matching tool surfaces (its category auto-opens transiently during
-    // search, so the row is visible without a manual click). While searching,
-    // the matched run of the name is wrapped in <mark>, which splits the
-    // accessible-name text node — so we assert on the navigable href (the
-    // stable contract) rather than the by-name role query.
-    expect(
-      document.querySelector('a[href="/tools/code/html-beautify"]'),
-    ).toBeInTheDocument();
-
-    // The non-matching category drops out entirely.
-    expect(screen.queryByText('Text Tools')).not.toBeInTheDocument();
-    // And the non-matching tool from the matching category is gone too.
-    expect(
-      document.querySelector('a[href="/tools/text/case-converter"]'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 
-  it('shows the no-results message when nothing matches', async () => {
+  it('renders every category from the catalog (no filtering)', async () => {
     apiGetSpy.mockResolvedValueOnce(catalogResponse());
-    const user = userEvent.setup();
     renderToolsNav();
 
     await screen.findByText('Text Tools');
-
-    const search = screen.getByRole('searchbox', { name: 'Search tools' });
-    await user.type(search, 'zzz-nothing');
-    await flushSearchDebounce();
-
-    // nav:tools.no_results interpolates the trimmed query into the message.
-    expect(screen.getByText('No tools match “zzz-nothing”.')).toBeInTheDocument();
-  });
-
-  it('restores the prior (all-categories) view when the search is cleared', async () => {
-    apiGetSpy.mockResolvedValueOnce(catalogResponse());
-    const user = userEvent.setup();
-    renderToolsNav();
-
-    await screen.findByText('Text Tools');
-
-    const search = screen.getByRole('searchbox', { name: 'Search tools' });
-    await user.type(search, 'beautify');
-    await flushSearchDebounce();
-
-    // Mid-search: Text Tools category is filtered out.
-    expect(screen.queryByText('Text Tools')).not.toBeInTheDocument();
-
-    // Clear via the X button (rendered only when there's a value).
-    const clear = screen.getByRole('button', { name: 'Clear' });
-    await user.click(clear);
-    await flushSearchDebounce();
-
-    // Both categories return — the pre-search view is restored.
-    expect(screen.getByText('Text Tools')).toBeInTheDocument();
     expect(screen.getByText('Code Tools')).toBeInTheDocument();
   });
 });

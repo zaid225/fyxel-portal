@@ -11,6 +11,7 @@ import { ScreenReaderAnnouncerProvider } from '@/lib/accessibility';
 import { Toaster } from '@/components/ui/sonner';
 import { ErrorBoundary, RootErrorBoundary } from '@/components/ErrorBoundary';
 import { NetworkStatusBanner } from '@/components/NetworkStatusBanner';
+import { ConsentManager } from '@/components/consent/ConsentManager';
 import { useThemeStore } from '@/stores/themeStore';
 
 // Apply persisted theme mode before first paint (avoids flash).
@@ -40,6 +41,13 @@ createRoot(document.getElementById('root')!).render(
                   </RootErrorBoundary>
                 </Suspense>
                 <NetworkStatusBanner />
+                {/* T-402: cookie-consent banner + preferences dialog. Mounted
+                    once at the app root so the banner shows on every page until
+                    a choice is recorded. Own Suspense (null fallback) so the
+                    lazy `consent` i18n namespace never blocks first paint. */}
+                <Suspense fallback={null}>
+                  <ConsentManager />
+                </Suspense>
                 <Toaster richColors position="top-right" />
               </ScreenReaderAnnouncerProvider>
             </QueryClientProvider>

@@ -1,0 +1,14 @@
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+# Why: ffmpeg.wasm 0.12+ uses SharedArrayBuffer for its multi-threaded core,
+# and modern browsers require cross-origin isolation (COOP: same-origin +
+# COEP: require-corp) before SAB is exposed to the page. These headers must
+# be set on every response, not just the ffmpeg core fetch.
+#
+# This config applies the headers site-wide. If a tool needs to embed
+# third-party iframes that don't send `Cross-Origin-Resource-Policy:
+# cross-origin`, those pages will break unless the iframe origin opts in.
+# Nothing in the current Nexvert FE relies on uncoordinated cross-origin
+# embeds, so this is safe.

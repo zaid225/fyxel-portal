@@ -156,7 +156,19 @@
     "time.daysAgo",
     "time.hoursAgo",
     "time.justNow",
-    "time.minutesAgo"
+    "time.minutesAgo",
+    "importButton.idle",
+    "importButton.loading",
+    "importButton.connect",
+    "saveToDrive.idle",
+    "saveToDrive.loading",
+    "saveToDrive.connect",
+    "saveToDrive.saved",
+    "saveToDrive.open",
+    "importButton.upgrade",
+    "saveToDrive.upgrade",
+    "errors.code.DRIVE_PLAN_REQUIRED",
+    "errors.action.upgrade"
   ],
-  "pendingKeyCount": 148
+  "pendingKeyCount": 160
 }

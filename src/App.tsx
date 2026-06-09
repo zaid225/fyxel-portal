@@ -65,6 +65,10 @@ const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 const VerifyEmailRequired = lazy(() => import('@/pages/auth/VerifyEmailRequired'));
 const SettingsAccount = lazy(() => import('@/pages/settings/Account'));
+// /settings/security — consolidated access-control surface (T-132 / PRD-15 §8).
+// Composes EmailVerification + PasswordChange + Mfa + Sessions. Closes the
+// 404 from the avatar dropdown's "Sessions & security" link.
+const SettingsSecurity = lazy(() => import('@/pages/settings/Security'));
 const SettingsProfile = lazy(() => import('@/pages/settings/Profile'));
 // /settings/notifications — portal slice of T-400 (PRD-17 §6). Wires the
 // existing UserMenu link (currently gated by `SHOW_NOTIFICATIONS=false`)
@@ -72,6 +76,12 @@ const SettingsProfile = lazy(() => import('@/pages/settings/Profile'));
 // PRD-23 (in-app notifications) lands, this same route gains a tabbed
 // layout — see header comment in the page itself.
 const SettingsNotifications = lazy(() => import('@/pages/settings/notifications'));
+// /settings/connections — third-party connections (Google Drive Phase 1 —
+// Connect). Protected but NOT VerifiedEmailGated: connecting a Drive account
+// does not require a verified email, matching /settings/account +
+// /settings/notifications. The backend OAuth callback bounces the user back
+// here with `?drive=connected`; the page surfaces a one-shot success toast.
+const SettingsConnections = lazy(() => import('@/pages/settings/connections'));
 // /settings/preferences — appearance/language/sidebar preferences page
 // (T-226 — PRD-15 §6.1). Protected but NOT VerifiedEmailGated: matches the
 // /settings/account + /settings/notifications posture so unverified users
@@ -81,18 +91,49 @@ const SettingsNotifications = lazy(() => import('@/pages/settings/notifications'
 // changes from either surface propagate to the other within the same tab.
 const SettingsPreferences = lazy(() => import('@/pages/settings/preferences'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+// /accept-invitation (AUTH-INIT-10) — public landing that drives the two-mode
+// POST /api/invitations/accept endpoint. Reads (code, email) from the query
+// string. Signed-out: pre-auth probe → register/login CTA preserving the
+// invitation; signed-in: authenticated claim → success + dashboard CTA.
+// MUST be public so an unauthenticated invitee can land here first.
+const AcceptInvitation = lazy(() => import('@/pages/accept-invitation'));
 // Public tool catalog (T-69; ui-architecture-prd §3.1 + §9). Anonymous-friendly,
 // so these routes live OUTSIDE ProtectedRoute. Real runners land in Batch 04.
 const ToolsCatalog = lazy(() => import('@/pages/tools'));
-const ToolsCategory = lazy(() => import('@/pages/tools/[category]'));
-const ToolDetail = lazy(() => import('@/pages/tools/[category]/[slug]'));
+// /pricing — public plan catalog (PRD-07 billing phase 2a). Renders live plans
+// from GET /api/billing/plans in INR/USD by geo. Anonymous-friendly.
+const Pricing = lazy(() => import('@/pages/pricing'));
+// /billing — protected account page: current plan, status, usage (PRD-07).
+const Billing = lazy(() => import('@/pages/billing'));
+// /privacy + /terms — legal docs from GET /api/legal/:kind (PRD-18). Public.
+const LegalPage = lazy(() => import('@/pages/legal/LegalPage'));
+const ToolsCategory = lazy(() => import('@/pages/tools/category'));
+const ToolDetail = lazy(() => import('@/pages/tools/category/slug'));
+const SharePage = lazy(() => import('@/pages/share/SharePage'));
 // Drafts (T-130; PRD-08 §6.4). Protected — drafts require sign-in per
 // PRD-08 §6.1. Not VerifiedEmailGated; viewing your own working state
 // should not require a verified email.
 const Drafts = lazy(() => import('@/pages/drafts'));
+// Favorites (T-247; PRD-14 §5.4). Protected — favorites require sign-in.
+// Not VerifiedEmailGated; mirrors the /drafts contract.
+const Favorites = lazy(() => import('@/pages/favorites'));
 // Run history (T-131; PRD-08 §6.6). Protected — runs are user-private.
 // Not VerifiedEmailGated; mirrors the /drafts contract.
 const History = lazy(() => import('@/pages/history'));
+// Dashboard (T-248; PRD-14 §5.5). Protected — signed-in landing.
+// Four widgets: favorites preview, recent, trending, quick actions.
+const Dashboard = lazy(() => import('@/pages/dashboard'));
+// /media-lab — server-side video/audio conversion via the standalone Node media
+// platform (node-processor-app). Protected (uploads + jobs are user-scoped); the
+// node API verifies the same Clerk JWT the portal issues.
+const MediaLab = lazy(() => import('@/pages/media-lab'));
+// Reports (T-259; PRD-16 §10.3). Protected — own reports list.
+// Paginated, filterable by status + kind.
+const Reports = lazy(() => import('@/pages/reports'));
+// My shares (SHARE-LINK hardening). Protected — owner-only management of the
+// share links the signed-in user created (list + copy + revoke). NOT
+// VerifiedEmailGated; mirrors the /reports + /history + /drafts posture.
+const MyShares = lazy(() => import('@/pages/shares'));
 
 function PageSpinner() {
   return (
@@ -116,8 +157,10 @@ function App() {
           data on first paint of any route (sidebar-navigation-prd.md v2 §12.1). */}
       <CatalogPrefetcher />
       <Routes>
-      {/* Public landing (also serves as anonymous tool catalog later in Batch 02) */}
-      <Route element={<FullWidthLayout><Placeholder title="Nexvert" description="All-in-one conversion platform — tool catalog coming in Batch 02." upcomingIn="Batch 02" /></FullWidthLayout>} path="/" />
+      {/* Root → dashboard. Signed-in users land on the dashboard directly;
+          anonymous visitors are bounced to /login by ProtectedRoute (which
+          /dashboard sits under), preserving the deep-link back. */}
+      <Route element={<Navigate to="/dashboard" replace />} path="/" />
 
       {/* Public auth */}
       <Route element={<PublicRoute />}>
@@ -136,8 +179,15 @@ function App() {
       </Route>
 
       {/* Public static */}
-      <Route element={<FullWidthLayout><Placeholder title="Privacy" description="Privacy policy page coming soon." /></FullWidthLayout>} path="/privacy" />
-      <Route element={<FullWidthLayout><Placeholder title="Terms" description="Terms of service page coming soon." /></FullWidthLayout>} path="/terms" />
+      <Route element={<FullWidthLayout><S><LegalPage kind="privacy" /></S></FullWidthLayout>} path="/privacy" />
+      <Route element={<FullWidthLayout><S><LegalPage kind="terms" /></S></FullWidthLayout>} path="/terms" />
+
+      {/* Accept-invitation landing (AUTH-INIT-10): public so a signed-out
+          invitee can land here, get probed, and be routed into the
+          register/login-then-claim path. The page brings its own full-screen
+          layout (Logo + Card), so it is NOT wrapped in a Layout — matching the
+          other standalone auth pages. */}
+      <Route element={<S><AcceptInvitation /></S>} path="/accept-invitation" />
 
       {/* Invite acceptance landing (PRD-16 §7.4–§7.6 — T-ORG-22):
           MUST be public so an unauthenticated invitee can land here and
@@ -176,6 +226,16 @@ function App() {
         element={
           <Layout>
             <S>
+              <Pricing />
+            </S>
+          </Layout>
+        }
+        path="/pricing"
+      />
+      <Route
+        element={
+          <Layout>
+            <S>
               <ToolsCategory />
             </S>
           </Layout>
@@ -193,15 +253,41 @@ function App() {
         path="/tools/:category/:slug"
       />
 
+      {/* Public share viewer (SHARING-01) — `/s/:shortCode` resolves an
+          anonymous-readable share snapshot. Lives outside the protected
+          tree because share URLs travel to recipients who aren't signed in. */}
+      <Route
+        element={
+          <Layout>
+            <S>
+              <SharePage />
+            </S>
+          </Layout>
+        }
+        path="/s/:shortCode"
+      />
+
       {/* Protected tree */}
       <Route element={<ProtectedRoute />}>
         <Route
           element={
             <Layout>
-              <Placeholder title="Dashboard" description="Your converter activity overview." upcomingIn="Batch 03" />
+              <S>
+                <Dashboard />
+              </S>
             </Layout>
           }
           path="/dashboard"
+        />
+        <Route
+          element={
+            <Layout>
+              <S>
+                <MediaLab />
+              </S>
+            </Layout>
+          }
+          path="/media-lab"
         />
         <Route
           element={
@@ -225,6 +311,48 @@ function App() {
             </Layout>
           }
           path="/drafts"
+        />
+        {/* /favorites — user's starred tools (T-247; PRD-14 §5.4).
+            Protected (favorites require sign-in per PRD-14 §5.1) but NOT
+            VerifiedEmailGated. Card grid + category filter + FavoriteButton
+            inline; depends on backend /api/users/me/favorites (T-242). */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <Favorites />
+              </S>
+            </Layout>
+          }
+          path="/favorites"
+        />
+        {/* /reports — full paginated own-reports list (T-259; PRD-16 §10.3).
+            Protected (reports are user-private) but NOT VerifiedEmailGated;
+            matches /favorites + /history + /drafts posture. Backed by
+            GET /api/me/reports (mounted under meApp). */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <Reports />
+              </S>
+            </Layout>
+          }
+          path="/reports"
+        />
+        {/* /shares — owner "My shares" management list (SHARE-LINK hardening).
+            Protected (shares are owner-private) but NOT VerifiedEmailGated;
+            matches /reports + /favorites + /history + /drafts posture. Backed
+            by GET /api/me/shares + POST /api/shares/:code/revoke. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <MyShares />
+              </S>
+            </Layout>
+          }
+          path="/shares"
         />
         {/* /history — full paginated run history across all tools (T-131;
             PRD-08 §6.6). Protected (runs are user-private) but NOT
@@ -271,6 +399,21 @@ function App() {
           }
           path="/settings/account"
         />
+        {/* /settings/security — consolidated security landing (T-132 / PRD-15 §8).
+            Active sessions + revoke + change password + MFA + email verification
+            in one page. Protected (every section needs sign-in) but NOT
+            VerifiedEmailGated — the EmailVerificationSection IS the gate-fix
+            UI, so the page must be reachable when email is unverified. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <SettingsSecurity />
+              </S>
+            </Layout>
+          }
+          path="/settings/security"
+        />
         {/* /settings/notifications — email preferences (T-400 portal slice;
             PRD-17 §6). Protected but NOT VerifiedEmailGated: managing email
             preferences (esp. category-level opt-outs) must remain reachable
@@ -289,6 +432,21 @@ function App() {
             </Layout>
           }
           path="/settings/notifications"
+        />
+        {/* /settings/connections — third-party connections (Google Drive
+            Phase 1 — Connect). Protected but NOT VerifiedEmailGated: matches
+            the /settings/account + /settings/notifications posture — linking a
+            Drive account must not require a verified email. The OAuth callback
+            returns the user here with `?drive=connected`. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <SettingsConnections />
+              </S>
+            </Layout>
+          }
+          path="/settings/connections"
         />
         {/* /settings/preferences — appearance/language/sidebar (T-226;
             PRD-15 §6.1). Protected but NOT VerifiedEmailGated: matches
@@ -309,7 +467,9 @@ function App() {
         <Route
           element={
             <Layout>
-              <Placeholder title="Billing" description="Plan + invoices." upcomingIn="Phase 4 (Batch 14 — Stripe)" />
+              <S>
+                <Billing />
+              </S>
             </Layout>
           }
           path="/billing"
@@ -326,14 +486,15 @@ function App() {
             Routes are Phase 4 placeholders; the gate is wired now so
             future fillers inherit the email-verified contract. */}
         <Route element={<VerifiedEmailGate />}>
+          {/* /settings/billing renders the same real billing page as /billing
+              (the UserMenu links here; the sidebar + plan badge link to /billing).
+              VerifiedEmailGated, so it requires a verified email. */}
           <Route
             element={
               <Layout>
-                <Placeholder
-                  title="Billing settings"
-                  description="Plan, invoices, and payment methods."
-                  upcomingIn="Phase 4 (Batch 14 — Stripe)"
-                />
+                <S>
+                  <Billing />
+                </S>
               </Layout>
             }
             path="/settings/billing"

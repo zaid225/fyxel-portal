@@ -67,8 +67,11 @@ import {
   Bell,
   CreditCard,
   ExternalLink,
+  Flag,
   LogOut,
   Megaphone,
+  Palette,
+  Settings as SettingsIcon,
   Shield,
   ShieldCheck,
   User as UserIcon,
@@ -165,11 +168,35 @@ export function UserMenuItems() {
         </>
       )}
 
-      {/* Group 1 — primary account: Profile / Billing / Sessions & security / Notifications */}
+      {/* Group 1 — primary account: Profile / Preferences / Settings / My reports / Billing /
+          Sessions & security / Notifications. Order set by user request 2026-06-02 — Profile
+          first (identity), Preferences (theme/density/language), Settings (Clerk account),
+          My reports (PRD-16 own-reports), then Billing + security. */}
       <DropdownMenuItem asChild onSelect={() => trackItem('profile')}>
         <Link to="/settings/profile">
           <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
           Profile
+        </Link>
+      </DropdownMenuItem>
+
+      <DropdownMenuItem asChild onSelect={() => trackItem('preferences')}>
+        <Link to="/settings/preferences">
+          <Palette className="mr-2 h-4 w-4" aria-hidden="true" />
+          Preferences
+        </Link>
+      </DropdownMenuItem>
+
+      <DropdownMenuItem asChild onSelect={() => trackItem('settings')}>
+        <Link to="/settings/account">
+          <SettingsIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+          Settings
+        </Link>
+      </DropdownMenuItem>
+
+      <DropdownMenuItem asChild onSelect={() => trackItem('my_reports')}>
+        <Link to="/reports">
+          <Flag className="mr-2 h-4 w-4" aria-hidden="true" />
+          My reports
         </Link>
       </DropdownMenuItem>
 

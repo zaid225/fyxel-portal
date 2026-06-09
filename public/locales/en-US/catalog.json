@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "namespace": "catalog",
+    "description": "Chrome copy for the public tool catalog landing surfaces — currently the SUITES-01 suite discovery strip (ui-architecture-prd.md §33).",
+    "task": "SUITES-01"
+  },
+  "suites": {
+    "heading": "Explore by suite",
+    "subheading": "Curated collections of related tools.",
+    "explore": "Explore",
+    "card_aria": "Explore the {suite} suite",
+    "tool_count": "{count, plural, one {# tool} other {# tools}}"
+  }
+}

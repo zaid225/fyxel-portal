@@ -73,6 +73,35 @@ export const FEATURE_FLAGS = {
    * **behavioural** (only matters at runtime, gated by this flag).
    */
   NX_ORGS_ENABLED: 'nx.orgs.enabled',
+  /**
+   * Master gate for the Teams-plan org-management surfaces — bulk
+   * invite + member CRUD + tool-scope (Phase A landed 2026-06-03;
+   * planning/2026-06-03-PLAN-teams-plan-org-management.md).
+   *
+   * Default: `false` until Phase B / C / D ship. When `true`:
+   *   - `<BulkInviteMembersDialog>` becomes available from the
+   *     /orgs/:slug/members page (Phase B).
+   *   - The real `/orgs/:slug/members` page (Active / Pending /
+   *     Deactivated tabs) takes over from the Placeholder (Phase C).
+   *   - Lifecycle endpoints (deactivate / reactivate / remove /
+   *     permanently-delete) become reachable (Phase D).
+   *
+   * Independent from `NX_ORGS_ENABLED` — orgs can be on without
+   * teams-plan management being on.
+   *
+   * NOT gated by this flag (always present):
+   *   - The 5 new ORG_* permission keys in `permissions.ts`.
+   *   - The backend schema columns (always there, just never written
+   *     until consuming routes ship).
+   *   - The `requireTeamsPlan` middleware — composable into any
+   *     route that needs it independent of this flag.
+   *
+   * Why a separate flag from NX_ORGS_ENABLED: orgs pillar
+   * (workspaces + switcher) is intentionally always-on post-
+   * 2026-06-03; teams-plan management is a heavier surface that
+   * operators want to canary-roll independently.
+   */
+  NX_TEAMS_MANAGEMENT_ENABLED: 'nx.teams_management.enabled',
 } as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[keyof typeof FEATURE_FLAGS];
@@ -99,4 +128,5 @@ export const ALL_FEATURE_FLAG_KEYS: readonly FeatureFlagKey[] = Object.values(FE
  */
 export const FLAG_DEFAULTS = {
   [FEATURE_FLAGS.NX_ORGS_ENABLED]: false,
+  [FEATURE_FLAGS.NX_TEAMS_MANAGEMENT_ENABLED]: false,
 } as const satisfies Record<FeatureFlagKey, boolean>;

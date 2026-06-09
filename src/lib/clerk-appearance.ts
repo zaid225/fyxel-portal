@@ -1,8 +1,12 @@
 // Clerk appearance bridge (T-PROF-AUG-02).
 //
-// Single source of truth for Clerk widget styling. Used by both
+// Single source of truth for Clerk widget styling. Used by:
 //   - `src/providers/ClerkProvider.tsx`     (global wrapper for SignIn / SignUp / etc.)
-//   - `src/pages/settings/Account.tsx`      (<UserProfile /> inside the Identity tab)
+//
+// Note: the former `<UserProfile>` embeds in Account.tsx (Identity tab) and
+// MfaSection.tsx (MFA enrolment) were replaced by fully-custom, token-themed
+// surfaces (<IdentitySection> / <TotpEnrollDialog>), so they no longer consume
+// this config — only the remaining Clerk auth widgets do.
 //
 // Design notes
 // ────────────

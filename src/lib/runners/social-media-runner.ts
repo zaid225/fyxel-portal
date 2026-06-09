@@ -19,6 +19,9 @@ import type {
 class ValidationError extends Error {
   constructor(message: string) { super(message); this.name = 'ValidationError'; }
 }
+class NotImplementedError extends Error {
+  constructor(message: string) { super(message); this.name = 'NotImplementedError'; }
+}
 
 function asString(v: unknown, dflt: string): string { return typeof v === 'string' ? v : dflt; }
 function requireString(inputs: RunInputs, key: string): string {
@@ -258,6 +261,445 @@ function whatsappChatGenerator(inputs: RunInputs): RunOutputs {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// 7. youtube_thumbnail_grabber — URL builder for img.youtube.com.
+// ──────────────────────────────────────────────────────────────────────
+const YT_PATTERNS = [
+  /youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/,
+  /youtu\.be\/([A-Za-z0-9_-]{11})/,
+  /youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/,
+  /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/,
+];
+function youtubeThumbnailGrabber(inputs: RunInputs): RunOutputs {
+  const input = requireString(inputs, 'url').trim();
+  let videoId: string | null = null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(input)) videoId = input;
+  else {
+    for (const rx of YT_PATTERNS) {
+      const m = input.match(rx);
+      if (m) { videoId = m[1]!; break; }
+    }
+  }
+  if (!videoId) throw new ValidationError(`Could not extract YouTube video ID from '${input}'. Provide a youtube.com / youtu.be / shorts URL or an 11-character video ID.`);
+  return {
+    video_id: videoId,
+    thumbnails: {
+      maxres: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+      hq: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+      mq: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+      sd: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+      default: `https://img.youtube.com/vi/${videoId}/default.jpg`,
+    },
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 8. social_image_resizer — emit platform-preset spec table.
+//    Pure metadata (the actual canvas resize happens in the page UI
+//    which lazy-loads the image-canvas-runner's image_resize handler).
+// ──────────────────────────────────────────────────────────────────────
+interface SocialPreset { platform: string; aspect: string; width: number; height: number; }
+const SOCIAL_PRESETS: SocialPreset[] = [
+  { platform: 'Instagram Post (square)', aspect: '1:1', width: 1080, height: 1080 },
+  { platform: 'Instagram Portrait', aspect: '4:5', width: 1080, height: 1350 },
+  { platform: 'Instagram Story', aspect: '9:16', width: 1080, height: 1920 },
+  { platform: 'Twitter / X In-Stream', aspect: '16:9', width: 1200, height: 675 },
+  { platform: 'Twitter / X Header', aspect: '3:1', width: 1500, height: 500 },
+  { platform: 'Facebook Post', aspect: '1.91:1', width: 1200, height: 630 },
+  { platform: 'Facebook Cover', aspect: '2.7:1', width: 820, height: 312 },
+  { platform: 'LinkedIn Post', aspect: '1.91:1', width: 1200, height: 627 },
+  { platform: 'LinkedIn Cover', aspect: '4:1', width: 1584, height: 396 },
+  { platform: 'YouTube Thumbnail', aspect: '16:9', width: 1280, height: 720 },
+  { platform: 'TikTok Video', aspect: '9:16', width: 1080, height: 1920 },
+  { platform: 'Pinterest Pin', aspect: '2:3', width: 1000, height: 1500 },
+];
+function socialImageResizer(_inputs: RunInputs): RunOutputs {
+  return { presets: SOCIAL_PRESETS, count: SOCIAL_PRESETS.length };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 9. instagram_post_generator / 10. instagram_story_generator
+//
+// Canvas card with title + subtitle + background color. Width × height
+// match the platform spec. Returns PNG data URL.
+// ──────────────────────────────────────────────────────────────────────
+function buildSocialCard(opts: {
+  width: number; height: number;
+  title: string; subtitle: string; footer?: string;
+  bg: string; fg: string;
+}): string {
+  if (typeof document === 'undefined') {
+    throw new NotImplementedError(`Canvas-based social card requires a browser.`);
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = opts.width;
+  canvas.height = opts.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error(`Canvas 2D unavailable`);
+  ctx.fillStyle = opts.bg;
+  ctx.fillRect(0, 0, opts.width, opts.height);
+  // Title — wrap to fit width.
+  ctx.fillStyle = opts.fg;
+  ctx.textAlign = 'center';
+  const padding = opts.width * 0.08;
+  const maxWidth = opts.width - padding * 2;
+  const titleSize = Math.floor(opts.width * 0.075);
+  const subtitleSize = Math.floor(opts.width * 0.04);
+  const footerSize = Math.floor(opts.width * 0.028);
+  // Word-wrap title.
+  function wrap(text: string, font: string, max: number): string[] {
+    ctx!.font = font;
+    const words = text.split(/\s+/);
+    const lines: string[] = [];
+    let line = '';
+    for (const w of words) {
+      const candidate = line ? `${line} ${w}` : w;
+      if (ctx!.measureText(candidate).width > max && line) {
+        lines.push(line);
+        line = w;
+      } else line = candidate;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  const titleLines = wrap(opts.title, `bold ${titleSize}px sans-serif`, maxWidth);
+  const subtitleLines = wrap(opts.subtitle, `${subtitleSize}px sans-serif`, maxWidth);
+  // Compute total block height.
+  const titleBlockH = titleLines.length * (titleSize * 1.2);
+  const subtitleBlockH = subtitleLines.length * (subtitleSize * 1.3);
+  const gap = opts.height * 0.04;
+  const totalH = titleBlockH + (subtitleLines.length > 0 ? gap + subtitleBlockH : 0);
+  let y = (opts.height - totalH) / 2 + titleSize;
+  ctx.font = `bold ${titleSize}px sans-serif`;
+  for (const line of titleLines) {
+    ctx.fillText(line, opts.width / 2, y);
+    y += titleSize * 1.2;
+  }
+  if (subtitleLines.length > 0) {
+    y += gap - titleSize * 0.2;
+    ctx.font = `${subtitleSize}px sans-serif`;
+    ctx.globalAlpha = 0.85;
+    for (const line of subtitleLines) {
+      ctx.fillText(line, opts.width / 2, y);
+      y += subtitleSize * 1.3;
+    }
+    ctx.globalAlpha = 1;
+  }
+  // Footer at bottom.
+  if (opts.footer) {
+    ctx.font = `${footerSize}px sans-serif`;
+    ctx.globalAlpha = 0.6;
+    ctx.fillText(opts.footer, opts.width / 2, opts.height - footerSize * 1.5);
+    ctx.globalAlpha = 1;
+  }
+  return canvas.toDataURL('image/png');
+}
+function instagramPostGenerator(inputs: RunInputs): RunOutputs {
+  const title = requireString(inputs, 'title');
+  const subtitle = asString(inputs.subtitle, '');
+  const footer = asString(inputs.footer, '');
+  const bg = asString(inputs.bg, '#1f2937');
+  const fg = asString(inputs.fg, '#ffffff');
+  const dataUrl = buildSocialCard({ width: 1080, height: 1080, title, subtitle, footer, bg, fg });
+  return { png_data_url: dataUrl, width: 1080, height: 1080, platform: 'Instagram Post (1:1)' };
+}
+function instagramStoryGenerator(inputs: RunInputs): RunOutputs {
+  const title = requireString(inputs, 'title');
+  const subtitle = asString(inputs.subtitle, '');
+  const footer = asString(inputs.footer, '');
+  const bg = asString(inputs.bg, '#1f2937');
+  const fg = asString(inputs.fg, '#ffffff');
+  const dataUrl = buildSocialCard({ width: 1080, height: 1920, title, subtitle, footer, bg, fg });
+  return { png_data_url: dataUrl, width: 1080, height: 1920, platform: 'Instagram Story (9:16)' };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 11. og_multi_platform_preview — echo OG inputs + emit per-platform
+//     spec dimensions so the page can render three side-by-side card mocks.
+// ──────────────────────────────────────────────────────────────────────
+function ogMultiPlatformPreview(inputs: RunInputs): RunOutputs {
+  const title = asString(inputs.title, '').trim();
+  const description = asString(inputs.description, '').trim();
+  const url = asString(inputs.url, '').trim();
+  const image = asString(inputs.image, '').trim();
+  return {
+    title, description, url, image,
+    platforms: [
+      { name: 'Facebook', card_aspect: '1.91:1', max_title_chars: 88, max_description_chars: 200 },
+      { name: 'Twitter / X', card_aspect: '1.91:1', max_title_chars: 70, max_description_chars: 200 },
+      { name: 'LinkedIn', card_aspect: '1.91:1', max_title_chars: 70, max_description_chars: 200 },
+      { name: 'Slack', card_aspect: 'compact', max_title_chars: 200, max_description_chars: 200 },
+    ],
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// bio_character_counter — multi-platform bio limits with weighted counts.
+// Returns per-platform: count, remaining, over_limit. Code-point aware.
+// ──────────────────────────────────────────────────────────────────────
+const BIO_LIMITS: Array<{ id: string; name: string; limit: number; counter: 'codepoints' | 'graphemes' | 'weighted' }> = [
+  { id: 'instagram', name: 'Instagram', limit: 150, counter: 'codepoints' },
+  { id: 'twitter', name: 'X / Twitter', limit: 160, counter: 'weighted' },
+  { id: 'linkedin_headline', name: 'LinkedIn Headline', limit: 220, counter: 'codepoints' },
+  { id: 'linkedin_about', name: 'LinkedIn About', limit: 2600, counter: 'codepoints' },
+  { id: 'tiktok', name: 'TikTok', limit: 80, counter: 'codepoints' },
+  { id: 'youtube_channel', name: 'YouTube Channel', limit: 1000, counter: 'codepoints' },
+  { id: 'facebook_page', name: 'Facebook Page', limit: 255, counter: 'codepoints' },
+  { id: 'github', name: 'GitHub', limit: 160, counter: 'codepoints' },
+  { id: 'pinterest', name: 'Pinterest', limit: 160, counter: 'codepoints' },
+  { id: 'threads', name: 'Threads', limit: 150, counter: 'codepoints' },
+];
+
+function bioCharacterCounter(inputs: RunInputs): RunOutputs {
+  const text = requireString(inputs, 'text');
+  const codePoints = [...text].length;
+  const weighted = weightedLength(text);
+  // Grapheme count via Intl.Segmenter when available — collapses emoji ZWJ
+  // sequences and combining marks into single user-perceived characters.
+  let graphemes = codePoints;
+  try {
+    const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    graphemes = Array.from(seg.segment(text)).length;
+  } catch { /* older runtime — fall back to code points */ }
+
+  const lines = text.split(/\r?\n/).length;
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+
+  const platforms = BIO_LIMITS.map((p) => {
+    const count = p.counter === 'weighted' ? weighted : p.counter === 'graphemes' ? graphemes : codePoints;
+    return {
+      id: p.id, name: p.name, limit: p.limit, count,
+      remaining: p.limit - count,
+      over_limit: count > p.limit,
+      pct: Math.min(100, Math.round((count / p.limit) * 1000) / 10),
+    };
+  });
+
+  return {
+    code_points: codePoints,
+    graphemes,
+    weighted_length: weighted,
+    raw_length: text.length,
+    lines,
+    words,
+    platforms,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// caption_character_counter — same shape, post-caption limits + hashtag count.
+// ──────────────────────────────────────────────────────────────────────
+const CAPTION_LIMITS: Array<{ id: string; name: string; limit: number; counter: 'codepoints' | 'weighted' }> = [
+  { id: 'instagram_post', name: 'Instagram Post', limit: 2200, counter: 'codepoints' },
+  { id: 'instagram_reel', name: 'Instagram Reel', limit: 2200, counter: 'codepoints' },
+  { id: 'twitter_post', name: 'X / Twitter Post', limit: 280, counter: 'weighted' },
+  { id: 'twitter_premium', name: 'X Premium', limit: 25000, counter: 'weighted' },
+  { id: 'facebook_post', name: 'Facebook Post', limit: 63206, counter: 'codepoints' },
+  { id: 'linkedin_post', name: 'LinkedIn Post', limit: 3000, counter: 'codepoints' },
+  { id: 'tiktok_caption', name: 'TikTok Caption', limit: 2200, counter: 'codepoints' },
+  { id: 'threads', name: 'Threads', limit: 500, counter: 'codepoints' },
+  { id: 'youtube_description', name: 'YouTube Description', limit: 5000, counter: 'codepoints' },
+  { id: 'pinterest_description', name: 'Pinterest Description', limit: 500, counter: 'codepoints' },
+];
+
+function captionCharacterCounter(inputs: RunInputs): RunOutputs {
+  const text = requireString(inputs, 'text');
+  const codePoints = [...text].length;
+  const weighted = weightedLength(text);
+  const hashtags = text.match(/#[\p{L}\p{N}_]+/gu) ?? [];
+  const mentions = text.match(/@[\p{L}\p{N}_.]+/gu) ?? [];
+  const urls = text.match(/https?:\/\/\S+/g) ?? [];
+  const emoji = text.match(/\p{Extended_Pictographic}/gu) ?? [];
+  const lines = text.split(/\r?\n/).length;
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+
+  const platforms = CAPTION_LIMITS.map((p) => {
+    const count = p.counter === 'weighted' ? weighted : codePoints;
+    return {
+      id: p.id, name: p.name, limit: p.limit, count,
+      remaining: p.limit - count,
+      over_limit: count > p.limit,
+      pct: Math.min(100, Math.round((count / p.limit) * 1000) / 10),
+    };
+  });
+
+  return {
+    code_points: codePoints,
+    weighted_length: weighted,
+    lines,
+    words,
+    hashtags: hashtags.slice(0, 50),
+    hashtag_count: hashtags.length,
+    mentions: mentions.slice(0, 50),
+    mention_count: mentions.length,
+    url_count: urls.length,
+    emoji_count: emoji.length,
+    platforms,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// fancy_text_generator — convert plain ASCII to multiple Unicode styles.
+// Uses code-point offsets into the math/script ranges. Falls back to the
+// original character when no mapping exists (digits, punctuation).
+// ──────────────────────────────────────────────────────────────────────
+interface FancyStyle { id: string; name: string; upper: number | null; lower: number | null; digit?: number; suffix?: string; prefix?: string }
+const FANCY_STYLES: FancyStyle[] = [
+  // Mathematical Bold
+  { id: 'bold', name: 'Bold', upper: 0x1D400, lower: 0x1D41A, digit: 0x1D7CE },
+  // Mathematical Italic (no italic 'h' lowercase — substitute U+210E later)
+  { id: 'italic', name: 'Italic', upper: 0x1D434, lower: 0x1D44E },
+  // Bold Italic
+  { id: 'bold_italic', name: 'Bold Italic', upper: 0x1D468, lower: 0x1D482 },
+  // Script
+  { id: 'script', name: 'Script', upper: 0x1D49C, lower: 0x1D4B6 },
+  // Bold Script
+  { id: 'bold_script', name: 'Bold Script', upper: 0x1D4D0, lower: 0x1D4EA },
+  // Fraktur
+  { id: 'fraktur', name: 'Fraktur', upper: 0x1D504, lower: 0x1D51E },
+  // Bold Fraktur
+  { id: 'bold_fraktur', name: 'Bold Fraktur', upper: 0x1D56C, lower: 0x1D586 },
+  // Double-struck (Blackboard)
+  { id: 'double_struck', name: 'Double-Struck', upper: 0x1D538, lower: 0x1D552, digit: 0x1D7D8 },
+  // Monospace
+  { id: 'monospace', name: 'Monospace', upper: 0x1D670, lower: 0x1D68A, digit: 0x1D7F6 },
+  // Sans-Serif Bold
+  { id: 'sans_bold', name: 'Sans Bold', upper: 0x1D5D4, lower: 0x1D5EE, digit: 0x1D7EC },
+  // Fullwidth (decorative)
+  { id: 'fullwidth', name: 'Fullwidth', upper: 0xFF21, lower: 0xFF41, digit: 0xFF10 },
+  // Decorative: parenthesized letters
+  { id: 'parenthesized', name: 'Parenthesized', upper: 0x1F110, lower: 0x249C },
+  // Decorative: circled letters
+  { id: 'circled', name: 'Circled', upper: 0x24B6, lower: 0x24D0, digit: 0x2460 },
+  // Negative circled
+  { id: 'negative_circled', name: 'Negative Circled', upper: 0x1F150, lower: 0x1F150, digit: 0x2776 },
+  // Squared letters
+  { id: 'squared', name: 'Squared', upper: 0x1F130, lower: 0x1F130 },
+  // Sans-Serif (regular)
+  { id: 'sans_serif', name: 'Sans-Serif', upper: 0x1D5A0, lower: 0x1D5BA, digit: 0x1D7E2 },
+  // Sans-Serif Italic
+  { id: 'sans_italic', name: 'Sans Italic', upper: 0x1D608, lower: 0x1D622 },
+  // Sans-Serif Bold Italic
+  { id: 'sans_bold_italic', name: 'Sans Bold Italic', upper: 0x1D63C, lower: 0x1D656 },
+  // Mathematical Italic Bold Script (rare but elegant)
+  { id: 'cursive', name: 'Cursive', upper: 0x1D4D0, lower: 0x1D4EA },
+  // Bubble (negative circled w/ digits)
+  { id: 'bubble', name: 'Bubble', upper: 0x24B6, lower: 0x24D0, digit: 0x2460 },
+  // Cute-style with combining strikethrough — done as a suffix combiner
+  { id: 'strikethrough', name: 'Strikethrough', upper: null, lower: null, suffix: '̶' },
+  { id: 'underline', name: 'Underline', upper: null, lower: null, suffix: '̲' },
+  // Double underline
+  { id: 'double_underline', name: 'Double Underline', upper: null, lower: null, suffix: '̳' },
+  // Tilde combining
+  { id: 'wavy', name: 'Wavy', upper: null, lower: null, suffix: '̃' },
+  // Spaced — adds a hair space after each character
+  { id: 'spaced', name: 'Spaced', upper: null, lower: null, suffix: ' ' },
+  // Reverse text — char map for backwards letters (Unicode mirror)
+  { id: 'flipped', name: 'Flipped (Upside-down)', upper: null, lower: null },
+];
+
+// Special mapping for the "flipped" style — upside-down Latin.
+const FLIPPED: Record<string, string> = {
+  'a': 'ɐ', 'b': 'q', 'c': 'ɔ', 'd': 'p', 'e': 'ǝ', 'f': 'ɟ', 'g': 'ƃ', 'h': 'ɥ',
+  'i': 'ᴉ', 'j': 'ɾ', 'k': 'ʞ', 'l': 'l', 'm': 'ɯ', 'n': 'u', 'o': 'o', 'p': 'd',
+  'q': 'b', 'r': 'ɹ', 's': 's', 't': 'ʇ', 'u': 'n', 'v': 'ʌ', 'w': 'ʍ', 'x': 'x',
+  'y': 'ʎ', 'z': 'z',
+  'A': '∀', 'B': 'B', 'C': 'Ɔ', 'D': 'D', 'E': 'Ǝ', 'F': 'Ⅎ', 'G': 'פ', 'H': 'H',
+  'I': 'I', 'J': 'ſ', 'K': 'K', 'L': '˥', 'M': 'W', 'N': 'N', 'O': 'O', 'P': 'Ԁ',
+  'Q': 'Q', 'R': 'R', 'S': 'S', 'T': '┴', 'U': '∩', 'V': 'Λ', 'W': 'M', 'X': 'X',
+  'Y': '⅄', 'Z': 'Z',
+  '0': '0', '1': 'Ɩ', '2': 'ᄅ', '3': 'Ɛ', '4': 'ㄣ', '5': 'ϛ', '6': '9', '7': 'ㄥ',
+  '8': '8', '9': '6', '.': '˙', ',': '\'', '?': '¿', '!': '¡', "'": ',', '"': ',,',
+  '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<',
+  '&': '⅋', '_': '‾',
+};
+
+function fancyTransform(s: string, style: FancyStyle): string {
+  if (style.id === 'flipped') {
+    // Reverse + char-map for upside-down effect
+    return Array.from(s).reverse().map((c) => FLIPPED[c] ?? c).join('');
+  }
+  if (style.upper === null && style.lower === null && style.suffix) {
+    // Combining-mark style — append suffix after every grapheme.
+    return Array.from(s).map((c) => c + style.suffix).join('');
+  }
+  let out = '';
+  for (const ch of s) {
+    const cp = ch.codePointAt(0)!;
+    if (cp >= 65 && cp <= 90 && style.upper !== null) {
+      out += String.fromCodePoint(style.upper + (cp - 65));
+    } else if (cp >= 97 && cp <= 122 && style.lower !== null) {
+      // Math italic has no lowercase 'h' — substitute U+210E (Planck constant)
+      if (style.id === 'italic' && ch === 'h') out += 'ℎ';
+      else out += String.fromCodePoint(style.lower + (cp - 97));
+    } else if (cp >= 48 && cp <= 57 && style.digit) {
+      out += String.fromCodePoint(style.digit + (cp - 48));
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function fancyTextGenerator(inputs: RunInputs): RunOutputs {
+  const text = requireString(inputs, 'text');
+  const variants = FANCY_STYLES.map((style) => ({
+    id: style.id,
+    name: style.name,
+    text: fancyTransform(text, style),
+  }));
+  return {
+    input: text,
+    variants,
+    count: variants.length,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// instagram_engagement_calculator — (likes + comments) / followers × 100.
+// Returns rate + qualitative tier per industry benchmark.
+// ──────────────────────────────────────────────────────────────────────
+function instagramEngagementCalculator(inputs: RunInputs): RunOutputs {
+  const followers = Math.max(0, Number(inputs.followers) || 0);
+  const likes = Math.max(0, Number(inputs.likes) || 0);
+  const comments = Math.max(0, Number(inputs.comments) || 0);
+  const saves = Math.max(0, Number(inputs.saves) || 0);
+  const shares = Math.max(0, Number(inputs.shares) || 0);
+  if (followers <= 0) throw new Error(`Input 'followers' must be > 0`);
+
+  // Three common ER formulas. The "ERR" (Engagement Rate by Reach) is widely
+  // cited but we don't have reach data, so we compute ER by followers + the
+  // newer "true engagement" that includes saves and shares.
+  const interactions = likes + comments;
+  const rate = (interactions / followers) * 100;
+  const fullInteractions = likes + comments + saves + shares;
+  const fullRate = (fullInteractions / followers) * 100;
+
+  // Phlanx / Influencer Marketing Hub benchmarks for IG (2024-25 averages):
+  //   < 1%   low
+  //   1-3%   good (industry average)
+  //   3-6%   high
+  //   > 6%   exceptional
+  let tier: string;
+  if (rate < 1) tier = 'low';
+  else if (rate < 3) tier = 'good';
+  else if (rate < 6) tier = 'high';
+  else tier = 'exceptional';
+
+  return {
+    followers,
+    likes,
+    comments,
+    saves,
+    shares,
+    interactions,
+    engagement_rate_pct: Math.round(rate * 100) / 100,
+    full_engagement_rate_pct: Math.round(fullRate * 100) / 100,
+    tier,
+    benchmark: '0–1% low · 1–3% good · 3–6% high · >6% exceptional',
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
 // Dispatch.
 // ──────────────────────────────────────────────────────────────────────
 
@@ -270,6 +712,15 @@ const HANDLERS: Record<string, ToolHandler> = {
   'social_media.linkedin_unicode_formatter': linkedinUnicodeFormatter,
   'social_media.tweet_generator': tweetGenerator,
   'social_media.whatsapp_chat_generator': whatsappChatGenerator,
+  'social_media.youtube_thumbnail_grabber': youtubeThumbnailGrabber,
+  'social_media.social_image_resizer': socialImageResizer,
+  'social_media.instagram_post_generator': instagramPostGenerator,
+  'social_media.instagram_story_generator': instagramStoryGenerator,
+  'social_media.og_multi_platform_preview': ogMultiPlatformPreview,
+  'social_media.bio_character_counter': bioCharacterCounter,
+  'social_media.caption_character_counter': captionCharacterCounter,
+  'social_media.fancy_text_generator': fancyTextGenerator,
+  'social_media.instagram_engagement_calculator': instagramEngagementCalculator,
 };
 
 export const SOCIAL_MEDIA_RUNNER_TOOL_IDS: readonly string[] = Object.freeze(Object.keys(HANDLERS));
@@ -316,7 +767,8 @@ export async function run(opts: RunOptions): Promise<RunResult> {
     return result;
   } catch (err) {
     const durationMs = performance.now() - start;
-    const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED' : 'HANDLER_THREW';
+    const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED'
+      : err instanceof NotImplementedError ? 'NOT_IMPLEMENTED' : 'HANDLER_THREW';
     const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
     const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };
     telemetry.toolRunFailed({ runId, toolId, toolSlug, userId, isAnonymous, durationMs, errorCode, errorMessage });

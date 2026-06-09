@@ -65,6 +65,13 @@ export interface ToolPageShellProps {
   seoTitleOverride?: string;
   /** Optional override for `<meta name="description">`. Default: inventory description. */
   seoDescriptionOverride?: string;
+  /**
+   * Optional action bar slot rendered in the header next to the tool title
+   * (T-245 / PRD-14 §10.2). The dispatcher injects the FavoriteButton here
+   * because it sits inside the ClerkProvider tree; the shell itself stays
+   * Clerk-free so per-tool unit tests don't need to mount a ClerkProvider.
+   */
+  actionBar?: ReactNode;
 }
 
 /**
@@ -77,6 +84,7 @@ export function ToolPageShell({
   children,
   seoTitleOverride,
   seoDescriptionOverride,
+  actionBar,
 }: ToolPageShellProps) {
   const CategoryIcon = resolveCategoryIcon(category.icon);
   const meta = tool.metadata as
@@ -187,6 +195,7 @@ export function ToolPageShell({
             <span className="font-medium text-foreground">{tool.output_type}</span>
           </p>
         </div>
+        {actionBar ? <div className="shrink-0 self-start">{actionBar}</div> : null}
       </header>
 
       <main data-testid="tool-runner-body" className="mb-10">

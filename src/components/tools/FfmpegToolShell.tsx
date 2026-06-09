@@ -1,0 +1,158 @@
+// FfmpegToolShell — shared shell for client-side ffmpeg.wasm tools.
+//
+// Handles the common UX: file upload → optional knobs → Run button →
+// progress hint while the ffmpeg core (~30 MB) downloads + processes →
+// downloadable result with byte-size delta. The first run is slow (core
+// download); subsequent runs reuse the cached FFmpeg instance.
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Download, Loader2, Play } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
+import { mediaClientRunner } from '@/lib/runners/media-client-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
+
+export interface FfmpegToolShellProps {
+  toolId: string;
+  toolFullSlug: string;
+  testidPrefix: string;
+  inputs: ReactNode;
+  /** Map UI state into the runner inputs object. */
+  buildInputs: () => Record<string, unknown>;
+  /** Disable Run when fields are empty / invalid. */
+  canRun: boolean;
+  /** Download filename suggestion (e.g. "trimmed.mp4"). */
+  downloadName?: string;
+}
+
+interface S {
+  status: 'idle' | 'running' | 'success' | 'error';
+  dataUrl: string;
+  byteSize: number | null;
+  originalSize: number | null;
+  outputExt: string;
+  errorCode: string | null;
+  errorMessage: string | null;
+}
+const INITIAL: S = { status: 'idle', dataUrl: '', byteSize: null, originalSize: null, outputExt: '', errorCode: null, errorMessage: null };
+
+export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName }: FfmpegToolShellProps) {
+  const { t } = useTranslation('tools');
+  const [state, setState] = useState<S>(INITIAL);
+
+  async function run() {
+    setState({ ...INITIAL, status: 'running' });
+    const builtInputs = buildInputs();
+    const r = await mediaClientRunner.run({ toolId, toolSlug: toolFullSlug, inputs: builtInputs });
+    if (r.ok) {
+      const o = r.outputs as Record<string, unknown>;
+      const byteSize = typeof o.byte_size === 'number' ? o.byte_size : null;
+      const originalSize = typeof o.original_size === 'number' ? o.original_size : null;
+      const outputExt = String(o.output_ext ?? '');
+      setState({
+        status: 'success',
+        dataUrl: String(o.data_url ?? ''),
+        byteSize,
+        originalSize,
+        outputExt,
+        errorCode: null, errorMessage: null,
+      });
+      // Capture for sharing. Media outputs are megabytes of base64 (the
+      // `data_url`) — useless and far too large to embed as JSON — so we
+      // share the run CONFIG + a lightweight result descriptor (size/ext)
+      // instead of the bytes. Any heavy fields in `builtInputs` (e.g. an
+      // uploaded source data: URL) get stripped by the snapshot sanitizer.
+      recordToolRun(toolFullSlug, {
+        inputSnapshot: builtInputs,
+        outputSnapshot: {
+          output_ext: outputExt,
+          byte_size: byteSize,
+          original_size: originalSize,
+          note: 'Media output not embedded — open the tool to reproduce.',
+        },
+      });
+    } else {
+      setState({ ...INITIAL, status: 'error', errorCode: r.errorCode, errorMessage: r.errorMessage });
+    }
+  }
+
+  const errorBlurb = state.errorCode === 'NOT_IMPLEMENTED'
+    ? t('shell.error_ffmpeg_blocked', { defaultValue: 'ffmpeg.wasm unavailable in this environment' })
+    : state.errorCode === 'VALIDATION_FAILED'
+      ? t('shell.error_validation')
+      : t('shell.error_unknown');
+
+  const reductionPct = state.byteSize !== null && state.originalSize !== null && state.originalSize > 0
+    ? Math.round(((state.originalSize - state.byteSize) / state.originalSize) * 1000) / 10
+    : null;
+  const filename = downloadName ?? (state.outputExt ? `output.${state.outputExt}` : 'output');
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader><CardTitle className="text-lg">{t('shell.input_heading')}</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          {inputs}
+          <Button onClick={run} disabled={!canRun || state.status === 'running'} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
+            {state.status === 'running' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+            {state.status === 'running' ? t('shell.running_cta') : t('shell.run_cta')}
+          </Button>
+          {state.status === 'running' ? (
+            <p className="text-xs text-muted-foreground">
+              {t('shell.ffmpeg_progress_hint', { defaultValue: 'First run downloads the ffmpeg.wasm core (~30 MB). Subsequent runs are instant.' })}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {state.status === 'error' ? (
+        <Alert variant={state.errorCode === 'NOT_IMPLEMENTED' ? 'default' : 'destructive'} data-testid={`${testidPrefix}-error`}>
+          <AlertTitle>{errorBlurb}</AlertTitle>
+          {state.errorMessage ? <AlertDescription className="break-words text-xs">{state.errorMessage}</AlertDescription> : null}
+          {/* Quota spent (incl. video minutes + credits) → Upgrade / Buy credits.
+              Self-gates on the code, so it's inert for other errors. */}
+          <QuotaUpsellActions errorCode={state.errorCode} />
+        </Alert>
+      ) : null}
+
+      <Card>
+        <CardHeader><CardTitle className="text-lg">{t('shell.output_heading')}</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {state.status === 'success' && state.dataUrl ? (
+            <>
+              {state.dataUrl.startsWith('data:video/') ? (
+                <video src={state.dataUrl} controls className="w-full rounded-md border" data-testid={`${testidPrefix}-preview`} />
+              ) : state.dataUrl.startsWith('data:audio/') ? (
+                <audio src={state.dataUrl} controls className="w-full" data-testid={`${testidPrefix}-preview`} />
+              ) : state.dataUrl.startsWith('data:image/') ? (
+                <img src={state.dataUrl} alt="" className="mx-auto max-w-full rounded-md border" data-testid={`${testidPrefix}-preview`} />
+              ) : null}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Button asChild variant="outline" size="sm" className="gap-2" data-testid={`${testidPrefix}-download`}>
+                  <a href={state.dataUrl} download={filename}>
+                    <Download className="h-4 w-4" />{t('shell.download_cta', { defaultValue: 'Download' })}
+                  </a>
+                </Button>
+                <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                  {state.byteSize !== null ? <span data-testid={`${testidPrefix}-size`}>{Math.round(state.byteSize / 1024)} KB</span> : null}
+                  {reductionPct !== null && reductionPct !== 0 ? (
+                    <span data-testid={`${testidPrefix}-delta`}>
+                      {reductionPct > 0 ? `↓${reductionPct}%` : `↑${-reductionPct}%`} vs source
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground" data-testid={`${testidPrefix}-placeholder`}>
+              {t('shell.output_placeholder')}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

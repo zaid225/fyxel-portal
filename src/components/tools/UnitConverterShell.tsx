@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 
 export interface UnitOption { value: string; }
 export interface UnitConverterShellProps {
@@ -60,12 +61,19 @@ export function UnitConverterShell({
     });
     if (result.ok) {
       const v = result.outputs.value;
+      const resolvedFrom = typeof result.outputs.from === 'string' ? result.outputs.from : from;
+      const resolvedTo = typeof result.outputs.to === 'string' ? result.outputs.to : to;
       setState({
         status: 'success',
         result: v === undefined || v === null ? null : String(v),
-        fromUnit: typeof result.outputs.from === 'string' ? result.outputs.from : from,
-        toUnit: typeof result.outputs.to === 'string' ? result.outputs.to : to,
+        fromUnit: resolvedFrom,
+        toUnit: resolvedTo,
         errorCode: null, errorMessage: null, durationMs: result.durationMs,
+      });
+      // Capture the run so "Share this tool" mints a non-blank share.
+      recordToolRun(toolFullSlug, {
+        inputSnapshot: { value: Number(value), from, to },
+        outputSnapshot: { value: v, from: resolvedFrom, to: resolvedTo },
       });
     } else {
       setState({ ...INITIAL, status: 'error', errorCode: result.errorCode, errorMessage: result.errorMessage, durationMs: result.durationMs });

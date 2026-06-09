@@ -25,6 +25,15 @@ const PORTAL_PUBLIC_PATHS: readonly string[] = [
   '/',
   '/login',
   '/signup',
+  '/register',
+  '/verify-email',
+  // Post-OAuth landing: the Clerk session is still settling here while
+  // `POST /api/users/initialize` runs JIT provisioning. A transient 401 on
+  // this transitional route must NOT trigger a "session expired" sign-out —
+  // doing so destroys the session the user just created and bounces them back
+  // to /login mid-login. If the session is genuinely dead, the subsequent
+  // /dashboard load (a protected route) surfaces the expiry correctly.
+  '/verify-user',
   '/forgot-password',
   '/reset-password',
   '/sso-callback',
