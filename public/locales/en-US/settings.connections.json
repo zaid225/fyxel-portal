@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "namespace": "settings.connections",
+    "description": "Copy for the /settings/connections page — third-party account connections. Phase 1 ships Google Drive connect/disconnect/status (Google Drive Phase 1 — Connect). Lazy-loaded when /settings/connections mounts.",
+    "task": "T-GDRIVE-P1-PORTAL"
+  },
+  "page": {
+    "title": "Connections",
+    "subtitle": "Connect third-party accounts to import and export files without uploading."
+  },
+  "drive": {
+    "title": "Google Drive",
+    "description": "Import files directly from your Drive and save Nexvert results back to it — no uploads needed.",
+    "connect": "Connect Google Drive",
+    "connecting": "Opening Google…",
+    "connected": "Connected",
+    "connectedAs": "Connected as {email}",
+    "connectSuccess": "Google Drive connected.",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting…",
+    "disconnectSuccess": "Disconnected from Google Drive.",
+    "disconnectConfirm": {
+      "title": "Disconnect Google Drive?",
+      "body": "Nexvert will no longer access your Drive. You can reconnect any time.",
+      "ok": "Disconnect",
+      "cancel": "Keep connected"
+    },
+    "statusError": "We couldn't check your Drive connection.",
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "DRIVE_NOT_CONFIGURED": "Drive integration is temporarily unavailable. Please try again later.",
+      "DRIVE_RECONNECT_REQUIRED": "Your Google connection expired. Please reconnect.",
+      "DRIVE_CONNECT_START_FAILED": "We couldn't start connecting to Google. Please try again.",
+      "DRIVE_PLAN_REQUIRED": "Google Drive is a Pro feature. Upgrade your plan to connect, import, or save to Drive."
+    },
+    "upgrade": {
+      "title": "Upgrade to Pro to use Google Drive",
+      "body": "Google Drive is a Pro feature. Upgrade to connect your Drive and import or save files.",
+      "cta": "Upgrade to Pro"
+    }
+  }
+}

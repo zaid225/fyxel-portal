@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 
 export interface DataTransformShellProps {
   toolId: string;
@@ -49,7 +50,14 @@ export function DataTransformShell({
       const r = await runner.run({ toolId, toolSlug: toolFullSlug, inputs });
       if (r.ok) {
         const o = r.outputs as Record<string, unknown>;
-        setOutput(String(o[outputKey] ?? o.output ?? ''));
+        const resolved = String(o[outputKey] ?? o.output ?? '');
+        setOutput(resolved);
+        // Capture the run so "Share this tool" mints a non-blank share.
+        // Textual transforms are the natural fit — both sides are plain text.
+        recordToolRun(toolFullSlug, {
+          inputSnapshot: inputs,
+          outputSnapshot: { [outputKey]: resolved },
+        });
       } else {
         setOutput('');
         setError(r.errorMessage);

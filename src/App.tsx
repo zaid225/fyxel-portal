@@ -76,6 +76,12 @@ const SettingsProfile = lazy(() => import('@/pages/settings/Profile'));
 // PRD-23 (in-app notifications) lands, this same route gains a tabbed
 // layout — see header comment in the page itself.
 const SettingsNotifications = lazy(() => import('@/pages/settings/notifications'));
+// /settings/connections — third-party connections (Google Drive Phase 1 —
+// Connect). Protected but NOT VerifiedEmailGated: connecting a Drive account
+// does not require a verified email, matching /settings/account +
+// /settings/notifications. The backend OAuth callback bounces the user back
+// here with `?drive=connected`; the page surfaces a one-shot success toast.
+const SettingsConnections = lazy(() => import('@/pages/settings/connections'));
 // /settings/preferences — appearance/language/sidebar preferences page
 // (T-226 — PRD-15 §6.1). Protected but NOT VerifiedEmailGated: matches the
 // /settings/account + /settings/notifications posture so unverified users
@@ -85,6 +91,12 @@ const SettingsNotifications = lazy(() => import('@/pages/settings/notifications'
 // changes from either surface propagate to the other within the same tab.
 const SettingsPreferences = lazy(() => import('@/pages/settings/preferences'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+// /accept-invitation (AUTH-INIT-10) — public landing that drives the two-mode
+// POST /api/invitations/accept endpoint. Reads (code, email) from the query
+// string. Signed-out: pre-auth probe → register/login CTA preserving the
+// invitation; signed-in: authenticated claim → success + dashboard CTA.
+// MUST be public so an unauthenticated invitee can land here first.
+const AcceptInvitation = lazy(() => import('@/pages/accept-invitation'));
 // Public tool catalog (T-69; ui-architecture-prd §3.1 + §9). Anonymous-friendly,
 // so these routes live OUTSIDE ProtectedRoute. Real runners land in Batch 04.
 const ToolsCatalog = lazy(() => import('@/pages/tools'));
@@ -93,8 +105,10 @@ const ToolsCatalog = lazy(() => import('@/pages/tools'));
 const Pricing = lazy(() => import('@/pages/pricing'));
 // /billing — protected account page: current plan, status, usage (PRD-07).
 const Billing = lazy(() => import('@/pages/billing'));
-const ToolsCategory = lazy(() => import('@/pages/tools/[category]'));
-const ToolDetail = lazy(() => import('@/pages/tools/[category]/[slug]'));
+// /privacy + /terms — legal docs from GET /api/legal/:kind (PRD-18). Public.
+const LegalPage = lazy(() => import('@/pages/legal/LegalPage'));
+const ToolsCategory = lazy(() => import('@/pages/tools/category'));
+const ToolDetail = lazy(() => import('@/pages/tools/category/slug'));
 const SharePage = lazy(() => import('@/pages/share/SharePage'));
 // Drafts (T-130; PRD-08 §6.4). Protected — drafts require sign-in per
 // PRD-08 §6.1. Not VerifiedEmailGated; viewing your own working state
@@ -116,6 +130,10 @@ const MediaLab = lazy(() => import('@/pages/media-lab'));
 // Reports (T-259; PRD-16 §10.3). Protected — own reports list.
 // Paginated, filterable by status + kind.
 const Reports = lazy(() => import('@/pages/reports'));
+// My shares (SHARE-LINK hardening). Protected — owner-only management of the
+// share links the signed-in user created (list + copy + revoke). NOT
+// VerifiedEmailGated; mirrors the /reports + /history + /drafts posture.
+const MyShares = lazy(() => import('@/pages/shares'));
 
 function PageSpinner() {
   return (
@@ -139,8 +157,10 @@ function App() {
           data on first paint of any route (sidebar-navigation-prd.md v2 §12.1). */}
       <CatalogPrefetcher />
       <Routes>
-      {/* Public landing (also serves as anonymous tool catalog later in Batch 02) */}
-      <Route element={<FullWidthLayout><Placeholder title="Nexvert" description="All-in-one conversion platform — tool catalog coming in Batch 02." upcomingIn="Batch 02" /></FullWidthLayout>} path="/" />
+      {/* Root → dashboard. Signed-in users land on the dashboard directly;
+          anonymous visitors are bounced to /login by ProtectedRoute (which
+          /dashboard sits under), preserving the deep-link back. */}
+      <Route element={<Navigate to="/dashboard" replace />} path="/" />
 
       {/* Public auth */}
       <Route element={<PublicRoute />}>
@@ -159,8 +179,15 @@ function App() {
       </Route>
 
       {/* Public static */}
-      <Route element={<FullWidthLayout><Placeholder title="Privacy" description="Privacy policy page coming soon." /></FullWidthLayout>} path="/privacy" />
-      <Route element={<FullWidthLayout><Placeholder title="Terms" description="Terms of service page coming soon." /></FullWidthLayout>} path="/terms" />
+      <Route element={<FullWidthLayout><S><LegalPage kind="privacy" /></S></FullWidthLayout>} path="/privacy" />
+      <Route element={<FullWidthLayout><S><LegalPage kind="terms" /></S></FullWidthLayout>} path="/terms" />
+
+      {/* Accept-invitation landing (AUTH-INIT-10): public so a signed-out
+          invitee can land here, get probed, and be routed into the
+          register/login-then-claim path. The page brings its own full-screen
+          layout (Logo + Card), so it is NOT wrapped in a Layout — matching the
+          other standalone auth pages. */}
+      <Route element={<S><AcceptInvitation /></S>} path="/accept-invitation" />
 
       {/* Invite acceptance landing (PRD-16 §7.4–§7.6 — T-ORG-22):
           MUST be public so an unauthenticated invitee can land here and
@@ -313,6 +340,20 @@ function App() {
           }
           path="/reports"
         />
+        {/* /shares — owner "My shares" management list (SHARE-LINK hardening).
+            Protected (shares are owner-private) but NOT VerifiedEmailGated;
+            matches /reports + /favorites + /history + /drafts posture. Backed
+            by GET /api/me/shares + POST /api/shares/:code/revoke. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <MyShares />
+              </S>
+            </Layout>
+          }
+          path="/shares"
+        />
         {/* /history — full paginated run history across all tools (T-131;
             PRD-08 §6.6). Protected (runs are user-private) but NOT
             VerifiedEmailGated. Re-run is a route deep-link
@@ -391,6 +432,21 @@ function App() {
             </Layout>
           }
           path="/settings/notifications"
+        />
+        {/* /settings/connections — third-party connections (Google Drive
+            Phase 1 — Connect). Protected but NOT VerifiedEmailGated: matches
+            the /settings/account + /settings/notifications posture — linking a
+            Drive account must not require a verified email. The OAuth callback
+            returns the user here with `?drive=connected`. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <SettingsConnections />
+              </S>
+            </Layout>
+          }
+          path="/settings/connections"
         />
         {/* /settings/preferences — appearance/language/sidebar (T-226;
             PRD-15 §6.1). Protected but NOT VerifiedEmailGated: matches

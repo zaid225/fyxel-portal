@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "namespace": "invitations",
+    "description": "Accept-invitation landing page (AUTH-INIT-10). Drives POST /api/invitations/accept two-mode endpoint: pre-auth probe + authenticated claim.",
+    "task": "AUTH-INIT-10"
+  },
+  "accept": {
+    "loading_title": "Checking your invitation…",
+    "loading_subtitle": "Hang tight while we look this up.",
+    "invited_title": "You've been invited",
+    "invited_to_org": "You've been invited to join {orgName} on Nexvert.",
+    "invited_generic": "You've been invited to join an organization on Nexvert.",
+    "invited_email": "This invitation was sent to {email}.",
+    "register_subtitle": "Create your free account to accept this invitation.",
+    "register_cta": "Create account & join",
+    "login_subtitle": "Sign in to accept this invitation.",
+    "login_cta": "Sign in & join",
+    "claiming_title": "Joining the organization…",
+    "claiming_subtitle": "Adding you now.",
+    "claim_cta": "Accept invitation",
+    "success_title": "You're in!",
+    "success_to_org": "You've joined {orgName}.",
+    "success_generic": "You've joined the organization.",
+    "already_member_title": "You're already a member",
+    "already_member_body": "You already belong to this organization. Head to your dashboard to get started.",
+    "go_to_dashboard": "Go to dashboard",
+    "switch_account": "Sign in with a different account",
+    "wrong_account": "Signed in as {email}"
+  },
+  "errors": {
+    "missing_params_title": "This invitation link is incomplete",
+    "missing_params_body": "The link is missing the invitation code or email. Ask whoever invited you to send the link again.",
+    "not_found_title": "Invitation not found",
+    "not_found_body": "We couldn't find this invitation. Double-check the link, or ask for a new one.",
+    "conflict_title": "This invitation can't be used",
+    "conflict_body": "This invitation has already been accepted or was revoked. Ask for a fresh invitation if you still need access.",
+    "expired_title": "This link has expired",
+    "expired_body": "Invitation links expire for security. Ask whoever invited you to send a new one.",
+    "forbidden_title": "Wrong account",
+    "forbidden_body": "You're signed in with a different email than this invitation was sent to. Sign out and sign in with the invited address to continue.",
+    "generic_title": "Something went wrong",
+    "generic_body": "We couldn't process this invitation. Please try again in a moment.",
+    "retry": "Try again",
+    "sign_out": "Sign out"
+  }
+}

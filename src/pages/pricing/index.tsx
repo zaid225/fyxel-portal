@@ -16,7 +16,13 @@ import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { getPlans, getEntitlements, type CatalogPlan, type Currency } from '@/lib/billingApi';
+import {
+  getPlans,
+  getEntitlements,
+  effectiveCycle,
+  type CatalogPlan,
+  type Currency,
+} from '@/lib/billingApi';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useAuth } from '@/hooks/useAuth';
 import { CheckoutModal } from './CheckoutModal';
@@ -142,7 +148,9 @@ export default function PricingPage() {
       {checkoutPlan ? (
         <CheckoutModal
           plan={checkoutPlan}
-          cycle={cycle}
+          // Honor the per-plan monthly-disabled rule so USD+monthly Starter
+          // opens at the advertised annual price instead of mischarging $1/mo.
+          cycle={effectiveCycle(checkoutPlan, cycle, currency)}
           currency={currency}
           onClose={() => setCheckoutPlan(null)}
         />
@@ -275,10 +283,11 @@ function formatPrice(
   const sym = currency === 'INR' ? '₹' : '$';
   const set = currency === 'INR' ? plan.price.inr : plan.price.usd;
   const usdMonthlyDisabled =
-    currency === 'USD' && !plan.price.usd.monthlyEnabled;
+    currency === 'USD' && plan.price.usd.monthlyEnabled === false;
 
-  // Starter on USD: only the annual card option exists.
-  const effCycle: Cycle = usdMonthlyDisabled ? 'annual' : cycle;
+  // Starter on USD: only the annual card option exists. Shared rule so the
+  // card and the CheckoutModal can never disagree (a mismatch mischarges).
+  const effCycle: Cycle = effectiveCycle(plan, cycle, currency);
 
   const seatM = plan.isPerSeat ? t('per_seat_month') : t('per_month');
   const seatY = plan.isPerSeat ? t('per_seat_year') : t('per_year');

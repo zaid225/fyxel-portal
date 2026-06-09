@@ -11,7 +11,9 @@ import { Download, Loader2, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { mediaClientRunner } from '@/lib/runners/media-client-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 
 export interface FfmpegToolShellProps {
   toolId: string;
@@ -43,16 +45,34 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
 
   async function run() {
     setState({ ...INITIAL, status: 'running' });
-    const r = await mediaClientRunner.run({ toolId, toolSlug: toolFullSlug, inputs: buildInputs() });
+    const builtInputs = buildInputs();
+    const r = await mediaClientRunner.run({ toolId, toolSlug: toolFullSlug, inputs: builtInputs });
     if (r.ok) {
       const o = r.outputs as Record<string, unknown>;
+      const byteSize = typeof o.byte_size === 'number' ? o.byte_size : null;
+      const originalSize = typeof o.original_size === 'number' ? o.original_size : null;
+      const outputExt = String(o.output_ext ?? '');
       setState({
         status: 'success',
         dataUrl: String(o.data_url ?? ''),
-        byteSize: typeof o.byte_size === 'number' ? o.byte_size : null,
-        originalSize: typeof o.original_size === 'number' ? o.original_size : null,
-        outputExt: String(o.output_ext ?? ''),
+        byteSize,
+        originalSize,
+        outputExt,
         errorCode: null, errorMessage: null,
+      });
+      // Capture for sharing. Media outputs are megabytes of base64 (the
+      // `data_url`) — useless and far too large to embed as JSON — so we
+      // share the run CONFIG + a lightweight result descriptor (size/ext)
+      // instead of the bytes. Any heavy fields in `builtInputs` (e.g. an
+      // uploaded source data: URL) get stripped by the snapshot sanitizer.
+      recordToolRun(toolFullSlug, {
+        inputSnapshot: builtInputs,
+        outputSnapshot: {
+          output_ext: outputExt,
+          byte_size: byteSize,
+          original_size: originalSize,
+          note: 'Media output not embedded — open the tool to reproduce.',
+        },
       });
     } else {
       setState({ ...INITIAL, status: 'error', errorCode: r.errorCode, errorMessage: r.errorMessage });
@@ -92,6 +112,9 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
         <Alert variant={state.errorCode === 'NOT_IMPLEMENTED' ? 'default' : 'destructive'} data-testid={`${testidPrefix}-error`}>
           <AlertTitle>{errorBlurb}</AlertTitle>
           {state.errorMessage ? <AlertDescription className="break-words text-xs">{state.errorMessage}</AlertDescription> : null}
+          {/* Quota spent (incl. video minutes + credits) → Upgrade / Buy credits.
+              Self-gates on the code, so it's inert for other errors. */}
+          <QuotaUpsellActions errorCode={state.errorCode} />
         </Alert>
       ) : null}
 

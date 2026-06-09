@@ -33,16 +33,18 @@ Body:
   "success": true,
   "outputs": {
     "text": "<generated content>",
-    "model_used": "google/gemini-2.0-flash-exp:free",
     "tokens_in": 412,
     "tokens_out": 287
   }
 }
 ```
 
-Status: 200. The FE reads `outputs.text` for display, and
-`model_used` / `tokens_in` / `tokens_out` for the metadata chips on the
-output card.
+Status: 200. The FE reads `outputs.text` for display and `tokens_in` /
+`tokens_out` for the usage chip on the output card.
+
+**`model_used` is deliberately NOT returned to the client** (provider / model
+abstraction — IP). The resolved model id is kept server-side in the Langfuse
+trace + `tool_runs.metadata.ai` only; never surface it in the UI or response.
 
 ## Response — failure
 
@@ -78,17 +80,19 @@ prompts stay in lockstep.
 
 | tool_id | Primary (free) | Fallback (paid) | Inputs |
 |---|---|---|---|
-| `ai.text_summarizer` | `google/gemini-2.0-flash-exp:free` | `google/gemini-3-flash` | `text`, `length` (1\|3\|5\|10 sentences) |
-| `ai.text_rewriter` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3-flash` | `text`, `tone` |
-| `ai.code_explainer` | `qwen/qwen3-coder:free` | `google/gemini-3-pro` | `text` (code body) |
-| `ai.regex_generator` | `qwen/qwen3-coder:free` | `google/gemini-3-flash` | `text` (description), `flavor` |
-| `ai.translator` | `google/gemini-2.0-flash-exp:free` | `google/gemini-3-flash` | `text`, `target_lang` |
-| `ai.essay_writer` | `deepseek/deepseek-v4-flash:free` | `google/gemini-3-pro` | `text` (topic), `word_count` |
-| `ai.paraphrasing_tool` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3-flash` | `text` |
-| `ai.script_writer` | `deepseek/deepseek-v4-flash:free` | `google/gemini-3-pro` | `text` (topic), `format`, `duration` |
-| `ai.content_improver` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3-flash` | `text` |
+| `ai.text_summarizer` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text`, `length` (1\|3\|5\|10 sentences) |
+| `ai.text_rewriter` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text`, `tone` |
+| `ai.code_explainer` | `qwen/qwen3-coder:free` | `google/gemini-3.1-pro-preview` | `text` (code body) |
+| `ai.regex_generator` | `qwen/qwen3-coder:free` | `google/gemini-3.5-flash` | `text` (description), `flavor` |
+| `ai.translator` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text`, `target_lang` |
+| `ai.essay_writer` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.1-pro-preview` | `text` (topic), `word_count` |
+| `ai.paraphrasing_tool` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text` |
+| `ai.script_writer` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.1-pro-preview` | `text` (topic), `format`, `duration` |
+| `ai.content_improver` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text` |
 
-**Why Gemini 3 not 2.5 Pro?** Gemini 3 Flash is cheaper *and* benchmarks higher than 2.5 Pro on reasoning, coding, and instruction-following. Gemini 3 Pro replaces 2.5 Pro at the heavy tier. There is no scenario in this catalog where 2.5 Pro is the right choice over 3.x.
+> The full per-tool routing for all ~36 backend tools lives in `MODEL_ROUTING` in `nexvert-portal/src/lib/runners/ai-runner.ts` (byte-mirrored in `nexvert-backend/src/services/ai/openrouter.ts`). The rows above are the canonical text/code/essay set; vision tools (`ai.alt_text_generator`, `ai.image_caption`) use the free VL primary `nvidia/nemotron-nano-12b-v2-vl:free`.
+
+**Model policy (June 2026, verified live OpenRouter catalog).** Free primaries are real `:free` ids so free/anon users never incur cost (text → `meta-llama/llama-3.3-70b-instruct:free`, code → `qwen/qwen3-coder:free`, vision → `nvidia/nemotron-nano-12b-v2-vl:free`). Paid fallbacks use `google/gemini-3.5-flash` for the bulk; only the hardest generation tools (code explainer/bug-finder, essay/script/readme/email writers, study-notes & essay paraphrasers) escalate to `google/gemini-3.1-pro-preview`. Short/cheap tools (titles, hashtags, bios, meta-descriptions) stay on flash. The earlier `gemini-2.0-flash-exp:free` / `gemini-3-flash` / `gemini-3-pro` / `deepseek-v4-flash:free` ids were removed — they 404 on the live catalog.
 
 Two tools run **locally** in the FE (no backend call):
 

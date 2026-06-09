@@ -37,6 +37,7 @@
   "PLAN_REQUIRED": "This feature is available on a higher plan.",
   "DUPLICATE_ENTRY": "That already exists.",
   "CONFLICT": "Someone else updated this at the same time. Refresh and try again.",
+  "LEGAL_VERSION_GONE": "This item is no longer available.",
   "STORAGE_UNAVAILABLE": "Storage is temporarily unavailable. Please try again in a moment.",
   "DOWNLOAD_FAILED": "We couldn't prepare that download. Please try again.",
   "UPLOAD_FAILED": "We couldn't upload that file. Please try again.",
@@ -47,5 +48,11 @@
   "MFA_REQUIRED": "Multi-factor authentication is required.",
   "MFA_FAILED": "That code didn't match. Please try again.",
   "MAINTENANCE_MODE": "Nexvert is briefly under maintenance. We'll be back shortly.",
-  "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access."
+  "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
+  "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
+  "SELF_IMPERSONATION_FORBIDDEN": "You can’t impersonate yourself.",
+  "TARGET_USER_NOT_FOUND": "That user could not be found.",
+  "ELEVATED_TARGET_FORBIDDEN": "You can’t impersonate a user who holds an elevated role or permission.",
+  "INVALID_SECOND_APPROVER": "The second approver must be a different admin who holds the impersonation permission.",
+  "SUPPORT_TICKET_CONSENT_MISSING": "A valid support ticket is required for this consent type."
 }

@@ -1,0 +1,80 @@
+{
+  "_meta": {
+    "namespace": "consent",
+    "description": "Cookie-consent banner + preferences dialog + footer link copy (T-402; PRD-19 §4 + §9). Includes category names/descriptions, button labels, and a11y labels. Lazy-loaded when the ConsentManager mounts.",
+    "task": "T-402",
+    "pendingKeys": [
+      "banner.title",
+      "banner.body",
+      "banner.acceptAll",
+      "banner.rejectAll",
+      "banner.customize",
+      "banner.region",
+      "banner.policyLink",
+      "dialog.title",
+      "dialog.description",
+      "dialog.save",
+      "dialog.cancel",
+      "dialog.savedToast",
+      "categories.essential.name",
+      "categories.essential.description",
+      "categories.essential.alwaysOn",
+      "categories.analytics.name",
+      "categories.analytics.description",
+      "categories.marketing.name",
+      "categories.marketing.description",
+      "categories.ai_training.name",
+      "categories.ai_training.description",
+      "categories.sharing.name",
+      "categories.sharing.description",
+      "footer.link",
+      "a11y.toggle"
+    ],
+    "nextOwner": "translator"
+  },
+  "banner": {
+    "title": "We value your privacy",
+    "body": "We use essential cookies to make Nexvert work. With your consent we also use cookies for analytics and marketing. You can accept all, reject non-essential, or choose what to allow.",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject non-essential",
+    "customize": "Manage preferences",
+    "region": "Cookie consent",
+    "policyLink": "Read our Privacy Policy"
+  },
+  "dialog": {
+    "title": "Cookie preferences",
+    "description": "Choose which cookies Nexvert may use. Essential cookies are always on because the product cannot work without them. You can change these choices at any time.",
+    "save": "Save preferences",
+    "cancel": "Cancel",
+    "savedToast": "Your cookie preferences have been saved."
+  },
+  "categories": {
+    "essential": {
+      "name": "Essential",
+      "description": "Required for sign-in, security, language, and theme. These cookies cannot be turned off.",
+      "alwaysOn": "Always on"
+    },
+    "analytics": {
+      "name": "Analytics",
+      "description": "Help us understand how Nexvert is used so we can improve the product. No data is collected until you allow this."
+    },
+    "marketing": {
+      "name": "Marketing",
+      "description": "Used to measure marketing campaigns and attribute referrals. Off until you allow this."
+    },
+    "ai_training": {
+      "name": "AI training improvement",
+      "description": "Permission to use anonymized, aggregated prompts to improve our AI tools. Off by default; entirely optional."
+    },
+    "sharing": {
+      "name": "Sharing",
+      "description": "Enables share links and referral features that pass limited information to recipients you share with."
+    }
+  },
+  "footer": {
+    "link": "Cookie preferences"
+  },
+  "a11y": {
+    "toggle": "Toggle {category} cookies"
+  }
+}

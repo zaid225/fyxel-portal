@@ -34,11 +34,14 @@
   "shell": {
     "run_cta": "Run",
     "running_cta": "Running…",
+    "mode_text": "Topic",
+    "mode_image": "From image",
     "input_heading": "Input",
     "controls_heading": "Options",
     "output_heading": "Output",
     "output_placeholder": "Run the tool to see the output here.",
     "copy_output": "Copy output",
+    "regenerate": "Regenerate",
     "copied": "Copied to clipboard",
     "copy_failed": "Could not copy to clipboard",
     "reset": "Reset",
@@ -47,10 +50,57 @@
     "error_unknown": "Something went wrong. Please try again.",
     "error_validation": "Please check your input and try again.",
     "error_not_implemented": "This tool isn't ready yet — check back soon.",
+    "limit_payload_title": "Your input is a bit too long for the {plan} plan",
+    "limit_quota_title": "You've used up your {plan} plan AI runs",
+    "limit_rate_title": "You're going a little fast",
+    "limit_body": "The {plan} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.",
+    "limit_body_rate": "You're sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits.",
+    "limit_image_payload_title": "Your image is a bit too large for the {plan} plan",
+    "limit_image_body": "The {plan} plan accepts smaller images. Upgrade to Pro for larger uploads, more daily AI runs, and priority models.",
+    "limit_upgrade_cta": "Upgrade plan",
+    "limit_view_plans": "See plans & pricing",
+    "buy_credits": "Buy credits",
+    "truncated_title": "Response shortened to fit the {plan} plan",
+    "truncated_body": "This answer hit your plan's output limit and was cut off. Upgrade to Pro for longer, complete responses.",
+    "truncated_upgrade": "Upgrade for longer output",
+    "input_chars": "{count} characters",
+    "input_long_hint": "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
     "error_ffmpeg_blocked": "ffmpeg.wasm unavailable in this environment",
     "download_cta": "Download",
     "ffmpeg_progress_hint": "First run downloads the ffmpeg.wasm core (~30 MB). Subsequent runs are instant.",
-    "duration_ms": "{ms}ms"
+    "duration_ms": "{ms}ms",
+    "generate_cta": "Generate image",
+    "generating": "Generating your image…",
+    "download_image": "Download",
+    "image_output_placeholder": "Your generated image will appear here.",
+    "image_prompt_label": "Describe your image",
+    "image_prompt_placeholder": "Describe the subject, mood, colors, and any text you want on the image…",
+    "generated_image_alt": "AI-generated image from your prompt",
+    "error_model_unavailable": "Image generation is temporarily unavailable. Please try again in a moment.",
+    "edit_cta": "Edit image",
+    "editing": "Editing your image…",
+    "edit_instruction_label": "What should we remove?",
+    "before_label": "Before",
+    "after_label": "After",
+    "source_image_alt": "Your source image",
+    "edited_image_alt": "Your edited image",
+    "edited_output_placeholder": "Your edited image will appear here.",
+    "audio_upload_label": "Upload an audio file",
+    "audio_pick_cta": "Choose an audio file",
+    "audio_drop_help": "or drop an audio file here (MP3, WAV, M4A — up to ~18 MB)",
+    "audio_replace_cta": "Replace",
+    "audio_too_large": "That file is over {bytes}. Trim or compress it and try again.",
+    "audio_not_audio": "Please choose an audio file.",
+    "transcribe_cta": "Transcribe",
+    "transcribing": "Transcribing…",
+    "transcribing_hint": "This can take a moment for long audio — hang tight.",
+    "transcribing_long": "Transcribing… (this can take a moment for long audio)",
+    "download_txt": "Download .txt",
+    "error_model_unavailable": "Transcription is temporarily unavailable. Please try again in a moment.",
+    "limit_audio_payload_title": "Your audio file is a bit too large for the {plan} plan",
+    "limit_audio_body": "Audio files are capped at about 18 MB. Trim the clip or compress it to a lower bitrate, then try again — or upgrade to Pro for larger uploads and more daily AI runs.",
+    "truncated_audio_title": "Transcript shortened to fit the {plan} plan",
+    "truncated_audio_body": "This transcript hit your plan's output limit and was cut off. Upgrade to Pro for longer, complete transcripts."
   },
   "case_converter": {
     "title": "Case Converter",
@@ -2634,21 +2684,19 @@
     "resize_cta": "Resize"
   },
   "instagram_post_generator": {
-    "title": "Instagram Post Generator",
-    "description": "Build a pixel-faithful Instagram post preview — profile header with verified badge, image, action bar, caption with @mentions + #hashtags styled, like and comment counts, and timestamp. Download as PNG.",
-    "controls_heading": "Post details",
-    "username_label": "Username",
-    "location_label": "Location",
-    "avatar_label": "Profile photo",
-    "image_label": "Post image",
-    "caption_label": "Caption",
-    "likes_label": "Likes",
-    "comments_label": "Comments",
-    "time_label": "Time ago",
-    "verified_label": "Verified badge",
-    "upload_hint": "Upload an image to preview",
-    "preparing": "Capturing…",
-    "download_cta": "Download PNG"
+    "title": "AI Instagram Post Generator",
+    "description": "Generate a square Instagram post image from a text prompt. Describe the subject, mood, and lighting and get a 1:1 image ready to post. Download as PNG or regenerate for variations.",
+    "prompt_label": "Describe your Instagram post image",
+    "prompt_placeholder": "e.g. flat-lay of a cozy morning coffee and an open notebook, warm natural light, muted earthy tones",
+    "prompt_help": "Describe the subject, mood, and lighting. Generated as a square 1:1 image, ready to post.",
+    "style_label": "Style",
+    "style_options": {
+      "vibrant": "Vibrant",
+      "minimal": "Minimal",
+      "photographic": "Photographic",
+      "aesthetic": "Aesthetic / pastel",
+      "3d": "3D render"
+    }
   },
   "instagram_story_generator": {
     "title": "Instagram Story Generator",
@@ -3957,7 +4005,9 @@
     "description": "Generate ~15 relevant hashtags for any topic or caption using AI. Mixes big, medium, and niche tags to maximize discoverability without triggering shadow-ban heuristics.",
     "topic_label": "Topic or caption",
     "topic_placeholder": "Behind the scenes of a SaaS launch — late-night debugging, customer interviews, and small wins.",
-    "topic_help": "Specifics improve the output — audience, niche, format, mood."
+    "topic_help": "Specifics improve the output — audience, niche, format, mood.",
+    "image_label": "Upload an image",
+    "image_help": "We'll suggest hashtags based on what's in the image."
   },
   "instagram_bio_generator": {
     "title": "Instagram Bio Generator",
@@ -4002,30 +4052,19 @@
     "download_cta": "Download PNG"
   },
   "og_image_generator": {
-    "title": "OG Image Generator",
-    "description": "Generate Open Graph (1200×630) images for social sharing. Six templates: gradient, minimal, dev card, quote, announce, post. Live preview, custom colors, optional logo. Downloadable as PNG.",
-    "controls_heading": "Image content",
-    "preview_heading": "Live preview (1200 × 630)",
-    "preview_note": "Preview is scaled to 50% of the actual exported size. Download produces the full 1200×630 PNG.",
-    "template_label": "Template",
-    "template_options": {
+    "title": "AI OG Image Generator",
+    "description": "Generate Open Graph / social-share images from a text prompt. Describe the headline, mood, and colors and get a 1200×630 image ready for link previews. Download as PNG or regenerate for variations.",
+    "prompt_label": "Describe your OG image",
+    "prompt_placeholder": "e.g. \"Ship faster, ship better\" — bold headline over a deep-blue gradient with subtle abstract shapes",
+    "prompt_help": "Mention the headline text, mood, and any colors. Sized for social link previews (1200×630).",
+    "style_label": "Style",
+    "style_options": {
       "gradient": "Gradient",
       "minimal": "Minimal",
-      "dev_card": "Dev Card",
-      "quote": "Quote",
-      "announce": "Announce",
-      "post": "Post"
-    },
-    "eyebrow_label": "Eyebrow / category",
-    "title_label": "Title",
-    "subtitle_label": "Subtitle",
-    "author_label": "Author / handle",
-    "bg_label": "Background",
-    "accent_label": "Accent",
-    "fg_label": "Text",
-    "logo_label": "Logo (optional)",
-    "preparing": "Rendering…",
-    "download_cta": "Download PNG (1200×630)"
+      "bold": "Bold & punchy",
+      "photographic": "Photographic",
+      "illustration": "Illustration"
+    }
   },
   "handle_availability_checker": {
     "title": "Handle / Username Availability Checker",
@@ -4147,10 +4186,9 @@
   },
   "alt_text_generator": {
     "title": "AI Alt Text Generator",
-    "description": "Generate concise, accessibility-friendly alt text for any image. Describe what's in the image and the AI produces an 8-15 word alt attribute with no \"image of\" prefix.",
-    "image_label": "What's in the image?",
-    "image_placeholder": "A golden retriever puppy sleeping on a blue striped couch with a chew toy nearby.",
-    "image_help": "Describe the subject, action, and key visual context. The AI produces a screen-reader-friendly alt attribute."
+    "description": "Generate concise, accessibility-friendly alt text for any image. Upload an image and the AI produces an 8-15 word alt attribute with no \"image of\" prefix.",
+    "image_upload_label": "Upload an image",
+    "image_upload_help": "We generate a concise, screen-reader-friendly alt attribute (8–15 words) describing your image."
   },
   "code_bug_finder": {
     "title": "AI Code Bug Finder",
@@ -4161,10 +4199,9 @@
   },
   "image_caption": {
     "title": "AI Image Caption",
-    "description": "Generate a 2-3 sentence social-media caption for any image with relevant hashtags. Describe what's in the photo and the AI writes the post text.",
-    "description_label": "What's in the image?",
-    "description_placeholder": "Sunset over a calm lake, mountains in the distance, two kayakers paddling in silhouette.",
-    "description_help": "Be specific. The AI's caption quality scales with the detail in your description."
+    "description": "Generate a 2-3 sentence social-media caption for any image with relevant hashtags. Upload a photo and the AI writes the post text.",
+    "image_upload_label": "Upload an image",
+    "image_upload_help": "We write a 2–3 sentence social-media caption with relevant hashtags for your image."
   },
   "json_schema_from_description": {
     "title": "AI JSON Schema From Description",
@@ -4201,14 +4238,18 @@
     "topic_label": "Topic",
     "topic_placeholder": "Our company just hit 10,000 customers. Behind-the-scenes story about the late-night pivots that got us here.",
     "topic_help": "Topic + tone + any key facts. The AI shapes platform-specific output.",
-    "platform_label": "Platform"
+    "platform_label": "Platform",
+    "image_label": "Upload an image",
+    "image_help": "We'll write a caption based on what's in the image."
   },
   "youtube_description_generator": {
     "title": "YouTube Description Generator",
     "description": "Generate a full YouTube video description: hook, detailed description, chapters placeholder, links and resources block, About + creator handle, and hashtag block.",
     "topic_label": "Video topic + key beats",
     "topic_placeholder": "Tutorial on setting up a Rust dev environment on Linux. Covers rustup, VS Code config, and 3 must-have crates.",
-    "topic_help": "Topic + chapters / key sections / any links you want included. The AI structures the description."
+    "topic_help": "Topic + chapters / key sections / any links you want included. The AI structures the description.",
+    "image_label": "Upload a thumbnail or frame",
+    "image_help": "We'll draft a description based on what's in the image."
   },
   "upi_id_validator": {
     "title": "UPI ID Validator",
@@ -4765,6 +4806,18 @@
     "file_label": "Upload audio",
     "upload_hint": "Drop an audio file here."
   },
+  "media_transcribe": {
+    "title": "Audio Transcription",
+    "description": "Turn any audio recording into an accurate, verbatim text transcript.",
+    "audio_upload_label": "Upload an audio file",
+    "audio_upload_help": "We return a clean, verbatim transcript of your audio. MP3, WAV, and M4A all work — keep files under ~18 MB."
+  },
+  "media_podcast_transcribe": {
+    "title": "Podcast Transcription",
+    "description": "Transcribe your podcast with speaker labels and timestamps for easy skimming and repurposing.",
+    "audio_upload_label": "Upload your podcast audio",
+    "audio_upload_help": "We transcribe your podcast with speaker labels and timestamps, so you can skim, quote, and repurpose each segment. Keep files under ~18 MB."
+  },
   "youtube_transcript": {
     "title": "YouTube Transcript",
     "description": "Server-bound YouTube transcript extractor. Requires backend route.",
@@ -4891,9 +4944,9 @@
   },
   "image_bg_remover": {
     "title": "Image Background Remover",
-    "description": "Server-bound background removal via rembg / U²-Net. Requires backend route + GPU model server.",
-    "file_label": "Upload image",
-    "upload_hint": "Drop an image."
+    "description": "Upload an image and get it back with the background removed — clean cut-outs for products, portraits, and logos.",
+    "file_label": "Source image",
+    "upload_hint": "Upload the image you want the background removed from."
   },
   "image_blur_faces": {
     "title": "Image Blur Faces",
@@ -4903,10 +4956,11 @@
   },
   "image_object_remover": {
     "title": "Image Object Remover",
-    "description": "Server-bound object inpainting — requires backend route + a real inpainting model (e.g. LaMa / SDXL).",
-    "image_label": "Original image",
-    "mask_label": "Mask (white = remove)",
-    "mask_help": "Paint white over the area to remove; black elsewhere."
+    "description": "Upload an image, tell us what to remove, and get it back cleanly inpainted — erase people, objects, or distractions.",
+    "image_label": "Source image",
+    "instruction_label": "What should we remove?",
+    "instruction_placeholder": "e.g. the person on the left, the trash can, the logo in the corner…",
+    "instruction_help": "Describe the object or area to erase. Be specific for the best result."
   },
   "image_upscaler": {
     "title": "Image Upscaler",
@@ -4915,10 +4969,10 @@
     "upload_hint": "Drop an image."
   },
   "image_watermark_remove": {
-    "title": "Image Watermark Remove",
-    "description": "Server-bound watermark removal via inpainting model. Requires backend route + GPU.",
-    "file_label": "Upload image",
-    "upload_hint": "Drop an image."
+    "title": "Image Watermark Remover",
+    "description": "Upload an image and get it back with the watermark removed — clean results for photos and graphics you have the rights to use.",
+    "file_label": "Source image",
+    "upload_hint": "Upload the watermarked image you want cleaned up."
   },
   "ai_screenshot_to_code": {
     "title": "AI Screenshot to Code",
@@ -5325,5 +5379,20 @@
     "text_label": "Brief / context for the email",
     "text_placeholder": "Describe the recipient, your goal, and any key points…",
     "type_label": "Email type"
+  },
+  "youtube_thumbnail_generator": {
+    "title": "AI YouTube Thumbnail Generator",
+    "description": "Generate eye-catching 16:9 YouTube thumbnails from a text prompt. Describe the subject, expression, and overlay text idea and get a 1280×720 image built to earn clicks. Download as PNG or regenerate for variations.",
+    "prompt_label": "Describe your thumbnail",
+    "prompt_placeholder": "e.g. shocked creator pointing at a glowing laptop, bold \"I TRIED THIS\" overlay, high contrast, dramatic lighting",
+    "prompt_help": "Describe the subject, expression, and any overlay text idea. Generated as a 16:9 thumbnail (1280×720).",
+    "style_label": "Style",
+    "style_options": {
+      "high_ctr": "High-CTR / clickbait",
+      "clean": "Clean & modern",
+      "gaming": "Gaming",
+      "vlog": "Vlog / lifestyle",
+      "tech": "Tech / tutorial"
+    }
   }
 }

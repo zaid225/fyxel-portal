@@ -30,11 +30,6 @@ vi.mock('@clerk/clerk-react', () => ({
   useClerk: () => mockUseClerk(),
 }));
 
-const mockUseFlag = vi.fn();
-vi.mock('@/hooks/useFlag', () => ({
-  useFlag: (key: string) => mockUseFlag(key),
-}));
-
 const mockUseWorkspaces = vi.fn();
 vi.mock('@/hooks/useWorkspaces', () => ({
   useWorkspaces: () => mockUseWorkspaces(),
@@ -73,7 +68,6 @@ interface ActiveOrgFixture {
 }
 
 function setup({
-  flagOn = true,
   isLoaded = true,
   isPersonalActive = true,
   activeOrg = null,
@@ -81,7 +75,6 @@ function setup({
   pendingInvitations = 0,
   setActive = vi.fn().mockResolvedValue(undefined),
 }: {
-  flagOn?: boolean;
   isLoaded?: boolean;
   isPersonalActive?: boolean;
   activeOrg?: ActiveOrgFixture | null;
@@ -89,9 +82,6 @@ function setup({
   pendingInvitations?: number;
   setActive?: ReturnType<typeof vi.fn>;
 } = {}) {
-  mockUseFlag.mockImplementation((key: string) =>
-    key === 'nx.orgs.enabled' ? flagOn : false,
-  );
   mockUseClerk.mockReturnValue({ setActive });
   mockUseWorkspaces.mockReturnValue({
     isLoaded,
@@ -110,16 +100,16 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('WorkspacesSection — feature flag gating', () => {
-  it('renders the disabled "coming soon" card when nx.orgs.enabled is false', () => {
-    setup({ flagOn: false });
+describe('WorkspacesSection — always-on (user enabled portal Workspaces 2026-06-03)', () => {
+  it('does NOT render a disabled-state card — section is always live for signed-in users', () => {
+    setup();
     render(<WorkspacesSection />);
-    expect(screen.getByTestId('workspaces-disabled-card')).toBeInTheDocument();
-    expect(screen.queryByTestId('workspaces-list')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('workspaces-disabled-card')).not.toBeInTheDocument();
+    expect(screen.getByTestId('workspaces-card')).toBeInTheDocument();
   });
 });
 
-describe('WorkspacesSection — enabled flag', () => {
+describe('WorkspacesSection — workspace list', () => {
   it('renders the personal row + each membership with role + member count when active', () => {
     setup({
       isPersonalActive: false,

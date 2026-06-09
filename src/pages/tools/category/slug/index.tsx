@@ -51,6 +51,7 @@ import { findShippedToolFallback } from '@/pages/tools/_shipped/fallback-manifes
 import { ToolCommentsMount } from '@/components/tools/ToolCommentsMount';
 import { ToolReportMount } from '@/components/tools/ToolReportMount';
 import { ToolShareMount } from '@/components/tools/ToolShareMount';
+import { getToolRunSnapshot } from '@/lib/sharing/share-snapshot';
 
 export default function ToolDetailPage() {
   const { category: categorySlug, slug } = useParams<{ category: string; slug: string }>();
@@ -181,7 +182,20 @@ function renderShipped(
       <Suspense fallback={<ToolPageLazyFallback />}>
         <ShippedPage category={category} tool={tool} />
         <ToolEngagementMount toolSlug={tool.slug} toolName={tool.name} />
-        <ToolShareMount toolId={tool.id} toolSlug={tool.slug} toolName={tool.name} />
+        <ToolShareMount
+          toolId={tool.id}
+          toolSlug={tool.slug}
+          toolName={tool.name}
+          // Read the last run the runner shell recorded. The registry key is
+          // the full slug path — the same value the shells receive as
+          // `toolFullSlug` — so this resolves a non-blank snapshot for every
+          // tool whose shell records runs (text/json/code transforms,
+          // validators, unit converters, ffmpeg media). Tools that don't
+          // record runs return null → title-only share (no regression).
+          getShareSnapshot={() =>
+            getToolRunSnapshot(`/tools/${category.slug}/${tool.slug}`)
+          }
+        />
         <ToolReportMount toolSlug={tool.slug} toolName={tool.name} />
         <ToolCommentsMount tool={tool} />
       </Suspense>

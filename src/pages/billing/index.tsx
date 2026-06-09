@@ -6,9 +6,21 @@
 // owns the payment surface; this page is the in-app account view.
 //
 // i18n: all copy via the `billing` namespace (PRD-19).
+//
+// Checkout return + activating poll: after a Razorpay hosted-checkout redirect
+// (or the embedded-modal fallback) the user lands back here at
+// `/billing?checkout=success` (or `?checkout=pending`). Activation is
+// webhook-driven and asynchronous, so the plan may not have flipped to a paid
+// tier yet. When the param is present we surface a "payment received —
+// activating…" banner and poll GET /api/me/entitlements every ~3s for up to
+// ~30s, until `planSlug` reflects a paid plan. If it doesn't flip in time we
+// show a calm "still processing, check back shortly" message — NOT an error,
+// because the webhook may simply be a few seconds behind.
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -30,13 +42,39 @@ import {
 } from '@/components/ui/table';
 import { Download } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { getEntitlements, getPayments, type UsageWindow } from '@/lib/billingApi';
+import {
+  getEntitlements,
+  getPayments,
+  type Entitlements,
+  type UsageWindow,
+} from '@/lib/billingApi';
+import { CreditsCard } from './CreditsCard';
+import { SeatManager } from './SeatManager';
+
+/** How often we re-check entitlements while waiting for the webhook to land. */
+const POLL_INTERVAL_MS = 3_000;
+/** Give the webhook this long before we fall back to the "still processing" copy. */
+const POLL_TIMEOUT_MS = 30_000;
+
+/** Activation poll phases. `idle` = no checkout return in the URL. */
+type ActivationPhase = 'idle' | 'activating' | 'active' | 'timed_out';
+
+/** A paid plan is anything that isn't the free tier. Mirrors backend `isPaid`. */
+function entIsPaid(ent: Entitlements | undefined): boolean {
+  return !!ent && ent.planSlug !== 'free' && ent.isPaid;
+}
 
 export default function BillingPage() {
   const { t } = useTranslation('billing');
   const { getAuthToken, isAuthenticated, clerkLoaded } = useAuth();
 
-  const { data, isLoading, isError } = useQuery({
+  // Did the user just come back from checkout? `success` (paid) or `pending`
+  // (modal dismissed / payment.failed) both land here; we poll either way since
+  // a "pending" payment can still settle via the webhook a moment later.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const returnedFromCheckout = searchParams.has('checkout');
+
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['me', 'entitlements'],
     queryFn: async () => {
       const token = await getAuthToken();
@@ -62,6 +100,47 @@ export default function BillingPage() {
   const usage = data?.usage ?? null;
   const payments = payData?.payments ?? [];
   const isPastDue = ent?.status === 'halted';
+  const paid = entIsPaid(ent);
+
+  // ── Activation poll ──────────────────────────────────────────────────────
+  // Drives the post-checkout banner. We only enter `activating` when we
+  // returned from checkout AND the plan hasn't flipped to paid yet. Once it
+  // flips (or we hit the timeout) we settle and stop polling.
+  const phase: ActivationPhase = useMemo(() => {
+    if (!returnedFromCheckout) return 'idle';
+    if (paid) return 'active';
+    return 'activating';
+  }, [returnedFromCheckout, paid]);
+
+  // Refetch entitlements on an interval until the plan goes paid or we time out.
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    if (!returnedFromCheckout || paid) return;
+    setTimedOut(false);
+    const startedAt = Date.now();
+    const interval = window.setInterval(() => {
+      if (Date.now() - startedAt >= POLL_TIMEOUT_MS) {
+        window.clearInterval(interval);
+        setTimedOut(true);
+        return;
+      }
+      void refetch();
+    }, POLL_INTERVAL_MS);
+    return () => window.clearInterval(interval);
+  }, [returnedFromCheckout, paid, refetch]);
+
+  // Once the plan is active, drop the `?checkout=` param so a refresh doesn't
+  // re-trigger the banner. Keep any other params the user may have on the URL.
+  useEffect(() => {
+    if (phase !== 'active' || !returnedFromCheckout) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('checkout');
+    setSearchParams(next, { replace: true });
+  }, [phase, returnedFromCheckout, searchParams, setSearchParams]);
+
+  // Effective banner state: timed-out beats activating once the clock runs out.
+  const bannerPhase: ActivationPhase =
+    phase === 'activating' && timedOut ? 'timed_out' : phase;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-10">
@@ -71,6 +150,8 @@ export default function BillingPage() {
           <Link to="/pricing">{ent?.isPaid ? t('change_plan') : t('upgrade')}</Link>
         </Button>
       </header>
+
+      {bannerPhase !== 'idle' ? <ActivationBanner phase={bannerPhase} t={t} /> : null}
 
       {isLoading ? (
         <p className="text-muted-foreground">{t('loading')}</p>
@@ -108,6 +189,13 @@ export default function BillingPage() {
               </CardContent>
             ) : null}
           </Card>
+
+          {/* Team seat manager — self-gates to per-seat/Team plans with an owned
+              active subscription; renders null otherwise. */}
+          <SeatManager entitlements={ent} />
+
+          {/* Credits add-on — overflow pool. Always shown (balance 0 included). */}
+          <CreditsCard />
 
           {/* Usage */}
           <Card>
@@ -186,6 +274,46 @@ export default function BillingPage() {
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * Post-checkout banner. Three live states:
+ *   activating → spinner + "payment received, activating…"
+ *   active     → success tick + "your plan is active"
+ *   timed_out  → calm "still processing, check back shortly" (NOT an error)
+ */
+function ActivationBanner({
+  phase,
+  t,
+}: {
+  phase: Exclude<ActivationPhase, 'idle'>;
+  t: ReturnType<typeof useTranslation>['0'];
+}) {
+  if (phase === 'active') {
+    return (
+      <Alert>
+        <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-500" aria-hidden="true" />
+        <AlertTitle>{t('activation.active.title')}</AlertTitle>
+        <AlertDescription>{t('activation.active.body')}</AlertDescription>
+      </Alert>
+    );
+  }
+  if (phase === 'timed_out') {
+    return (
+      <Alert>
+        <AlertTitle>{t('activation.pending.title')}</AlertTitle>
+        <AlertDescription>{t('activation.pending.body')}</AlertDescription>
+      </Alert>
+    );
+  }
+  // activating
+  return (
+    <Alert role="status" aria-live="polite">
+      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      <AlertTitle>{t('activation.activating.title')}</AlertTitle>
+      <AlertDescription>{t('activation.activating.body')}</AlertDescription>
+    </Alert>
   );
 }
 

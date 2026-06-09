@@ -2,7 +2,9 @@
   "_meta": {
     "namespace": "errors",
     "description": "Hindi (hi-IN) translation of the errors namespace. Authored under PRD-17 §18.3 / task T-205. Keys are stable backend error CODES (§7.1) — do not translate the keys themselves. Errors is eager-loaded so this file ships even though Hindi is partial elsewhere.",
-    "task": "T-205"
+    "task": "T-205",
+    "pendingKeys": ["LEGAL_VERSION_GONE"],
+    "nextOwner": "translator"
   },
   "UNKNOWN": "कुछ ग़लत हो गया। कृपया पुनः प्रयास करें।",
   "NETWORK_ERROR": "हम अभी Nexvert तक नहीं पहुँच पा रहे हैं। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
@@ -47,5 +49,12 @@
   "MFA_REQUIRED": "मल्टी-फ़ैक्टर प्रमाणीकरण आवश्यक है।",
   "MFA_FAILED": "वह कोड मेल नहीं खाता। कृपया पुनः प्रयास करें।",
   "MAINTENANCE_MODE": "Nexvert थोड़े समय के लिए रखरखाव में है। हम जल्द ही वापस आएँगे।",
-  "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access."
+  "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
+  "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
+  "LEGAL_VERSION_GONE": "This item is no longer available.",
+  "SELF_IMPERSONATION_FORBIDDEN": "You can’t impersonate yourself.",
+  "TARGET_USER_NOT_FOUND": "That user could not be found.",
+  "ELEVATED_TARGET_FORBIDDEN": "You can’t impersonate a user who holds an elevated role or permission.",
+  "INVALID_SECOND_APPROVER": "The second approver must be a different admin who holds the impersonation permission.",
+  "SUPPORT_TICKET_CONSENT_MISSING": "A valid support ticket is required for this consent type."
 }

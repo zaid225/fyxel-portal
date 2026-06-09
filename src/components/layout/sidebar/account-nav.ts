@@ -8,7 +8,7 @@
 // and Reports from the sidebar (they were only reachable from the avatar
 // dropdown). Expanded to surface every signed-in account destination.
 
-import { CreditCard, Flag, Palette, Settings, User as UserIcon } from 'lucide-react';
+import { CreditCard, Flag, Link2, Palette, Settings, User as UserIcon } from 'lucide-react';
 import type { StaticNavItem } from './StaticNav';
 
 export const ACCOUNT_NAV: StaticNavItem[] = [
@@ -16,5 +16,6 @@ export const ACCOUNT_NAV: StaticNavItem[] = [
   { title: 'Preferences', i18nKey: 'item.preferences', href: '/settings/preferences', icon: Palette },
   { title: 'Settings', i18nKey: 'item.settings', href: '/settings/account', icon: Settings },
   { title: 'My reports', i18nKey: 'item.my_reports', href: '/reports', icon: Flag },
+  { title: 'My shares', i18nKey: 'item.my_shares', href: '/shares', icon: Link2 },
   { title: 'Billing', i18nKey: 'item.billing', href: '/billing', icon: CreditCard },
 ];

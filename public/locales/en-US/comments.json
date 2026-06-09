@@ -27,7 +27,8 @@
     "reply": "Reply",
     "edit": "Edit",
     "delete": "Delete",
-    "confirm_delete": "Confirm?"
+    "confirm_delete": "Confirm?",
+    "report": "Report"
   },
   "like": {
     "aria": "Like comment",
@@ -40,11 +41,53 @@
     "error": "Could not delete comment — please retry."
   },
   "reply": {
-    "sign_in_prompt": "Sign in to reply.",
-    "coming_soon": "Reply composer ships in the next iteration (T-237)."
+    "sign_in_prompt": "Sign in to reply."
   },
-  "edit": {
-    "coming_soon": "Edit composer ships in the next iteration (T-237)."
+  "report": {
+    "aria": "Report comment",
+    "sign_in_prompt": "Sign in to report comments.",
+    "title": "Report this comment",
+    "subtitle": "Tell us what's wrong with this comment. We review every report.",
+    "subtitle_named": "Tell us what's wrong with {author}'s comment. We review every report.",
+    "reason_label": "What's wrong?",
+    "reason_spam": "Spam or misleading",
+    "reason_abuse": "Harassment or abuse",
+    "reason_off_topic": "Off-topic",
+    "reason_illegal": "Illegal or infringing content",
+    "reason_other": "Something else",
+    "description_label": "Add detail (optional)",
+    "description_placeholder": "Anything that helps us understand the problem (optional).",
+    "description_min": "Add at least {min} characters, or leave the detail blank.",
+    "cancel": "Cancel",
+    "submit": "Submit report",
+    "close": "Close",
+    "success": "Reported — reference {reference}",
+    "already_reported": "You already reported this comment. Our team is reviewing it.",
+    "thanks": "Thanks — your report is filed.",
+    "reference_label": "Reference:",
+    "followup": "Save this reference so you can quote it if you contact support. We'll act on the report after review."
+  },
+  "composer": {
+    "placeholder": "Share your thoughts…",
+    "reply_placeholder": "Write a reply…",
+    "submit": "Post comment",
+    "reply_submit": "Reply",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "sign_in_prompt": "Sign in to join the conversation.",
+    "sign_in_cta": "Sign in",
+    "too_short": "Comment must be at least {min} characters.",
+    "success": "Comment posted.",
+    "reply_success": "Reply posted.",
+    "edit_success": "Comment updated.",
+    "error": "Could not post your comment — please retry.",
+    "abusive": "Your comment looks like it contains abusive or offensive language, so it wasn't posted. Please rephrase and try again.",
+    "tabs_aria": "Comment editor mode",
+    "tab_write": "Write",
+    "tab_preview": "Preview",
+    "preview_aria": "Comment preview",
+    "preview_empty": "Nothing to preview yet.",
+    "shortcut_hint": "Press Ctrl+Enter (⌘+Enter on Mac) to post."
   },
   "empty": {
     "body": "No comments yet. Be the first to share your thoughts."
@@ -56,9 +99,18 @@
   "pagination": {
     "label": "Page {page} of {total}",
     "prev": "Prev",
-    "next": "Next"
+    "next": "Next",
+    "load_more": "Load more comments"
   },
   "mutation": {
     "in_flight": "Updating…"
+  },
+  "replies": {
+    "view_all": "{count, plural, one {View # reply} other {View all # replies}}",
+    "loading": "Loading replies…",
+    "error": "Could not load replies.",
+    "retry": "Retry",
+    "load_more": "Load more replies",
+    "collapse": "Hide replies"
   }
 }

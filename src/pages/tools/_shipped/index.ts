@@ -817,6 +817,9 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'social_media.og_image_generator': lazy(
     () => import('@/pages/tools/social-media/og-image-generator/OgImageGeneratorPage'),
   ),
+  'social_media.youtube_thumbnail_generator': lazy(
+    () => import('@/pages/tools/social-media/youtube-thumbnail-generator/YoutubeThumbnailGeneratorPage'),
+  ),
   'social_media.handle_availability_checker': lazy(
     () => import('@/pages/tools/social-media/handle-availability-checker/HandleAvailabilityCheckerPage'),
   ),

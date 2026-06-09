@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "namespace": "catalog",
+    "locale": "hi-IN",
+    "stubOf": "en-US",
+    "description": "Stub mirror of en-US catalog namespace. Keys mirror English verbatim pending a translator pass — see catalog._meta.json pendingKeys."
+  },
+  "suites": {
+    "heading": "Explore by suite",
+    "subheading": "Curated collections of related tools.",
+    "explore": "Explore",
+    "card_aria": "Explore the {suite} suite",
+    "tool_count": "{count, plural, one {# tool} other {# tools}}"
+  }
+}

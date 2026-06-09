@@ -36,5 +36,63 @@
     "title": "Embed this share",
     "description": "Paste this snippet into your site to embed the result. The iframe respects the share's privacy mode — private shares stay private.",
     "snippet_label": "Embed snippet"
+  },
+  "my_shares": {
+    "page_title": "My shares",
+    "page_subtitle": "Manage the links you've created. Revoke any link to stop it working immediately.",
+    "col_share": "Share",
+    "col_tool": "Tool",
+    "col_views": "Views",
+    "col_created": "Created",
+    "col_status": "Status",
+    "untitled": "Untitled share",
+    "views_count": "{count, plural, one {# view} other {# views}}",
+    "created_on": "Created {date}",
+    "expires_on": "Expires {date}",
+    "expired_on": "Expired {date}",
+    "revoked_on": "Revoked {date}",
+    "no_expiry": "No expiry",
+    "last_viewed": "Last viewed {date}",
+    "privacy": {
+      "link-public": "Public",
+      "link-unlisted": "Unlisted",
+      "link-private": "Private"
+    },
+    "status": {
+      "active": "Active",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "actions": {
+      "copy_link": "Copy link",
+      "open": "Open",
+      "revoke": "Revoke"
+    },
+    "empty": {
+      "title": "You haven't shared anything yet",
+      "body": "When you share a tool result, the link shows up here so you can manage or revoke it.",
+      "cta": "Browse tools"
+    },
+    "loading": "Loading your shares",
+    "error": {
+      "title": "Couldn't load your shares",
+      "body": "Something went wrong loading your shares. Please try again."
+    },
+    "pagination": {
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {page}"
+    },
+    "revoke_dialog": {
+      "title": "Revoke this link?",
+      "description": "This link will stop working immediately. Anyone who opens it will see that it's no longer available. This can't be undone.",
+      "cancel": "Keep link",
+      "confirm": "Revoke link",
+      "confirming": "Revoking…"
+    },
+    "toast": {
+      "revoked": "Link revoked. It no longer works.",
+      "already_revoked": "That link was already revoked."
+    }
   }
 }

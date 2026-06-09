@@ -23,9 +23,27 @@
 // cold-start gate. Today it's <50ms.
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { useConsentStore } from '@/stores/consentStore';
+
+// T-402 consent gate — global test default.
+//
+// `lib/telemetry.ts` gates every `capture()` on the `analytics` cookie
+// category (privacy-default-deny). The existing suite has ~20 files that
+// assert telemetry emission (tool runners, header, sharing) and predate the
+// gate — they install a `window.posthog.capture` spy and expect it to fire.
+// To keep that contract intact WITHOUT editing every spec, we grant analytics
+// consent before each test by default, and reset after. The gate itself is
+// exercised explicitly in `consentStore.test.ts` + `telemetry.consent.test.ts`,
+// which call `reset()` / `rejectAll()` in their own per-test hooks (these run
+// AFTER this global `beforeEach`, so those specs retain full control).
+beforeEach(() => {
+  useConsentStore.getState().acceptAll();
+});
 
 afterEach(() => {
   cleanup();
+  useConsentStore.getState().reset();
+  localStorage.clear();
 });

@@ -13,9 +13,10 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
+import { useCreateSubscription } from '@/features/billing/useCheckout';
 import {
-  createSubscription,
   validateCoupon,
+  effectiveCycle,
   type CatalogPlan,
   type Currency,
   type CouponPreview,
@@ -43,19 +44,34 @@ export function CheckoutModal({
   const { t } = useTranslation('pricing');
   const navigate = useNavigate();
   const { getAuthToken } = useAuth();
+  const createSub = useCreateSubscription({ navigate });
+
+  // Money-critical: a plan may disable monthly billing on a currency (USD
+  // Starter is annual-only). Resolve the cycle this plan can ACTUALLY be billed
+  // on and use it EVERYWHERE — the displayed price/label, the coupon preview,
+  // and the createSubscription body — so the user is never charged on a cycle
+  // we don't advertise. Same shared rule the pricing card uses, so they can't
+  // diverge (the caller already passes an effective cycle; this re-derives it
+  // defensively in case the modal is opened from elsewhere).
+  const effCycle: Cycle = effectiveCycle(plan, cycle, currency);
 
   const seats = plan.isPerSeat ? plan.minSeats : undefined;
-  const baseStr = currency === 'INR' ? plan.price.inr[cycle] : plan.price.usd[cycle];
+  const baseStr = currency === 'INR' ? plan.price.inr[effCycle] : plan.price.usd[effCycle];
   const baseMinor = Math.round(parseFloat(baseStr) * 100) * (seats ?? 1);
 
   const [code, setCode] = useState('');
   const [preview, setPreview] = useState<CouponPreview | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [validating, setValidating] = useState(false);
-  const [confirming, setConfirming] = useState(false);
 
-  // The preview's amounts are per-unit; multiply by seats for the displayed total.
+  const confirming = createSub.isPending;
+
+  // The preview's amounts are per-unit; multiply by seats for the displayed
+  // totals. When a coupon is applied, derive subtotal/discount/total from the
+  // backend's authoritative minor-unit fields so they all share one source and
+  // can't drift from a client-recomputed base.
   const unit = seats ?? 1;
+  const subtotalMinor = preview ? preview.baseAmountMinor * unit : baseMinor;
   const totalMinor = preview ? preview.finalAmountMinor * unit : baseMinor;
   const discountMinor = preview ? preview.discountMinor * unit : 0;
 
@@ -69,7 +85,7 @@ export function CheckoutModal({
       const { coupon } = await validateCoupon(token, {
         code: code.trim(),
         planSlug: plan.slug as CheckoutSlug,
-        cycle,
+        cycle: effCycle,
         currency,
       });
       setPreview(coupon);
@@ -82,35 +98,34 @@ export function CheckoutModal({
   }
 
   async function confirm() {
-    setConfirming(true);
+    // Belt-and-suspenders re-entrancy guard on a money action: never fire a
+    // second create while one is already in flight (the hook also guards, but
+    // this keeps the modal from ever double-dispatching).
+    if (confirming) return;
+    const token = await getAuthToken();
+    if (!token) {
+      navigate('/login?from=/pricing');
+      return;
+    }
     try {
-      const token = await getAuthToken();
-      if (!token) {
-        navigate('/login?from=/pricing');
-        return;
-      }
-      const { checkout } = await createSubscription(token, {
+      // Delegate "create subscription + open checkout" to the shared hook so the
+      // hosted-redirect → Checkout.js fallback (shortUrl:null) and re-entrancy
+      // are actually exercised. The modal keeps owning the coupon + plan/cycle UI.
+      await createSub.mutateAsync({
         planSlug: plan.slug as CheckoutSlug,
-        cycle,
+        cycle: effCycle,
         currency,
         seats,
         couponCode: preview ? code.trim() : undefined,
       });
-      if (checkout.shortUrl) {
-        window.location.href = checkout.shortUrl;
-      } else {
-        toast.error(t('cta.error'));
-      }
     } catch (e) {
       const reason = e instanceof ApiError && e.message ? e.message : t('cta.error');
       const usdUnsupported = currency === 'USD' && /not supported|currency/i.test(reason);
       toast.error(usdUnsupported ? t('cta.usd_unsupported') : reason);
-    } finally {
-      setConfirming(false);
     }
   }
 
-  const cycleLabel = cycle === 'monthly' ? t('cycle.monthly') : t('cycle.annual');
+  const cycleLabel = effCycle === 'monthly' ? t('cycle.monthly') : t('cycle.annual');
 
   return (
     <Dialog open onOpenChange={(o) => (!o ? onClose() : undefined)}>
@@ -163,7 +178,7 @@ export function CheckoutModal({
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">{t('checkout.subtotal', { defaultValue: 'Subtotal' })}</span>
-            <span>{money(baseMinor, currency)}</span>
+            <span>{money(subtotalMinor, currency)}</span>
           </div>
           {discountMinor > 0 ? (
             <div className="flex justify-between text-green-600 dark:text-green-500">
@@ -176,7 +191,7 @@ export function CheckoutModal({
             <span>
               {money(totalMinor, currency)}
               <span className="text-muted-foreground ml-1 text-xs font-normal">
-                {cycle === 'monthly' ? t('per_month') : t('per_year')}
+                {effCycle === 'monthly' ? t('per_month') : t('per_year')}
               </span>
             </span>
           </div>

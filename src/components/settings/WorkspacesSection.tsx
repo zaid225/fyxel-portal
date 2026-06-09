@@ -22,12 +22,18 @@
 // memberships themselves come from our DB; only the "which one is
 // active right now" cookie is Clerk-managed.
 //
-// Feature-flag gating (`nx.orgs.enabled`) preserves the Phase-4
-// deferral discipline — when the flag is off the card renders a
-// friendly "coming in Phase 4" copy with a pointer to the flag, so
-// operators don't see broken UI.
+// 2026-06-03 user-directed go-live: previously this section was
+// gated behind the `nx.orgs.enabled` feature flag (Phase-4 deferral
+// discipline). User explicitly enabled the portal Workspaces surface
+// ("what about the portal" — they want it live now), so the flag check
+// was REMOVED here. The flag remains gating its other consumers
+// (header `<WorkspaceSwitcher>`, `<CreateOrgDialog>`, `/orgs/*` real
+// pages) per `src/lib/feature-flags.ts`. The Workspaces tab inside
+// `/settings/account` is now always-on because every dependency it
+// reads (custom backend `/api/me`, `/api/me/nav-summary`, Clerk's
+// `setActive`) is already shipped + production-ready.
 //
-// What this surface owns (when the flag is ON)
+// What this surface owns
 // ─────────────────────────────────────────────────────────────────────────
 //   - Personal workspace row — always present. Non-removable.
 //   - Org membership rows — one per `me.organizations[]` entry.
@@ -57,12 +63,10 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { parseClerkError } from '@/lib/clerk-errors';
 import { useAnnounce } from '@/lib/accessibility';
-import { useFlag } from '@/hooks/useFlag';
-import { FEATURE_FLAGS } from '@/lib/feature-flags';
 import { useWorkspaces } from '@/hooks/useWorkspaces';
 import { useNavSummary } from '@/hooks/useNavSummary';
 
-const COMING_SOON_DESCRIPTION =
+const CARD_DESCRIPTION =
   'Switch active workspace, manage memberships, and respond to invitations.';
 
 function formatRole(role: string | undefined): string {
@@ -74,36 +78,11 @@ function formatRole(role: string | undefined): string {
 }
 
 export function WorkspacesSection() {
-  const orgsEnabled = useFlag(FEATURE_FLAGS.NX_ORGS_ENABLED);
   const clerk = useClerk();
   const ws = useWorkspaces();
   const navSummary = useNavSummary();
   const { announce } = useAnnounce();
   const [switchTargetId, setSwitchTargetId] = useState<string | null>(null);
-
-  /* ─────────── disabled branch (feature flag off) ───────── */
-
-  if (!orgsEnabled) {
-    return (
-      <Card data-testid="workspaces-disabled-card">
-        <CardHeader>
-          <CardTitle className="text-base">Workspaces</CardTitle>
-          <CardDescription>{COMING_SOON_DESCRIPTION}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Organizations land in Phase 4 (PRD-16 §6.2). The route
-            reservations and permission keys are already in place; the
-            switcher activates once the{' '}
-            <code className="rounded bg-muted px-1 py-0.5 text-[11px]">
-              nx.orgs.enabled
-            </code>{' '}
-            feature flag is turned on.
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
 
   /* ─────────── loading branch ───────── */
 
@@ -162,7 +141,7 @@ export function WorkspacesSection() {
     <Card data-testid="workspaces-card">
       <CardHeader>
         <CardTitle className="text-base">Workspaces</CardTitle>
-        <CardDescription>{COMING_SOON_DESCRIPTION}</CardDescription>
+        <CardDescription>{CARD_DESCRIPTION}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Active workspaces (personal + memberships) */}

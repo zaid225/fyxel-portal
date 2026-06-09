@@ -28,7 +28,15 @@ vi.mock('@/lib/api', () => {
 // Toggle Clerk signed-in state per test
 const clerkState = { isSignedIn: false, isLoaded: true };
 vi.mock('@clerk/clerk-react', () => ({
-  useAuth: () => ({ isSignedIn: clerkState.isSignedIn, isLoaded: clerkState.isLoaded, userId: null }),
+  useAuth: () => ({
+    isSignedIn: clerkState.isSignedIn,
+    isLoaded: clerkState.isLoaded,
+    userId: null,
+    // The hook attaches a Clerk Bearer token (getToken) before calling the API.
+    // Without this the mocked useAuth omitted getToken → `await getToken()` threw
+    // → the query errored and never reached isSuccess (waitFor timeout).
+    getToken: () => Promise.resolve('test-clerk-token'),
+  }),
   useUser: () => ({ isSignedIn: clerkState.isSignedIn, isLoaded: clerkState.isLoaded, user: null }),
 }));
 

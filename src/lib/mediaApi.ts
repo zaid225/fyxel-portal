@@ -94,6 +94,56 @@ export function completeUpload(
   return api.post(`${MEDIA_BASE}/uploads/complete`, body, opts(token));
 }
 
+export interface ImportFromDriveResponse {
+  assetId: string;
+  status: string;
+  sizeBytes: number;
+}
+
+/**
+ * Server-side Drive ingest: hands node-processor-app a short-lived Drive
+ * `drive.file` access token + the picked file id; node downloads the bytes
+ * Drive→its R2 and creates a `source` asset, returning the new `assetId`.
+ * This REPLACES the browser `initUpload`→`uploadBytesToR2`→`completeUpload`
+ * dance for Drive-sourced inputs — the file never touches the browser.
+ */
+export function importFromDrive(
+  token: string,
+  body: {
+    driveFileId: string;
+    driveAccessToken: string;
+    filename: string;
+    contentType: string;
+    sizeBytes?: number;
+  },
+): Promise<ImportFromDriveResponse> {
+  return api.post<ImportFromDriveResponse>(`${MEDIA_BASE}/uploads/from-drive`, body, opts(token));
+}
+
+export interface ExportToDriveResponse {
+  driveFileId: string;
+  webViewLink: string | null;
+}
+
+/**
+ * Server-side Drive export: hands node-processor-app a short-lived Drive
+ * `drive.file` access token + a completed OUTPUT asset id; node downloads the
+ * asset bytes from its R2 and uploads them to the user's Drive, returning the
+ * new Drive file id + a `webViewLink` (null if Drive omits it). The bytes never
+ * touch the browser. Mirror of `importFromDrive` for the export direction.
+ */
+export function exportToDrive(
+  token: string,
+  body: { assetId: string; driveAccessToken: string; filename?: string },
+): Promise<ExportToDriveResponse> {
+  const { assetId, driveAccessToken, filename } = body;
+  return api.post<ExportToDriveResponse>(
+    `${MEDIA_BASE}/assets/${assetId}/export-to-drive`,
+    { driveAccessToken, ...(filename ? { filename } : {}) },
+    opts(token),
+  );
+}
+
 export function createJob(
   token: string,
   body: { tool: MediaTool; assetIds: string[]; params: Record<string, unknown> },

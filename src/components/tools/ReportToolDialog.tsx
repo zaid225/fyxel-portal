@@ -49,7 +49,10 @@ const MIN_DESCRIPTION = 20;
 const MAX_DESCRIPTION = 2000;
 
 export function ReportToolDialog({ open, onOpenChange, toolSlug, toolName }: ReportToolDialogProps) {
-  const { t } = useTranslation('reports');
+  // `reports` is the default namespace for this dialog's copy; `errors` is
+  // loaded too so backend error codes (429 → RATE_LIMIT_EXCEEDED, etc.) resolve
+  // against the eager-loaded errors.json rather than silently echoing the code.
+  const { t } = useTranslation(['reports', 'errors']);
   const { isSignedIn } = useClerkAuth();
   const { user } = useUser();
 
@@ -96,10 +99,33 @@ export function ReportToolDialog({ open, onOpenChange, toolSlug, toolName }: Rep
     try {
       const result = await submit.mutateAsync(input);
       setReference(result.reference);
-      toast.success(t('report_dialog.success', { defaultValue: 'Report submitted' }));
+      if (result.wasDeduped) {
+        // Backend returned an existing report (HTTP 200, dedupe window) — say so
+        // with its reference rather than implying a fresh report was filed.
+        toast.info(
+          t('report_dialog.already_reported', {
+            defaultValue: 'You already reported this — reference {reference}',
+            reference: result.reference,
+          }),
+        );
+      } else {
+        toast.success(t('report_dialog.success', { defaultValue: 'Report submitted' }));
+      }
     } catch (err) {
-      const code = (err as { code?: string } | undefined)?.code ?? 'TOOL_RUN_FAILED';
-      toast.error(t(`errors.${code}`, { defaultValue: code }));
+      const status = (err as { status?: number } | undefined)?.status;
+      const code = (err as { code?: string } | undefined)?.code;
+      // Rate-limit (429) — surface the dedicated copy instead of a generic
+      // failure so the user knows to wait rather than retry immediately.
+      if (status === 429 || code === 'RATE_LIMIT_EXCEEDED') {
+        toast.error(
+          t('RATE_LIMIT_EXCEEDED', {
+            ns: 'errors',
+            defaultValue: "You're going a little too fast. Please wait a moment and try again.",
+          }),
+        );
+        return;
+      }
+      toast.error(t(code ?? 'TOOL_RUN_FAILED', { ns: 'errors', defaultValue: code ?? 'TOOL_RUN_FAILED' }));
     }
   }
 

@@ -55,6 +55,18 @@
     "feat.priority",
     "cta.processing",
     "cta.error",
-    "cta.usd_unsupported"
-  ]
+    "cta.usd_unsupported",
+    "checkout.title",
+    "checkout.seats",
+    "checkout.coupon_placeholder",
+    "checkout.apply",
+    "checkout.coupon_invalid",
+    "checkout.coupon_applied",
+    "checkout.subtotal",
+    "checkout.discount",
+    "checkout.total",
+    "checkout.cancel",
+    "checkout.confirm"
+  ],
+  "pendingKeyCount": 59
 }

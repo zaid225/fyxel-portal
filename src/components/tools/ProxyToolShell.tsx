@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { proxyRunner } from '@/lib/runners/proxy-runner';
+import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 
 export interface ProxyToolShellProps {
   toolId: string;
@@ -78,6 +79,9 @@ export function ProxyToolShell({
         <Alert variant={state.ec === 'NOT_IMPLEMENTED' ? 'default' : 'destructive'} data-testid={`${testidPrefix}-error`}>
           <AlertTitle>{errorBlurb}</AlertTitle>
           {state.em ? <AlertDescription className="break-words text-xs">{state.em}</AlertDescription> : null}
+          {/* When the plan quota is spent (and credits too), offer Upgrade / Buy
+              credits — self-gates on the code, so it's inert for other errors. */}
+          <QuotaUpsellActions errorCode={state.ec} />
         </Alert>
       ) : null}
 

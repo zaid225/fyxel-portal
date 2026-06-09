@@ -14,12 +14,67 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Sparkles, Palette } from 'lucide-react';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { AiPromptShell } from '@/components/tools/AiPromptShell';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 export interface LinkedinPostGeneratorPageProps { category: PublicCategory; tool: PublicTool; }
 export default function LinkedinPostGeneratorPage({ category, tool }: LinkedinPostGeneratorPageProps) {
-  return (<ToolPageShell category={category} tool={tool}><Body /></ToolPageShell>);
+  return (
+    <ToolPageShell category={category} tool={tool}>
+      <Body slug={`/tools/${category.slug}/${tool.slug}`} />
+    </ToolPageShell>
+  );
+}
+
+// Two complementary modes: an AI writer (topic → LinkedIn post text) and the
+// pixel-faithful mockup builder. The AI writer is the default ("ai_mode" intent);
+// the mockup stays one click away so neither capability is lost.
+function Body({ slug }: { slug: string }) {
+  const { t } = useTranslation('tools');
+  const [mode, setMode] = useState<'write' | 'mockup'>('write');
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2" role="group" aria-label={t('linkedin_post_generator.mode_aria', { defaultValue: 'Choose mode' })}>
+        <Button
+          type="button"
+          variant={mode === 'write' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setMode('write')}
+          aria-pressed={mode === 'write'}
+          className="gap-1.5"
+          data-testid="lpg-mode-write"
+        >
+          <Sparkles className="h-4 w-4" />{t('linkedin_post_generator.mode_write', { defaultValue: 'Write with AI' })}
+        </Button>
+        <Button
+          type="button"
+          variant={mode === 'mockup' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setMode('mockup')}
+          aria-pressed={mode === 'mockup'}
+          className="gap-1.5"
+          data-testid="lpg-mode-mockup"
+        >
+          <Palette className="h-4 w-4" />{t('linkedin_post_generator.mode_mockup', { defaultValue: 'Post mockup' })}
+        </Button>
+      </div>
+      {mode === 'write' ? (
+        <AiPromptShell
+          toolId="social_media.linkedin_post_generator"
+          toolFullSlug={slug}
+          testidPrefix="lpg-ai"
+          inputLabel={t('linkedin_post_generator.topic_label', { defaultValue: 'What should the post be about?' })}
+          inputPlaceholder={t('linkedin_post_generator.topic_placeholder', { defaultValue: 'e.g. lessons from shipping my first SaaS, a hiring announcement, a hot take on remote work…' })}
+          inputHelp={t('linkedin_post_generator.topic_help', { defaultValue: 'Describe the topic, angle, and any key points — the AI writes a scroll-stopping post.' })}
+          inputRows={5}
+        />
+      ) : (
+        <PostMockup />
+      )}
+    </div>
+  );
 }
 
 async function fileToDataUrl(file: File): Promise<string> {
@@ -37,7 +92,7 @@ function fmt(n: number): string {
   return `${Math.round(n / 1000)}K`;
 }
 
-function Body() {
+function PostMockup() {
   const { t } = useTranslation('tools');
   const [name, setName] = useState('Avery Chen');
   const [headline, setHeadline] = useState('Founder · Building open-source dev tools · ex-Stripe');

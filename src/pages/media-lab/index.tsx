@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
+import type { DriveImportPayload } from '@/components/drive/DriveImportButton';
 import {
   Select,
   SelectContent,
@@ -32,6 +33,9 @@ import {
 } from '@/components/ui/select';
 import { useMediaConvert } from '@/hooks/useMediaConvert';
 import type { MediaTool } from '@/lib/mediaApi';
+import { DriveImportButton } from '@/components/drive/DriveImportButton';
+import { SaveToDriveButton } from '@/components/drive/SaveToDriveButton';
+import { toolSupportsDrive } from '@/features/drive/toolSupportsDrive';
 
 // ── Declarative tool config: drives the param form per tool. ──────────────────
 // `labelKey` references the `media-lab:fields.*` namespace; option values are
@@ -46,6 +50,10 @@ interface ToolConfig {
   fields: Field[];
   buildParams: (v: Record<string, string>) => Record<string, unknown>;
 }
+
+// All Media Lab tools are file-bearing `media.*` inventory tools, so the
+// Drive-import gating id derives directly from the selected MediaTool.
+const inventoryIdFor = (tool: MediaTool): string => `media.${tool}`;
 
 const num = (v: Record<string, string>, k: string, d: number) => {
   const n = Number(v[k]);
@@ -123,9 +131,18 @@ export default function MediaLabPage() {
   const [toolId, setToolId] = useState<MediaTool>(TOOLS[0]!.tool);
   const [file, setFile] = useState<File | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
-  const { state, run, reset } = useMediaConvert();
+  const { state, run, startFromDrive, reset } = useMediaConvert();
 
   const config = useMemo(() => TOOLS.find((tc) => tc.tool === toolId)!, [toolId]);
+
+  /** Merge the current field values with each field's default, then build the
+   *  tool params. Shared by the device-upload submit and the Drive flow so both
+   *  send identical params for the same tool. */
+  function buildParams(): Record<string, unknown> {
+    const merged: Record<string, string> = {};
+    for (const f of config.fields) merged[f.key] = values[f.key] ?? String(f.default);
+    return config.buildParams(merged);
+  }
   const busy =
     state.phase === 'uploading' ||
     state.phase === 'queued' ||
@@ -138,12 +155,29 @@ export default function MediaLabPage() {
     reset();
   }
 
+  const driveSupported = toolSupportsDrive(inventoryIdFor(config.tool));
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) return;
-    const merged: Record<string, string> = {};
-    for (const f of config.fields) merged[f.key] = values[f.key] ?? String(f.default);
-    void run(file, config.tool, config.buildParams(merged));
+    void run(file, config.tool, buildParams());
+  }
+
+  // Drive import now feeds the REAL media pipeline: node ingests the file
+  // Drive→R2 server-side, then the SAME `useMediaConvert` state machine drives
+  // the progress + download UI below — identical to a device upload.
+  function onDriveImport(payload: DriveImportPayload) {
+    void startFromDrive({
+      tool: config.tool,
+      params: buildParams(),
+      drive: {
+        fileId: payload.fileId,
+        accessToken: payload.accessToken,
+        filename: payload.name,
+        contentType: payload.mimeType,
+        sizeBytes: payload.sizeBytes || undefined,
+      },
+    });
   }
 
   return (
@@ -191,6 +225,24 @@ export default function MediaLabPage() {
                 <p className="text-muted-foreground text-xs">
                   {t('file_meta', { name: file.name, size: (file.size / 1024 / 1024).toFixed(1) })}
                 </p>
+              ) : null}
+
+              {/* Drive import — server-side alternative to the device upload.
+                  Gated by category (file-bearing) + the Phase 1 connection
+                  (the button self-gates and renders a Connect deep-link when
+                  Drive isn't connected). On pick it feeds the SAME
+                  `useMediaConvert` pipeline as the device upload (node ingests
+                  Drive→R2, runs the job), so the progress + download UI below
+                  lights up identically. */}
+              {driveSupported ? (
+                <div className="flex items-center gap-2 pt-1">
+                  <span className="text-muted-foreground text-xs">{t('drive_import.or_label')}</span>
+                  <DriveImportButton
+                    mimeTypes={config.accept.endsWith('/*') ? [config.accept] : undefined}
+                    variant="outline"
+                    onDriveImport={onDriveImport}
+                  />
+                </div>
               ) : null}
             </div>
 
@@ -270,11 +322,22 @@ export default function MediaLabPage() {
                 <AlertTitle>{t('result.done_title')}</AlertTitle>
                 <AlertDescription className="space-y-3">
                   <span>{t('result.done_desc')}</span>
-                  <a href={state.downloadUrl} download={state.downloadName}>
-                    <Button type="button">
-                      {t('result.download_cta', { name: state.downloadName })}
-                    </Button>
-                  </a>
+                  {/* Download + (when an output asset id is available) Save to
+                      Drive. SaveToDriveButton self-gates on the Phase 1 Drive
+                      connection, so we render it whenever there's an output. */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a href={state.downloadUrl} download={state.downloadName}>
+                      <Button type="button">
+                        {t('result.download_cta', { name: state.downloadName })}
+                      </Button>
+                    </a>
+                    {state.outputAssetId ? (
+                      <SaveToDriveButton
+                        assetId={state.outputAssetId}
+                        filename={state.downloadName}
+                      />
+                    ) : null}
+                  </div>
                 </AlertDescription>
               </Alert>
             ) : null}

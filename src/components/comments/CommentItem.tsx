@@ -19,7 +19,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import DOMPurify, { type Config } from 'dompurify';
-import { Pencil, Pin, Reply, ThumbsUp, Trash2 } from 'lucide-react';
+import { Flag, Pencil, Pin, Reply, ThumbsUp, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { CommentRecord } from '@/hooks/useComments';
+import { ReportCommentDialog } from './ReportCommentDialog';
 
 // Defense-in-depth sanitization config. The backend already renders +
 // sanitizes markdown server-side (PRD-13 §10.2), but we re-run DOMPurify
@@ -112,6 +113,11 @@ export function CommentItem({
 }: CommentItemProps) {
   const { t } = useTranslation('comments');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  // Optimistic in-session "reported" flag — once the viewer files a report for
+  // this comment we hide the Report affordance for the rest of the session
+  // (the backend doesn't echo per-viewer report state on the comment record).
+  const [reportedInSession, setReportedInSession] = useState(false);
 
   // Defense-in-depth: backend already sanitizes (PRD-13 §10.2), we run
   // DOMPurify again so a misbehaving mock / proxy can't inject scripts.
@@ -124,6 +130,10 @@ export function CommentItem({
   const isOwn = !!currentUserId && currentUserId === comment.author.id;
   const canEdit = isOwn && isWithinEditWindow(comment.createdAt);
   const canDelete = isOwn;
+  // Report is offered on comments the viewer does NOT own and hasn't already
+  // reported this session. Anonymous viewers still see the affordance — the
+  // click gates them into a sign-in prompt (mirrors Like / Reply gating).
+  const canReport = !isOwn && !reportedInSession;
   const roleBadge = ROLE_BADGE[comment.author.role];
   const isDeleted =
     comment.status === 'deleted_by_author' ||
@@ -136,6 +146,14 @@ export function CommentItem({
       return;
     }
     onToggleLike?.(comment.id);
+  }
+
+  function handleReportClick() {
+    if (!isSignedIn) {
+      toast.info(t('report.sign_in_prompt', { defaultValue: 'Sign in to report comments.' }));
+      return;
+    }
+    setReportOpen(true);
   }
 
   function handleDeleteClick() {
@@ -280,6 +298,20 @@ export function CommentItem({
                 </Button>
               ) : null}
 
+              {canReport ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 gap-1.5 text-xs text-muted-foreground"
+                  onClick={handleReportClick}
+                  data-testid={`comment-${comment.id}-report`}
+                  aria-label={t('report.aria', { defaultValue: 'Report comment' })}
+                >
+                  <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('actions.report', { defaultValue: 'Report' })}
+                </Button>
+              ) : null}
+
               {comment.replyCount > 0 && !isReply ? (
                 <span className="ml-auto text-[10px] text-muted-foreground" data-testid={`comment-${comment.id}-reply-count`}>
                   {t('replies_count', { defaultValue: '{count, plural, one {# reply} other {# replies}}', count: comment.replyCount })}
@@ -289,6 +321,21 @@ export function CommentItem({
           ) : null}
         </div>
       </div>
+
+      {/* Report dialog — mounted lazily only once the viewer actually opens it
+          (reportOpen flips true via handleReportClick, which already gated on
+          sign-in). Deferring the mount keeps the useReportComment mutation
+          (and its QueryClient dependency) off the render path for the common
+          case where the dialog is never opened. */}
+      {reportOpen ? (
+        <ReportCommentDialog
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          commentId={comment.id}
+          authorName={comment.author.displayName}
+          onReported={() => setReportedInSession(true)}
+        />
+      ) : null}
     </article>
   );
 }

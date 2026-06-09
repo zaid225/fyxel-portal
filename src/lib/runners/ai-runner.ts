@@ -45,6 +45,13 @@ import type {
 
 class ValidationError extends Error { constructor(m: string) { super(m); this.name = 'ValidationError'; } }
 class NotImplementedError extends Error { constructor(m: string) { super(m); this.name = 'NotImplementedError'; } }
+/** Backend plan-economics rejections (token cap / daily quota / burst). Carries
+ *  the exact backend code so the UI can render the plan-aware upsell. */
+class PlanLimitError extends Error {
+  readonly code: string;
+  constructor(code: string, m: string) { super(m); this.name = 'PlanLimitError'; this.code = code; }
+}
+const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
 
 function asString(v: unknown, dflt: string): string { return typeof v === 'string' ? v : dflt; }
 function requireString(inputs: RunInputs, key: string): string {
@@ -78,11 +85,13 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
   'social_media.ai_hashtag_generator': `Generate {count} relevant, search-worthy hashtags for the given topic / caption. Mix size tiers: 30% big (>1M posts), 50% medium (100k-1M), 20% niche (<100k). Output one hashtag per line, starting with #, no commentary. Do not include banned/shadow-banned tags.`,
   'social_media.instagram_bio_generator': `Write 3 Instagram bio variants for the user's profile description. Each MUST: be ≤150 characters (Instagram's hard cap), include 1-2 well-placed emojis (not at the start), use distinct line breaks where it adds clarity, and end with either a soft CTA or a one-word identity statement. Vary the angle (curiosity / authority / playful). Output as a numbered list, no preamble.`,
   'social_media.linkedin_bio_generator': `Write a LinkedIn About section for the user's professional description. Structure: (1) Hook line capturing what they do + for whom. (2) 2-3 short paragraphs covering value delivered, signature wins, and methodology. (3) "Currently:" line with present focus. (4) "Open to:" line with what they want next. ≤2600 chars total. No buzzword chains. Output only the bio text, no preamble.`,
+  'social_media.linkedin_post_generator': `Write an engaging LinkedIn post about the given topic. Open with a scroll-stopping hook in the FIRST line (the rest hides behind "see more"). Then 3-6 short, skimmable lines/paragraphs separated by blank lines — conversational-professional, specific, no corporate buzzword chains. Include one concrete takeaway or insight, and end the body with a question or CTA that invites comments. Add 3-5 relevant hashtags on a new final line. Keep it under ~1300 characters. At most 1-3 emojis. Output ONLY the post text, no preamble.`,
   'social_media.youtube_title_generator': `Generate 7 high-CTR YouTube titles for the video topic. Each MUST: be ≤60 chars (avoid truncation in search), front-load the keyword, and use ONE of these proven hooks per title — number list, contrarian, question, transformation ("How I…"), reveal, comparison, urgency. No clickbait that doesn't match the content. Output as a numbered list, no preamble.`,
   // AI batch 3 — 6 more AI tools
   'ai.alt_text_generator': `Describe the image in 1 concise sentence (8-15 words) for use as the alt attribute. Be specific: subject, action, key visual context. No "image of", "picture of", or "showing" prefixes. No commentary, no quotes. Output only the alt text.`,
   'ai.code_bug_finder': `Find bugs in the code. For each bug: (1) Severity (critical/major/minor). (2) Line reference. (3) One-line explanation. (4) Suggested fix as a short code snippet. Look for: null/undefined access, off-by-one, race conditions, missing error handling, SQL injection, XSS, leaky resources, infinite loops, broken auth. Output as a numbered list. If no bugs, say "No bugs found." No preamble.`,
   'ai.image_caption': `Write a social-media caption for the image. 2-3 sentences. Include 1-2 emojis. End with 5-8 relevant hashtags on a new line. Be specific to the visible content. No "image of" prefixes. Output only the caption + hashtag block.`,
+  'image.ai_screenshot_to_code': `You are given a screenshot of a user interface. Generate clean, semantic, responsive code that faithfully reproduces it. Default to a SINGLE self-contained HTML file using Tailwind CSS via the CDN, unless the user names a framework. Match the layout, spacing, colours, typography, and components as closely as possible; use sensible placeholder text/icons where content is unreadable, and inline SVG for simple icons. Output ONLY the code inside one code block — no explanation, no preamble.`,
   'ai.json_schema_from_description': `Generate a JSON Schema (draft 2020-12) from the user's natural-language description of a data shape. Include: $schema, $id, title, type, required, properties with appropriate type/format/pattern/enum/minimum/maximum constraints. Add description fields for non-obvious properties. Output ONLY the JSON, no preamble, no commentary, no fences.`,
   'ai.readme_generator': `Write a README.md for the described project. Structure: Title + tagline. Badges placeholder. One-paragraph description. ## Features (3-6 bullets). ## Installation (code block). ## Usage (code block + brief explanation). ## Configuration (if applicable). ## Contributing (one paragraph + link). ## License. Use proper Markdown. Output ONLY the README content, no preamble.`,
   'ai.sql_generator': `Generate a SQL query for the user's request. Use {dialect} dialect (default: standard SQL). Include: (1) The query, properly indented. (2) A one-line explanation of what it does. (3) Notes on indexes or performance if relevant. Use placeholders (:param) for user input — NEVER inline values that look like user input. Output: query in a code block, then explanation. No preamble.`,
@@ -107,53 +116,60 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
 
 export interface ModelRoute { primary: string; fallback: string; }
 
-// Why Gemini 3.x everywhere (not 2.5 Pro):
-//   - Gemini 3 Flash is cheaper than Gemini 2.5 Pro AND outperforms it
-//     on reasoning, coding, and instruction-following benchmarks
-//     (HumanEval, MMLU-Pro, AIME, GPQA Diamond).
-//   - Gemini 3 Pro is the new heavy tier; 2.5 Pro is end-of-life pricing.
-//   - For long-form / heavy reasoning (essay, script, code_explainer) we
-//     use Gemini 3 Pro fallback. Lightweight rewrites/translations use
-//     Gemini 3 Flash. Both are strictly cheaper-per-quality than 2.5 Pro.
+// Model selection (June 2026 — verified against the LIVE OpenRouter catalog):
+//   - Free primaries are real `:free` ids so free/anon users never incur cost:
+//     text → meta-llama/llama-3.3-70b-instruct:free; code → qwen/qwen3-coder:free;
+//     vision (alt-text / image-caption) → nvidia/nemotron-nano-12b-v2-vl:free.
+//   - Paid fallbacks: google/gemini-3.5-flash for the bulk (cheap, fast,
+//     covers rewrites/translations/summaries/social/short-form). The hardest
+//     generation tools (code_explainer, code_bug_finder, essay_writer,
+//     script_writer, readme_generator, email_builder, study_notes_summarizer,
+//     essay_paraphraser) escalate to google/gemini-3.1-pro-preview — used
+//     sparingly because Pro is the cost driver. Short/cheap tools (titles,
+//     hashtags, bios, meta-descriptions) stay on flash, never Pro.
+//   - The dead ids gemini-2.0-flash-exp:free / gemini-3-flash / gemini-3-pro /
+//     deepseek-v4-flash:free were removed (they 404 on the live catalog).
 export const MODEL_ROUTING: Record<string, ModelRoute> = {
-  'ai.text_summarizer':   { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
-  'ai.text_rewriter':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
-  'ai.code_explainer':    { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-pro' },
-  'ai.regex_generator':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
-  'ai.translator':        { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
-  'ai.essay_writer':      { primary: 'deepseek/deepseek-v4-flash:free',          fallback: 'google/gemini-3-pro' },
-  'ai.paraphrasing_tool': { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
-  'ai.script_writer':     { primary: 'deepseek/deepseek-v4-flash:free',          fallback: 'google/gemini-3-pro' },
-  'ai.content_improver':  { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
-  'ai.commit_message':    { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
-  'ai.error_explainer':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
-  'ai.grammar_fixer':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
-  'ai.meta_description':  { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
-  'ai.title_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-flash' },
-  'ai.text_detection':    { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
-  'social_media.ai_hashtag_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'social_media.instagram_bio_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'social_media.linkedin_bio_generator':  { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'social_media.youtube_title_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'ai.alt_text_generator':             { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
-  'ai.code_bug_finder':                { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-pro' },
-  'ai.image_caption':                  { primary: 'google/gemini-2.0-flash-exp:free',         fallback: 'google/gemini-3-flash' },
-  'ai.json_schema_from_description':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
-  'ai.readme_generator':               { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3-pro' },
-  'ai.sql_generator':                  { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3-flash' },
-  'social_media.twitter_bio_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'social_media.universal_caption_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'social_media.youtube_description_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  // Student & Academic — long-form reasoning fallback for paraphrase/notes; lightweight for flashcards/citations.
-  'student.ai_essay_paraphraser':     { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-pro' },
-  'student.ai_citation_generator':    { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'student.ai_flashcard_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'student.ai_study_notes_summarizer': { primary: 'google/gemini-2.0-flash-exp:free',      fallback: 'google/gemini-3-pro' },
+  'ai.text_summarizer':   { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.text_rewriter':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.code_explainer':    { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3.1-pro-preview' },
+  'ai.regex_generator':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3.5-flash' },
+  'ai.translator':        { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.essay_writer':      { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.1-pro-preview' },
+  'ai.paraphrasing_tool': { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.script_writer':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.1-pro-preview' },
+  'ai.content_improver':  { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.commit_message':    { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3.5-flash' },
+  'ai.error_explainer':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3.5-flash' },
+  'ai.grammar_fixer':     { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.meta_description':  { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.title_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'ai.text_detection':    { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.5-flash' },
+  'social_media.ai_hashtag_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'social_media.instagram_bio_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'social_media.linkedin_bio_generator':  { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'social_media.linkedin_post_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'social_media.youtube_title_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'ai.alt_text_generator':             { primary: 'nvidia/nemotron-nano-12b-v2-vl:free',       fallback: 'google/gemini-3.5-flash' },
+  'ai.code_bug_finder':                { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3.1-pro-preview' },
+  'ai.image_caption':                  { primary: 'nvidia/nemotron-nano-12b-v2-vl:free',       fallback: 'google/gemini-3.5-flash' },
+  'image.ai_screenshot_to_code':       { primary: 'nvidia/nemotron-nano-12b-v2-vl:free',       fallback: 'google/gemini-3.5-flash' },
+  'ai.json_schema_from_description':   { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3.5-flash' },
+  'ai.readme_generator':               { primary: 'meta-llama/llama-3.3-70b-instruct:free',   fallback: 'google/gemini-3.1-pro-preview' },
+  'ai.sql_generator':                  { primary: 'qwen/qwen3-coder:free',                    fallback: 'google/gemini-3.5-flash' },
+  'social_media.twitter_bio_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'social_media.universal_caption_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'social_media.youtube_description_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  // Student & Academic — Pro fallback for paraphrase/notes (long-form reasoning); flash for flashcards/citations.
+  'student.ai_essay_paraphraser':     { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.1-pro-preview' },
+  'student.ai_citation_generator':    { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'student.ai_flashcard_generator':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'student.ai_study_notes_summarizer': { primary: 'meta-llama/llama-3.3-70b-instruct:free',     fallback: 'google/gemini-3.1-pro-preview' },
   // Text utilities
-  'text.ai_paraphraser':              { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'text.ai_grammar_spell_checker':    { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-flash' },
-  'text.ai_tone_detector':            { primary: 'google/gemini-2.0-flash-exp:free',       fallback: 'google/gemini-3-flash' },
-  'text.ai_email_builder':            { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3-pro' },
+  'text.ai_paraphraser':              { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'text.ai_grammar_spell_checker':    { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'text.ai_tone_detector':            { primary: 'meta-llama/llama-3.3-70b-instruct:free',       fallback: 'google/gemini-3.5-flash' },
+  'text.ai_email_builder':            { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.1-pro-preview' },
 };
 
 // ──────────────────────────────────────────────────────────────────────
@@ -253,11 +269,36 @@ async function callBackend(toolId: string, inputs: RunInputs): Promise<RunOutput
   try { body = (await res.json()) as BackendSuccessBody | BackendFailureBody; }
   catch { throw new ValidationError(`AI backend returned malformed JSON (HTTP ${res.status})`); }
   if (!body.success) {
-    const code = body.error ?? 'BACKEND_ERROR';
-    if (code === 'NOT_IMPLEMENTED') {
-      throw new NotImplementedError(body.message ?? `Backend does not yet implement ${toolId}`);
+    // Two envelope shapes reach here: the AI route handler emits the FLAT
+    // contract shape `{ error: '<CODE>', message }`, but middleware mounted
+    // BEFORE the handler (rate-limit → 429, auth) emits the STANDARD nested
+    // envelope `{ error: { code, message } }`. Normalize both — otherwise a
+    // 429 surfaced as "Backend error: [object Object]".
+    const rawErr: unknown = (body as { error?: unknown }).error;
+    let code: string;
+    let nestedMsg: string | undefined;
+    if (typeof rawErr === 'string') {
+      code = rawErr;
+    } else if (rawErr && typeof rawErr === 'object') {
+      const e = rawErr as { code?: unknown; message?: unknown };
+      code = typeof e.code === 'string' ? e.code : 'BACKEND_ERROR';
+      nestedMsg = typeof e.message === 'string' ? e.message : undefined;
+    } else {
+      code = res.status === 429 ? 'RATE_LIMIT_EXCEEDED' : 'BACKEND_ERROR';
     }
-    throw new ValidationError(body.message ?? `Backend error: ${code}`);
+    // A 429 from the rate-limiter may not carry a recognizable code — pin it.
+    if (res.status === 429 && !PLAN_LIMIT_CODES.has(code)) code = 'RATE_LIMIT_EXCEEDED';
+    const message = (typeof body.message === 'string' ? body.message : undefined) ?? nestedMsg;
+
+    if (code === 'NOT_IMPLEMENTED') {
+      throw new NotImplementedError(message ?? `Backend does not yet implement ${toolId}`);
+    }
+    // Plan-economics rejections — preserve the code so the shell shows the
+    // "you're on the Free plan, upgrade" upsell instead of a scary error.
+    if (PLAN_LIMIT_CODES.has(code)) {
+      throw new PlanLimitError(code, message ?? code);
+    }
+    throw new ValidationError(message ?? `Backend error: ${code}`);
   }
   return body.outputs;
 }
@@ -271,7 +312,40 @@ const LOCAL_HANDLERS: Record<string, (inputs: RunInputs) => RunOutputs | Promise
   'ai.timezone_convert': timezoneConvert,
 };
 
-const BACKEND_TOOLS = new Set(Object.keys(SYSTEM_PROMPTS));
+// Image-generation (text → image) and image-editing (image → image) tools are
+// backend AI tools whose prompts live ONLY on the backend (the FE never holds
+// the image prompt). They have no entry in the FE SYSTEM_PROMPTS mirror, so
+// register their inventory tool_ids explicitly — otherwise aiRunner.run() would
+// reject them as UNKNOWN_TOOL. The backend resolves them via IMAGE_GEN_TOOLS /
+// IMAGE_EDIT_TOOLS and returns outputs.image_url.
+const BACKEND_IMAGE_TOOLS = [
+  // image generation (text → image)
+  'social_media.og_image_generator',
+  'social_media.instagram_post_generator',
+  'social_media.youtube_thumbnail_generator',
+  // image editing (image → image)
+  'image.image_bg_remover',
+  'image.image_object_remover',
+  'image.image_watermark_remove',
+  'image.image_upscaler',
+] as const;
+
+// Audio-transcription tools (audio file → transcript text) are backend AI
+// tools whose prompts live ONLY on the backend (the FE never holds the
+// transcription prompt). Like the image tools, they have no entry in the FE
+// SYSTEM_PROMPTS mirror, so register their inventory tool_ids explicitly —
+// otherwise aiRunner.run() would reject them as UNKNOWN_TOOL. The backend
+// resolves them via its audio routing and returns outputs.text.
+const BACKEND_AUDIO_TOOLS = [
+  'media.transcribe',
+  'media.podcast_transcribe',
+] as const;
+
+const BACKEND_TOOLS = new Set<string>([
+  ...Object.keys(SYSTEM_PROMPTS),
+  ...BACKEND_IMAGE_TOOLS,
+  ...BACKEND_AUDIO_TOOLS,
+]);
 
 export const AI_RUNNER_TOOL_IDS: readonly string[] = Object.freeze([
   ...Object.keys(LOCAL_HANDLERS),
@@ -322,7 +396,8 @@ export async function run(opts: RunOptions): Promise<RunResult> {
     return result;
   } catch (err) {
     const durationMs = performance.now() - start;
-    const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED'
+    const errorCode = err instanceof PlanLimitError ? err.code
+      : err instanceof ValidationError ? 'VALIDATION_FAILED'
       : err instanceof NotImplementedError ? 'NOT_IMPLEMENTED' : 'HANDLER_THREW';
     const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
     const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };

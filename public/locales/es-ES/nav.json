@@ -58,7 +58,8 @@
     "settings": "Configuración",
     "billing": "Facturación",
     "help": "Ayuda",
-    "sign_out": "Cerrar sesión"
+    "sign_out": "Cerrar sesión",
+    "my_shares": "My shares"
   },
   "badge": {
     "coming_soon": "Próximamente",

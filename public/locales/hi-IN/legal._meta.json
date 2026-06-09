@@ -1,0 +1,17 @@
+{
+  "__pending_translation": true,
+  "namespace": "legal",
+  "locale": "hi-IN",
+  "stubOf": "en-US",
+  "task": "legal-pages",
+  "nextOwner": "translator-pass",
+  "pendingKeys": [
+    "loading",
+    "not_published",
+    "version",
+    "title.privacy",
+    "title.terms",
+    "title.dpa",
+    "title.cookie-policy"
+  ]
+}

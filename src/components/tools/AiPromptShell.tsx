@@ -12,7 +12,8 @@
 
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Copy, Sparkles, Rocket, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { usePlan } from '@/hooks/usePlan';
+import { cn } from '@/lib/utils';
+import { QuotaUpsellActions } from './QuotaUpsellActions';
+
+/** Backend plan-economics rejection codes that should render the upsell. */
+const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
 
 export interface AiPromptShellProps {
   toolId: string;
@@ -45,13 +52,15 @@ interface RunState {
   modelUsed: string | null;
   tokensIn: number | null;
   tokensOut: number | null;
+  /** Backend signalled the answer was cut off by the plan's output cap. */
+  truncated: boolean;
   errorCode: string | null;
   errorMessage: string | null;
   durationMs: number | null;
 }
 const INITIAL: RunState = {
   status: 'idle', text: null, modelUsed: null, tokensIn: null, tokensOut: null,
-  errorCode: null, errorMessage: null, durationMs: null,
+  truncated: false, errorCode: null, errorMessage: null, durationMs: null,
 };
 
 export function AiPromptShell({
@@ -60,6 +69,7 @@ export function AiPromptShell({
   knobs, outputKey = 'text', testidPrefix,
 }: AiPromptShellProps) {
   const { t } = useTranslation('tools');
+  const { name: planName } = usePlan();
   const [text, setText] = useState(defaultInput);
   const [state, setState] = useState<RunState>(INITIAL);
 
@@ -78,6 +88,7 @@ export function AiPromptShell({
         modelUsed: typeof o.model_used === 'string' ? o.model_used as string : null,
         tokensIn: typeof o.tokens_in === 'number' ? o.tokens_in : null,
         tokensOut: typeof o.tokens_out === 'number' ? o.tokens_out : null,
+        truncated: o.truncated === true,
         errorCode: null, errorMessage: null, durationMs: result.durationMs,
       });
     } else {
@@ -90,9 +101,25 @@ export function AiPromptShell({
     catch { toast.error(t('shell.copy_failed')); }
   }
   const isRunning = state.status === 'running';
+  const isPlanLimit = !!state.errorCode && PLAN_LIMIT_CODES.has(state.errorCode);
+  const isRateLimit = state.errorCode === 'RATE_LIMIT_EXCEEDED';
   const errorBlurb = state.errorCode === 'VALIDATION_FAILED' ? t('shell.error_validation')
     : state.errorCode === 'NOT_IMPLEMENTED' ? t('shell.error_not_implemented')
     : t('shell.error_unknown');
+  const limitTitle = state.errorCode === 'PAYLOAD_TOO_LARGE'
+    ? t('shell.limit_payload_title', { plan: planName, defaultValue: 'Your input is a bit too long for the {{plan}} plan' })
+    : state.errorCode === 'QUOTA_EXCEEDED'
+      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {{plan}} plan AI runs" })
+      : t('shell.limit_rate_title', { defaultValue: "You're going a little fast" });
+  const limitBody = isRateLimit
+    ? t('shell.limit_body_rate', { plan: planName, defaultValue: 'You\'re sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits.' })
+    : t('shell.limit_body', { plan: planName, defaultValue: 'The {{plan}} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
+
+  // Soft input-length awareness (proactive — the backend's PAYLOAD_TOO_LARGE is
+  // the authoritative cap). Approximate per-plan input budgets in characters
+  // (~4 chars/token). Anonymous resolves to 'Free'.
+  const INPUT_SOFT_CHARS: Record<string, number> = { Free: 9000, Pro: 24000, Enterprise: 32000 };
+  const inputLong = text.length > (INPUT_SOFT_CHARS[planName] ?? 9000);
 
   return (
     <div className="space-y-6">
@@ -105,6 +132,25 @@ export function AiPromptShell({
               value={text} onChange={(e) => setText(e.target.value)} placeholder={inputPlaceholder}
               className="resize-y" spellCheck={false} />
             {inputHelp ? <p className="text-xs text-muted-foreground">{inputHelp}</p> : null}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+              <span
+                data-testid={`${testidPrefix}-input-count`}
+                className={cn('tabular-nums', inputLong ? 'text-amber-600 dark:text-amber-500' : 'text-muted-foreground')}
+              >
+                {t('shell.input_chars', { count: text.length.toLocaleString(), defaultValue: '{{count}} characters' })}
+              </span>
+              {inputLong ? (
+                <span className="text-amber-600 dark:text-amber-500">
+                  {t('shell.input_long_hint', {
+                    plan: planName,
+                    defaultValue: "That's a long input — on the {{plan}} plan it may be shortened. Upgrade for larger inputs.",
+                  })}{' '}
+                  <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
+                    {t('shell.limit_upgrade_cta', { defaultValue: 'Upgrade plan' })}
+                  </Link>
+                </span>
+              ) : null}
+            </div>
           </div>
           {knobs}
           <Button onClick={run} disabled={!text || isRunning} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
@@ -113,10 +159,24 @@ export function AiPromptShell({
         </CardContent>
       </Card>
       {state.status === 'error' ? (
-        <Alert variant="destructive" data-testid={`${testidPrefix}-error`}>
-          <AlertTitle>{errorBlurb}</AlertTitle>
-          {state.errorMessage ? <AlertDescription className="break-words font-mono text-xs">{state.errorMessage}</AlertDescription> : null}
-        </Alert>
+        isPlanLimit ? (
+          <Alert
+            data-testid={`${testidPrefix}-limit`}
+            className="border-primary/40 bg-primary/5 text-foreground [&>svg]:text-primary"
+          >
+            <Rocket className="h-4 w-4" />
+            <AlertTitle>{limitTitle}</AlertTitle>
+            <AlertDescription className="space-y-3">
+              <p className="text-muted-foreground">{limitBody}</p>
+              <QuotaUpsellActions errorCode={state.errorCode} />
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <Alert variant="destructive" data-testid={`${testidPrefix}-error`}>
+            <AlertTitle>{errorBlurb}</AlertTitle>
+            {state.errorMessage ? <AlertDescription className="break-words font-mono text-xs">{state.errorMessage}</AlertDescription> : null}
+          </Alert>
+        )
       ) : null}
       <Card>
         <CardHeader><CardTitle className="text-lg">{t('shell.output_heading')}</CardTitle></CardHeader>
@@ -124,12 +184,50 @@ export function AiPromptShell({
           {state.status === 'success' && state.text !== null ? (
             <>
               <pre data-testid={`${testidPrefix}-output`} className="max-h-[40rem] overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-3 text-sm">{state.text}</pre>
+              {state.truncated ? (
+                <Alert
+                  data-testid={`${testidPrefix}-truncated`}
+                  className="border-amber-500/40 bg-amber-500/5 text-foreground [&>svg]:text-amber-600 dark:[&>svg]:text-amber-500"
+                >
+                  <Rocket className="h-4 w-4" />
+                  <AlertTitle>
+                    {t('shell.truncated_title', { plan: planName, defaultValue: 'Response shortened to fit the {{plan}} plan' })}
+                  </AlertTitle>
+                  <AlertDescription className="space-y-2">
+                    <p className="text-muted-foreground">
+                      {t('shell.truncated_body', {
+                        defaultValue:
+                          "This answer hit your plan's output limit and was cut off. Upgrade to Pro for longer, complete responses.",
+                      })}
+                    </p>
+                    <Button asChild size="sm" className="gap-1.5">
+                      <Link to="/pricing">
+                        <Rocket className="h-3.5 w-3.5" />
+                        {t('shell.truncated_upgrade', { defaultValue: 'Upgrade for longer output' })}
+                      </Link>
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Button variant="outline" size="sm" onClick={copy} data-testid={`${testidPrefix}-copy`} className="gap-2">
-                  <Copy className="h-4 w-4" />{t('shell.copy_output')}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={copy} data-testid={`${testidPrefix}-copy`} className="gap-2">
+                    <Copy className="h-4 w-4" />{t('shell.copy_output')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={run}
+                    disabled={!text || isRunning}
+                    data-testid={`${testidPrefix}-regenerate`}
+                    className="gap-2"
+                  >
+                    <RefreshCw className={cn('h-4 w-4', isRunning && 'animate-spin')} />
+                    {t('shell.regenerate', { defaultValue: 'Regenerate' })}
+                  </Button>
+                </div>
                 <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                  {state.modelUsed ? <span data-testid={`${testidPrefix}-model`} className="font-mono">{state.modelUsed}</span> : null}
+                  {/* Model name intentionally NOT surfaced to users (IP / provider abstraction). */}
                   {state.tokensIn !== null && state.tokensOut !== null ? (
                     <span data-testid={`${testidPrefix}-tokens`}>{state.tokensIn} in · {state.tokensOut} out</span>
                   ) : null}

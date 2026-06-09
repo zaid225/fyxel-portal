@@ -1,7 +1,7 @@
-// AI Alt Text Generator (ai.alt_text_generator).
+// AI Alt Text Generator (ai.alt_text_generator) — image → alt text.
 import { useTranslation } from 'react-i18next';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
-import { AiPromptShell } from '@/components/tools/AiPromptShell';
+import { AiImageShell } from '@/components/tools/AiImageShell';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 export interface AltTextGeneratorPageProps { category: PublicCategory; tool: PublicTool; }
@@ -11,14 +11,14 @@ export default function AltTextGeneratorPage({ category, tool }: AltTextGenerato
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
   return (
-    <AiPromptShell
+    <AiImageShell
       toolId="ai.alt_text_generator"
       toolFullSlug={slug}
       testidPrefix="atg"
-      inputLabel={t('alt_text_generator.image_label')}
-      inputPlaceholder={t('alt_text_generator.image_placeholder')}
-      inputHelp={t('alt_text_generator.image_help')}
-      inputRows={5}
+      inputLabel={t('alt_text_generator.image_upload_label', { defaultValue: 'Upload an image' })}
+      inputHelp={t('alt_text_generator.image_upload_help', {
+        defaultValue: 'We generate a concise, screen-reader-friendly alt attribute (8–15 words) describing your image.',
+      })}
     />
   );
 }

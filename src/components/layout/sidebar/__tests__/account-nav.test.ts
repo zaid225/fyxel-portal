@@ -15,12 +15,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 describe('ACCOUNT_NAV — shared destinations (consumed by avatar dropdown)', () => {
-  it('exposes Profile + Preferences + Settings + My Reports + Billing', () => {
+  it('exposes Profile + Preferences + Settings + My Reports + My Shares + Billing', () => {
     const hrefs = ACCOUNT_NAV.map((item) => item.href);
     expect(hrefs).toContain('/settings/profile');
     expect(hrefs).toContain('/settings/preferences');
     expect(hrefs).toContain('/settings/account');
     expect(hrefs).toContain('/reports');
+    expect(hrefs).toContain('/shares');
     expect(hrefs).toContain('/billing');
   });
 
@@ -37,13 +38,14 @@ describe('ACCOUNT_NAV — shared destinations (consumed by avatar dropdown)', ()
     }
   });
 
-  it('orders entries Profile → Preferences → Settings → Reports → Billing', () => {
+  it('orders entries Profile → Preferences → Settings → Reports → Shares → Billing', () => {
     const ordered = ACCOUNT_NAV.map((i) => i.href);
     expect(ordered).toEqual([
       '/settings/profile',
       '/settings/preferences',
       '/settings/account',
       '/reports',
+      '/shares',
       '/billing',
     ]);
   });

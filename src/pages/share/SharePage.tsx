@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { SharingActions } from '@/components/sharing/SharingActions';
 import { buildCanonicalShareUrl } from '@/lib/sharing';
+import { applyOgMeta } from '@/lib/og-meta';
 import { useShare } from '@/hooks/useShare';
 import { useToolsCatalog } from '@/hooks/useToolsCatalog';
 
@@ -25,15 +26,31 @@ export default function SharePage() {
   const share = useShare(shortCode);
   const catalog = useToolsCatalog();
 
-  // SEO: render share title + summary as document title once data arrives.
+  // SEO + social preview: once the share resolves, set the document title
+  // AND the OpenGraph / Twitter-card meta tags so JS-aware unfurl clients
+  // render a card. NOTE: most crawlers (Slack/Twitter/Facebook) don't run JS
+  // and will only see index.html's static tags — true crawler previews need
+  // an SSR/OG route (out of scope; see lib/og-meta.ts header). Effect depends
+  // on the three primitive fields (not the object identity) so it re-runs only
+  // when the displayed content actually changes.
+  const ogTitle = share.data?.title ?? null;
+  const ogSummary = share.data?.summary ?? null;
+  const ogShortCode = share.data?.short_code ?? null;
   useEffect(() => {
-    if (!share.data) return;
-    const prev = document.title;
-    document.title = `${share.data.title} · Nexvert`;
+    if (!ogTitle || !ogShortCode) return;
+    const prevTitle = document.title;
+    document.title = `${ogTitle} · Nexvert`;
+    const cleanupOg = applyOgMeta({
+      title: ogTitle,
+      description: ogSummary,
+      url: buildCanonicalShareUrl(ogShortCode),
+      type: 'article',
+    });
     return () => {
-      document.title = prev;
+      document.title = prevTitle;
+      cleanupOg();
     };
-  }, [share.data]);
+  }, [ogTitle, ogSummary, ogShortCode]);
 
   if (share.isPending) {
     return (

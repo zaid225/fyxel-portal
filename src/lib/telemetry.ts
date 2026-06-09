@@ -35,6 +35,19 @@
 // AND at module top-level (e.g., the WorkspaceSwitcher follow-up in PRD-16)
 // without ceremony. Each method is a tiny wrapper around the shared
 // `capture()` that swallows errors so a broken PostHog never breaks UI.
+//
+// Consent gate (T-402 — PRD-19 §4.1 + §5.2)
+// -----------------------------------------
+// Every event here is product analytics — it must NOT fire until the user
+// has granted the `analytics` cookie category. `capture()` consults the
+// consent store (privacy-default-deny: off until consented) and no-ops when
+// analytics consent is absent. This is additive: existing call sites are
+// unchanged and stay safe — they simply do not emit until consent lands,
+// matching the opt-in contract. When the real PostHog client is wired
+// (PRD-09), its `posthog.init(...)` should ALSO be gated on
+// `isConsentGranted('analytics')` so the SDK never sets a cookie pre-consent.
+
+import { isConsentGranted } from '@/stores/consentStore';
 
 export type HeaderViewport = 'desktop' | 'mobile';
 
@@ -79,6 +92,12 @@ function getCapture(): CaptureFn | null {
 }
 
 function capture(eventName: string, props: Record<string, unknown>): void {
+  // Consent gate (PRD-19 §4.1 / §5.2): every event in this module is the
+  // `analytics` category. Privacy-default-deny — bail before touching the
+  // PostHog global if analytics consent is not granted. Imported lazily-by-
+  // reference (module-level import is fine; the store is side-effect-free at
+  // import time) so the check reads LIVE consent state on every call.
+  if (!isConsentGranted('analytics')) return;
   const fn = getCapture();
   if (!fn) return;
   try {
@@ -294,5 +313,26 @@ export const telemetry = {
     errorMessage: string;
   }) {
     capture('tool.run.failed', props);
+  },
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Suites discovery (SUITES-01 — ui-architecture-prd.md §33).
+  //
+  // §33 acceptance lists `suite.viewed` (suite card / landing seen) and
+  // `suite.tool_clicked` (a featured tool inside a suite clicked). The
+  // SUITES-01 nav slice emits `suite.viewed` when a user clicks through a
+  // suite card on the catalog strip; `suite.tool_clicked` belongs to the
+  // future `/suites/<id>` landing page (featured-tool grid), so it is not
+  // wired here. `surface` distinguishes where the suite was engaged
+  // (catalog strip vs. future sidebar / mega-menu / hero) so dashboards can
+  // attribute discovery without a separate event per surface.
+  // ──────────────────────────────────────────────────────────────────────
+
+  /** A suite card was clicked / a suite landing was viewed. §33 acceptance. */
+  suiteViewed(props: {
+    suite_id: string;
+    surface: 'catalog' | 'sidebar' | 'mega_menu' | 'hero' | 'landing';
+  }) {
+    capture('suite.viewed', props);
   },
 };

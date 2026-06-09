@@ -173,7 +173,50 @@ export type AuthKey =
   | "verify.wrong_email";
 
 export interface BillingResource {
+  activation: {
+    activating: {
+      body: string;
+      title: string;
+    };
+    active: {
+      body: string;
+      title: string;
+    };
+    pending: {
+      body: string;
+      title: string;
+    };
+  };
   change_plan: string;
+  credits: {
+    balance_unit: string;
+    buy: {
+      cta: string;
+      error: string;
+      pack_option: string;
+      price_preview: string;
+      qty_label: string;
+      success: string;
+    };
+    error: string;
+    ledger: {
+      none: string;
+      title: string;
+    };
+    reason: {
+      adjustment: string;
+      ai_run: string;
+      credit_purchase: string;
+      grant: string;
+      premium_ai_run: string;
+      purchase: string;
+      refund: string;
+    };
+    subtitle: string;
+    title: string;
+    weight_premium: string;
+    weight_standard: string;
+  };
   error: string;
   loading: string;
   past_due: {
@@ -236,7 +279,34 @@ export interface BillingResource {
 }
 
 export type BillingKey =
+  | "activation.activating.body"
+  | "activation.activating.title"
+  | "activation.active.body"
+  | "activation.active.title"
+  | "activation.pending.body"
+  | "activation.pending.title"
   | "change_plan"
+  | "credits.balance_unit"
+  | "credits.buy.cta"
+  | "credits.buy.error"
+  | "credits.buy.pack_option"
+  | "credits.buy.price_preview"
+  | "credits.buy.qty_label"
+  | "credits.buy.success"
+  | "credits.error"
+  | "credits.ledger.none"
+  | "credits.ledger.title"
+  | "credits.reason.adjustment"
+  | "credits.reason.ai_run"
+  | "credits.reason.credit_purchase"
+  | "credits.reason.grant"
+  | "credits.reason.premium_ai_run"
+  | "credits.reason.purchase"
+  | "credits.reason.refund"
+  | "credits.subtitle"
+  | "credits.title"
+  | "credits.weight_premium"
+  | "credits.weight_standard"
   | "error"
   | "loading"
   | "past_due.body"
@@ -283,18 +353,58 @@ export type BillingKey =
   | "usage.unlimited"
   | "usage.video_month";
 
+export interface CatalogResource {
+  suites: {
+    card_aria: string;
+    explore: string;
+    heading: string;
+    subheading: string;
+    tool_count: string;
+  };
+}
+
+export type CatalogKey =
+  | "suites.card_aria"
+  | "suites.explore"
+  | "suites.heading"
+  | "suites.subheading"
+  | "suites.tool_count";
+
 export interface CommentsResource {
   actions: {
     confirm_delete: string;
     delete: string;
     edit: string;
     reply: string;
+    report: string;
   };
   author: {
     unknown: string;
   };
   badge: {
     pinned: string;
+  };
+  composer: {
+    abusive: string;
+    cancel: string;
+    edit_success: string;
+    error: string;
+    placeholder: string;
+    preview_aria: string;
+    preview_empty: string;
+    reply_placeholder: string;
+    reply_submit: string;
+    reply_success: string;
+    save: string;
+    shortcut_hint: string;
+    sign_in_cta: string;
+    sign_in_prompt: string;
+    submit: string;
+    success: string;
+    tab_preview: string;
+    tab_write: string;
+    tabs_aria: string;
+    too_short: string;
   };
   delete: {
     aria: string;
@@ -303,9 +413,6 @@ export interface CommentsResource {
     success: string;
   };
   deleted_notice: string;
-  edit: {
-    coming_soon: string;
-  };
   edited: string;
   empty: {
     body: string;
@@ -323,13 +430,45 @@ export interface CommentsResource {
   };
   pagination: {
     label: string;
+    load_more: string;
     next: string;
     prev: string;
   };
+  replies: {
+    collapse: string;
+    error: string;
+    load_more: string;
+    loading: string;
+    retry: string;
+    view_all: string;
+  };
   replies_count: string;
   reply: {
-    coming_soon: string;
     sign_in_prompt: string;
+  };
+  report: {
+    already_reported: string;
+    aria: string;
+    cancel: string;
+    close: string;
+    description_label: string;
+    description_min: string;
+    description_placeholder: string;
+    followup: string;
+    reason_abuse: string;
+    reason_illegal: string;
+    reason_label: string;
+    reason_off_topic: string;
+    reason_other: string;
+    reason_spam: string;
+    reference_label: string;
+    sign_in_prompt: string;
+    submit: string;
+    subtitle: string;
+    subtitle_named: string;
+    success: string;
+    thanks: string;
+    title: string;
   };
   section: {
     count: string;
@@ -348,14 +487,34 @@ export type CommentsKey =
   | "actions.delete"
   | "actions.edit"
   | "actions.reply"
+  | "actions.report"
   | "author.unknown"
   | "badge.pinned"
+  | "composer.abusive"
+  | "composer.cancel"
+  | "composer.edit_success"
+  | "composer.error"
+  | "composer.placeholder"
+  | "composer.preview_aria"
+  | "composer.preview_empty"
+  | "composer.reply_placeholder"
+  | "composer.reply_submit"
+  | "composer.reply_success"
+  | "composer.save"
+  | "composer.shortcut_hint"
+  | "composer.sign_in_cta"
+  | "composer.sign_in_prompt"
+  | "composer.submit"
+  | "composer.success"
+  | "composer.tab_preview"
+  | "composer.tab_write"
+  | "composer.tabs_aria"
+  | "composer.too_short"
   | "delete.aria"
   | "delete.confirm_aria"
   | "delete.error"
   | "delete.success"
   | "deleted_notice"
-  | "edit.coming_soon"
   | "edited"
   | "empty.body"
   | "error.body"
@@ -364,11 +523,39 @@ export type CommentsKey =
   | "like.sign_in_prompt"
   | "mutation.in_flight"
   | "pagination.label"
+  | "pagination.load_more"
   | "pagination.next"
   | "pagination.prev"
+  | "replies.collapse"
+  | "replies.error"
+  | "replies.load_more"
+  | "replies.loading"
+  | "replies.retry"
+  | "replies.view_all"
   | "replies_count"
-  | "reply.coming_soon"
   | "reply.sign_in_prompt"
+  | "report.already_reported"
+  | "report.aria"
+  | "report.cancel"
+  | "report.close"
+  | "report.description_label"
+  | "report.description_min"
+  | "report.description_placeholder"
+  | "report.followup"
+  | "report.reason_abuse"
+  | "report.reason_illegal"
+  | "report.reason_label"
+  | "report.reason_off_topic"
+  | "report.reason_other"
+  | "report.reason_spam"
+  | "report.reference_label"
+  | "report.sign_in_prompt"
+  | "report.submit"
+  | "report.subtitle"
+  | "report.subtitle_named"
+  | "report.success"
+  | "report.thanks"
+  | "report.title"
   | "section.count"
   | "section.heading"
   | "sort.aria_label"
@@ -705,6 +892,81 @@ export type CommonKey =
   | "toast.operation_succeeded"
   | "toast.saved";
 
+export interface ConsentResource {
+  a11y: {
+    toggle: string;
+  };
+  banner: {
+    acceptAll: string;
+    body: string;
+    customize: string;
+    policyLink: string;
+    region: string;
+    rejectAll: string;
+    title: string;
+  };
+  categories: {
+    ai_training: {
+      description: string;
+      name: string;
+    };
+    analytics: {
+      description: string;
+      name: string;
+    };
+    essential: {
+      alwaysOn: string;
+      description: string;
+      name: string;
+    };
+    marketing: {
+      description: string;
+      name: string;
+    };
+    sharing: {
+      description: string;
+      name: string;
+    };
+  };
+  dialog: {
+    cancel: string;
+    description: string;
+    save: string;
+    savedToast: string;
+    title: string;
+  };
+  footer: {
+    link: string;
+  };
+}
+
+export type ConsentKey =
+  | "a11y.toggle"
+  | "banner.acceptAll"
+  | "banner.body"
+  | "banner.customize"
+  | "banner.policyLink"
+  | "banner.region"
+  | "banner.rejectAll"
+  | "banner.title"
+  | "categories.ai_training.description"
+  | "categories.ai_training.name"
+  | "categories.analytics.description"
+  | "categories.analytics.name"
+  | "categories.essential.alwaysOn"
+  | "categories.essential.description"
+  | "categories.essential.name"
+  | "categories.marketing.description"
+  | "categories.marketing.name"
+  | "categories.sharing.description"
+  | "categories.sharing.name"
+  | "dialog.cancel"
+  | "dialog.description"
+  | "dialog.save"
+  | "dialog.savedToast"
+  | "dialog.title"
+  | "footer.link";
+
 export interface DashboardResource {
   actions: {
     description: string;
@@ -791,15 +1053,19 @@ export interface ErrorsResource {
   CONVERSION_FAILED: string;
   DOWNLOAD_FAILED: string;
   DUPLICATE_ENTRY: string;
+  ELEVATED_TARGET_FORBIDDEN: string;
   EMAIL_NOT_VERIFIED: string;
   FIELD_TOO_LONG: string;
   FIELD_TOO_SHORT: string;
   FORBIDDEN: string;
+  INSUFFICIENT_CREDITS: string;
   INTERNAL_ERROR: string;
   INVALID_EMAIL: string;
   INVALID_FILE_TYPE: string;
   INVALID_INPUT: string;
+  INVALID_SECOND_APPROVER: string;
   INVALID_URL: string;
+  LEGAL_VERSION_GONE: string;
   MAINTENANCE_MODE: string;
   MFA_FAILED: string;
   MFA_REQUIRED: string;
@@ -817,8 +1083,11 @@ export interface ErrorsResource {
   QUOTA_EXCEEDED: string;
   RATE_LIMIT_EXCEEDED: string;
   REQUEST_TIMEOUT: string;
+  SELF_IMPERSONATION_FORBIDDEN: string;
   SESSION_EXPIRED: string;
   STORAGE_UNAVAILABLE: string;
+  SUPPORT_TICKET_CONSENT_MISSING: string;
+  TARGET_USER_NOT_FOUND: string;
   TOOL_RUN_FAILED: string;
   UNAUTHORIZED: string;
   UNKNOWN: string;
@@ -838,15 +1107,19 @@ export type ErrorsKey =
   | "CONVERSION_FAILED"
   | "DOWNLOAD_FAILED"
   | "DUPLICATE_ENTRY"
+  | "ELEVATED_TARGET_FORBIDDEN"
   | "EMAIL_NOT_VERIFIED"
   | "FIELD_TOO_LONG"
   | "FIELD_TOO_SHORT"
   | "FORBIDDEN"
+  | "INSUFFICIENT_CREDITS"
   | "INTERNAL_ERROR"
   | "INVALID_EMAIL"
   | "INVALID_FILE_TYPE"
   | "INVALID_INPUT"
+  | "INVALID_SECOND_APPROVER"
   | "INVALID_URL"
+  | "LEGAL_VERSION_GONE"
   | "MAINTENANCE_MODE"
   | "MFA_FAILED"
   | "MFA_REQUIRED"
@@ -864,8 +1137,11 @@ export type ErrorsKey =
   | "QUOTA_EXCEEDED"
   | "RATE_LIMIT_EXCEEDED"
   | "REQUEST_TIMEOUT"
+  | "SELF_IMPERSONATION_FORBIDDEN"
   | "SESSION_EXPIRED"
   | "STORAGE_UNAVAILABLE"
+  | "SUPPORT_TICKET_CONSENT_MISSING"
+  | "TARGET_USER_NOT_FOUND"
   | "TOOL_RUN_FAILED"
   | "UNAUTHORIZED"
   | "UNKNOWN"
@@ -949,6 +1225,7 @@ export interface IntegrationsDriveResource {
       openSettings: string;
       reconnect: string;
       retry: string;
+      upgrade: string;
       viewDetails: string;
     };
     code: {
@@ -979,6 +1256,7 @@ export interface IntegrationsDriveResource {
       DRIVE_OAUTH_STATE_INVALID: string;
       DRIVE_OAUTH_STATUS_READ_FAIL: string;
       DRIVE_OAUTH_USER_DENIED: string;
+      DRIVE_PLAN_REQUIRED: string;
       DRIVE_RATE_LIMITED: string;
       DRIVE_REAUTH_REQUIRED: string;
       DRIVE_SCOPE_UPGRADE_NEEDED: string;
@@ -1045,6 +1323,12 @@ export interface IntegrationsDriveResource {
     };
     successToast: string;
   };
+  importButton: {
+    connect: string;
+    idle: string;
+    loading: string;
+    upgrade: string;
+  };
   picker: {
     breadcrumb: {
       root: string;
@@ -1078,6 +1362,14 @@ export interface IntegrationsDriveResource {
       loading: string;
     };
     title: string;
+  };
+  saveToDrive: {
+    connect: string;
+    idle: string;
+    loading: string;
+    open: string;
+    saved: string;
+    upgrade: string;
   };
   scopeUpgrade: {
     banner: {
@@ -1146,6 +1438,7 @@ export type IntegrationsDriveKey =
   | "errors.action.openSettings"
   | "errors.action.reconnect"
   | "errors.action.retry"
+  | "errors.action.upgrade"
   | "errors.action.viewDetails"
   | "errors.code.DRIVE_CONFIG_MISSING"
   | "errors.code.DRIVE_EXPORT_ARTIFACT_GONE"
@@ -1174,6 +1467,7 @@ export type IntegrationsDriveKey =
   | "errors.code.DRIVE_OAUTH_STATE_INVALID"
   | "errors.code.DRIVE_OAUTH_STATUS_READ_FAIL"
   | "errors.code.DRIVE_OAUTH_USER_DENIED"
+  | "errors.code.DRIVE_PLAN_REQUIRED"
   | "errors.code.DRIVE_RATE_LIMITED"
   | "errors.code.DRIVE_REAUTH_REQUIRED"
   | "errors.code.DRIVE_SCOPE_UPGRADE_NEEDED"
@@ -1220,6 +1514,10 @@ export type IntegrationsDriveKey =
   | "import.progress.queued"
   | "import.progress.title"
   | "import.successToast"
+  | "importButton.connect"
+  | "importButton.idle"
+  | "importButton.loading"
+  | "importButton.upgrade"
   | "picker.breadcrumb.root"
   | "picker.columns.modified"
   | "picker.columns.name"
@@ -1242,6 +1540,12 @@ export type IntegrationsDriveKey =
   | "picker.states.errorNetwork"
   | "picker.states.loading"
   | "picker.title"
+  | "saveToDrive.connect"
+  | "saveToDrive.idle"
+  | "saveToDrive.loading"
+  | "saveToDrive.open"
+  | "saveToDrive.saved"
+  | "saveToDrive.upgrade"
   | "scopeUpgrade.banner.body"
   | "scopeUpgrade.banner.cta"
   | "scopeUpgrade.banner.dismiss"
@@ -1269,8 +1573,111 @@ export type IntegrationsDriveKey =
   | "time.justNow"
   | "time.minutesAgo";
 
+export interface InvitationsResource {
+  accept: {
+    already_member_body: string;
+    already_member_title: string;
+    claim_cta: string;
+    claiming_subtitle: string;
+    claiming_title: string;
+    go_to_dashboard: string;
+    invited_email: string;
+    invited_generic: string;
+    invited_title: string;
+    invited_to_org: string;
+    loading_subtitle: string;
+    loading_title: string;
+    login_cta: string;
+    login_subtitle: string;
+    register_cta: string;
+    register_subtitle: string;
+    success_generic: string;
+    success_title: string;
+    success_to_org: string;
+    switch_account: string;
+    wrong_account: string;
+  };
+  errors: {
+    conflict_body: string;
+    conflict_title: string;
+    expired_body: string;
+    expired_title: string;
+    forbidden_body: string;
+    forbidden_title: string;
+    generic_body: string;
+    generic_title: string;
+    missing_params_body: string;
+    missing_params_title: string;
+    not_found_body: string;
+    not_found_title: string;
+    retry: string;
+    sign_out: string;
+  };
+}
+
+export type InvitationsKey =
+  | "accept.already_member_body"
+  | "accept.already_member_title"
+  | "accept.claim_cta"
+  | "accept.claiming_subtitle"
+  | "accept.claiming_title"
+  | "accept.go_to_dashboard"
+  | "accept.invited_email"
+  | "accept.invited_generic"
+  | "accept.invited_title"
+  | "accept.invited_to_org"
+  | "accept.loading_subtitle"
+  | "accept.loading_title"
+  | "accept.login_cta"
+  | "accept.login_subtitle"
+  | "accept.register_cta"
+  | "accept.register_subtitle"
+  | "accept.success_generic"
+  | "accept.success_title"
+  | "accept.success_to_org"
+  | "accept.switch_account"
+  | "accept.wrong_account"
+  | "errors.conflict_body"
+  | "errors.conflict_title"
+  | "errors.expired_body"
+  | "errors.expired_title"
+  | "errors.forbidden_body"
+  | "errors.forbidden_title"
+  | "errors.generic_body"
+  | "errors.generic_title"
+  | "errors.missing_params_body"
+  | "errors.missing_params_title"
+  | "errors.not_found_body"
+  | "errors.not_found_title"
+  | "errors.retry"
+  | "errors.sign_out";
+
+export interface LegalResource {
+  loading: string;
+  not_published: string;
+  title: {
+    "cookie-policy": string;
+    dpa: string;
+    privacy: string;
+    terms: string;
+  };
+  version: string;
+}
+
+export type LegalKey =
+  | "loading"
+  | "not_published"
+  | "title.cookie-policy"
+  | "title.dpa"
+  | "title.privacy"
+  | "title.terms"
+  | "version";
+
 export interface MediaLabResource {
   convert_cta: string;
+  drive_import: {
+    or_label: string;
+  };
   fields: {
     container: string;
     end: string;
@@ -1340,6 +1747,7 @@ export interface MediaLabResource {
 
 export type MediaLabKey =
   | "convert_cta"
+  | "drive_import.or_label"
   | "fields.container"
   | "fields.end"
   | "fields.format"
@@ -1418,6 +1826,7 @@ export interface NavResource {
     help: string;
     history: string;
     my_reports: string;
+    my_shares: string;
     preferences: string;
     profile: string;
     settings: string;
@@ -1491,6 +1900,7 @@ export type NavKey =
   | "item.help"
   | "item.history"
   | "item.my_reports"
+  | "item.my_shares"
   | "item.preferences"
   | "item.profile"
   | "item.settings"
@@ -1531,7 +1941,22 @@ export type NavKey =
 
 export interface PricingResource {
   annual_only: string;
+  checkout: {
+    apply: string;
+    cancel: string;
+    confirm: string;
+    coupon_applied: string;
+    coupon_invalid: string;
+    coupon_placeholder: string;
+    discount: string;
+    seats: string;
+    subtotal: string;
+    title: string;
+    total: string;
+  };
   cta: {
+    current: string;
+    downgrade: string;
     error: string;
     processing: string;
     start_free: string;
@@ -1546,6 +1971,15 @@ export interface PricingResource {
     annual: string;
     monthly: string;
     save: string;
+  };
+  downgrade: {
+    body: string;
+    cancel: string;
+    confirm: string;
+    error: string;
+    period_end: string;
+    scheduled: string;
+    title: string;
   };
   error: string;
   feat: {
@@ -1600,6 +2034,19 @@ export interface PricingResource {
 
 export type PricingKey =
   | "annual_only"
+  | "checkout.apply"
+  | "checkout.cancel"
+  | "checkout.confirm"
+  | "checkout.coupon_applied"
+  | "checkout.coupon_invalid"
+  | "checkout.coupon_placeholder"
+  | "checkout.discount"
+  | "checkout.seats"
+  | "checkout.subtotal"
+  | "checkout.title"
+  | "checkout.total"
+  | "cta.current"
+  | "cta.downgrade"
   | "cta.error"
   | "cta.processing"
   | "cta.start_free"
@@ -1610,6 +2057,13 @@ export type PricingKey =
   | "cycle.annual"
   | "cycle.monthly"
   | "cycle.save"
+  | "downgrade.body"
+  | "downgrade.cancel"
+  | "downgrade.confirm"
+  | "downgrade.error"
+  | "downgrade.period_end"
+  | "downgrade.scheduled"
+  | "downgrade.title"
   | "error"
   | "feat.ad_free"
   | "feat.ai"
@@ -1706,10 +2160,73 @@ export interface ProfileResource {
     };
   };
   heading: string;
+  identity: {
+    actions: {
+      save: string;
+      saving: string;
+    };
+    email: {
+      description: string;
+      label: string;
+      manage_link: string;
+      none: string;
+      unverified: string;
+      verified: string;
+    };
+    heading: string;
+    name_section: {
+      description: string;
+      heading: string;
+    };
+    subheading: string;
+    toasts: {
+      save_failed: string;
+      saved: string;
+    };
+    username: {
+      description: string;
+      empty: string;
+      label: string;
+      placeholder: string;
+    };
+    validation: {
+      first_name_required: string;
+      first_name_too_long: string;
+      last_name_too_long: string;
+      username_invalid: string;
+      username_too_long: string;
+      username_too_short: string;
+    };
+  };
   linked_accounts: {
     description: string;
     open: string;
     title: string;
+  };
+  mfa: {
+    enroll: {
+      backup_copied: string;
+      backup_copy: string;
+      backup_description: string;
+      backup_failed: string;
+      cancel: string;
+      code_label: string;
+      description: string;
+      done: string;
+      enabled_toast: string;
+      manual_copied: string;
+      manual_copy: string;
+      manual_heading: string;
+      prepare_failed: string;
+      preparing: string;
+      qr_alt: string;
+      step_backup_heading: string;
+      step_scan_heading: string;
+      title: string;
+      verify: string;
+      verify_failed: string;
+      verifying: string;
+    };
   };
   subheading: string;
   toasts: {
@@ -1759,9 +2276,54 @@ export type ProfileKey =
   | "fields.timezone.placeholder"
   | "fields.timezone.search_placeholder"
   | "heading"
+  | "identity.actions.save"
+  | "identity.actions.saving"
+  | "identity.email.description"
+  | "identity.email.label"
+  | "identity.email.manage_link"
+  | "identity.email.none"
+  | "identity.email.unverified"
+  | "identity.email.verified"
+  | "identity.heading"
+  | "identity.name_section.description"
+  | "identity.name_section.heading"
+  | "identity.subheading"
+  | "identity.toasts.save_failed"
+  | "identity.toasts.saved"
+  | "identity.username.description"
+  | "identity.username.empty"
+  | "identity.username.label"
+  | "identity.username.placeholder"
+  | "identity.validation.first_name_required"
+  | "identity.validation.first_name_too_long"
+  | "identity.validation.last_name_too_long"
+  | "identity.validation.username_invalid"
+  | "identity.validation.username_too_long"
+  | "identity.validation.username_too_short"
   | "linked_accounts.description"
   | "linked_accounts.open"
   | "linked_accounts.title"
+  | "mfa.enroll.backup_copied"
+  | "mfa.enroll.backup_copy"
+  | "mfa.enroll.backup_description"
+  | "mfa.enroll.backup_failed"
+  | "mfa.enroll.cancel"
+  | "mfa.enroll.code_label"
+  | "mfa.enroll.description"
+  | "mfa.enroll.done"
+  | "mfa.enroll.enabled_toast"
+  | "mfa.enroll.manual_copied"
+  | "mfa.enroll.manual_copy"
+  | "mfa.enroll.manual_heading"
+  | "mfa.enroll.prepare_failed"
+  | "mfa.enroll.preparing"
+  | "mfa.enroll.qr_alt"
+  | "mfa.enroll.step_backup_heading"
+  | "mfa.enroll.step_scan_heading"
+  | "mfa.enroll.title"
+  | "mfa.enroll.verify"
+  | "mfa.enroll.verify_failed"
+  | "mfa.enroll.verifying"
   | "subheading"
   | "toasts.avatar_failed"
   | "toasts.avatar_invalid_type"
@@ -1808,6 +2370,7 @@ export interface ReportsResource {
     prev: string;
   };
   report_dialog: {
+    already_reported: string;
     anon_followup: string;
     cancel: string;
     close: string;
@@ -1870,6 +2433,7 @@ export type ReportsKey =
   | "pagination.count"
   | "pagination.next"
   | "pagination.prev"
+  | "report_dialog.already_reported"
   | "report_dialog.anon_followup"
   | "report_dialog.cancel"
   | "report_dialog.close"
@@ -1902,6 +2466,75 @@ export type ReportsKey =
   | "status.open"
   | "status.resolved";
 
+export interface SettingsConnectionsResource {
+  drive: {
+    connect: string;
+    connectSuccess: string;
+    connected: string;
+    connectedAs: string;
+    connecting: string;
+    description: string;
+    disconnect: string;
+    disconnectConfirm: {
+      body: string;
+      cancel: string;
+      ok: string;
+      title: string;
+    };
+    disconnectSuccess: string;
+    disconnecting: string;
+    errors: {
+      DRIVE_CONNECT_START_FAILED: string;
+      DRIVE_NOT_CONFIGURED: string;
+      DRIVE_PLAN_REQUIRED: string;
+      DRIVE_RECONNECT_REQUIRED: string;
+      generic: string;
+    };
+    retry: string;
+    retrying: string;
+    statusError: string;
+    title: string;
+    upgrade: {
+      body: string;
+      cta: string;
+      title: string;
+    };
+  };
+  page: {
+    subtitle: string;
+    title: string;
+  };
+}
+
+export type SettingsConnectionsKey =
+  | "drive.connect"
+  | "drive.connectSuccess"
+  | "drive.connected"
+  | "drive.connectedAs"
+  | "drive.connecting"
+  | "drive.description"
+  | "drive.disconnect"
+  | "drive.disconnectConfirm.body"
+  | "drive.disconnectConfirm.cancel"
+  | "drive.disconnectConfirm.ok"
+  | "drive.disconnectConfirm.title"
+  | "drive.disconnectSuccess"
+  | "drive.disconnecting"
+  | "drive.errors.DRIVE_CONNECT_START_FAILED"
+  | "drive.errors.DRIVE_NOT_CONFIGURED"
+  | "drive.errors.DRIVE_PLAN_REQUIRED"
+  | "drive.errors.DRIVE_RECONNECT_REQUIRED"
+  | "drive.errors.generic"
+  | "drive.retry"
+  | "drive.retrying"
+  | "drive.statusError"
+  | "drive.title"
+  | "drive.upgrade.body"
+  | "drive.upgrade.cta"
+  | "drive.upgrade.title"
+  | "page.subtitle"
+  | "page.title";
+
 export interface SharingResource {
   actions: {
     close_embed_modal: string;
@@ -1925,6 +2558,64 @@ export interface SharingResource {
     description: string;
     snippet_label: string;
     title: string;
+  };
+  my_shares: {
+    actions: {
+      copy_link: string;
+      open: string;
+      revoke: string;
+    };
+    col_created: string;
+    col_share: string;
+    col_status: string;
+    col_tool: string;
+    col_views: string;
+    created_on: string;
+    empty: {
+      body: string;
+      cta: string;
+      title: string;
+    };
+    error: {
+      body: string;
+      title: string;
+    };
+    expired_on: string;
+    expires_on: string;
+    last_viewed: string;
+    loading: string;
+    no_expiry: string;
+    page_subtitle: string;
+    page_title: string;
+    pagination: {
+      next: string;
+      page: string;
+      prev: string;
+    };
+    privacy: {
+      "link-private": string;
+      "link-public": string;
+      "link-unlisted": string;
+    };
+    revoke_dialog: {
+      cancel: string;
+      confirm: string;
+      confirming: string;
+      description: string;
+      title: string;
+    };
+    revoked_on: string;
+    status: {
+      active: string;
+      expired: string;
+      revoked: string;
+    };
+    toast: {
+      already_revoked: string;
+      revoked: string;
+    };
+    untitled: string;
+    views_count: string;
   };
   toast: {
     copied: string;
@@ -1968,6 +2659,46 @@ export type SharingKey =
   | "embed_modal.description"
   | "embed_modal.snippet_label"
   | "embed_modal.title"
+  | "my_shares.actions.copy_link"
+  | "my_shares.actions.open"
+  | "my_shares.actions.revoke"
+  | "my_shares.col_created"
+  | "my_shares.col_share"
+  | "my_shares.col_status"
+  | "my_shares.col_tool"
+  | "my_shares.col_views"
+  | "my_shares.created_on"
+  | "my_shares.empty.body"
+  | "my_shares.empty.cta"
+  | "my_shares.empty.title"
+  | "my_shares.error.body"
+  | "my_shares.error.title"
+  | "my_shares.expired_on"
+  | "my_shares.expires_on"
+  | "my_shares.last_viewed"
+  | "my_shares.loading"
+  | "my_shares.no_expiry"
+  | "my_shares.page_subtitle"
+  | "my_shares.page_title"
+  | "my_shares.pagination.next"
+  | "my_shares.pagination.page"
+  | "my_shares.pagination.prev"
+  | "my_shares.privacy.link-private"
+  | "my_shares.privacy.link-public"
+  | "my_shares.privacy.link-unlisted"
+  | "my_shares.revoke_dialog.cancel"
+  | "my_shares.revoke_dialog.confirm"
+  | "my_shares.revoke_dialog.confirming"
+  | "my_shares.revoke_dialog.description"
+  | "my_shares.revoke_dialog.title"
+  | "my_shares.revoked_on"
+  | "my_shares.status.active"
+  | "my_shares.status.expired"
+  | "my_shares.status.revoked"
+  | "my_shares.toast.already_revoked"
+  | "my_shares.toast.revoked"
+  | "my_shares.untitled"
+  | "my_shares.views_count"
   | "toast.copied"
   | "toast.copied_snippet"
   | "toast.copy_failed_denied"
@@ -2086,6 +2817,8 @@ export interface ToolsResource {
   };
   ai_hashtag_generator: {
     description: string;
+    image_help: string;
+    image_label: string;
     title: string;
     topic_help: string;
     topic_label: string;
@@ -2127,9 +2860,8 @@ export interface ToolsResource {
   };
   alt_text_generator: {
     description: string;
-    image_help: string;
-    image_label: string;
-    image_placeholder: string;
+    image_upload_help: string;
+    image_upload_label: string;
     title: string;
   };
   animated_convert: {
@@ -3874,9 +4606,8 @@ export interface ToolsResource {
   };
   image_caption: {
     description: string;
-    description_help: string;
-    description_label: string;
-    description_placeholder: string;
+    image_upload_help: string;
+    image_upload_label: string;
     title: string;
   };
   image_color_picker: {
@@ -3966,8 +4697,9 @@ export interface ToolsResource {
   image_object_remover: {
     description: string;
     image_label: string;
-    mask_help: string;
-    mask_label: string;
+    instruction_help: string;
+    instruction_label: string;
+    instruction_placeholder: string;
     title: string;
   };
   image_palette: {
@@ -4146,21 +4878,19 @@ export interface ToolsResource {
     title: string;
   };
   instagram_post_generator: {
-    avatar_label: string;
-    caption_label: string;
-    comments_label: string;
-    controls_heading: string;
     description: string;
-    download_cta: string;
-    image_label: string;
-    likes_label: string;
-    location_label: string;
-    preparing: string;
-    time_label: string;
+    prompt_help: string;
+    prompt_label: string;
+    prompt_placeholder: string;
+    style_label: string;
+    style_options: {
+      "3d": string;
+      aesthetic: string;
+      minimal: string;
+      photographic: string;
+      vibrant: string;
+    };
     title: string;
-    upload_hint: string;
-    username_label: string;
-    verified_label: string;
   };
   instagram_story_generator: {
     bg_label: string;
@@ -4900,6 +5630,18 @@ export interface ToolsResource {
     weak_warning_description: string;
     weak_warning_title: string;
   };
+  media_podcast_transcribe: {
+    audio_upload_help: string;
+    audio_upload_label: string;
+    description: string;
+    title: string;
+  };
+  media_transcribe: {
+    audio_upload_help: string;
+    audio_upload_label: string;
+    description: string;
+    title: string;
+  };
   meeting_time_planner: {
     best_summary: string;
     date_label: string;
@@ -5039,30 +5781,19 @@ export interface ToolsResource {
     upload_hint: string;
   };
   og_image_generator: {
-    accent_label: string;
-    author_label: string;
-    bg_label: string;
-    controls_heading: string;
     description: string;
-    download_cta: string;
-    eyebrow_label: string;
-    fg_label: string;
-    logo_label: string;
-    preparing: string;
-    preview_heading: string;
-    preview_note: string;
-    subtitle_label: string;
-    template_label: string;
-    template_options: {
-      announce: string;
-      dev_card: string;
+    prompt_help: string;
+    prompt_label: string;
+    prompt_placeholder: string;
+    style_label: string;
+    style_options: {
+      bold: string;
       gradient: string;
+      illustration: string;
       minimal: string;
-      post: string;
-      quote: string;
+      photographic: string;
     };
     title: string;
-    title_label: string;
   };
   og_multi_platform_preview: {
     description: string;
@@ -5989,25 +6720,74 @@ export interface ToolsResource {
     title: string;
   };
   shell: {
+    after_label: string;
+    audio_drop_help: string;
+    audio_not_audio: string;
+    audio_pick_cta: string;
+    audio_replace_cta: string;
+    audio_too_large: string;
+    audio_upload_label: string;
     back_to_category: string;
+    before_label: string;
+    buy_credits: string;
     controls_heading: string;
     copied: string;
     copy_failed: string;
     copy_output: string;
     download_cta: string;
+    download_image: string;
+    download_txt: string;
     duration_ms: string;
+    edit_cta: string;
+    edit_instruction_label: string;
+    edited_image_alt: string;
+    edited_output_placeholder: string;
+    editing: string;
     error_ffmpeg_blocked: string;
+    error_model_unavailable: string;
     error_not_implemented: string;
     error_unknown: string;
     error_validation: string;
     ffmpeg_progress_hint: string;
+    generate_cta: string;
+    generated_image_alt: string;
+    generating: string;
+    image_output_placeholder: string;
+    image_prompt_label: string;
+    image_prompt_placeholder: string;
+    input_chars: string;
     input_heading: string;
+    input_long_hint: string;
+    limit_audio_body: string;
+    limit_audio_payload_title: string;
+    limit_body: string;
+    limit_body_rate: string;
+    limit_image_body: string;
+    limit_image_payload_title: string;
+    limit_payload_title: string;
+    limit_quota_title: string;
+    limit_rate_title: string;
+    limit_upgrade_cta: string;
+    limit_view_plans: string;
+    mode_image: string;
+    mode_text: string;
     output_heading: string;
     output_placeholder: string;
+    regenerate: string;
     related_heading: string;
     reset: string;
     run_cta: string;
     running_cta: string;
+    source_image_alt: string;
+    transcribe_cta: string;
+    transcribing: string;
+    transcribing_hint: string;
+    transcribing_long: string;
+    truncated_audio_body: string;
+    truncated_audio_title: string;
+    truncated_body: string;
+    truncated_title: string;
+    truncated_upgrade: string;
   };
   sitemap_generator: {
     count_chip: string;
@@ -6765,6 +7545,8 @@ export interface ToolsResource {
   };
   universal_caption_generator: {
     description: string;
+    image_help: string;
+    image_label: string;
     platform_label: string;
     title: string;
     topic_help: string;
@@ -7258,10 +8040,27 @@ export interface ToolsResource {
   };
   youtube_description_generator: {
     description: string;
+    image_help: string;
+    image_label: string;
     title: string;
     topic_help: string;
     topic_label: string;
     topic_placeholder: string;
+  };
+  youtube_thumbnail_generator: {
+    description: string;
+    prompt_help: string;
+    prompt_label: string;
+    prompt_placeholder: string;
+    style_label: string;
+    style_options: {
+      clean: string;
+      gaming: string;
+      high_ctr: string;
+      tech: string;
+      vlog: string;
+    };
+    title: string;
   };
   youtube_thumbnail_grabber: {
     description: string;
@@ -7359,6 +8158,8 @@ export type ToolsKey =
   | "ai_grammar_spell_checker.text_placeholder"
   | "ai_grammar_spell_checker.title"
   | "ai_hashtag_generator.description"
+  | "ai_hashtag_generator.image_help"
+  | "ai_hashtag_generator.image_label"
   | "ai_hashtag_generator.title"
   | "ai_hashtag_generator.topic_help"
   | "ai_hashtag_generator.topic_label"
@@ -7388,9 +8189,8 @@ export type ToolsKey =
   | "ai_tone_detector.text_placeholder"
   | "ai_tone_detector.title"
   | "alt_text_generator.description"
-  | "alt_text_generator.image_help"
-  | "alt_text_generator.image_label"
-  | "alt_text_generator.image_placeholder"
+  | "alt_text_generator.image_upload_help"
+  | "alt_text_generator.image_upload_label"
   | "alt_text_generator.title"
   | "animated_convert.description"
   | "animated_convert.file_label"
@@ -8763,9 +9563,8 @@ export type ToolsKey =
   | "image_blur_faces.title"
   | "image_blur_faces.upload_hint"
   | "image_caption.description"
-  | "image_caption.description_help"
-  | "image_caption.description_label"
-  | "image_caption.description_placeholder"
+  | "image_caption.image_upload_help"
+  | "image_caption.image_upload_label"
   | "image_caption.title"
   | "image_color_picker.click_help"
   | "image_color_picker.description"
@@ -8831,8 +9630,9 @@ export type ToolsKey =
   | "image_metadata.title"
   | "image_object_remover.description"
   | "image_object_remover.image_label"
-  | "image_object_remover.mask_help"
-  | "image_object_remover.mask_label"
+  | "image_object_remover.instruction_help"
+  | "image_object_remover.instruction_label"
+  | "image_object_remover.instruction_placeholder"
   | "image_object_remover.title"
   | "image_palette.count_label"
   | "image_palette.description"
@@ -8973,21 +9773,17 @@ export type ToolsKey =
   | "instagram_engagement_calculator.tier_high"
   | "instagram_engagement_calculator.tier_low"
   | "instagram_engagement_calculator.title"
-  | "instagram_post_generator.avatar_label"
-  | "instagram_post_generator.caption_label"
-  | "instagram_post_generator.comments_label"
-  | "instagram_post_generator.controls_heading"
   | "instagram_post_generator.description"
-  | "instagram_post_generator.download_cta"
-  | "instagram_post_generator.image_label"
-  | "instagram_post_generator.likes_label"
-  | "instagram_post_generator.location_label"
-  | "instagram_post_generator.preparing"
-  | "instagram_post_generator.time_label"
+  | "instagram_post_generator.prompt_help"
+  | "instagram_post_generator.prompt_label"
+  | "instagram_post_generator.prompt_placeholder"
+  | "instagram_post_generator.style_label"
+  | "instagram_post_generator.style_options.3d"
+  | "instagram_post_generator.style_options.aesthetic"
+  | "instagram_post_generator.style_options.minimal"
+  | "instagram_post_generator.style_options.photographic"
+  | "instagram_post_generator.style_options.vibrant"
   | "instagram_post_generator.title"
-  | "instagram_post_generator.upload_hint"
-  | "instagram_post_generator.username_label"
-  | "instagram_post_generator.verified_label"
   | "instagram_story_generator.bg_label"
   | "instagram_story_generator.description"
   | "instagram_story_generator.download_cta"
@@ -9574,6 +10370,14 @@ export type ToolsKey =
   | "md5_hash.title"
   | "md5_hash.weak_warning_description"
   | "md5_hash.weak_warning_title"
+  | "media_podcast_transcribe.audio_upload_help"
+  | "media_podcast_transcribe.audio_upload_label"
+  | "media_podcast_transcribe.description"
+  | "media_podcast_transcribe.title"
+  | "media_transcribe.audio_upload_help"
+  | "media_transcribe.audio_upload_label"
+  | "media_transcribe.description"
+  | "media_transcribe.title"
   | "meeting_time_planner.best_summary"
   | "meeting_time_planner.date_label"
   | "meeting_time_planner.description"
@@ -9678,28 +10482,17 @@ export type ToolsKey =
   | "odt_to_docx.file_label"
   | "odt_to_docx.title"
   | "odt_to_docx.upload_hint"
-  | "og_image_generator.accent_label"
-  | "og_image_generator.author_label"
-  | "og_image_generator.bg_label"
-  | "og_image_generator.controls_heading"
   | "og_image_generator.description"
-  | "og_image_generator.download_cta"
-  | "og_image_generator.eyebrow_label"
-  | "og_image_generator.fg_label"
-  | "og_image_generator.logo_label"
-  | "og_image_generator.preparing"
-  | "og_image_generator.preview_heading"
-  | "og_image_generator.preview_note"
-  | "og_image_generator.subtitle_label"
-  | "og_image_generator.template_label"
-  | "og_image_generator.template_options.announce"
-  | "og_image_generator.template_options.dev_card"
-  | "og_image_generator.template_options.gradient"
-  | "og_image_generator.template_options.minimal"
-  | "og_image_generator.template_options.post"
-  | "og_image_generator.template_options.quote"
+  | "og_image_generator.prompt_help"
+  | "og_image_generator.prompt_label"
+  | "og_image_generator.prompt_placeholder"
+  | "og_image_generator.style_label"
+  | "og_image_generator.style_options.bold"
+  | "og_image_generator.style_options.gradient"
+  | "og_image_generator.style_options.illustration"
+  | "og_image_generator.style_options.minimal"
+  | "og_image_generator.style_options.photographic"
   | "og_image_generator.title"
-  | "og_image_generator.title_label"
   | "og_multi_platform_preview.description"
   | "og_multi_platform_preview.description_label"
   | "og_multi_platform_preview.image_label"
@@ -10430,25 +11223,74 @@ export type ToolsKey =
   | "sha512_hash.text_label"
   | "sha512_hash.text_placeholder"
   | "sha512_hash.title"
+  | "shell.after_label"
+  | "shell.audio_drop_help"
+  | "shell.audio_not_audio"
+  | "shell.audio_pick_cta"
+  | "shell.audio_replace_cta"
+  | "shell.audio_too_large"
+  | "shell.audio_upload_label"
   | "shell.back_to_category"
+  | "shell.before_label"
+  | "shell.buy_credits"
   | "shell.controls_heading"
   | "shell.copied"
   | "shell.copy_failed"
   | "shell.copy_output"
   | "shell.download_cta"
+  | "shell.download_image"
+  | "shell.download_txt"
   | "shell.duration_ms"
+  | "shell.edit_cta"
+  | "shell.edit_instruction_label"
+  | "shell.edited_image_alt"
+  | "shell.edited_output_placeholder"
+  | "shell.editing"
   | "shell.error_ffmpeg_blocked"
+  | "shell.error_model_unavailable"
   | "shell.error_not_implemented"
   | "shell.error_unknown"
   | "shell.error_validation"
   | "shell.ffmpeg_progress_hint"
+  | "shell.generate_cta"
+  | "shell.generated_image_alt"
+  | "shell.generating"
+  | "shell.image_output_placeholder"
+  | "shell.image_prompt_label"
+  | "shell.image_prompt_placeholder"
+  | "shell.input_chars"
   | "shell.input_heading"
+  | "shell.input_long_hint"
+  | "shell.limit_audio_body"
+  | "shell.limit_audio_payload_title"
+  | "shell.limit_body"
+  | "shell.limit_body_rate"
+  | "shell.limit_image_body"
+  | "shell.limit_image_payload_title"
+  | "shell.limit_payload_title"
+  | "shell.limit_quota_title"
+  | "shell.limit_rate_title"
+  | "shell.limit_upgrade_cta"
+  | "shell.limit_view_plans"
+  | "shell.mode_image"
+  | "shell.mode_text"
   | "shell.output_heading"
   | "shell.output_placeholder"
+  | "shell.regenerate"
   | "shell.related_heading"
   | "shell.reset"
   | "shell.run_cta"
   | "shell.running_cta"
+  | "shell.source_image_alt"
+  | "shell.transcribe_cta"
+  | "shell.transcribing"
+  | "shell.transcribing_hint"
+  | "shell.transcribing_long"
+  | "shell.truncated_audio_body"
+  | "shell.truncated_audio_title"
+  | "shell.truncated_body"
+  | "shell.truncated_title"
+  | "shell.truncated_upgrade"
   | "sitemap_generator.count_chip"
   | "sitemap_generator.description"
   | "sitemap_generator.download_cta"
@@ -11036,6 +11878,8 @@ export type ToolsKey =
   | "ulid_generator.description"
   | "ulid_generator.title"
   | "universal_caption_generator.description"
+  | "universal_caption_generator.image_help"
+  | "universal_caption_generator.image_label"
   | "universal_caption_generator.platform_label"
   | "universal_caption_generator.title"
   | "universal_caption_generator.topic_help"
@@ -11409,10 +12253,23 @@ export type ToolsKey =
   | "yaml_to_json.yaml_label"
   | "yaml_to_json.yaml_placeholder"
   | "youtube_description_generator.description"
+  | "youtube_description_generator.image_help"
+  | "youtube_description_generator.image_label"
   | "youtube_description_generator.title"
   | "youtube_description_generator.topic_help"
   | "youtube_description_generator.topic_label"
   | "youtube_description_generator.topic_placeholder"
+  | "youtube_thumbnail_generator.description"
+  | "youtube_thumbnail_generator.prompt_help"
+  | "youtube_thumbnail_generator.prompt_label"
+  | "youtube_thumbnail_generator.prompt_placeholder"
+  | "youtube_thumbnail_generator.style_label"
+  | "youtube_thumbnail_generator.style_options.clean"
+  | "youtube_thumbnail_generator.style_options.gaming"
+  | "youtube_thumbnail_generator.style_options.high_ctr"
+  | "youtube_thumbnail_generator.style_options.tech"
+  | "youtube_thumbnail_generator.style_options.vlog"
+  | "youtube_thumbnail_generator.title"
   | "youtube_thumbnail_grabber.description"
   | "youtube_thumbnail_grabber.help"
   | "youtube_thumbnail_grabber.title"
@@ -11431,34 +12288,44 @@ export type ToolsKey =
 export type Namespace =
   | "auth"
   | "billing"
+  | "catalog"
   | "comments"
   | "common"
+  | "consent"
   | "dashboard"
   | "errors"
   | "favorites"
   | "integrations.drive"
+  | "invitations"
+  | "legal"
   | "media-lab"
   | "nav"
   | "pricing"
   | "profile"
   | "reports"
+  | "settings.connections"
   | "sharing"
   | "tools";
 
 export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "auth" ? AuthKey :
   Ns extends "billing" ? BillingKey :
+  Ns extends "catalog" ? CatalogKey :
   Ns extends "comments" ? CommentsKey :
   Ns extends "common" ? CommonKey :
+  Ns extends "consent" ? ConsentKey :
   Ns extends "dashboard" ? DashboardKey :
   Ns extends "errors" ? ErrorsKey :
   Ns extends "favorites" ? FavoritesKey :
   Ns extends "integrations.drive" ? IntegrationsDriveKey :
+  Ns extends "invitations" ? InvitationsKey :
+  Ns extends "legal" ? LegalKey :
   Ns extends "media-lab" ? MediaLabKey :
   Ns extends "nav" ? NavKey :
   Ns extends "pricing" ? PricingKey :
   Ns extends "profile" ? ProfileKey :
   Ns extends "reports" ? ReportsKey :
+  Ns extends "settings.connections" ? SettingsConnectionsKey :
   Ns extends "sharing" ? SharingKey :
   Ns extends "tools" ? ToolsKey :
   never;
@@ -11475,17 +12342,22 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     resources: {
  *     auth: AuthResource;
  *     billing: BillingResource;
+ *     catalog: CatalogResource;
  *     comments: CommentsResource;
  *     common: CommonResource;
+ *     consent: ConsentResource;
  *     dashboard: DashboardResource;
  *     errors: ErrorsResource;
  *     favorites: FavoritesResource;
  *     integrations.drive: IntegrationsDriveResource;
+ *     invitations: InvitationsResource;
+ *     legal: LegalResource;
  *     media-lab: MediaLabResource;
  *     nav: NavResource;
  *     pricing: PricingResource;
  *     profile: ProfileResource;
  *     reports: ReportsResource;
+ *     settings.connections: SettingsConnectionsResource;
  *     sharing: SharingResource;
  *     tools: ToolsResource;
  *     };

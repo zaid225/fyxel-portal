@@ -1,6 +1,7 @@
 // Tests for ToolShareMount (SHARING-01 dispatcher slice).
-import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
@@ -17,6 +18,13 @@ beforeAll(() => {
 vi.mock('@clerk/clerk-react', () => ({
   useAuth: () => ({ isSignedIn: false, isLoaded: true, userId: null }),
   useUser: () => ({ isSignedIn: false, isLoaded: true, user: null }),
+}));
+
+// Capture the payload the component sends to useCreateShare without hitting
+// the network. The mutation resolves with a fixed short_code.
+const mockMutateAsync = vi.fn(async () => ({ short_code: 'abc123' }));
+vi.mock('@/hooks/useShare', () => ({
+  useCreateShare: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
 }));
 
 import { ToolShareMount } from '../ToolShareMount';
@@ -42,6 +50,95 @@ function renderWithProviders(node: React.ReactNode) {
     </QueryClientProvider>,
   );
 }
+
+beforeEach(() => {
+  mockMutateAsync.mockClear();
+});
+
+describe('ToolShareMount snapshot capture', () => {
+  it('sends the captured snapshot when a provider returns one', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ToolShareMount
+        toolId="tool_123"
+        toolSlug="case-converter"
+        toolName="Case Converter"
+        getShareSnapshot={() => ({
+          title: 'My conversion',
+          summary: 'UPPERCASE result',
+          inputSnapshot: { text: 'hello' },
+          outputSnapshot: { text: 'HELLO' },
+        })}
+      />,
+    );
+    await user.click(screen.getByTestId('tool-share-button'));
+    await waitFor(() => expect(mockMutateAsync).toHaveBeenCalledTimes(1));
+    expect(mockMutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tool_slug: 'case-converter',
+        title: 'My conversion',
+        summary: 'UPPERCASE result',
+        input_snapshot: { text: 'hello' },
+        output_snapshot: { text: 'HELLO' },
+        privacy_mode: 'link-unlisted',
+      }),
+    );
+  });
+
+  it('falls back to a title-only share when no provider is wired', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ToolShareMount toolId="tool_123" toolSlug="case-converter" toolName="Case Converter" />,
+    );
+    await user.click(screen.getByTestId('tool-share-button'));
+    await waitFor(() => expect(mockMutateAsync).toHaveBeenCalledTimes(1));
+    const payload = mockMutateAsync.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.title).toBe('Case Converter');
+    expect(payload.input_snapshot).toBeUndefined();
+    expect(payload.output_snapshot).toBeUndefined();
+  });
+
+  it('falls back to title-only when the provider returns null', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ToolShareMount
+        toolId="tool_123"
+        toolSlug="case-converter"
+        toolName="Case Converter"
+        getShareSnapshot={() => null}
+      />,
+    );
+    await user.click(screen.getByTestId('tool-share-button'));
+    await waitFor(() => expect(mockMutateAsync).toHaveBeenCalledTimes(1));
+    const payload = mockMutateAsync.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.input_snapshot).toBeUndefined();
+    expect(payload.output_snapshot).toBeUndefined();
+  });
+
+  it('trims an oversized snapshot below the cap before sending', async () => {
+    const user = userEvent.setup();
+    const fields: Record<string, string> = {};
+    for (let i = 0; i < 50_000; i++) fields[`k${i}`] = 'value';
+    renderWithProviders(
+      <ToolShareMount
+        toolId="tool_123"
+        toolSlug="case-converter"
+        toolName="Case Converter"
+        getShareSnapshot={() => ({ inputSnapshot: { keep: 'me' }, outputSnapshot: fields })}
+      />,
+    );
+    await user.click(screen.getByTestId('tool-share-button'));
+    await waitFor(() => expect(mockMutateAsync).toHaveBeenCalledTimes(1));
+    const payload = mockMutateAsync.mock.calls[0][0] as Record<string, unknown>;
+    // The huge output is dropped; the small input survives.
+    expect(payload.input_snapshot).toEqual({ keep: 'me' });
+    expect(payload.output_snapshot).toBeUndefined();
+    const combined = new TextEncoder().encode(
+      JSON.stringify(payload.input_snapshot ?? null) + JSON.stringify(payload.output_snapshot ?? null),
+    ).length;
+    expect(combined).toBeLessThan(32 * 1024);
+  });
+});
 
 describe('ToolShareMount', () => {
   it('renders the mount and the Share button in idle state', () => {

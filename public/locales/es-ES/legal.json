@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "namespace": "legal",
+    "description": "Legal doc pages /privacy /terms (PRD-18).",
+    "task": "legal-pages"
+  },
+  "loading": "Loading…",
+  "not_published": "This document has not been published yet. Please check back soon.",
+  "version": "Version {v}",
+  "title": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "dpa": "Data Processing Addendum",
+    "cookie-policy": "Cookie Policy"
+  }
+}

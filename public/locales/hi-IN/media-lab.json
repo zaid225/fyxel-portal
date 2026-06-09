@@ -8,6 +8,9 @@
   "subtitle": "Server-side video & audio conversion. Files upload directly to storage; processing runs on the media engine.",
   "tool_label": "Tool",
   "file_label": "File",
+  "drive_import": {
+    "or_label": "or"
+  },
   "convert_cta": "Convert",
   "working_cta": "Working…",
   "reset_cta": "Reset",

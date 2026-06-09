@@ -1,0 +1,19 @@
+{
+  "__pending_translation": true,
+  "namespace": "catalog",
+  "locale": "hi-IN",
+  "stubOf": "en-US",
+  "task": "SUITES-01",
+  "nextOwner": "CATALOG-TRANSLATE-01",
+  "prd": "ui-architecture-prd.md §33 + PRD-19 §6.1 mirror rule",
+  "description": "Translator-pass tracker for the catalog namespace in hi-IN. Keys in pendingKeys mirror en-US verbatim and need a translator pass. Remove keys as translated; set __pending_translation false when empty.",
+  "lastTranslatorPass": null,
+  "pendingKeys": [
+    "suites.heading",
+    "suites.subheading",
+    "suites.explore",
+    "suites.card_aria",
+    "suites.tool_count"
+  ],
+  "pendingKeyCount": 5
+}

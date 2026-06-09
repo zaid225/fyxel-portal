@@ -71,6 +71,7 @@
     "submit": "Submit report",
     "close": "Close",
     "success": "Report submitted",
+    "already_reported": "You already reported this — reference {reference}",
     "thanks": "Thanks — your report is filed.",
     "reference_label": "Reference:",
     "signed_in_followup": "You can track this report at /reports. We'll email you when status changes.",

@@ -42,7 +42,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
 import ICU from 'i18next-icu';
 
-import ToolDetailPage from '@/pages/tools/[category]/[slug]';
+import ToolDetailPage from '@/pages/tools/category/slug';
 import {
   TOOLS_CATALOG_QUERY_KEY,
   type PublicCategory,

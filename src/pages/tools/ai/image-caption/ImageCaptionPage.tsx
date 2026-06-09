@@ -1,7 +1,7 @@
-// AI Image Caption (ai.image_caption).
+// AI Image Caption (ai.image_caption) — image → social caption.
 import { useTranslation } from 'react-i18next';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
-import { AiPromptShell } from '@/components/tools/AiPromptShell';
+import { AiImageShell } from '@/components/tools/AiImageShell';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 export interface ImageCaptionPageProps { category: PublicCategory; tool: PublicTool; }
@@ -11,14 +11,14 @@ export default function ImageCaptionPage({ category, tool }: ImageCaptionPagePro
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
   return (
-    <AiPromptShell
+    <AiImageShell
       toolId="ai.image_caption"
       toolFullSlug={slug}
       testidPrefix="ic"
-      inputLabel={t('image_caption.description_label')}
-      inputPlaceholder={t('image_caption.description_placeholder')}
-      inputHelp={t('image_caption.description_help')}
-      inputRows={5}
+      inputLabel={t('image_caption.image_upload_label', { defaultValue: 'Upload an image' })}
+      inputHelp={t('image_caption.image_upload_help', {
+        defaultValue: 'We write a 2–3 sentence social-media caption with relevant hashtags for your image.',
+      })}
     />
   );
 }

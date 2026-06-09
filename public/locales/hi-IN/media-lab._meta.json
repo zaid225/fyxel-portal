@@ -49,6 +49,7 @@
     "tools.video_trim.label",
     "tools.video_trim.description",
     "tools.audio_cut_merge.label",
-    "tools.audio_cut_merge.description"
+    "tools.audio_cut_merge.description",
+    "drive_import.or_label"
   ]
 }

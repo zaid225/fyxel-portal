@@ -19,6 +19,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
 import ICU from 'i18next-icu';
@@ -40,7 +41,34 @@ vi.mock('@/hooks/useComments', async () => {
   const actual = await vi.importActual<typeof import('@/hooks/useComments')>('@/hooks/useComments');
   return {
     ...actual,
-    useToolComments: () => hooks.state,
+    // Adapt the old-shape test fixtures (`state.data.data.{comments,pinned,
+    // pagination}`) to the keyset/infinite-query shape the component now reads
+    // (`data.pages[].data` + hasNextPage/fetchNextPage).
+    useToolComments: () => {
+      const inner = hooks.state.data?.data;
+      return {
+        data: inner
+          ? {
+              pages: [
+                {
+                  data: {
+                    comments: inner.comments,
+                    pinned: inner.pinned,
+                    hasMore: inner.pagination.hasMore,
+                    nextCursor: inner.pagination.hasMore ? 'cursor2' : null,
+                  },
+                },
+              ],
+              pageParams: [undefined],
+            }
+          : undefined,
+        isLoading: hooks.state.isLoading,
+        isError: hooks.state.isError,
+        hasNextPage: inner?.pagination.hasMore ?? false,
+        isFetchingNextPage: false,
+        fetchNextPage: vi.fn(),
+      };
+    },
     useToggleCommentLike: () => ({
       mutate: hooks.toggleLikeMutate,
       isPending: false,
@@ -50,6 +78,20 @@ vi.mock('@/hooks/useComments', async () => {
       mutate: hooks.deleteMutate,
       isPending: false,
       variables: undefined,
+    }),
+    // T-237 composer mutations — stubbed so rendering the inline/top-level
+    // <CommentComposer> doesn't need a real QueryClient.
+    usePostComment: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+    useEditComment: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+    // Lazy reply thread (<CommentReplies>) — stub the infinite query so it
+    // doesn't reach for a real QueryClient in these unit renders.
+    useCommentReplies: () => ({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage: vi.fn(),
     }),
   };
 });
@@ -94,9 +136,11 @@ function makeI18n(): I18nInstance {
 
 function renderSection() {
   return render(
-    <I18nextProvider i18n={makeI18n()}>
-      <CommentsSection toolSlug="case-converter" />
-    </I18nextProvider>,
+    <MemoryRouter>
+      <I18nextProvider i18n={makeI18n()}>
+        <CommentsSection toolSlug="case-converter" />
+      </I18nextProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -178,7 +222,7 @@ describe('CommentsSection — pinned + paginated lists', () => {
     expect(within(mainList).getByTestId('comment-c2')).toBeInTheDocument();
   });
 
-  it('renders pagination controls only when total > limit', () => {
+  it('shows the "Load more" control when there are more pages', () => {
     hooks.state.data = {
       data: {
         comments: Array.from({ length: 10 }, (_, i) => makeComment({ id: `c${i}` })),
@@ -187,12 +231,11 @@ describe('CommentsSection — pinned + paginated lists', () => {
       },
     };
     renderSection();
-    expect(screen.getByTestId('comments-pagination')).toBeInTheDocument();
-    expect(screen.getByTestId('comments-prev')).toBeDisabled();
-    expect(screen.getByTestId('comments-next')).not.toBeDisabled();
+    expect(screen.getByTestId('comments-load-more')).toBeInTheDocument();
+    expect(screen.getByTestId('comments-load-more')).not.toBeDisabled();
   });
 
-  it('hides pagination when total <= limit', () => {
+  it('hides "Load more" when there are no more pages', () => {
     hooks.state.data = {
       data: {
         comments: [makeComment()],
@@ -201,7 +244,7 @@ describe('CommentsSection — pinned + paginated lists', () => {
       },
     };
     renderSection();
-    expect(screen.queryByTestId('comments-pagination')).toBeNull();
+    expect(screen.queryByTestId('comments-load-more')).toBeNull();
   });
 });
 
