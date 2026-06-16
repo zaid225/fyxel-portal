@@ -43,6 +43,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ImageInput } from '@/components/tools/ImageInput';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
@@ -129,6 +130,13 @@ export function AiImageEditShell({
           tokensIn: typeof o.tokens_in === 'number' ? o.tokens_in : null,
           tokensOut: typeof o.tokens_out === 'number' ? o.tokens_out : null,
           errorCode: null, errorMessage: null, durationMs: result.durationMs,
+        });
+        // Capture the run so "Share this tool" mints a non-blank share —
+        // parity with the sibling AI shells (AiImageShell etc.). The image
+        // data URL is stripped to a descriptor at share time by sanitizeSnapshot.
+        recordToolRun(toolFullSlug, {
+          inputSnapshot: { image, ...(showInstruction && trimmed ? { text: trimmed } : {}), ...extraInputs },
+          outputSnapshot: o,
         });
       } else {
         // Success envelope without an image_url — surface as a generic error so

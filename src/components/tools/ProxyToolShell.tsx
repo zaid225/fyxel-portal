@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { proxyRunner } from '@/lib/runners/proxy-runner';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 
 export interface ProxyToolShellProps {
   toolId: string;
@@ -47,9 +48,15 @@ export function ProxyToolShell({
 
   async function run() {
     setState({ ...I, status: 'running' });
-    const r = await proxyRunner.run({ toolId, toolSlug: toolFullSlug, inputs: buildInputs() });
+    const built = buildInputs();
+    const r = await proxyRunner.run({ toolId, toolSlug: toolFullSlug, inputs: built });
     if (r.ok) {
-      setState({ status: 'success', outputs: r.outputs as Record<string, unknown>, ec: null, em: null, ms: r.durationMs });
+      const outputs = r.outputs as Record<string, unknown>;
+      setState({ status: 'success', outputs, ec: null, em: null, ms: r.durationMs });
+      // Capture the run so "Share this tool" mints a non-blank share — parity
+      // with DataTransformShell / ValidatorShell / UnitConverterShell, which
+      // all record on success. Server-proxied tools were the gap.
+      recordToolRun(toolFullSlug, { inputSnapshot: built, outputSnapshot: outputs });
     } else {
       setState({ ...I, status: 'error', ec: r.errorCode, em: r.errorMessage, ms: r.durationMs });
     }
