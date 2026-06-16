@@ -26,6 +26,18 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
+/** Optional enrichment metadata (Batch 1) carried in tools.metadata. Data only — no UI yet. */
+export interface ToolEnrichment {
+  long_description?: string;
+  keywords?: string[];
+  examples?: { title: string; input: string; output: string }[];
+  faq?: { q: string; a: string }[];
+  use_cases?: string[];
+  seo_title?: string;
+  seo_description?: string;
+  schema_version?: number;
+}
+
 export interface PublicTool {
   id: string;
   slug: string;
@@ -36,7 +48,7 @@ export interface PublicTool {
   output_type: string;
   /** `'free'` or a paid plan key. Sidebar shows a `Pro` badge when not `'free'`. */
   plan_gate: string;
-  metadata: Record<string, unknown> | null;
+  metadata: (Record<string, unknown> & Partial<ToolEnrichment>) | null;
   sort_order: number;
   is_active: boolean;
   /**
