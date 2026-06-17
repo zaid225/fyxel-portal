@@ -134,7 +134,14 @@ export function UserMenuItems() {
   // least one item; otherwise the dropdown shows two adjacent dividers,
   // which Radix doesn't auto-collapse.
   const showBilling = hasPermission(PERMISSIONS.BILLING_VIEW);
-  const showAdminPanel = hasSystemRole;
+  // The admin console is a SEPARATE deployed app (nexvert-admin), not a route
+  // in this SPA — there is no in-portal `/admin`. So the shortcut is an
+  // EXTERNAL link to the admin origin, shown only to system-role users AND only
+  // when the admin URL is configured (`VITE_ADMIN_URL`). On a normal deployment
+  // with no admin URL set, the item is hidden entirely — no admin UI leaks into
+  // the portal, and there's no dead in-SPA `/admin` link.
+  const adminUrl = (import.meta.env.VITE_ADMIN_URL as string | undefined)?.trim() || '';
+  const showAdminPanel = hasSystemRole && adminUrl.length > 0;
   const showProfileGroup = true; // Profile + Sessions & security always present
   const showSecondaryGroup = SHOW_HELP || SHOW_WHATS_NEW;
 
@@ -248,10 +255,11 @@ export function UserMenuItems() {
         <>
           {showProfileGroup && <DropdownMenuSeparator />}
           <DropdownMenuItem asChild onSelect={() => trackItem('admin')}>
-            <Link to="/admin">
+            <a href={adminUrl} target="_blank" rel="noopener noreferrer">
               <ShieldCheck className="mr-2 h-4 w-4" aria-hidden="true" />
               Admin panel
-            </Link>
+              <ExternalLink className="ml-auto h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+            </a>
           </DropdownMenuItem>
         </>
       )}

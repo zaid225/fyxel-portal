@@ -157,6 +157,33 @@ export function createSubscription(
   return api.post<{ checkout: CheckoutResult }>('/api/billing/subscriptions', body, { token });
 }
 
+export interface VerifyCheckoutResult {
+  /** True when the call drove the subscription into the active state. */
+  activated: boolean;
+  /** Authoritative gateway status (active / authenticated / pending / …). */
+  status: string;
+  /** Fresh entitlements after activation, so callers can update without a re-read. */
+  entitlements: Entitlements;
+}
+
+/**
+ * R1.3 — synchronously verify a Razorpay Checkout SUBSCRIPTION return and
+ * activate it server-side, so the upgrade reflects immediately instead of
+ * waiting for the webhook. The backend verifies the signature with the KEY
+ * SECRET (never exposed client-side) and is idempotent w.r.t. the webhook, so
+ * calling this is always safe even if the webhook already landed.
+ */
+export function verifyCheckout(
+  token: string,
+  body: {
+    razorpay_payment_id: string;
+    razorpay_subscription_id: string;
+    razorpay_signature: string;
+  },
+): Promise<VerifyCheckoutResult> {
+  return api.post<VerifyCheckoutResult>('/api/billing/verify', body, { token });
+}
+
 export interface PaymentView {
   id: string;
   /** Amount in the currency's minor unit (paise / cents). */
@@ -246,6 +273,27 @@ export function createCreditCheckout(
   body: { currency?: Currency; packs?: number },
 ): Promise<CreditCheckout> {
   return api.post<CreditCheckout>('/api/billing/credits/checkout', body, { token });
+}
+
+export interface VerifyCreditsPaymentResult {
+  verified: boolean;
+}
+
+/**
+ * Verify the Razorpay ORDER payment signature after Checkout.js fires the success
+ * handler. Best-effort (R1.3 pattern): any failure is swallowed by the caller and
+ * the webhook remains the authoritative credit-grant backstop. The backend never
+ * exposes KEY_SECRET — it computes HMAC-SHA256(order_id + "|" + payment_id) with it.
+ */
+export function verifyCreditsPayment(
+  token: string,
+  body: {
+    razorpay_payment_id: string;
+    razorpay_order_id: string;
+    razorpay_signature: string;
+  },
+): Promise<VerifyCreditsPaymentResult> {
+  return api.post<VerifyCreditsPaymentResult>('/api/billing/credits/verify', body, { token });
 }
 
 // ── Seat management (per-seat / Team plans) ────────────────────────────────

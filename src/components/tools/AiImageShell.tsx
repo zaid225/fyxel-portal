@@ -19,7 +19,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Copy, Sparkles, Rocket, RefreshCw } from 'lucide-react';
+import { Copy, Download, Sparkles, Rocket, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ImageInput } from '@/components/tools/ImageInput';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
@@ -50,6 +51,13 @@ export interface AiImageShellProps {
   /** Max image size in bytes (forwarded to ImageInput; default 8 MB). */
   maxBytes?: number;
   testidPrefix: string;
+  /**
+   * When set, a Download button appears in the output action row that saves
+   * `outputs.text` as a file with this filename. Strips leading ```html / ```
+   * fences before saving. Omit (default) for all tools that do NOT need it —
+   * this keeps the default output rendering for every other image tool unchanged.
+   */
+  downloadCodeAs?: string;
 }
 
 interface RunState {
@@ -59,18 +67,34 @@ interface RunState {
   tokensOut: number | null;
   /** Backend signalled the answer was cut off by the plan's output cap. */
   truncated: boolean;
+  /** Backend signalled the output may be incomplete (e.g. model stopped early). */
+  incomplete?: boolean;
+  /** Stable code from the backend: 'OUTPUT_TRUNCATED' | 'OUTPUT_INCOMPLETE'. Present only when incomplete is true. */
+  incomplete_reason?: string;
   errorCode: string | null;
   errorMessage: string | null;
   durationMs: number | null;
 }
 const INITIAL: RunState = {
   status: 'idle', text: null, tokensIn: null, tokensOut: null,
-  truncated: false, errorCode: null, errorMessage: null, durationMs: null,
+  truncated: false, incomplete: false, incomplete_reason: undefined,
+  errorCode: null, errorMessage: null, durationMs: null,
 };
+
+function downloadCode(text: string, filename: string) {
+  const stripped = text.replace(/^```[a-zA-Z]*\n?/, '').replace(/\n?```\s*$/, '');
+  const blob = new Blob([stripped], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export function AiImageShell({
   toolId, toolFullSlug, inputLabel, inputHelp, extraInputs = {},
-  knobs, outputKey = 'text', maxBytes, testidPrefix,
+  knobs, outputKey = 'text', maxBytes, testidPrefix, downloadCodeAs,
 }: AiImageShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName } = usePlan();
@@ -94,8 +118,13 @@ export function AiImageShell({
         tokensIn: typeof o.tokens_in === 'number' ? o.tokens_in : null,
         tokensOut: typeof o.tokens_out === 'number' ? o.tokens_out : null,
         truncated: o.truncated === true,
+        incomplete: o.incomplete === true,
+        incomplete_reason: typeof o.incomplete_reason === 'string' ? o.incomplete_reason : undefined,
         errorCode: null, errorMessage: null, durationMs: result.durationMs,
       });
+      // Capture the run so "Share this tool" mints a non-blank share. The
+      // heavy base64 image input is stripped by sanitizeSnapshot at share time.
+      recordToolRun(toolFullSlug, { inputSnapshot: { image, ...extraInputs }, outputSnapshot: o });
     } else {
       setState({ ...INITIAL, status: 'error', errorCode: result.errorCode, errorMessage: result.errorMessage, durationMs: result.durationMs });
     }
@@ -192,11 +221,39 @@ export function AiImageShell({
                   </AlertDescription>
                 </Alert>
               ) : null}
+              {state.incomplete ? (
+                <Alert
+                  variant="destructive"
+                  data-testid={`${testidPrefix}-incomplete`}
+                  className="mt-2"
+                >
+                  <AlertDescription>
+                    {t(`shell.incomplete.${state.incomplete_reason ?? 'OUTPUT_INCOMPLETE'}`, {
+                      defaultValue:
+                        state.incomplete_reason === 'OUTPUT_TRUNCATED'
+                          ? 'This output was cut off. Try again, or upgrade for longer output.'
+                          : 'This output may be incomplete. Try running it again.',
+                    })}
+                  </AlertDescription>
+                </Alert>
+              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={copy} data-testid={`${testidPrefix}-copy`} className="gap-2">
                     <Copy className="h-4 w-4" />{t('shell.copy_output')}
                   </Button>
+                  {downloadCodeAs && state.text ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => downloadCode(state.text!, downloadCodeAs)}
+                      data-testid={`${testidPrefix}-download`}
+                      className="gap-2"
+                    >
+                      <Download className="h-4 w-4" />
+                      {t('shell.download_code', { defaultValue: 'Download .html' })}
+                    </Button>
+                  ) : null}
                   <Button
                     variant="outline"
                     size="sm"

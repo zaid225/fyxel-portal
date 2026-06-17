@@ -200,6 +200,19 @@ export const PERMISSIONS = {
   /** Hide / unhide / hard-delete / pin / unpin comments (admin moderation). */
   COMMENTS_MODERATE: 'comments.moderate',
 
+  // --- chat moderation (Batch 04 / T-155) -------------------------------
+  // Privacy-first admin room inspection. Holding this key grants METADATA-only
+  // visibility into Team-plan chat rooms (room id/name, org, participant
+  // roster, message COUNTS, timestamps, last-activity) for abuse triage —
+  // NEVER message bodies/attachments at that level. Reading message CONTENT is
+  // additionally default-denied and only unlocked while a live, time-boxed
+  // inspection consent (granted by a room participant/owner, recorded in
+  // `chat_moderation_consents`) exists for that room; every content read is
+  // audit-logged. There is NO admin path to content without a live consent.
+  // Granted to `admin` by the SEED; super_admin holds it via ALL_PERMISSION_KEYS.
+  /** View Team-plan chat room metadata for moderation; content reads are consent-gated + audited (T-155). */
+  CHAT_MODERATE: 'chat.moderate',
+
   // --- engagement analytics (Batch 03 PRD-14 / PRD-18) ------------------
   /** View per-tool engagement dashboards + leaderboards (admin analytics). */
   ENGAGEMENT_ANALYTICS_VIEW: 'engagement_analytics.view',

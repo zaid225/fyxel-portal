@@ -207,7 +207,19 @@
       "dismiss": "Dismiss",
       "cancel": "Cancel",
       "upgrade": "Upgrade to Pro"
-    }
+    },
+    "title": {
+      "generic": "Something went wrong",
+      "connection": "Drive connection problem",
+      "permission": "Permission needed",
+      "plan": "Upgrade required",
+      "import": "Couldn't import from Drive",
+      "export": "Couldn't save to Drive",
+      "config": "Drive unavailable",
+      "quota": "Drive limit reached"
+    },
+    "retryExhausted": "We couldn't complete that after several tries. Please try again later.",
+    "tryLater": "Try again later"
   },
   "states": {
     "loading": "Loading…",

@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { StaticNav } from './StaticNav';
+import { ChatNav } from './ChatNav';
 import { ToolsNav } from './ToolsNav';
 import { RecentToolsGroup } from './RecentToolsGroup';
 import { WORKSPACE_NAV } from './workspace-nav';
@@ -71,6 +72,9 @@ export function Sidebar({
           onNavigate={onNavigate}
           collapsed={collapsed}
         />
+
+        {/* Team-plan chat — renders only for Team users (existence-hiding). */}
+        <ChatNav onNavigate={onNavigate} collapsed={collapsed} />
 
         <RecentToolsGroup onNavigate={onNavigate} collapsed={collapsed} />
 

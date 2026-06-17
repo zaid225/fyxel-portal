@@ -170,10 +170,16 @@ async function videoThumbnail(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// ffmpeg.wasm helper — lazy-loads the core WASM (~30 MB) on first use and
-// caches the FFmpeg instance for the session. Requires cross-origin
-// isolation (COOP: same-origin + COEP: require-corp). The Vite dev server
-// + public/_headers (Cloudflare Pages) set those headers.
+// ffmpeg.wasm helper — lazy-loads the SINGLE-threaded core WASM on first use
+// and caches the FFmpeg instance for the session.
+//
+// We use the single-threaded core (`@ffmpeg/core`, NOT `@ffmpeg/core-mt`) on
+// purpose: the multi-threaded core needs SharedArrayBuffer, which needs
+// cross-origin isolation (COOP: same-origin + COEP), which breaks Razorpay's
+// embedded checkout and Clerk's OAuth popups (see public/_headers). The
+// single-threaded core needs no SAB and runs under any COOP/COEP, so payments
+// + auth keep working. Trade-off: slower transcodes — acceptable because heavy
+// transcode work is server-bound; this runner is a browser-side convenience.
 // ──────────────────────────────────────────────────────────────────────
 
 // Use a structural type since the @ffmpeg/ffmpeg type changes between versions.
@@ -194,24 +200,19 @@ async function getFfmpeg(): Promise<FfmpegInstance> {
   if (typeof window === 'undefined') {
     throw new NotImplementedError('ffmpeg.wasm requires a browser environment.');
   }
-  if (typeof SharedArrayBuffer === 'undefined') {
-    throw new NotImplementedError(
-      'ffmpeg.wasm needs SharedArrayBuffer, which requires cross-origin isolation (COOP/COEP). The hosting server must set Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp.',
-    );
-  }
   const mod = await import('@ffmpeg/ffmpeg');
   const utilMod = await import('@ffmpeg/util');
   const FFmpegCtor = (mod as unknown as { FFmpeg: new () => FfmpegInstance }).FFmpeg;
   const ff = new FFmpegCtor();
-  // Load the multi-threaded core from the CDN. Using CORS-friendly URLs that
-  // the @ffmpeg/util `toBlobURL` helper rewrites to same-origin blob: URLs
-  // so they're not blocked by COEP: require-corp.
-  const baseURL = 'https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm';
+  // Load the SINGLE-threaded core from the CDN. The @ffmpeg/util `toBlobURL`
+  // helper rewrites the cross-origin CDN URLs to same-origin blob: URLs. The
+  // single-threaded core has NO worker file (that's multi-thread only), so we
+  // omit `workerURL` and never touch SharedArrayBuffer.
+  const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
   const toBlobURL = (utilMod as unknown as { toBlobURL: (url: string, mime: string) => Promise<string> }).toBlobURL;
   await ff.load({
     coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
     wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-    workerURL: await toBlobURL(`${baseURL}/ffmpeg-core.worker.js`, 'text/javascript'),
   });
   ffmpegCache = ff;
   return ff;

@@ -19,7 +19,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ME_QUERY_KEY } from '@/hooks/usePermissions';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -101,6 +102,7 @@ export default function BillingPage() {
   const payments = payData?.payments ?? [];
   const isPastDue = ent?.status === 'halted';
   const paid = entIsPaid(ent);
+  const queryClient = useQueryClient();
 
   // ── Activation poll ──────────────────────────────────────────────────────
   // Drives the post-checkout banner. We only enter `activating` when we
@@ -133,10 +135,16 @@ export default function BillingPage() {
   // re-trigger the banner. Keep any other params the user may have on the URL.
   useEffect(() => {
     if (phase !== 'active' || !returnedFromCheckout) return;
+    // Plan just confirmed paid. The entitlements query is already fresh (the
+    // poll refetched it), but the `['me']` cache that usePlan / the header /
+    // the AI shells read is still the pre-upgrade snapshot (5-min staleTime).
+    // Invalidate it so every plan-driven surface flips to the new plan now,
+    // instead of lagging until staleTime expires. (R1.1)
+    void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
     const next = new URLSearchParams(searchParams);
     next.delete('checkout');
     setSearchParams(next, { replace: true });
-  }, [phase, returnedFromCheckout, searchParams, setSearchParams]);
+  }, [phase, returnedFromCheckout, searchParams, setSearchParams, queryClient]);
 
   // Effective banner state: timed-out beats activating once the clock runs out.
   const bannerPhase: ActivationPhase =

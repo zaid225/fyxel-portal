@@ -29,6 +29,7 @@ import { loadRazorpayCheckout } from './useCheckout';
 import {
   getCredits,
   createCreditCheckout,
+  verifyCreditsPayment,
   type Currency,
   type CreditsResponse,
 } from '@/lib/billingApi';
@@ -125,6 +126,28 @@ export function useBuyCredits() {
           settled = true;
           resolve(o);
         };
+        // R1.3 pattern for credits: best-effort verify after Checkout.js fires.
+        // Confirms the payment IDs are authentic before we mark success in the UI.
+        // Credits are granted by the webhook (idempotent backstop) regardless of
+        // whether this verify call succeeds — swallow all verify failures.
+        const onSuccess = async (resp: RazorpayOrderSuccess) => {
+          try {
+            if (resp.razorpay_order_id && resp.razorpay_signature) {
+              const tok = await getAuthToken();
+              if (tok) {
+                await verifyCreditsPayment(tok, {
+                  razorpay_payment_id: resp.razorpay_payment_id,
+                  razorpay_order_id: resp.razorpay_order_id,
+                  razorpay_signature: resp.razorpay_signature,
+                });
+              }
+            }
+          } catch {
+            // Swallow — webhook remains the authoritative credit-grant backstop.
+          } finally {
+            finish('purchased');
+          }
+        };
         try {
           // Construct with the ORDER option shape. `loadRazorpayCheckout`
           // returns the subscription-typed constructor, so we cast the options
@@ -140,7 +163,7 @@ export function useBuyCredits() {
             amount: order.amount,
             currency: order.currency,
             name: 'Nexvert',
-            handler: () => finish('purchased'),
+            handler: (resp) => { void onSuccess(resp); },
             modal: { ondismiss: () => finish('dismissed') },
           });
           rzp.on?.('payment.failed', () => finish('dismissed'));

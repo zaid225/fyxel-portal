@@ -40,7 +40,8 @@
   "group": {
     "workspace": "Espacio de trabajo",
     "tools": "Herramientas",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "chat": "Team"
   },
   "item": {
     "dashboard": "Panel",
@@ -59,7 +60,8 @@
     "billing": "Facturación",
     "help": "Ayuda",
     "sign_out": "Cerrar sesión",
-    "my_shares": "My shares"
+    "my_shares": "My shares",
+    "chat": "Chat"
   },
   "badge": {
     "coming_soon": "Próximamente",

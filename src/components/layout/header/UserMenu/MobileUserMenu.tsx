@@ -158,7 +158,12 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
   const workspaceAndPlan = `${WORKSPACE_NAME_MVP} · ${planName} plan`;
 
   const showBilling = hasPermission(PERMISSIONS.BILLING_VIEW);
-  const showAdminPanel = hasSystemRole;
+  // Admin console is a SEPARATE app (nexvert-admin), not an in-portal route.
+  // External link, shown only to system-role users when VITE_ADMIN_URL is set;
+  // otherwise hidden entirely (no admin UI leaks into the portal). Mirrors
+  // UserMenuItems (desktop).
+  const adminUrl = (import.meta.env.VITE_ADMIN_URL as string | undefined)?.trim() || '';
+  const showAdminPanel = hasSystemRole && adminUrl.length > 0;
   const showCollapsedHeaderGroup = SHOW_NOTIFICATIONS || SHOW_SEARCH;
   const showSecondaryGroup = SHOW_HELP || SHOW_WHATS_NEW;
 
@@ -441,7 +446,7 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
                 <SheetMenuLink
                   icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
                   label="Admin panel"
-                  to="/admin"
+                  href={adminUrl}
                   onActivate={() => trackItem('admin')}
                 />
               </div>
@@ -512,23 +517,32 @@ function SheetMenuLink({
   icon,
   label,
   to,
+  href,
   onActivate,
 }: {
   icon: React.ReactNode;
   label: string;
-  to: string;
+  /** Internal route (React Router). Mutually exclusive with `href`. */
+  to?: string;
+  /** External URL — renders an <a> in a new tab (e.g. the separate admin app). */
+  href?: string;
   onActivate?: () => void;
 }) {
+  const className =
+    'flex items-center gap-2 rounded-sm px-4 py-2.5 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none';
   return (
     <SheetClose asChild>
-      <Link
-        to={to}
-        onClick={onActivate}
-        className="flex items-center gap-2 rounded-sm px-4 py-2.5 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none"
-      >
-        {icon}
-        {label}
-      </Link>
+      {href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" onClick={onActivate} className={className}>
+          {icon}
+          {label}
+        </a>
+      ) : (
+        <Link to={to ?? '#'} onClick={onActivate} className={className}>
+          {icon}
+          {label}
+        </Link>
+      )}
     </SheetClose>
   );
 }

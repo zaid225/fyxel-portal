@@ -38,6 +38,7 @@ import { Loader2 } from 'lucide-react';
 import { Layout, FullWidthLayout } from '@/components/layout/Layout';
 import { SessionExpiryListener } from '@/components/SessionExpiryListener';
 import { CatalogPrefetcher } from '@/components/CatalogPrefetcher';
+import { OnboardingGate } from '@/components/onboarding/OnboardingGate';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { PublicRoute } from '@/routes/PublicRoute';
 import { VerifiedEmailGate } from '@/routes/VerifiedEmailGate';
@@ -134,6 +135,12 @@ const Reports = lazy(() => import('@/pages/reports'));
 // share links the signed-in user created (list + copy + revoke). NOT
 // VerifiedEmailGated; mirrors the /reports + /history + /drafts posture.
 const MyShares = lazy(() => import('@/pages/shares'));
+// /chat — Team-plan real-time chat (T-154). Protected; additionally Team-plan
+// gated INSIDE the page (useChatGate): non-Team users + a 404 on
+// GET /api/chat/rooms render <Navigate to="/not-found"> — existence-hiding per
+// the T-156 backend contract (404, never a 403 upgrade wall). The nav link only
+// shows for Team users, so this route is normally reached only by them.
+const Chat = lazy(() => import('@/pages/chat'));
 
 function PageSpinner() {
   return (
@@ -156,6 +163,12 @@ function App() {
       {/* T-68: prefetch the public tool catalog on app mount so the sidebar has
           data on first paint of any route (sidebar-navigation-prd.md v2 §12.1). */}
       <CatalogPrefetcher />
+      {/* T-407: post-signup onboarding wizard. Mounted once here (inside the
+          router so its CTA can navigate) — it self-gates on
+          GET /api/me/onboarding and only renders for signed-in users whose
+          onboarding is incomplete. Lives outside <Routes> so it overlays
+          whatever protected route the user lands on after signup/login. */}
+      <OnboardingGate />
       <Routes>
       {/* Root → dashboard. Signed-in users land on the dashboard directly;
           anonymous visitors are bounced to /login by ProtectedRoute (which
@@ -353,6 +366,31 @@ function App() {
             </Layout>
           }
           path="/shares"
+        />
+        {/* /chat + /chat/:roomId — Team-plan real-time chat (T-154).
+            Protected (chat is org-private). Team-plan gating happens INSIDE the
+            page: non-Team users (or a 404 from GET /api/chat/rooms) are sent to
+            /not-found — the existence-hiding T-156 contract, NOT an upgrade
+            wall. The sidebar only renders the Chat link for Team users. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <Chat />
+              </S>
+            </Layout>
+          }
+          path="/chat"
+        />
+        <Route
+          element={
+            <Layout>
+              <S>
+                <Chat />
+              </S>
+            </Layout>
+          }
+          path="/chat/:roomId"
         />
         {/* /history — full paginated run history across all tools (T-131;
             PRD-08 §6.6). Protected (runs are user-private) but NOT

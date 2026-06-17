@@ -40,7 +40,8 @@
   "group": {
     "workspace": "वर्कस्पेस",
     "tools": "टूल",
-    "account": "खाता"
+    "account": "खाता",
+    "chat": "Team"
   },
   "item": {
     "dashboard": "डैशबोर्ड",
@@ -59,7 +60,8 @@
     "billing": "बिलिंग",
     "help": "मदद",
     "sign_out": "साइन आउट",
-    "my_shares": "My shares"
+    "my_shares": "My shares",
+    "chat": "Chat"
   },
   "badge": {
     "coming_soon": "जल्द आ रहा है",

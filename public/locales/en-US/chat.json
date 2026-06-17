@@ -1,0 +1,114 @@
+{
+  "_meta": {
+    "namespace": "chat",
+    "description": "Copy for the Team-plan chat surface (/chat) — room list, conversation view, composer, presence/typing, attachments (T-154).",
+    "task": "T-154"
+  },
+  "page": {
+    "title": "Chat",
+    "subtitle": "Real-time messaging for your team."
+  },
+  "rooms": {
+    "heading": "Conversations",
+    "search_placeholder": "Search conversations",
+    "new": "New conversation",
+    "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+    "no_messages": "No messages yet",
+    "empty_title": "No conversations yet",
+    "empty_body": "Start a conversation with your team to collaborate in real time.",
+    "empty_cta": "New conversation",
+    "select_prompt": "Select a conversation to start chatting.",
+    "list_aria": "Conversations"
+  },
+  "create": {
+    "title": "New conversation",
+    "description": "Give your conversation a name. You can add teammates after it's created.",
+    "name_label": "Name",
+    "name_placeholder": "e.g. Design review",
+    "submit": "Create",
+    "cancel": "Cancel",
+    "success": "Conversation created",
+    "error": "Couldn't create the conversation. Please try again."
+  },
+  "rename": {
+    "title": "Rename conversation",
+    "submit": "Save",
+    "success": "Conversation renamed",
+    "error": "Couldn't rename the conversation."
+  },
+  "delete": {
+    "title": "Delete conversation",
+    "description": "This permanently removes the conversation and its messages for everyone. This can't be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "success": "Conversation deleted",
+    "error": "Couldn't delete the conversation."
+  },
+  "presence": {
+    "online": "{count, plural, one {# person online} other {# people online}}",
+    "offline": "Offline",
+    "connecting": "Connecting…",
+    "reconnecting": "Reconnecting…",
+    "live": "Live"
+  },
+  "typing": {
+    "one": "{name} is typing…",
+    "two": "{name} and {other} are typing…",
+    "many": "Several people are typing…"
+  },
+  "message": {
+    "edited": "edited",
+    "deleted": "This message was deleted",
+    "you": "You",
+    "actions_aria": "Message actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "edit_save": "Save",
+    "edit_cancel": "Cancel",
+    "edit_success": "Message updated",
+    "edit_error": "Couldn't update the message.",
+    "delete_success": "Message deleted",
+    "delete_error": "Couldn't delete the message.",
+    "send_error": "Couldn't send the message. Tap to retry.",
+    "retry": "Retry",
+    "sending": "Sending…"
+  },
+  "composer": {
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "send_aria": "Send message",
+    "attach": "Attach file",
+    "attach_aria": "Attach a file",
+    "too_long": "Message is too long (max {max} characters).",
+    "attachment_too_large": "File is too large (max {max}).",
+    "attachment_unavailable": "Attachments aren't available in this environment yet.",
+    "attachment_error": "Couldn't upload the file. Please try again.",
+    "remove_attachment": "Remove attachment",
+    "uploading": "Uploading…",
+    "shortcut_hint": "Enter to send · Shift+Enter for a new line"
+  },
+  "attachment": {
+    "download": "Download {filename}",
+    "size_bytes": "{size} B",
+    "size_kb": "{size} KB",
+    "size_mb": "{size} MB"
+  },
+  "history": {
+    "load_older": "Load older messages",
+    "loading": "Loading messages…",
+    "start": "This is the beginning of the conversation.",
+    "new_messages_live": "New message",
+    "scroll_to_latest": "Jump to latest"
+  },
+  "empty": {
+    "conversation_title": "No messages yet",
+    "conversation_body": "Send the first message to get the conversation started."
+  },
+  "error": {
+    "rooms_title": "Couldn't load conversations",
+    "rooms_body": "Something went wrong. Please try again.",
+    "messages_title": "Couldn't load messages",
+    "messages_body": "Something went wrong. Please try again.",
+    "retry": "Try again"
+  }
+}

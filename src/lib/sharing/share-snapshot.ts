@@ -33,6 +33,8 @@
 //   - It is opt-in: a shell that never calls `recordToolRun` simply has no
 //     entry, and `<ToolShareMount>` falls back to today's title-only share.
 
+import { appendToolRun } from '@/lib/tool-history';
+
 /** The lightweight, JSON-serializable snapshot a tool records after a run. */
 export interface ToolRunSnapshot {
   /** Optional richer title (defaults to the tool name at the share site). */
@@ -196,10 +198,23 @@ const registry = new Map<string, ToolRunSnapshot>();
  * their success path. `key` is the tool's full slug path
  * (`/tools/<category>/<slug>`). Passing an empty key is a no-op so a shell
  * that wasn't given a slug never pollutes the registry.
+ *
+ * Side effect: also appends the run to the persistent per-tool history
+ * (`lib/tool-history.ts`) so the "Recent runs" panel populates for free —
+ * every shell that records a run for sharing gets history with zero extra
+ * wiring. History persistence is best-effort and never blocks the share path.
  */
 export function recordToolRun(key: string, snapshot: ToolRunSnapshot): void {
   if (!key) return;
   registry.set(key, snapshot);
+  try {
+    appendToolRun(key, {
+      input: snapshot.inputSnapshot,
+      output: snapshot.outputSnapshot,
+    });
+  } catch {
+    // Never let history persistence break recording for sharing.
+  }
 }
 
 /** Read the last recorded run for a tool, or `null` if none. */

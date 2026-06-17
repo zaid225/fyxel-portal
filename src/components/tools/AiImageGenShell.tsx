@@ -39,6 +39,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
@@ -86,7 +87,7 @@ export function AiImageGenShell({
   previewAspectClass = 'aspect-video', downloadName = 'nexvert-image', testidPrefix,
 }: AiImageGenShellProps) {
   const { t } = useTranslation('tools');
-  const { name: planName } = usePlan();
+  const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
   const [text, setText] = useState(defaultPrompt);
   const [state, setState] = useState<RunState>(INITIAL);
 
@@ -108,6 +109,8 @@ export function AiImageGenShell({
           tokensOut: typeof o.tokens_out === 'number' ? o.tokens_out : null,
           errorCode: null, errorMessage: null, durationMs: result.durationMs,
         });
+        // Capture the run so "Share this tool" mints a non-blank share.
+        recordToolRun(toolFullSlug, { inputSnapshot: { text, ...extraInputs }, outputSnapshot: o });
       } else {
         // Success envelope without an image_url — surface as a generic error so
         // the user isn't left staring at an empty frame.
@@ -139,8 +142,9 @@ export function AiImageGenShell({
     : t('shell.limit_body', { plan: planName, defaultValue: 'The {{plan}} plan has a smaller limit. Upgrade to Pro for more daily AI runs and priority models.' });
 
   // Soft input-length awareness (proactive — PAYLOAD_TOO_LARGE is authoritative).
-  const INPUT_SOFT_CHARS: Record<string, number> = { Free: 2000, Pro: 4000, Enterprise: 6000 };
-  const inputLong = text.length > (INPUT_SOFT_CHARS[planName] ?? 2000);
+  // Keyed by plan SLUG; unknown/not-loaded → most generous cap (paid-safe).
+  const INPUT_SOFT_CHARS: Record<string, number> = { free: 2000, starter: 3000, pro: 4000, pro_plus: 6000, team: 6000 };
+  const inputLong = planLoaded && text.length > (INPUT_SOFT_CHARS[planKey] ?? 6000);
 
   return (
     <div className="space-y-6">

@@ -18,10 +18,12 @@ import type { ReactNode } from 'react';
 
 const mockCreateSubscription = vi.fn();
 const mockValidateCoupon = vi.fn();
+const mockVerifyCheckout = vi.fn();
 
 vi.mock('@/lib/billingApi', () => ({
   createSubscription: (...args: unknown[]) => mockCreateSubscription(...args),
   validateCoupon: (...args: unknown[]) => mockValidateCoupon(...args),
+  verifyCheckout: (...args: unknown[]) => mockVerifyCheckout(...args),
 }));
 
 const mockGetAuthToken = vi.fn();
@@ -47,6 +49,8 @@ const assignSpy = vi.fn();
 beforeEach(() => {
   mockCreateSubscription.mockReset();
   mockValidateCoupon.mockReset();
+  mockVerifyCheckout.mockReset();
+  mockVerifyCheckout.mockResolvedValue({ activated: true, status: 'active', entitlements: {} });
   mockGetAuthToken.mockReset();
   mockGetAuthToken.mockResolvedValue('jwt-token');
   assignSpy.mockReset();
@@ -174,6 +178,80 @@ describe('useCreateSubscription — embedded fallback (null shortUrl)', () => {
     expect(optKeys).not.toContain('key_secret');
     expect(JSON.stringify(capturedOptions)).not.toContain('secret');
     // The success handler routes to the polling return surface.
+    expect(navigate).toHaveBeenCalledWith('/billing?checkout=success');
+  });
+
+  it('R1.3: verifies the signed return synchronously before routing to the success surface', async () => {
+    mockCreateSubscription.mockResolvedValueOnce({
+      checkout: {
+        userSubscriptionId: 'usub_v',
+        razorpaySubscriptionId: 'sub_rzp_v',
+        shortUrl: null,
+        status: 'created',
+        keyId: 'rzp_test_public_key',
+      },
+    });
+
+    let capturedOptions: Record<string, unknown> | null = null;
+    const open = vi.fn();
+    const RazorpayCtor = vi.fn(function (this: unknown, options: Record<string, unknown>) {
+      capturedOptions = options;
+      return { open, on: vi.fn() };
+    });
+    (window as unknown as { Razorpay: unknown }).Razorpay = RazorpayCtor;
+
+    const navigate = vi.fn();
+    const { result } = renderHook(() => useCreateSubscription({ navigate }), { wrapper });
+
+    await act(async () => {
+      const mutation = result.current.mutateAsync({ planSlug: 'pro', cycle: 'annual', currency: 'INR' });
+      await waitFor(() => expect(open).toHaveBeenCalled());
+      // A real signed success carries the subscription id + signature.
+      (capturedOptions!.handler as (r: unknown) => void)({
+        razorpay_payment_id: 'pay_v',
+        razorpay_subscription_id: 'sub_rzp_v',
+        razorpay_signature: 'sig_v',
+      });
+      await mutation;
+    });
+
+    expect(mockVerifyCheckout).toHaveBeenCalledWith('jwt-token', {
+      razorpay_payment_id: 'pay_v',
+      razorpay_subscription_id: 'sub_rzp_v',
+      razorpay_signature: 'sig_v',
+    });
+    expect(navigate).toHaveBeenCalledWith('/billing?checkout=success');
+  });
+
+  it('still routes to success when sync verify fails (webhook is the backstop)', async () => {
+    mockCreateSubscription.mockResolvedValueOnce({
+      checkout: { shortUrl: null, keyId: 'pub', razorpaySubscriptionId: 'sub_err' },
+    });
+    mockVerifyCheckout.mockRejectedValueOnce(new Error('VERIFY_FAILED'));
+
+    let capturedOptions: Record<string, unknown> | null = null;
+    const open = vi.fn();
+    const RazorpayCtor = vi.fn(function (options: Record<string, unknown>) {
+      capturedOptions = options;
+      return { open, on: vi.fn() };
+    });
+    (window as unknown as { Razorpay: unknown }).Razorpay = RazorpayCtor;
+
+    const navigate = vi.fn();
+    const { result } = renderHook(() => useCreateSubscription({ navigate }), { wrapper });
+
+    await act(async () => {
+      const mutation = result.current.mutateAsync({ planSlug: 'pro', cycle: 'annual', currency: 'INR' });
+      await waitFor(() => expect(open).toHaveBeenCalled());
+      (capturedOptions!.handler as (r: unknown) => void)({
+        razorpay_payment_id: 'pay_err',
+        razorpay_subscription_id: 'sub_err',
+        razorpay_signature: 'sig_err',
+      });
+      await mutation;
+    });
+
+    expect(mockVerifyCheckout).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith('/billing?checkout=success');
   });
 

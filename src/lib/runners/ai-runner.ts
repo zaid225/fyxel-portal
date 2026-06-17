@@ -39,6 +39,7 @@
 // lockstep across FE docs and backend handlers.
 
 import { telemetry } from '@/lib/telemetry';
+import { backendFetch } from './backend-fetch';
 import type {
   RunFailure, RunOptions, RunResult, RunSuccess, RunnerModule, RunInputs, RunOutputs,
 } from './types';
@@ -108,6 +109,12 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
   'text.ai_grammar_spell_checker': `Detect and auto-fix grammar, punctuation, and spelling errors in the user text. Preserve voice and register. After the corrected text, append a blank line then a 'Changes:' section listing up to 8 numbered changes in the form 'X → Y (reason)'. Output corrected text first, then changes block.`,
   'text.ai_tone_detector': `Analyze the user text and label its tone(s). Output exactly: 'PRIMARY: <one word>\\nSECONDARY: <one word|none>\\nCONFIDENCE: <0-100>%\\nEVIDENCE: <2-3 short bullet points citing words/phrases>'. Candidate labels: Formal, Casual, Confident, Friendly, Urgent, Neutral, Angry, Apologetic, Persuasive, Optimistic, Pessimistic. No preamble.`,
   'text.ai_email_builder': `Write a polished email of type {email_type} (Cold Outreach / Follow-Up / Apology / Thank You / Job Application / Sales Pitch / Internal Update / Newsletter). Include: Subject: line, greeting, 2-4 short body paragraphs, CTA, professional sign-off placeholder. Match the register implied by the type. Output ONLY the email (Subject line included), no preamble.`,
+  // Generators — FAQ generator. Outputs Q:/A: pairs separated by blank lines.
+  'generators.faq_generator': `Generate {count} FAQ question-and-answer pairs based on the user's topic or content. Each pair MUST be exactly two lines: 'Q: <question>' then 'A: <answer>'. Pairs separated by a blank line. Tone: {tone} (neutral/formal/casual/friendly). Answer length: {answer_length} (short=1-2 sentences, medium=2-4 sentences, long=detailed paragraph). If seo=true, include target keywords naturally and structure answers for featured snippets. Output ONLY the Q/A pairs, no preamble, no numbering, no extra commentary.`,
+  'generators.business_name_generator': `Generate {count} distinct, brandable business name ideas for the described business. Style: {style}. Output a numbered list, one name per line — easy to say, not generic, no explanations, no preamble.`,
+  'generators.slogan_generator': `Generate {count} catchy slogans/taglines for the described brand or product. Tone: {tone}. Output a numbered list, one slogan per line — short (max ~8 words), memorable, distinct, no explanations, no preamble.`,
+  'generators.cta_generator': `Generate {count} call-to-action ideas for the described offer. Goal: {goal}. Tone: {tone}. Output a numbered list, one CTA per line — action-oriented, concise (max ~6 words), no explanations, no preamble.`,
+  'ai.explain': `Explain the provided AI-generated content in plain, friendly language: what it is, the key points, and how someone would use or act on it. Be concise (3-6 sentences or short bullets). Do NOT rewrite or critique it — just explain. Output only the explanation, no preamble.`,
 };
 
 // ──────────────────────────────────────────────────────────────────────
@@ -170,6 +177,12 @@ export const MODEL_ROUTING: Record<string, ModelRoute> = {
   'text.ai_grammar_spell_checker':    { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'text.ai_tone_detector':            { primary: 'meta-llama/llama-3.3-70b-instruct:free',       fallback: 'google/gemini-3.5-flash' },
   'text.ai_email_builder':            { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.1-pro-preview' },
+  // Generators — FAQ generator (AI tab posts here; random tab uses generators-runner locally).
+  'generators.faq_generator':         { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'generators.business_name_generator': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'generators.slogan_generator':      { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'generators.cta_generator':         { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'ai.explain':                       { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
 };
 
 // ──────────────────────────────────────────────────────────────────────
@@ -249,10 +262,9 @@ interface BackendFailureBody { success: false; error: string; message?: string; 
 async function callBackend(toolId: string, inputs: RunInputs): Promise<RunOutputs> {
   let res: Response;
   try {
-    res = await fetch(`/api/ai/run/${encodeURIComponent(toolId)}`, {
+    res = await backendFetch(`/api/ai/run/${encodeURIComponent(toolId)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ inputs }),
+      jsonBody: { inputs },
     });
   } catch (e) {
     throw new NotImplementedError(`AI backend is not reachable. The nexvert-backend Hono Worker at /api/ai/* must be deployed before AI tools work. (${e instanceof Error ? e.message : String(e)})`);

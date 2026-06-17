@@ -109,7 +109,7 @@ export function DriveConnectionCard() {
             >
               {isFetching ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   {t('drive.retrying')}
                 </>
               ) : (
@@ -138,7 +138,7 @@ export function DriveConnectionCard() {
                   {disconnect.isPending ? (
                     <>
                       <Loader2
-                        className="h-4 w-4 animate-spin"
+                        className="h-4 w-4 animate-spin motion-reduce:animate-none"
                         aria-hidden="true"
                       />
                       {t('drive.disconnecting')}
@@ -189,7 +189,7 @@ export function DriveConnectionCard() {
           <Button onClick={() => void handleConnect()} disabled={connecting}>
             {connecting ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 {t('drive.connecting')}
               </>
             ) : (

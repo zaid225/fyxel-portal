@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, Coins } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { ApiError } from '@/lib/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useBuyCredits } from './useCredits';
 
@@ -52,8 +53,17 @@ export function BuyCreditsButton({
         onPurchased?.();
       }
       // dismissed: no toast — the user chose to close, not an error.
-    } catch {
-      toast.error(t('credits.buy.error', { defaultValue: "Couldn't start checkout. Please try again." }));
+    } catch (err) {
+      // NOT_IMPLEMENTED + USD = Razorpay international payments not enabled on this account.
+      if (err instanceof ApiError && err.code === 'NOT_IMPLEMENTED' && currency === 'USD') {
+        toast.error(
+          t('credits.buy.error_usd', {
+            defaultValue: 'USD payments are not yet enabled. Please switch to INR and try again.',
+          }),
+        );
+      } else {
+        toast.error(t('credits.buy.error', { defaultValue: "Couldn't start checkout. Please try again." }));
+      }
     }
   }
 

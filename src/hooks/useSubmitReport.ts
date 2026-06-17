@@ -10,6 +10,7 @@
 // without auth (PRD-16 §11.2 default policy).
 
 import { useMutation, type UseMutationResult } from '@tanstack/react-query';
+import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { api, ApiError } from '@/lib/api';
 import type { ReportKind } from '@/hooks/useMyReports';
 
@@ -91,9 +92,21 @@ export function useSubmitReport(): UseMutationResult<
   ApiError,
   SubmitReportInput
 > {
+  const { getToken } = useClerkAuth();
   return useMutation<SubmitReportResponse, ApiError, SubmitReportInput>({
     mutationFn: async (input) => {
-      const res = await api.post<RawReportEnvelope>('/api/reports', input);
+      // Attach the Clerk token when signed in so the report is associated with
+      // the user (`tool_reports.user_id`) and shows up in their /reports page.
+      // The endpoint is anonymous-friendly (optionalClerkAuth), so a signed-out
+      // user still submits — just without an owner. THIS WAS THE BUG: without a
+      // token, a signed-in user's reports were stored anonymously and never
+      // appeared in "My reports" (which filters by user_id).
+      const token = await getToken();
+      const res = await api.post<RawReportEnvelope>(
+        '/api/reports',
+        input,
+        token ? { token } : undefined,
+      );
       const { report, wasDeduped } = res.data;
       return {
         id: report.id,

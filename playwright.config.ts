@@ -72,12 +72,34 @@ export default defineConfig({
       : []),
   ],
 
-  webServer: {
-    command: 'pnpm dev',
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  },
+  // webServer spawns the local Vite dev server for specs that target it
+  // (the UserMenu specs). The T-SEC-19 / T-GDRIVE-93 suites added under
+  // tests/e2e/{auth,drive} target a *deployed* origin via E2E_BASE_URL +
+  // PLAYWRIGHT_BASE_URL; when those point at a remote preview we must NOT
+  // boot a local dev server (it would be unused and 2-minute-timeout-flaky in
+  // CI). So: skip the local webServer whenever PLAYWRIGHT_BASE_URL is an
+  // explicit non-localhost origin. Local runs (default localhost:5173) keep
+  // the spawn-or-reuse behaviour unchanged.
+  webServer: isRemoteTarget(BASE_URL)
+    ? undefined
+    : {
+        command: 'pnpm dev',
+        url: BASE_URL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
 });
+
+/** True when the Playwright target is an explicit remote origin (a deployed
+ *  preview / staging), as opposed to the default local dev server. */
+function isRemoteTarget(url: string): boolean {
+  if (!process.env.PLAYWRIGHT_BASE_URL) return false;
+  try {
+    const { hostname } = new URL(url);
+    return hostname !== 'localhost' && hostname !== '127.0.0.1';
+  } catch {
+    return false;
+  }
+}

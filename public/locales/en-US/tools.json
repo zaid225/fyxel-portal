@@ -31,6 +31,14 @@
       "TOOL-encoding_security.password_generator (2026-05-29)"
     ]
   },
+  "history": {
+    "title": "Recent runs ({{count}})",
+    "clear": "Clear",
+    "restore": "Restore",
+    "remove": "Remove this run",
+    "inputs": "Inputs",
+    "output": "Result"
+  },
   "shell": {
     "run_cta": "Run",
     "running_cta": "Running…",
@@ -42,6 +50,10 @@
     "output_placeholder": "Run the tool to see the output here.",
     "copy_output": "Copy output",
     "regenerate": "Regenerate",
+    "improve_output": "Improve",
+    "create_variant": "Create variant",
+    "explain_output": "Explain",
+    "explanation_heading": "Explanation",
     "copied": "Copied to clipboard",
     "copy_failed": "Could not copy to clipboard",
     "reset": "Reset",
@@ -100,7 +112,11 @@
     "limit_audio_payload_title": "Your audio file is a bit too large for the {plan} plan",
     "limit_audio_body": "Audio files are capped at about 18 MB. Trim the clip or compress it to a lower bitrate, then try again — or upgrade to Pro for larger uploads and more daily AI runs.",
     "truncated_audio_title": "Transcript shortened to fit the {plan} plan",
-    "truncated_audio_body": "This transcript hit your plan's output limit and was cut off. Upgrade to Pro for longer, complete transcripts."
+    "truncated_audio_body": "This transcript hit your plan's output limit and was cut off. Upgrade to Pro for longer, complete transcripts.",
+    "incomplete": {
+      "OUTPUT_TRUNCATED": "This output was cut off. Try again, or upgrade for longer output.",
+      "OUTPUT_INCOMPLETE": "This output may be incomplete. Try running it again."
+    }
   },
   "case_converter": {
     "title": "Case Converter",
@@ -5394,5 +5410,170 @@
       "vlog": "Vlog / lifestyle",
       "tech": "Tech / tutorial"
     }
+  },
+  "faq_generator": {
+    "tab_ai": "AI Generate",
+    "tab_random": "Random / Offline",
+    "ai_text_label": "Topic / content to base FAQs on",
+    "ai_text_placeholder": "Paste your page content, product description, or describe the topic you want FAQs for…",
+    "ai_text_help": "The AI will read this text and generate relevant Q&A pairs.",
+    "ai_text_required": "Please enter some text or topic before running.",
+    "count_label": "Number of FAQs",
+    "count_options": "{{count}} questions",
+    "tone_label": "Tone",
+    "tone_options": {
+      "neutral": "Neutral",
+      "formal": "Formal",
+      "casual": "Casual",
+      "friendly": "Friendly"
+    },
+    "answer_length_label": "Answer length",
+    "answer_length_options": {
+      "short": "Short (1–2 sentences)",
+      "medium": "Medium (2–4 sentences)",
+      "long": "Long (detailed paragraph)"
+    },
+    "seo_label": "SEO-optimised",
+    "seo_help": "Include target keywords and structure answers for featured snippets.",
+    "business_type_label": "Business type",
+    "business_type_options": {
+      "generic": "Generic",
+      "saas": "SaaS / Software",
+      "ecommerce": "E-commerce",
+      "agency": "Agency / Services",
+      "restaurant": "Restaurant / Food"
+    },
+    "question_style_label": "Question style",
+    "question_style_options": {
+      "informational": "Informational",
+      "transactional": "Transactional",
+      "support": "Support / Help"
+    },
+    "regenerate_cta": "Generate FAQs",
+    "copy_all": "Copy all",
+    "export_label": "Export",
+    "export_json": "JSON",
+    "export_markdown": "Markdown",
+    "export_html": "HTML",
+    "export_schema": "FAQPage JSON-LD (Schema)",
+    "question_label": "Q",
+    "q_label": "Question",
+    "a_label": "Answer",
+    "copy_item_label": "Copy this Q&A pair",
+    "remove_label": "Remove this FAQ",
+    "no_items": "No FAQ items were generated. Try adjusting your inputs.",
+    "short_count": "The AI returned {{got}} of the {{want}} requested FAQs. You can run again for more.",
+    "copy_text": "Copy as Text",
+    "copy_json": "Copy as JSON",
+    "export_text": "Text"
+  },
+  "username_generator": {
+    "style_label": "Style",
+    "style_options": {
+      "adjective_noun": "Adjective + Noun",
+      "noun_number": "Noun + Number",
+      "random": "Random",
+      "leet": "Leet"
+    },
+    "count_label": "Count",
+    "separator_label": "Separator",
+    "separator_options": {
+      "none": "None",
+      "_": "Underscore (_)",
+      ".": "Dot (.)",
+      "-": "Hyphen (-)"
+    },
+    "max_length_label": "Max length",
+    "copy_all": "Copy all"
+  },
+  "coupon_code_generator": {
+    "count_label": "Count",
+    "length_label": "Code length",
+    "prefix_label": "Prefix",
+    "prefix_placeholder": "e.g. SAVE",
+    "charset_label": "Character set",
+    "charset_options": {
+      "alphanumeric": "Alphanumeric (A–Z, 0–9)",
+      "alpha": "Alpha only (A–Z)",
+      "numeric": "Numeric only (0–9)",
+      "no_ambiguous": "No ambiguous chars"
+    },
+    "group_size_label": "Group size (0 = no groups)",
+    "copy_all": "Copy all"
+  },
+  "invoice_id_generator": {
+    "count_label": "Count",
+    "prefix_label": "Prefix",
+    "start_number_label": "Start number",
+    "padding_label": "Number padding (digits)",
+    "date_segment_label": "Date segment",
+    "date_segment_options": {
+      "none": "None",
+      "YYYY": "Year (YYYY)",
+      "YYYYMM": "Year + Month (YYYYMM)",
+      "YYYYMMDD": "Full date (YYYYMMDD)"
+    },
+    "separator_label": "Separator",
+    "separator_options": {
+      "-": "Hyphen (-)",
+      "/": "Slash (/)",
+      "none": "None"
+    },
+    "copy_all": "Copy all"
+  },
+  "business_name_generator": {
+    "text_label": "Describe your business",
+    "text_placeholder": "e.g. A sustainable clothing brand targeting eco-conscious millennials…",
+    "text_help": "Describe what your business does, who it serves, and any name preferences.",
+    "count_label": "Number of names",
+    "style_label": "Style",
+    "style_options": {
+      "modern": "Modern",
+      "playful": "Playful",
+      "professional": "Professional",
+      "abstract": "Abstract",
+      "classic": "Classic"
+    }
+  },
+  "slogan_generator": {
+    "text_label": "Describe your brand or product",
+    "text_placeholder": "e.g. A premium coffee subscription for remote workers who want café-quality at home…",
+    "text_help": "Describe your brand, product, or campaign. The more context, the sharper the slogans.",
+    "count_label": "Number of slogans",
+    "tone_label": "Tone",
+    "tone_options": {
+      "bold": "Bold",
+      "friendly": "Friendly",
+      "luxury": "Luxury",
+      "minimal": "Minimal",
+      "playful": "Playful"
+    }
+  },
+  "cta_generator": {
+    "text_label": "Describe your offer",
+    "text_placeholder": "e.g. A free 14-day trial for our project management tool, no credit card required…",
+    "text_help": "Describe what you're offering and who it's for. The AI will craft concise, action-oriented CTAs.",
+    "count_label": "Number of CTAs",
+    "goal_label": "Goal",
+    "goal_options": {
+      "signup": "Sign up",
+      "buy": "Buy",
+      "download": "Download",
+      "contact": "Contact",
+      "subscribe": "Subscribe"
+    },
+    "tone_label": "Tone",
+    "tone_options": {
+      "urgent": "Urgent",
+      "friendly": "Friendly",
+      "professional": "Professional"
+    }
+  },
+  "enrichment": {
+    "use_cases_heading": "What you can use this for",
+    "examples_heading": "Examples",
+    "faq_heading": "Frequently asked questions",
+    "example_input": "Input",
+    "example_output": "Output"
   }
 }

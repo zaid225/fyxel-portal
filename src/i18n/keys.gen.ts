@@ -230,6 +230,30 @@ export interface BillingResource {
     team: string;
   };
   renews_on: string;
+  seats: {
+    confirm: {
+      body_add: string;
+      body_remove: string;
+      cancel: string;
+      confirm: string;
+      from_to: string;
+      new_total: string;
+      title: string;
+    };
+    current_unit: string;
+    decrement: string;
+    increment: string;
+    min_note: string;
+    per_month: string;
+    per_year: string;
+    price_preview_label: string;
+    stepper_label: string;
+    subtitle: string;
+    title: string;
+    update_cta: string;
+    update_error: string;
+    update_success: string;
+  };
   status: {
     free: string;
     paid: string;
@@ -316,6 +340,26 @@ export type BillingKey =
   | "plan.starter"
   | "plan.team"
   | "renews_on"
+  | "seats.confirm.body_add"
+  | "seats.confirm.body_remove"
+  | "seats.confirm.cancel"
+  | "seats.confirm.confirm"
+  | "seats.confirm.from_to"
+  | "seats.confirm.new_total"
+  | "seats.confirm.title"
+  | "seats.current_unit"
+  | "seats.decrement"
+  | "seats.increment"
+  | "seats.min_note"
+  | "seats.per_month"
+  | "seats.per_year"
+  | "seats.price_preview_label"
+  | "seats.stepper_label"
+  | "seats.subtitle"
+  | "seats.title"
+  | "seats.update_cta"
+  | "seats.update_error"
+  | "seats.update_success"
   | "status.free"
   | "status.paid"
   | "sub_status.active"
@@ -369,6 +413,199 @@ export type CatalogKey =
   | "suites.heading"
   | "suites.subheading"
   | "suites.tool_count";
+
+export interface ChatResource {
+  attachment: {
+    download: string;
+    size_bytes: string;
+    size_kb: string;
+    size_mb: string;
+  };
+  composer: {
+    attach: string;
+    attach_aria: string;
+    attachment_error: string;
+    attachment_too_large: string;
+    attachment_unavailable: string;
+    placeholder: string;
+    remove_attachment: string;
+    send: string;
+    send_aria: string;
+    shortcut_hint: string;
+    too_long: string;
+    uploading: string;
+  };
+  create: {
+    cancel: string;
+    description: string;
+    error: string;
+    name_label: string;
+    name_placeholder: string;
+    submit: string;
+    success: string;
+    title: string;
+  };
+  delete: {
+    cancel: string;
+    confirm: string;
+    description: string;
+    error: string;
+    success: string;
+    title: string;
+  };
+  empty: {
+    conversation_body: string;
+    conversation_title: string;
+  };
+  error: {
+    messages_body: string;
+    messages_title: string;
+    retry: string;
+    rooms_body: string;
+    rooms_title: string;
+  };
+  history: {
+    load_older: string;
+    loading: string;
+    new_messages_live: string;
+    scroll_to_latest: string;
+    start: string;
+  };
+  message: {
+    actions_aria: string;
+    delete: string;
+    delete_error: string;
+    delete_success: string;
+    deleted: string;
+    edit: string;
+    edit_cancel: string;
+    edit_error: string;
+    edit_save: string;
+    edit_success: string;
+    edited: string;
+    retry: string;
+    send_error: string;
+    sending: string;
+    you: string;
+  };
+  page: {
+    subtitle: string;
+    title: string;
+  };
+  presence: {
+    connecting: string;
+    live: string;
+    offline: string;
+    online: string;
+    reconnecting: string;
+  };
+  rename: {
+    error: string;
+    submit: string;
+    success: string;
+    title: string;
+  };
+  rooms: {
+    empty_body: string;
+    empty_cta: string;
+    empty_title: string;
+    heading: string;
+    list_aria: string;
+    new: string;
+    no_messages: string;
+    search_placeholder: string;
+    select_prompt: string;
+    unread: string;
+  };
+  typing: {
+    many: string;
+    one: string;
+    two: string;
+  };
+}
+
+export type ChatKey =
+  | "attachment.download"
+  | "attachment.size_bytes"
+  | "attachment.size_kb"
+  | "attachment.size_mb"
+  | "composer.attach"
+  | "composer.attach_aria"
+  | "composer.attachment_error"
+  | "composer.attachment_too_large"
+  | "composer.attachment_unavailable"
+  | "composer.placeholder"
+  | "composer.remove_attachment"
+  | "composer.send"
+  | "composer.send_aria"
+  | "composer.shortcut_hint"
+  | "composer.too_long"
+  | "composer.uploading"
+  | "create.cancel"
+  | "create.description"
+  | "create.error"
+  | "create.name_label"
+  | "create.name_placeholder"
+  | "create.submit"
+  | "create.success"
+  | "create.title"
+  | "delete.cancel"
+  | "delete.confirm"
+  | "delete.description"
+  | "delete.error"
+  | "delete.success"
+  | "delete.title"
+  | "empty.conversation_body"
+  | "empty.conversation_title"
+  | "error.messages_body"
+  | "error.messages_title"
+  | "error.retry"
+  | "error.rooms_body"
+  | "error.rooms_title"
+  | "history.load_older"
+  | "history.loading"
+  | "history.new_messages_live"
+  | "history.scroll_to_latest"
+  | "history.start"
+  | "message.actions_aria"
+  | "message.delete"
+  | "message.delete_error"
+  | "message.delete_success"
+  | "message.deleted"
+  | "message.edit"
+  | "message.edit_cancel"
+  | "message.edit_error"
+  | "message.edit_save"
+  | "message.edit_success"
+  | "message.edited"
+  | "message.retry"
+  | "message.send_error"
+  | "message.sending"
+  | "message.you"
+  | "page.subtitle"
+  | "page.title"
+  | "presence.connecting"
+  | "presence.live"
+  | "presence.offline"
+  | "presence.online"
+  | "presence.reconnecting"
+  | "rename.error"
+  | "rename.submit"
+  | "rename.success"
+  | "rename.title"
+  | "rooms.empty_body"
+  | "rooms.empty_cta"
+  | "rooms.empty_title"
+  | "rooms.heading"
+  | "rooms.list_aria"
+  | "rooms.new"
+  | "rooms.no_messages"
+  | "rooms.search_placeholder"
+  | "rooms.select_prompt"
+  | "rooms.unread"
+  | "typing.many"
+  | "typing.one"
+  | "typing.two";
 
 export interface CommentsResource {
   actions: {
@@ -1263,6 +1500,18 @@ export interface IntegrationsDriveResource {
       DRIVE_TOKEN_REFRESH_FAIL: string;
       DRIVE_UNKNOWN: string;
     };
+    retryExhausted: string;
+    title: {
+      config: string;
+      connection: string;
+      export: string;
+      generic: string;
+      import: string;
+      permission: string;
+      plan: string;
+      quota: string;
+    };
+    tryLater: string;
   };
   export: {
     bulk: {
@@ -1473,6 +1722,16 @@ export type IntegrationsDriveKey =
   | "errors.code.DRIVE_SCOPE_UPGRADE_NEEDED"
   | "errors.code.DRIVE_TOKEN_REFRESH_FAIL"
   | "errors.code.DRIVE_UNKNOWN"
+  | "errors.retryExhausted"
+  | "errors.title.config"
+  | "errors.title.connection"
+  | "errors.title.export"
+  | "errors.title.generic"
+  | "errors.title.import"
+  | "errors.title.permission"
+  | "errors.title.plan"
+  | "errors.title.quota"
+  | "errors.tryLater"
   | "export.bulk.cta"
   | "export.bulk.openFolder"
   | "export.bulk.subtitle"
@@ -1804,6 +2063,7 @@ export interface NavResource {
   };
   group: {
     account: string;
+    chat: string;
     recent: string;
     tools: string;
     workspace: string;
@@ -1820,6 +2080,7 @@ export interface NavResource {
   };
   item: {
     billing: string;
+    chat: string;
     dashboard: string;
     drafts: string;
     favorites: string;
@@ -1882,6 +2143,7 @@ export type NavKey =
   | "badge.pro"
   | "badge.pro_tool"
   | "group.account"
+  | "group.chat"
   | "group.recent"
   | "group.tools"
   | "group.workspace"
@@ -1894,6 +2156,7 @@ export type NavKey =
   | "header.theme_reset_default"
   | "header.theme_toggle"
   | "item.billing"
+  | "item.chat"
   | "item.dashboard"
   | "item.drafts"
   | "item.favorites"
@@ -1938,6 +2201,101 @@ export type NavKey =
   | "tools.error_title"
   | "tools.no_results"
   | "tools.retry";
+
+export interface OnboardingResource {
+  actions: {
+    back: string;
+    continue: string;
+    skip: string;
+    start: string;
+  };
+  nudge: {
+    reassurance: string;
+  };
+  progress: {
+    label: string;
+  };
+  use_case: {
+    ai: {
+      cta: string;
+      cta_title: string;
+      description: string;
+      label: string;
+    };
+    body: string;
+    code: {
+      cta: string;
+      cta_title: string;
+      description: string;
+      label: string;
+    };
+    file: {
+      cta: string;
+      cta_title: string;
+      description: string;
+      label: string;
+    };
+    image: {
+      cta: string;
+      cta_title: string;
+      description: string;
+      label: string;
+    };
+    other: {
+      cta: string;
+      cta_title: string;
+      description: string;
+      label: string;
+    };
+    text: {
+      cta: string;
+      cta_title: string;
+      description: string;
+      label: string;
+    };
+    title: string;
+  };
+  welcome: {
+    body: string;
+    title: string;
+  };
+}
+
+export type OnboardingKey =
+  | "actions.back"
+  | "actions.continue"
+  | "actions.skip"
+  | "actions.start"
+  | "nudge.reassurance"
+  | "progress.label"
+  | "use_case.ai.cta"
+  | "use_case.ai.cta_title"
+  | "use_case.ai.description"
+  | "use_case.ai.label"
+  | "use_case.body"
+  | "use_case.code.cta"
+  | "use_case.code.cta_title"
+  | "use_case.code.description"
+  | "use_case.code.label"
+  | "use_case.file.cta"
+  | "use_case.file.cta_title"
+  | "use_case.file.description"
+  | "use_case.file.label"
+  | "use_case.image.cta"
+  | "use_case.image.cta_title"
+  | "use_case.image.description"
+  | "use_case.image.label"
+  | "use_case.other.cta"
+  | "use_case.other.cta_title"
+  | "use_case.other.description"
+  | "use_case.other.label"
+  | "use_case.text.cta"
+  | "use_case.text.cta_title"
+  | "use_case.text.description"
+  | "use_case.text.label"
+  | "use_case.title"
+  | "welcome.body"
+  | "welcome.title";
 
 export interface PricingResource {
   annual_only: string;
@@ -2631,6 +2989,7 @@ export interface SharingResource {
     expires_at: string;
     inputs_heading: string;
     meta: string;
+    no_snapshot: string;
     notfound_body: string;
     notfound_title: string;
     open_tool: string;
@@ -2710,6 +3069,7 @@ export type SharingKey =
   | "viewer.expires_at"
   | "viewer.inputs_heading"
   | "viewer.meta"
+  | "viewer.no_snapshot"
   | "viewer.notfound_body"
   | "viewer.notfound_title"
   | "viewer.open_tool"
@@ -3502,6 +3862,21 @@ export interface ToolsResource {
     target_label: string;
     title: string;
   };
+  coupon_code_generator: {
+    charset_label: string;
+    charset_options: {
+      alpha: string;
+      alphanumeric: string;
+      no_ambiguous: string;
+      numeric: string;
+    };
+    copy_all: string;
+    count_label: string;
+    group_size_label: string;
+    length_label: string;
+    prefix_label: string;
+    prefix_placeholder: string;
+  };
   credit_card_validator: {
     brand_chip: string;
     description: string;
@@ -3953,6 +4328,62 @@ export interface ToolsResource {
     title: string;
     variants_heading: string;
   };
+  faq_generator: {
+    a_label: string;
+    ai_text_help: string;
+    ai_text_label: string;
+    ai_text_placeholder: string;
+    ai_text_required: string;
+    answer_length_label: string;
+    answer_length_options: {
+      long: string;
+      medium: string;
+      short: string;
+    };
+    business_type_label: string;
+    business_type_options: {
+      agency: string;
+      ecommerce: string;
+      generic: string;
+      restaurant: string;
+      saas: string;
+    };
+    copy_all: string;
+    copy_item_label: string;
+    copy_json: string;
+    copy_text: string;
+    count_label: string;
+    count_options: string;
+    export_html: string;
+    export_json: string;
+    export_label: string;
+    export_markdown: string;
+    export_schema: string;
+    export_text: string;
+    no_items: string;
+    q_label: string;
+    question_label: string;
+    question_style_label: string;
+    question_style_options: {
+      informational: string;
+      support: string;
+      transactional: string;
+    };
+    regenerate_cta: string;
+    remove_label: string;
+    seo_help: string;
+    seo_label: string;
+    short_count: string;
+    tab_ai: string;
+    tab_random: string;
+    tone_label: string;
+    tone_options: {
+      casual: string;
+      formal: string;
+      friendly: string;
+      neutral: string;
+    };
+  };
   favicon_checker: {
     complete: string;
     description: string;
@@ -4335,6 +4766,14 @@ export interface ToolsResource {
     help: string;
     hex_label: string;
     hex_placeholder: string;
+    title: string;
+  };
+  history: {
+    clear: string;
+    inputs: string;
+    output: string;
+    remove: string;
+    restore: string;
     title: string;
   };
   hmac_generator: {
@@ -4901,6 +5340,26 @@ export interface ToolsResource {
     subtitle_label: string;
     title: string;
     title_label: string;
+  };
+  invoice_id_generator: {
+    copy_all: string;
+    count_label: string;
+    date_segment_label: string;
+    date_segment_options: {
+      YYYY: string;
+      YYYYMM: string;
+      YYYYMMDD: string;
+      none: string;
+    };
+    padding_label: string;
+    prefix_label: string;
+    separator_label: string;
+    separator_options: {
+      "-": string;
+      "/": string;
+      none: string;
+    };
+    start_number_label: string;
   };
   ip_format_converter: {
     description: string;
@@ -6755,6 +7214,10 @@ export interface ToolsResource {
     image_output_placeholder: string;
     image_prompt_label: string;
     image_prompt_placeholder: string;
+    incomplete: {
+      OUTPUT_INCOMPLETE: string;
+      OUTPUT_TRUNCATED: string;
+    };
     input_chars: string;
     input_heading: string;
     input_long_hint: string;
@@ -7639,6 +8102,25 @@ export interface ToolsResource {
     summary: string;
     title: string;
     urls_label: string;
+  };
+  username_generator: {
+    copy_all: string;
+    count_label: string;
+    max_length_label: string;
+    separator_label: string;
+    separator_options: {
+      "-": string;
+      ".": string;
+      _: string;
+      none: string;
+    };
+    style_label: string;
+    style_options: {
+      adjective_noun: string;
+      leet: string;
+      noun_number: string;
+      random: string;
+    };
   };
   uuid_v4_generator: {
     count_chip: string;
@@ -8694,6 +9176,17 @@ export type ToolsKey =
   | "countdown_timer.target_heading"
   | "countdown_timer.target_label"
   | "countdown_timer.title"
+  | "coupon_code_generator.charset_label"
+  | "coupon_code_generator.charset_options.alpha"
+  | "coupon_code_generator.charset_options.alphanumeric"
+  | "coupon_code_generator.charset_options.no_ambiguous"
+  | "coupon_code_generator.charset_options.numeric"
+  | "coupon_code_generator.copy_all"
+  | "coupon_code_generator.count_label"
+  | "coupon_code_generator.group_size_label"
+  | "coupon_code_generator.length_label"
+  | "coupon_code_generator.prefix_label"
+  | "coupon_code_generator.prefix_placeholder"
   | "credit_card_validator.brand_chip"
   | "credit_card_validator.description"
   | "credit_card_validator.invalid_blurb"
@@ -9047,6 +9540,52 @@ export type ToolsKey =
   | "fancy_text_generator.text_placeholder"
   | "fancy_text_generator.title"
   | "fancy_text_generator.variants_heading"
+  | "faq_generator.a_label"
+  | "faq_generator.ai_text_help"
+  | "faq_generator.ai_text_label"
+  | "faq_generator.ai_text_placeholder"
+  | "faq_generator.ai_text_required"
+  | "faq_generator.answer_length_label"
+  | "faq_generator.answer_length_options.long"
+  | "faq_generator.answer_length_options.medium"
+  | "faq_generator.answer_length_options.short"
+  | "faq_generator.business_type_label"
+  | "faq_generator.business_type_options.agency"
+  | "faq_generator.business_type_options.ecommerce"
+  | "faq_generator.business_type_options.generic"
+  | "faq_generator.business_type_options.restaurant"
+  | "faq_generator.business_type_options.saas"
+  | "faq_generator.copy_all"
+  | "faq_generator.copy_item_label"
+  | "faq_generator.copy_json"
+  | "faq_generator.copy_text"
+  | "faq_generator.count_label"
+  | "faq_generator.count_options"
+  | "faq_generator.export_html"
+  | "faq_generator.export_json"
+  | "faq_generator.export_label"
+  | "faq_generator.export_markdown"
+  | "faq_generator.export_schema"
+  | "faq_generator.export_text"
+  | "faq_generator.no_items"
+  | "faq_generator.q_label"
+  | "faq_generator.question_label"
+  | "faq_generator.question_style_label"
+  | "faq_generator.question_style_options.informational"
+  | "faq_generator.question_style_options.support"
+  | "faq_generator.question_style_options.transactional"
+  | "faq_generator.regenerate_cta"
+  | "faq_generator.remove_label"
+  | "faq_generator.seo_help"
+  | "faq_generator.seo_label"
+  | "faq_generator.short_count"
+  | "faq_generator.tab_ai"
+  | "faq_generator.tab_random"
+  | "faq_generator.tone_label"
+  | "faq_generator.tone_options.casual"
+  | "faq_generator.tone_options.formal"
+  | "faq_generator.tone_options.friendly"
+  | "faq_generator.tone_options.neutral"
   | "favicon_checker.complete"
   | "favicon_checker.description"
   | "favicon_checker.html_label"
@@ -9355,6 +9894,12 @@ export type ToolsKey =
   | "hex_to_rgb.hex_label"
   | "hex_to_rgb.hex_placeholder"
   | "hex_to_rgb.title"
+  | "history.clear"
+  | "history.inputs"
+  | "history.output"
+  | "history.remove"
+  | "history.restore"
+  | "history.title"
   | "hmac_generator.algorithm_label"
   | "hmac_generator.description"
   | "hmac_generator.secret_help"
@@ -9792,6 +10337,20 @@ export type ToolsKey =
   | "instagram_story_generator.subtitle_label"
   | "instagram_story_generator.title"
   | "instagram_story_generator.title_label"
+  | "invoice_id_generator.copy_all"
+  | "invoice_id_generator.count_label"
+  | "invoice_id_generator.date_segment_label"
+  | "invoice_id_generator.date_segment_options.YYYY"
+  | "invoice_id_generator.date_segment_options.YYYYMM"
+  | "invoice_id_generator.date_segment_options.YYYYMMDD"
+  | "invoice_id_generator.date_segment_options.none"
+  | "invoice_id_generator.padding_label"
+  | "invoice_id_generator.prefix_label"
+  | "invoice_id_generator.separator_label"
+  | "invoice_id_generator.separator_options.-"
+  | "invoice_id_generator.separator_options./"
+  | "invoice_id_generator.separator_options.none"
+  | "invoice_id_generator.start_number_label"
   | "ip_format_converter.description"
   | "ip_format_converter.field_binary"
   | "ip_format_converter.field_binary_packed"
@@ -11258,6 +11817,8 @@ export type ToolsKey =
   | "shell.image_output_placeholder"
   | "shell.image_prompt_label"
   | "shell.image_prompt_placeholder"
+  | "shell.incomplete.OUTPUT_INCOMPLETE"
+  | "shell.incomplete.OUTPUT_TRUNCATED"
   | "shell.input_chars"
   | "shell.input_heading"
   | "shell.input_long_hint"
@@ -11950,6 +12511,19 @@ export type ToolsKey =
   | "url_validator_bulk.summary"
   | "url_validator_bulk.title"
   | "url_validator_bulk.urls_label"
+  | "username_generator.copy_all"
+  | "username_generator.count_label"
+  | "username_generator.max_length_label"
+  | "username_generator.separator_label"
+  | "username_generator.separator_options.-"
+  | "username_generator.separator_options.."
+  | "username_generator.separator_options._"
+  | "username_generator.separator_options.none"
+  | "username_generator.style_label"
+  | "username_generator.style_options.adjective_noun"
+  | "username_generator.style_options.leet"
+  | "username_generator.style_options.noun_number"
+  | "username_generator.style_options.random"
   | "uuid_v4_generator.count_chip"
   | "uuid_v4_generator.count_help"
   | "uuid_v4_generator.count_label"
@@ -12289,6 +12863,7 @@ export type Namespace =
   | "auth"
   | "billing"
   | "catalog"
+  | "chat"
   | "comments"
   | "common"
   | "consent"
@@ -12300,6 +12875,7 @@ export type Namespace =
   | "legal"
   | "media-lab"
   | "nav"
+  | "onboarding"
   | "pricing"
   | "profile"
   | "reports"
@@ -12311,6 +12887,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "auth" ? AuthKey :
   Ns extends "billing" ? BillingKey :
   Ns extends "catalog" ? CatalogKey :
+  Ns extends "chat" ? ChatKey :
   Ns extends "comments" ? CommentsKey :
   Ns extends "common" ? CommonKey :
   Ns extends "consent" ? ConsentKey :
@@ -12322,6 +12899,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "legal" ? LegalKey :
   Ns extends "media-lab" ? MediaLabKey :
   Ns extends "nav" ? NavKey :
+  Ns extends "onboarding" ? OnboardingKey :
   Ns extends "pricing" ? PricingKey :
   Ns extends "profile" ? ProfileKey :
   Ns extends "reports" ? ReportsKey :
@@ -12343,6 +12921,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     auth: AuthResource;
  *     billing: BillingResource;
  *     catalog: CatalogResource;
+ *     chat: ChatResource;
  *     comments: CommentsResource;
  *     common: CommonResource;
  *     consent: ConsentResource;
@@ -12354,6 +12933,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     legal: LegalResource;
  *     media-lab: MediaLabResource;
  *     nav: NavResource;
+ *     onboarding: OnboardingResource;
  *     pricing: PricingResource;
  *     profile: ProfileResource;
  *     reports: ReportsResource;

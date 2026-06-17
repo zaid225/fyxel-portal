@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { useCurrency } from '@/hooks/useCurrency';
 import {
   CREDITS_PER_PACK,
@@ -58,7 +59,7 @@ function money(minor: number, currency: Currency): string {
 
 export function CreditsCard() {
   const { t } = useTranslation('billing');
-  const { currency } = useCurrency();
+  const { currency, setCurrency } = useCurrency();
   const { data, isLoading, isError } = useCredits();
   const [packs, setPacks] = useState(1);
 
@@ -126,6 +127,27 @@ export function CreditsCard() {
 
         {/* Buy */}
         <div className="space-y-3">
+          {/* Currency selector */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">
+              {t('credits.buy.currency_label', { defaultValue: 'Currency' })}
+            </span>
+            <div className="flex gap-1">
+              {(['INR', 'USD'] as const).map((c) => (
+                <Button
+                  key={c}
+                  type="button"
+                  variant={currency === c ? 'default' : 'outline'}
+                  size="sm"
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setCurrency(c)}
+                  aria-pressed={currency === c}
+                >
+                  {c === 'INR' ? '₹ INR' : '$ USD'}
+                </Button>
+              ))}
+            </div>
+          </div>
           <div className="flex flex-wrap items-end gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="credits-packs" className="text-xs">

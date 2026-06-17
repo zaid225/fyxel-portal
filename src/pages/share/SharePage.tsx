@@ -19,6 +19,7 @@ import { buildCanonicalShareUrl } from '@/lib/sharing';
 import { applyOgMeta } from '@/lib/og-meta';
 import { useShare } from '@/hooks/useShare';
 import { useToolsCatalog } from '@/hooks/useToolsCatalog';
+import { SnapshotView, hasSnapshotContent } from '@/components/tools/SnapshotView';
 
 export default function SharePage() {
   const { shortCode } = useParams<{ shortCode: string }>();
@@ -99,6 +100,8 @@ export default function SharePage() {
   }
 
   const data = share.data;
+  const hasInput = hasSnapshotContent(data.input_snapshot);
+  const hasOutput = hasSnapshotContent(data.output_snapshot);
   const tool = catalog.data?.flatMap((c) => c.tools).find((t) => t.slug === data.tool_slug);
   const category = tool ? catalog.data?.find((c) => c.tools.some((tt) => tt.id === tool.id)) : null;
   const toolHref = category ? `/tools/${category.slug}/${data.tool_slug}` : `/tools`;
@@ -124,39 +127,47 @@ export default function SharePage() {
         </p>
       </header>
 
-      {/* Inputs snapshot */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {t('viewer.inputs_heading', { defaultValue: 'Inputs' })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <pre
-            data-testid="share-inputs"
-            className="max-h-72 overflow-auto rounded-md border bg-muted/30 p-3 text-xs font-mono whitespace-pre-wrap"
-          >
-            {JSON.stringify(data.input_snapshot, null, 2)}
-          </pre>
-        </CardContent>
-      </Card>
+      {/* Inputs + Result snapshots. Rendered only when they actually carry
+          content — a share minted without a recorded run (backend defaults the
+          snapshots to `{}`) shows a friendly note instead of a literal "{}". */}
+      {hasInput ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {t('viewer.inputs_heading', { defaultValue: 'Inputs' })}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SnapshotView value={data.input_snapshot} testid="share-inputs" />
+          </CardContent>
+        </Card>
+      ) : null}
 
-      {/* Outputs snapshot */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {t('viewer.outputs_heading', { defaultValue: 'Result' })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <pre
-            data-testid="share-outputs"
-            className="max-h-[40rem] overflow-auto rounded-md border bg-muted/30 p-3 text-xs font-mono whitespace-pre-wrap"
-          >
-            {JSON.stringify(data.output_snapshot, null, 2)}
-          </pre>
-        </CardContent>
-      </Card>
+      {hasOutput ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {t('viewer.outputs_heading', { defaultValue: 'Result' })}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SnapshotView value={data.output_snapshot} testid="share-outputs" />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!hasInput && !hasOutput ? (
+        <Card>
+          <CardContent className="py-6">
+            <p className="text-sm text-muted-foreground" data-testid="share-no-snapshot">
+              {t('viewer.no_snapshot', {
+                defaultValue:
+                  "This share doesn't include a saved input or result. Open the tool to run it yourself.",
+              })}
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <Button asChild variant="default" className="gap-2">

@@ -192,6 +192,13 @@ export function useToolComments(
     getNextPageParam: (lastPage) =>
       lastPage.data.hasMore ? lastPage.data.nextCursor ?? undefined : undefined,
     staleTime: 30_000,
+    // Near-realtime without Supabase realtime (which the stack forbids — see
+    // CLAUDE.md). We poll the list while the comments section is mounted so a
+    // viewer sees others' new comments within ~45s. `refetchIntervalInBackground`
+    // stays false (the default), so polling PAUSES when the tab is unfocused —
+    // important on the free Cloudflare tier (no idle backend hammering). The
+    // poster still sees their own comment instantly via mutation invalidation.
+    refetchInterval: 45_000,
     retry: retryNotAuth,
   });
 }

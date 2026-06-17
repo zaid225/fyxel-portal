@@ -168,7 +168,17 @@
     "importButton.upgrade",
     "saveToDrive.upgrade",
     "errors.code.DRIVE_PLAN_REQUIRED",
-    "errors.action.upgrade"
+    "errors.action.upgrade",
+    "errors.title.generic",
+    "errors.title.connection",
+    "errors.title.permission",
+    "errors.title.plan",
+    "errors.title.import",
+    "errors.title.export",
+    "errors.title.config",
+    "errors.title.quota",
+    "errors.retryExhausted",
+    "errors.tryLater"
   ],
-  "pendingKeyCount": 160
+  "pendingKeyCount": 170
 }

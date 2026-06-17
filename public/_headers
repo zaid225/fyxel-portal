@@ -1,14 +1,22 @@
 /*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
 
-# Why: ffmpeg.wasm 0.12+ uses SharedArrayBuffer for its multi-threaded core,
-# and modern browsers require cross-origin isolation (COOP: same-origin +
-# COEP: require-corp) before SAB is exposed to the page. These headers must
-# be set on every response, not just the ffmpeg core fetch.
+# COOP `same-origin-allow-popups` (NOT `same-origin`) + NO COEP.
 #
-# This config applies the headers site-wide. If a tool needs to embed
-# third-party iframes that don't send `Cross-Origin-Resource-Policy:
-# cross-origin`, those pages will break unless the iframe origin opts in.
-# Nothing in the current Nexvert FE relies on uncoordinated cross-origin
-# embeds, so this is safe.
+# Why we do NOT cross-origin-isolate the app:
+#   Cross-origin isolation (COOP: same-origin + COEP: require-corp|credentialless)
+#   is what `SharedArrayBuffer` — and thus ffmpeg.wasm's MULTI-threaded core —
+#   needs. But that same isolation breaks Razorpay's embedded Checkout.js:
+#     - COEP loads Razorpay's iframe credentialless (no third-party cookies), so
+#       its nested api.razorpay.com payment frame "refused to connect".
+#     - COOP: same-origin severs window.opener for Razorpay's UPI/netbanking
+#       popups (and Clerk's OAuth popups).
+#   Payments + auth are revenue/login-critical; client-side multi-thread ffmpeg
+#   is a convenience (heavy transcodes are server-bound). So we drop isolation
+#   and run ffmpeg.wasm on its SINGLE-threaded core instead — see
+#   `src/lib/runners/media-client-runner.ts`. Single-thread needs no SAB and
+#   works under any COOP/COEP.
+#
+# `same-origin-allow-popups` keeps a meaningful COOP for security (a cross-origin
+# document that opens this page can't reach back into it) while preserving the
+# opener relationship for popups WE open — so Razorpay + Clerk popups still work.

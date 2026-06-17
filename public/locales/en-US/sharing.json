@@ -97,6 +97,7 @@
     "meta": "Tool: {tool} · Views: {views}",
     "inputs_heading": "Inputs",
     "outputs_heading": "Result",
+    "no_snapshot": "This share doesn't include a saved input or result. Open the tool to run it yourself.",
     "open_tool": "Open this tool",
     "browse_tools": "Browse tools",
     "expires_at": "Expires on {date}",

@@ -10,10 +10,10 @@
 //   │ pre + Copy + model_used chip + tokens chip + duration    │
 //   └──────────────────────────────────────────────────────────┘
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Copy, Sparkles, Rocket, RefreshCw } from 'lucide-react';
+import { Copy, Sparkles, Rocket, RefreshCw, Wand2, Shuffle, HelpCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
@@ -54,13 +56,18 @@ interface RunState {
   tokensOut: number | null;
   /** Backend signalled the answer was cut off by the plan's output cap. */
   truncated: boolean;
+  /** Backend signalled the output may be incomplete (e.g. model stopped early). */
+  incomplete?: boolean;
+  /** Stable code from the backend: 'OUTPUT_TRUNCATED' | 'OUTPUT_INCOMPLETE'. Present only when incomplete is true. */
+  incomplete_reason?: string;
   errorCode: string | null;
   errorMessage: string | null;
   durationMs: number | null;
 }
 const INITIAL: RunState = {
   status: 'idle', text: null, modelUsed: null, tokensIn: null, tokensOut: null,
-  truncated: false, errorCode: null, errorMessage: null, durationMs: null,
+  truncated: false, incomplete: false, incomplete_reason: undefined,
+  errorCode: null, errorMessage: null, durationMs: null,
 };
 
 export function AiPromptShell({
@@ -69,12 +76,24 @@ export function AiPromptShell({
   knobs, outputKey = 'text', testidPrefix,
 }: AiPromptShellProps) {
   const { t } = useTranslation('tools');
-  const { name: planName } = usePlan();
+  const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
   const [text, setText] = useState(defaultInput);
   const [state, setState] = useState<RunState>(INITIAL);
+  const [explanation, setExplanation] = useState<string | null>(null);
+
+  // History "Restore": the per-tool history panel (a sibling) broadcasts a past
+  // run's inputs; we re-populate the textarea from `input.text`. Stable handler
+  // so the subscription doesn't churn each render.
+  useToolRestore(
+    toolFullSlug,
+    useCallback((input: Record<string, unknown>) => {
+      if (typeof input.text === 'string') setText(input.text);
+    }, []),
+  );
 
   async function run() {
     if (!text) return;
+    setExplanation(null);
     setState({ ...INITIAL, status: 'running' });
     const result = await aiRunner.run({
       toolId, toolSlug: toolFullSlug,
@@ -89,8 +108,12 @@ export function AiPromptShell({
         tokensIn: typeof o.tokens_in === 'number' ? o.tokens_in : null,
         tokensOut: typeof o.tokens_out === 'number' ? o.tokens_out : null,
         truncated: o.truncated === true,
+        incomplete: o.incomplete === true,
+        incomplete_reason: typeof o.incomplete_reason === 'string' ? o.incomplete_reason : undefined,
         errorCode: null, errorMessage: null, durationMs: result.durationMs,
       });
+      // Capture the run so "Share this tool" mints a non-blank share.
+      recordToolRun(toolFullSlug, { inputSnapshot: { text, ...extraInputs }, outputSnapshot: o });
     } else {
       setState({ ...INITIAL, status: 'error', errorCode: result.errorCode, errorMessage: result.errorMessage, durationMs: result.durationMs });
     }
@@ -100,6 +123,68 @@ export function AiPromptShell({
     try { await navigator.clipboard.writeText(state.text); toast.success(t('shell.copied')); }
     catch { toast.error(t('shell.copy_failed')); }
   }
+
+  const [actionRunning, setActionRunning] = useState(false);
+
+  async function runOutputAction(actionToolId: string, extraActionInputs?: Record<string, unknown>) {
+    // Guard: only run when there is output text and nothing is already in flight.
+    if (!state.text || state.status === 'running' || actionRunning) return;
+    setExplanation(null);
+    setActionRunning(true);
+    const result = await aiRunner.run({
+      toolId: actionToolId,
+      toolSlug: toolFullSlug,
+      inputs: { text: state.text, ...extraActionInputs },
+    });
+    if (result.ok) {
+      const o = result.outputs as Record<string, unknown>;
+      setState((prev) => ({
+        ...prev,
+        status: 'success',
+        text: typeof o[outputKey] === 'string' ? o[outputKey] as string : JSON.stringify(o, null, 2),
+        modelUsed: typeof o.model_used === 'string' ? o.model_used as string : null,
+        tokensIn: typeof o.tokens_in === 'number' ? o.tokens_in : null,
+        tokensOut: typeof o.tokens_out === 'number' ? o.tokens_out : null,
+        truncated: o.truncated === true,
+        incomplete: o.incomplete === true,
+        incomplete_reason: typeof o.incomplete_reason === 'string' ? o.incomplete_reason : undefined,
+        errorCode: null,
+        errorMessage: null,
+        durationMs: result.durationMs,
+      }));
+    } else {
+      setState((prev) => ({
+        ...prev,
+        status: 'error',
+        errorCode: result.errorCode,
+        errorMessage: result.errorMessage,
+        durationMs: result.durationMs,
+      }));
+    }
+    setActionRunning(false);
+  }
+
+  async function explainOutput() {
+    // Guard: only when there is output text and nothing is already in flight.
+    if (!state.text || state.status === 'running' || actionRunning) return;
+    setActionRunning(true);
+    try {
+      const result = await aiRunner.run({
+        toolId: 'ai.explain',
+        toolSlug: toolFullSlug,
+        inputs: { text: state.text },
+      });
+      if (result.ok) {
+        const o = result.outputs as Record<string, unknown>;
+        setExplanation(typeof o.text === 'string' ? o.text : JSON.stringify(o, null, 2));
+      } else {
+        toast.error(result.errorMessage ?? t('shell.error_unknown'));
+      }
+    } finally {
+      setActionRunning(false);
+    }
+  }
+
   const isRunning = state.status === 'running';
   const isPlanLimit = !!state.errorCode && PLAN_LIMIT_CODES.has(state.errorCode);
   const isRateLimit = state.errorCode === 'RATE_LIMIT_EXCEEDED';
@@ -118,8 +203,10 @@ export function AiPromptShell({
   // Soft input-length awareness (proactive — the backend's PAYLOAD_TOO_LARGE is
   // the authoritative cap). Approximate per-plan input budgets in characters
   // (~4 chars/token). Anonymous resolves to 'Free'.
-  const INPUT_SOFT_CHARS: Record<string, number> = { Free: 9000, Pro: 24000, Enterprise: 32000 };
-  const inputLong = text.length > (INPUT_SOFT_CHARS[planName] ?? 9000);
+  // Keyed by plan SLUG (not display name). Unknown slug / not-yet-loaded →
+  // most generous cap so a paid tier never sees a false free-tier nudge.
+  const INPUT_SOFT_CHARS: Record<string, number> = { free: 9000, starter: 16000, pro: 24000, pro_plus: 32000, team: 32000 };
+  const inputLong = planLoaded && text.length > (INPUT_SOFT_CHARS[planKey] ?? 32000);
 
   return (
     <div className="space-y-6">
@@ -209,6 +296,41 @@ export function AiPromptShell({
                   </AlertDescription>
                 </Alert>
               ) : null}
+              {state.incomplete ? (
+                <Alert
+                  variant="destructive"
+                  data-testid={`${testidPrefix}-incomplete`}
+                  className="mt-2"
+                >
+                  <AlertDescription>
+                    {t(`shell.incomplete.${state.incomplete_reason ?? 'OUTPUT_INCOMPLETE'}`, {
+                      defaultValue:
+                        state.incomplete_reason === 'OUTPUT_TRUNCATED'
+                          ? 'This output was cut off. Try again, or upgrade for longer output.'
+                          : 'This output may be incomplete. Try running it again.',
+                    })}
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+              {explanation !== null ? (
+                <div className="rounded-md border border-muted bg-muted/20 p-3 text-sm" data-testid={`${testidPrefix}-explanation`}>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="font-medium text-muted-foreground">
+                      {t('shell.explanation_heading', { defaultValue: 'Explanation' })}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setExplanation(null)}
+                      className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                      aria-label="Dismiss explanation"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                  <p className="whitespace-pre-wrap break-words text-muted-foreground">{explanation}</p>
+                </div>
+              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={copy} data-testid={`${testidPrefix}-copy`} className="gap-2">
@@ -218,12 +340,45 @@ export function AiPromptShell({
                     variant="outline"
                     size="sm"
                     onClick={run}
-                    disabled={!text || isRunning}
+                    disabled={!text || isRunning || actionRunning}
                     data-testid={`${testidPrefix}-regenerate`}
                     className="gap-2"
                   >
                     <RefreshCw className={cn('h-4 w-4', isRunning && 'animate-spin')} />
                     {t('shell.regenerate', { defaultValue: 'Regenerate' })}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => runOutputAction('ai.content_improver')}
+                    disabled={isRunning || actionRunning}
+                    data-testid={`${testidPrefix}-improve`}
+                    className="gap-2"
+                  >
+                    <Wand2 className={cn('h-4 w-4', actionRunning && 'animate-pulse')} />
+                    {t('shell.improve_output', { defaultValue: 'Improve' })}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => runOutputAction('ai.text_rewriter', { tone: 'neutral' })}
+                    disabled={isRunning || actionRunning}
+                    data-testid={`${testidPrefix}-create-variant`}
+                    className="gap-2"
+                  >
+                    <Shuffle className={cn('h-4 w-4', actionRunning && 'animate-pulse')} />
+                    {t('shell.create_variant', { defaultValue: 'Create variant' })}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={explainOutput}
+                    disabled={isRunning || actionRunning}
+                    data-testid={`${testidPrefix}-explain`}
+                    className="gap-2"
+                  >
+                    <HelpCircle className={cn('h-4 w-4', actionRunning && 'animate-pulse')} />
+                    {t('shell.explain_output', { defaultValue: 'Explain' })}
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">

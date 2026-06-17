@@ -59,9 +59,10 @@
 // separate object. Sibling to the `aria-busy` shimmer ring so the two states
 // can coexist (rare but possible during the first /api/me round-trip).
 
+import { useUser } from '@clerk/clerk-react';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useEmailVerification } from '@/hooks/useEmailVerification';
@@ -76,6 +77,11 @@ export function UserMenuTrigger({ user }: UserMenuTriggerProps) {
   const hasSyncAttempted = useAuthStore((s) => s.hasSyncAttempted);
   const pendingSync = !hasSyncAttempted;
   const { isUnverified } = useEmailVerification();
+  // Clerk is the canonical source for avatar pixels (the backend `User` row
+  // never carries the image URL). When absent/failed, Radix falls through to
+  // the initials in <AvatarFallback>. Mirrors UserMenuHeader.
+  const { user: clerkUser } = useUser();
+  const imageUrl = clerkUser?.imageUrl;
 
   // When the dot is showing, surface "Account menu, email not verified" to
   // screen readers via aria-label so AT users hear the same signal sighted
@@ -102,6 +108,7 @@ export function UserMenuTrigger({ user }: UserMenuTriggerProps) {
                 pendingSync && 'animate-pulse ring-2 ring-primary/40 ring-offset-2 ring-offset-background',
               )}
             >
+              {imageUrl ? <AvatarImage src={imageUrl} alt="" /> : null}
               <AvatarFallback>{getInitials(user.firstName, user.lastName, user.email)}</AvatarFallback>
             </Avatar>
             {isUnverified && (

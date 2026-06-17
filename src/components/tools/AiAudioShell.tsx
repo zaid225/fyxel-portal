@@ -36,6 +36,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Label } from '@/components/ui/label';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
@@ -179,6 +180,9 @@ export function AiAudioShell({
         truncated: o.truncated === true,
         errorCode: null, errorMessage: null, durationMs: result.durationMs,
       });
+      // Capture the run so "Share this tool" mints a non-blank share. The
+      // heavy base64 audio input is stripped by sanitizeSnapshot at share time.
+      recordToolRun(toolFullSlug, { inputSnapshot: { audio, ...extraInputs }, outputSnapshot: o });
     } else {
       setState({ ...INITIAL, status: 'error', errorCode: result.errorCode, errorMessage: result.errorMessage, durationMs: result.durationMs });
     }

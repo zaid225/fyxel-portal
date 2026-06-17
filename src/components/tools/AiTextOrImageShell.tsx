@@ -42,6 +42,7 @@ import {
   AiRunOutput, INITIAL_RUN_STATE, runStateFromOutputs, type AiRunState,
 } from '@/components/tools/AiRunOutput';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 
@@ -77,7 +78,7 @@ export function AiTextOrImageShell({
   extraInputs = {}, knobs, outputKey = 'text', testidPrefix,
 }: AiTextOrImageShellProps) {
   const { t } = useTranslation('tools');
-  const { name: planName } = usePlan();
+  const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
   const [mode, setMode] = useState<InputMode>('text');
   const [text, setText] = useState(defaultText);
   // `image` is a base64 data URL once a file is picked, or '' when empty.
@@ -95,6 +96,9 @@ export function AiTextOrImageShell({
     const result = await aiRunner.run({ toolId, toolSlug: toolFullSlug, inputs });
     if (result.ok) {
       setState(runStateFromOutputs(result.outputs as Record<string, unknown>, outputKey, result.durationMs));
+      // Capture the run so "Share this tool" mints a non-blank share. Heavy
+      // base64 image inputs are stripped by sanitizeSnapshot at share time.
+      recordToolRun(toolFullSlug, { inputSnapshot: inputs, outputSnapshot: result.outputs as Record<string, unknown> });
     } else {
       setState({
         ...INITIAL_RUN_STATE, status: 'error',
@@ -108,8 +112,9 @@ export function AiTextOrImageShell({
   // Soft input-length awareness for TEXT mode (proactive — the backend's
   // PAYLOAD_TOO_LARGE is the authoritative cap). ~4 chars/token; anonymous
   // resolves to 'Free'.
-  const INPUT_SOFT_CHARS: Record<string, number> = { Free: 9000, Pro: 24000, Enterprise: 32000 };
-  const inputLong = text.length > (INPUT_SOFT_CHARS[planName] ?? 9000);
+  // Keyed by plan SLUG; unknown/not-loaded → most generous cap (paid-safe).
+  const INPUT_SOFT_CHARS: Record<string, number> = { free: 9000, starter: 16000, pro: 24000, pro_plus: 32000, team: 32000 };
+  const inputLong = planLoaded && text.length > (INPUT_SOFT_CHARS[planKey] ?? 32000);
 
   // PAYLOAD_TOO_LARGE upsell phrasing differs by what was actually too big.
   const payloadTooLargeTitle = mode === 'image'

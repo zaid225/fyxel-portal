@@ -51,6 +51,7 @@ import { findShippedToolFallback } from '@/pages/tools/_shipped/fallback-manifes
 import { ToolCommentsMount } from '@/components/tools/ToolCommentsMount';
 import { ToolReportMount } from '@/components/tools/ToolReportMount';
 import { ToolShareMount } from '@/components/tools/ToolShareMount';
+import { ToolHistoryPanel } from '@/components/tools/ToolHistoryPanel';
 import { getToolRunSnapshot } from '@/lib/sharing/share-snapshot';
 
 export default function ToolDetailPage() {
@@ -196,6 +197,7 @@ function renderShipped(
             getToolRunSnapshot(`/tools/${category.slug}/${tool.slug}`)
           }
         />
+        <ToolHistoryPanel toolFullSlug={`/tools/${category.slug}/${tool.slug}`} />
         <ToolReportMount toolSlug={tool.slug} toolName={tool.name} />
         <ToolCommentsMount tool={tool} />
       </Suspense>

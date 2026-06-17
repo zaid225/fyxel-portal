@@ -19,6 +19,7 @@
 //   - networking.port_checker
 
 import { telemetry } from '@/lib/telemetry';
+import { backendFetch } from './backend-fetch';
 import type {
   RunFailure, RunOptions, RunResult, RunSuccess, RunnerModule, RunInputs, RunOutputs,
 } from './types';
@@ -127,10 +128,9 @@ async function callBackend(spec: ProxyToolSpec, inputs: RunInputs): Promise<RunO
   const path = buildPath(spec);
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await backendFetch(path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ inputs }),
+      jsonBody: { inputs },
     });
   } catch (e) {
     throw new NotImplementedError(

@@ -1,0 +1,66 @@
+{
+  "_meta": {
+    "namespace": "onboarding",
+    "locale": "hi-IN",
+    "description": "STUB locale — values are identical to en-US so i18next fallback is a no-op until a translator pass lands. Mirrors the SHARING-01 / T-GDRIVE-81 stub strategy (PRD-17 §11.3 + PRD-19). Per-locale pending-key inventory lives in `onboarding._meta.json`.",
+    "task": "T-407",
+    "stubOf": "en-US",
+    "__pending_translation": true
+  },
+  "progress": {
+    "label": "Step {current} of {total}"
+  },
+  "actions": {
+    "skip": "Skip for now",
+    "back": "Back",
+    "continue": "Continue",
+    "start": "Start using Nexvert"
+  },
+  "welcome": {
+    "title": "Welcome to Nexvert",
+    "body": "One toolbox for converting and cleaning up files, images, code, and text — no installs, nothing to set up. Let's get you to your first result in under a minute."
+  },
+  "use_case": {
+    "title": "What brought you here?",
+    "body": "Pick what you'd like to do first. We'll point you at the right tools — you can always explore the rest later.",
+    "file": {
+      "label": "Files & documents",
+      "description": "Convert, merge, and compress PDFs and docs",
+      "cta_title": "Let's tackle your files",
+      "cta": "Jump into file tools — convert between formats, merge or split PDFs, and shrink large documents in a couple of clicks."
+    },
+    "image": {
+      "label": "Images",
+      "description": "Resize, convert, and optimize images",
+      "cta_title": "Let's work with images",
+      "cta": "Open the image tools — resize, convert formats, compress, and strip metadata without losing quality."
+    },
+    "code": {
+      "label": "Code & data",
+      "description": "Format, minify, and convert code & JSON",
+      "cta_title": "Let's clean up your code",
+      "cta": "Head to the code tools — format and minify, and convert between JSON, YAML, and more."
+    },
+    "ai": {
+      "label": "AI tools",
+      "description": "Summaries, rewrites, and smart helpers",
+      "cta_title": "Let's try the AI tools",
+      "cta": "Explore the AI tools — summarize, rewrite, and transform text with a single prompt."
+    },
+    "text": {
+      "label": "Text",
+      "description": "Clean, transform, and compare text",
+      "cta_title": "Let's work with text",
+      "cta": "Open the text tools — clean up formatting, change case, count and compare, and more."
+    },
+    "other": {
+      "label": "Just exploring",
+      "description": "Browse the full tool catalog",
+      "cta_title": "Explore the catalog",
+      "cta": "Browse the full catalog — every tool, grouped by what it does. Search or pick a category to get started."
+    }
+  },
+  "nudge": {
+    "reassurance": "No commitment — most tools are free and run right in your browser."
+  }
+}

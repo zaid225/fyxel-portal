@@ -25,6 +25,7 @@ function Body({ slug }: { slug: string }) {
         defaultValue:
           'We generate a single self-contained HTML + Tailwind file that reproduces the layout. Copy the code from the output below.',
       })}
+      downloadCodeAs="screenshot-to-code.html"
     />
   );
 }

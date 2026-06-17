@@ -88,6 +88,35 @@ export async function startDriveConnect(token: string | null | undefined): Promi
   window.location.assign(res.data.url);
 }
 
+interface ScopeUpgradeEnvelope {
+  success: true;
+  data: { url: string; added: string[] };
+}
+
+/**
+ * POST /api/drive/scope-upgrade → an incremental-consent Google authorize URL
+ * for the requested `scopes`, plus the subset actually `added` (scopes the
+ * grant didn't already cover). On success the caller navigates the top frame
+ * to `data.url` (same rationale as `startDriveConnect` — a bearer-authed JSON
+ * fetch, not a backend 302). Throws a typed `ApiError`; notably
+ * `DRIVE_SCOPE_ALREADY_GRANTED` (409) when every requested scope is already
+ * present — callers treat that as a no-op success.
+ */
+export function useDriveScopeUpgrade() {
+  const { getToken } = useAuth();
+  return useMutation<ScopeUpgradeEnvelope['data'], ApiError, string[]>({
+    mutationFn: async (scopes) => {
+      const token = await getToken();
+      const res = await api.post<ScopeUpgradeEnvelope>(
+        '/api/drive/scope-upgrade',
+        { scopes },
+        { token: token ?? undefined },
+      );
+      return res.data;
+    },
+  });
+}
+
 export function useDriveDisconnect() {
   const { getToken } = useAuth();
   const qc = useQueryClient();

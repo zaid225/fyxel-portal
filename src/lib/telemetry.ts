@@ -335,4 +335,34 @@ export const telemetry = {
   }) {
     capture('suite.viewed', props);
   },
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Onboarding wizard (T-407 — signup → first value).
+  //
+  // Funnel: shown → step_advanced (per step) → (completed | skipped). The
+  // `step` is the zero-based step index the event refers to; `use_case` is
+  // the picker selection (null until step 2 is committed). These power the
+  // activation funnel so we can see drop-off per step and which use-cases
+  // convert best to a first tool run.
+  // ──────────────────────────────────────────────────────────────────────
+
+  /** The onboarding wizard was shown to a user whose onboarding is incomplete. */
+  onboardingShown(props: { step: number }) {
+    capture('onboarding.shown', props);
+  },
+
+  /** The user advanced from one step to the next (Continue / first-tool CTA). */
+  onboardingStepAdvanced(props: { from_step: number; to_step: number; use_case: string | null }) {
+    capture('onboarding.step_advanced', props);
+  },
+
+  /** The user finished the wizard (reached the end and confirmed). */
+  onboardingCompleted(props: { use_case: string | null }) {
+    capture('onboarding.completed', props);
+  },
+
+  /** The user dismissed the wizard via Skip / ESC / overlay (still marks completed). */
+  onboardingSkipped(props: { step: number; use_case: string | null }) {
+    capture('onboarding.skipped', props);
+  },
 };

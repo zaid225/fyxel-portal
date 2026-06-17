@@ -32,6 +32,10 @@ export interface AiRunState {
   tokensOut: number | null;
   /** Backend signalled the answer was cut off by the plan's output cap. */
   truncated: boolean;
+  /** Backend signalled the output may be incomplete (e.g. model stopped early). */
+  incomplete?: boolean;
+  /** Stable code from the backend: 'OUTPUT_TRUNCATED' | 'OUTPUT_INCOMPLETE'. Present only when incomplete is true. */
+  incomplete_reason?: string;
   errorCode: string | null;
   errorMessage: string | null;
   durationMs: number | null;
@@ -39,7 +43,8 @@ export interface AiRunState {
 
 export const INITIAL_RUN_STATE: AiRunState = {
   status: 'idle', text: null, tokensIn: null, tokensOut: null,
-  truncated: false, errorCode: null, errorMessage: null, durationMs: null,
+  truncated: false, incomplete: false, incomplete_reason: undefined,
+  errorCode: null, errorMessage: null, durationMs: null,
 };
 
 /** Normalize a successful runner envelope into `AiRunState`. */
@@ -56,6 +61,8 @@ export function runStateFromOutputs(
     tokensIn: typeof outputs.tokens_in === 'number' ? outputs.tokens_in : null,
     tokensOut: typeof outputs.tokens_out === 'number' ? outputs.tokens_out : null,
     truncated: outputs.truncated === true,
+    incomplete: outputs.incomplete === true,
+    incomplete_reason: typeof outputs.incomplete_reason === 'string' ? outputs.incomplete_reason : undefined,
     errorCode: null, errorMessage: null, durationMs,
   };
 }
@@ -163,6 +170,22 @@ export function AiRunOutput({
                         {t('shell.truncated_upgrade', { defaultValue: 'Upgrade for longer output' })}
                       </Link>
                     </Button>
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+              {state.incomplete ? (
+                <Alert
+                  variant="destructive"
+                  data-testid={`${testidPrefix}-incomplete`}
+                  className="mt-2"
+                >
+                  <AlertDescription>
+                    {t(`shell.incomplete.${state.incomplete_reason ?? 'OUTPUT_INCOMPLETE'}`, {
+                      defaultValue:
+                        state.incomplete_reason === 'OUTPUT_TRUNCATED'
+                          ? 'This output was cut off. Try again, or upgrade for longer output.'
+                          : 'This output may be incomplete. Try running it again.',
+                    })}
                   </AlertDescription>
                 </Alert>
               ) : null}

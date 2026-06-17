@@ -255,6 +255,15 @@ export interface UseDrivePickerResult {
   }) => Promise<void>;
   /** True while credentials are being fetched / the SDK is loading. */
   loading: boolean;
+  /**
+   * The error thrown by the most recent `openPicker` (credential fetch or SDK
+   * load), or null. Hosts pass this through `classifyPickerError` (see
+   * `@/components/drive/DrivePickerStates`) to render network / forbidden /
+   * connect-prompt UI without re-implementing the mapping. Cleared on the next
+   * open attempt. The hook STILL rejects `openPicker` so existing toast-based
+   * callers are unaffected — this is an additive read-only surface.
+   */
+  error: unknown;
 }
 
 /**
@@ -265,10 +274,15 @@ export interface UseDrivePickerResult {
 export function useDrivePicker(): UseDrivePickerResult {
   const { getToken } = useAuth();
   const [loading, setLoading] = useState(false);
+  // Additive (T-GDRIVE-28): expose the last open failure so hosts can render
+  // the DrivePickerStates network/forbidden/connect surfaces. `openPicker`
+  // still rejects, so toast-based callers are unchanged.
+  const [error, setError] = useState<unknown>(null);
 
   const openPicker = useCallback<UseDrivePickerResult['openPicker']>(
     async ({ onPicked, onCancelled, mimeTypes }) => {
       setLoading(true);
+      setError(null);
       try {
         const token = await getToken();
         const [creds] = await Promise.all([
@@ -276,6 +290,9 @@ export function useDrivePicker(): UseDrivePickerResult {
           loadPickerApi(),
         ]);
         openDrivePicker({ ...creds, onPicked, onCancelled, mimeTypes });
+      } catch (err) {
+        setError(err);
+        throw err;
       } finally {
         setLoading(false);
       }
@@ -283,5 +300,5 @@ export function useDrivePicker(): UseDrivePickerResult {
     [getToken],
   );
 
-  return { openPicker, loading };
+  return { openPicker, loading, error };
 }

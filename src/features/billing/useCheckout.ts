@@ -27,12 +27,13 @@
 // Secret-safety: only `keyId` (the public Razorpay key) is ever used
 // client-side. The key secret never leaves the backend.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from '@/hooks/useDebounce';
 import {
   createSubscription,
   validateCoupon,
+  verifyCheckout,
   type Currency,
   type CouponPreview,
 } from '@/lib/billingApi';
@@ -105,6 +106,7 @@ export function loadRazorpayCheckout(): Promise<RazorpayConstructor> {
     script.async = true;
     script.onload = onLoad;
     script.onerror = () => {
+      script.remove(); // remove dead tag so the next call can attach a fresh one
       scriptPromise = null; // allow a retry on a later attempt
       reject(new Error('RAZORPAY_SCRIPT_FAILED'));
     };
@@ -143,6 +145,7 @@ export function useCreateSubscription(opts?: {
 }) {
   const { getAuthToken } = useAuth();
   const navigate = opts?.navigate;
+  const queryClient = useQueryClient();
 
   return useMutation<CreateSubscriptionResult, Error, CreateSubscriptionArgs>({
     mutationFn: async (args) => {
@@ -175,12 +178,41 @@ export function useCreateSubscription(opts?: {
           else window.location.assign(to);
           resolve();
         };
+        // R1.3: on a checkout success we hold the signed return params, so we can
+        // verify+activate synchronously (POST /api/billing/verify) and refresh the
+        // plan BEFORE routing — the upgrade then shows instantly instead of waiting
+        // for the webhook. Best-effort: any failure falls through to finish(), and
+        // the webhook + /billing polling remain the authoritative backstop.
+        const onSuccess = async (resp: RazorpaySuccessResponse) => {
+          try {
+            if (resp.razorpay_subscription_id && resp.razorpay_signature) {
+              const token = await getAuthToken();
+              if (token) {
+                await verifyCheckout(token, {
+                  razorpay_payment_id: resp.razorpay_payment_id,
+                  razorpay_subscription_id: resp.razorpay_subscription_id,
+                  razorpay_signature: resp.razorpay_signature,
+                });
+                // Refresh every plan surface at once: header + AI shells read
+                // ['me']; billing/pricing read ['me','entitlements'] — both share
+                // the ['me'] prefix, so one invalidation covers them.
+                await queryClient.invalidateQueries({ queryKey: ['me'] });
+              }
+            }
+          } catch {
+            // Swallow — webhook + polling reconcile the plan regardless.
+          } finally {
+            finish(RETURN_PATH);
+          }
+        };
         try {
           const rzp = new Razorpay({
             key: checkout.keyId,
             subscription_id: checkout.razorpaySubscriptionId,
             name: 'Nexvert',
-            handler: () => finish(RETURN_PATH),
+            handler: (resp) => {
+              void onSuccess(resp);
+            },
             modal: { ondismiss: () => finish(PENDING_PATH) },
           });
           rzp.on?.('payment.failed', () => finish(PENDING_PATH));

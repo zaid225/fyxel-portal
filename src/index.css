@@ -230,6 +230,45 @@ body {
 }
 
 /* ===========================================================================
+   Global themed scrollbar
+   ---------------------------------------------------------------------------
+   The default browser scrollbar ignores the active theme. These global rules
+   drive every scrollable element off the SAME design tokens the rest of the UI
+   uses (`--border`, `--muted-foreground`), so the scrollbar follows light /
+   dark / any custom tweakcn theme automatically — no hardcoded hex anywhere.
+
+   The per-element utilities below (`.scrollbar-thin` / `.scrollbar-none`) are
+   class selectors, so they out-specify these `*` rules and still override where
+   a panel/drawer wants a different treatment.
+   =========================================================================== */
+
+/* Firefox / standards. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* WebKit / Blink. */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+  transition: background 180ms ease;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ===========================================================================
    Custom scrollbar utilities (used by panels/drawers).
    =========================================================================== */
 
