@@ -1336,6 +1336,10 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'generators.faq_generator': lazy(
     () => import('@/pages/tools/generators/faq-generator/FaqGeneratorPage'),
   ),
+  // Generators Batch 4 — AI generator pages.
+  'generators.business_name_generator': lazy(() => import('@/pages/tools/generators/business-name-generator/BusinessNameGeneratorPage')),
+  'generators.slogan_generator': lazy(() => import('@/pages/tools/generators/slogan-generator/SloganGeneratorPage')),
+  'generators.cta_generator': lazy(() => import('@/pages/tools/generators/cta-generator/CtaGeneratorPage')),
   // Generators Batch 3 — username, coupon-code, invoice-id.
   'generators.username_generator': lazy(
     () => import('@/pages/tools/generators/username-generator/UsernameGeneratorPage'),
