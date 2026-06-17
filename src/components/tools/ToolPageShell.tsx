@@ -125,17 +125,20 @@ export function ToolPageShell({
 
   // Compute FAQPage JSON-LD payload once so the effect below can depend on it.
   const faqRaw = tool.metadata?.faq;
-  const faqLd =
-    Array.isArray(faqRaw) && faqRaw.length > 0
-      ? toFaqPageJsonLd(
-          (faqRaw as { q: string; a: string }[]).map((f, i) => ({
-            id: String(i),
-            question: f.q,
-            answer: f.a,
-            source: 'ai' as const,
-          })),
-        )
-      : null;
+  const faqLd = useMemo(
+    () =>
+      Array.isArray(faqRaw) && faqRaw.length > 0
+        ? toFaqPageJsonLd(
+            (faqRaw as { q: string; a: string }[]).map((f, i) => ({
+              id: String(i),
+              question: f.q,
+              answer: f.a,
+              source: 'ai' as const,
+            })),
+          )
+        : null,
+    [faqRaw],
+  );
 
   useSeoHead({
     title,

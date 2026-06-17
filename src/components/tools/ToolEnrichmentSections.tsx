@@ -129,7 +129,7 @@ export function ToolEnrichmentSections({ tool }: Props) {
             <CardTitle>{t('enrichment.faq_heading')}</CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            <Accordion type="single" collapsible>
+            <Accordion type="multiple">
               {faqItems.map((item, i) => (
                 <AccordionItem key={i} value={`faq-${i}`}>
                   <AccordionTrigger>{item.q}</AccordionTrigger>
