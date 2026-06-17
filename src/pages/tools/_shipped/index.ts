@@ -1336,6 +1336,16 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'generators.faq_generator': lazy(
     () => import('@/pages/tools/generators/faq-generator/FaqGeneratorPage'),
   ),
+  // Generators Batch 3 — username, coupon-code, invoice-id.
+  'generators.username_generator': lazy(
+    () => import('@/pages/tools/generators/username-generator/UsernameGeneratorPage'),
+  ),
+  'generators.coupon_code_generator': lazy(
+    () => import('@/pages/tools/generators/coupon-code-generator/CouponCodeGeneratorPage'),
+  ),
+  'generators.invoice_id_generator': lazy(
+    () => import('@/pages/tools/generators/invoice-id-generator/InvoiceIdGeneratorPage'),
+  ),
 });
 
 /**
