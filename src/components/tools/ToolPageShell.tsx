@@ -48,6 +48,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { resolveCategoryIcon } from '@/lib/category-icons';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
+import { ToolEnrichmentSections } from '@/components/tools/ToolEnrichmentSections';
+import { toFaqPageJsonLd } from '@/lib/faq/faq-export';
 
 /**
  * Props accepted by the shell. `children` is the per-tool body (input
@@ -109,10 +111,31 @@ export function ToolPageShell({
     [category.tools, tool.id],
   );
 
+  const enrichTitle = (tool.metadata?.seo_title as string | undefined) || undefined;
+  const enrichDesc = (tool.metadata?.seo_description as string | undefined) || undefined;
+  // Explicit per-tool page override wins; enrichment metadata is the next
+  // fallback; inventory description is the final fallback.
+  const effectiveSeoTitle = seoTitleOverride ?? enrichTitle;
+  const effectiveSeoDescription = seoDescriptionOverride ?? enrichDesc;
+
   const description =
-    seoDescriptionOverride ?? tool.description_md ?? `${tool.name} — Nexvert tool.`;
-  const title = seoTitleOverride ?? `${tool.name} · Nexvert`;
+    effectiveSeoDescription ?? tool.description_md ?? `${tool.name} — Nexvert tool.`;
+  const title = effectiveSeoTitle ?? `${tool.name} · Nexvert`;
   const canonicalPath = `/tools/${category.slug}/${tool.slug}`;
+
+  // Compute FAQPage JSON-LD payload once so the effect below can depend on it.
+  const faqRaw = tool.metadata?.faq;
+  const faqLd =
+    Array.isArray(faqRaw) && faqRaw.length > 0
+      ? toFaqPageJsonLd(
+          (faqRaw as { q: string; a: string }[]).map((f, i) => ({
+            id: String(i),
+            question: f.q,
+            answer: f.a,
+            source: 'ai' as const,
+          })),
+        )
+      : null;
 
   useSeoHead({
     title,
@@ -120,6 +143,7 @@ export function ToolPageShell({
     canonicalPath,
     toolName: tool.name,
     isFree: !isPro,
+    faqLd,
   });
 
   return (
@@ -202,6 +226,10 @@ export function ToolPageShell({
         {children}
       </main>
 
+      <div className="mb-10">
+        <ToolEnrichmentSections tool={tool} />
+      </div>
+
       {related.length > 0 ? (
         <section aria-labelledby="related-heading">
           <h2 id="related-heading" className="mb-3 text-sm font-semibold text-muted-foreground">
@@ -262,11 +290,14 @@ interface SeoInputs {
   canonicalPath: string;
   toolName: string;
   isFree: boolean;
+  /** Pre-serialised FAQPage JSON-LD string, or null when the tool has no FAQ. */
+  faqLd: string | null;
 }
 
 const JSONLD_SCRIPT_ID = 'tool-page-jsonld';
+const FAQLD_SCRIPT_MARKER = 'faqpage';
 
-function useSeoHead({ title, description, canonicalPath, toolName, isFree }: SeoInputs) {
+function useSeoHead({ title, description, canonicalPath, toolName, isFree, faqLd }: SeoInputs) {
   useEffect(() => {
     const prevTitle = document.title;
     document.title = title;
@@ -281,6 +312,7 @@ function useSeoHead({ title, description, canonicalPath, toolName, isFree }: Seo
       typeof window !== 'undefined' && window.location ? window.location.origin : '';
     link.setAttribute('href', `${origin}${canonicalPath}`);
 
+    // ── SoftwareApplication JSON-LD (unchanged) ────────────────────────
     const ldNode = document.createElement('script');
     ldNode.id = JSONLD_SCRIPT_ID;
     ldNode.type = 'application/ld+json';
@@ -307,6 +339,24 @@ function useSeoHead({ title, description, canonicalPath, toolName, isFree }: Seo
     if (existing) existing.remove();
     document.head.appendChild(ldNode);
 
+    // ── FAQPage JSON-LD (injected only when the tool carries FAQ data) ─
+    // Uses dataset.seo = 'faqpage' as a stable marker so re-renders on the
+    // same tool find-and-replace rather than duplicate; navigating away
+    // cleans up via the cleanup return below.
+    const existingFaq = document.head.querySelector<HTMLScriptElement>(
+      `script[data-seo="${FAQLD_SCRIPT_MARKER}"]`,
+    );
+    if (existingFaq) existingFaq.remove();
+
+    let faqNode: HTMLScriptElement | null = null;
+    if (faqLd !== null) {
+      faqNode = document.createElement('script');
+      faqNode.type = 'application/ld+json';
+      faqNode.dataset.seo = FAQLD_SCRIPT_MARKER;
+      faqNode.text = faqLd;
+      document.head.appendChild(faqNode);
+    }
+
     return () => {
       document.title = prevTitle;
       if (prevDescription !== null) meta.setAttribute('content', prevDescription);
@@ -314,8 +364,9 @@ function useSeoHead({ title, description, canonicalPath, toolName, isFree }: Seo
       if (prevHref !== null) link.setAttribute('href', prevHref);
       else link.removeAttribute('href');
       ldNode.remove();
+      faqNode?.remove();
     };
-  }, [title, description, canonicalPath, toolName, isFree]);
+  }, [title, description, canonicalPath, toolName, isFree, faqLd]);
 }
 
 function ensureMeta(name: string): HTMLMetaElement {
