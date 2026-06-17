@@ -675,6 +675,186 @@ async function barcodeGenerator(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // ────────────────────────────────────────────────────────────────────────
+// 8. generators.faq_generator  (LIVE — deterministic, offline, template-based)
+//
+// Produces plausible placeholder FAQ Q&A pairs seeded by `seed` so the
+// "Fake / Random" tab in the FAQ Generator page shows coherent demo content
+// without any AI or network call. Uses the file's own seeded RNG helpers
+// (hashSeed + mulberry32) for full determinism.
+// ────────────────────────────────────────────────────────────────────────
+
+import type { FAQItem } from '@/lib/faq/faq-export';
+
+// Question pools keyed by business_type. Each entry has 12 questions so a
+// count of up to 12 can always be satisfied without duplicates.
+const QUESTION_POOLS: Record<string, string[]> = {
+  generic: [
+    'How do I get started?',
+    'What payment methods do you accept?',
+    'Can I cancel my subscription at any time?',
+    'How do I contact support?',
+    'Is my data secure?',
+    'Do you offer a free trial?',
+    'How do I update my account information?',
+    'What is your refund policy?',
+    'Can I use the service on multiple devices?',
+    'How do I reset my password?',
+    'Are there any hidden fees?',
+    'Do you offer discounts for annual plans?',
+  ],
+  saas: [
+    'How do I integrate with my existing tools?',
+    'What API rate limits apply to my plan?',
+    'Can I export my data at any time?',
+    'How do you handle uptime and availability?',
+    'Is there an onboarding guide for new teams?',
+    'How does user seat licensing work?',
+    'Do you support single sign-on (SSO)?',
+    'What happens to my data if I cancel?',
+    'Can I upgrade or downgrade my plan mid-cycle?',
+    'How do I invite team members to my workspace?',
+    'Is there a sandbox environment for testing?',
+    'Do you provide an SLA for enterprise customers?',
+  ],
+  ecommerce: [
+    'How do I track my order?',
+    'What is your return and exchange policy?',
+    'How long does shipping take?',
+    'Do you ship internationally?',
+    'Can I change or cancel my order after placing it?',
+    'How do I apply a discount or promo code?',
+    'What payment methods do you accept?',
+    'Is it safe to use my credit card on your site?',
+    'Do you offer gift wrapping or gift cards?',
+    'How do I leave a product review?',
+    'What should I do if I receive a damaged item?',
+    'How do I contact customer support?',
+  ],
+  agency: [
+    'What types of clients do you typically work with?',
+    'How do you price your services?',
+    'What does the onboarding process look like?',
+    'How long does a typical project take?',
+    'Do you offer ongoing retainer packages?',
+    'Who will be my point of contact?',
+    'Do you sign NDAs?',
+    'Can I see examples of your previous work?',
+    'How do you handle revisions and feedback?',
+    'What project management tools do you use?',
+    'Do you work with clients outside your time zone?',
+    'What information do you need to provide a quote?',
+  ],
+  restaurant: [
+    'Do you take reservations?',
+    'Do you cater to dietary restrictions or allergies?',
+    'Is there parking available nearby?',
+    'What are your opening hours?',
+    'Do you offer takeaway or delivery?',
+    'Can I book a private dining room for an event?',
+    'Do you have a kids menu?',
+    'Can I bring my own cake for a celebration?',
+    'Do you accept walk-ins?',
+    'Is service charge included in the bill?',
+    'Do you offer a loyalty programme?',
+    'Where can I see your full menu?',
+  ],
+};
+
+// Answer templates shaped by answer_length. %TYPE% is replaced with the
+// business_type for basic personalisation.
+const ANSWER_SHORT: string[] = [
+  'Yes, we make it easy for every %TYPE% customer to get started quickly.',
+  'Absolutely — our %TYPE% platform is designed with simplicity in mind.',
+  'You can reach our support team any time via the help centre.',
+  'We use industry-standard encryption to keep your information safe.',
+  'Our pricing is transparent with no hidden charges.',
+  'Just head to your account settings and follow the prompts.',
+  'We process all requests within one business day.',
+];
+
+const ANSWER_MEDIUM: string[] = [
+  'Getting started is straightforward. Once you sign up, our onboarding wizard guides you through the core features of our %TYPE% platform step by step. Most customers are up and running within minutes.',
+  'We accept all major credit and debit cards as well as popular digital wallets. All transactions are processed through our secure payment gateway, so your details are always protected.',
+  'Yes, you can cancel at any time from your account dashboard with no penalties. Any unused portion of a prepaid period is refunded according to our standard refund policy.',
+  'Our support team is available via live chat, email, and phone during business hours. For urgent issues we also offer a 24/7 emergency line for %TYPE% enterprise customers.',
+  'Security is a top priority. We encrypt all data in transit and at rest, conduct regular third-party audits, and comply with industry security standards relevant to the %TYPE% space.',
+  'We offer a 14-day free trial with full access to all features. No credit card is required to get started — simply create an account and begin exploring.',
+  'You can update your name, email, and billing details directly from your profile page. Changes take effect immediately and you will receive a confirmation email.',
+];
+
+const ANSWER_LONG: string[] = [
+  'Getting started with our %TYPE% platform is designed to be as smooth as possible. After signing up, you will be greeted by our interactive onboarding wizard that walks you through each core feature. We also provide a comprehensive knowledge base, video tutorials, and live onboarding sessions hosted by our customer success team. Most new users complete their initial setup within 30 minutes and are producing real results on day one.',
+  'We accept Visa, Mastercard, American Express, and Discover credit and debit cards, as well as PayPal and several regional payment methods depending on your country. For enterprise %TYPE% customers, we also support invoicing with net-30 payment terms. All transactions are processed via our PCI-DSS Level 1 compliant payment gateway, and we never store your full card details on our servers.',
+  'You can cancel your subscription at any point from the Billing section of your account settings — no phone call or email required. Cancellations take effect at the end of the current billing cycle, so you retain access to all %TYPE% features until your paid period expires. If you have prepaid annually and cancel within the first 30 days, you are eligible for a pro-rated refund under our money-back guarantee.',
+  'Our support team is available Monday to Friday 08:00 – 20:00 UTC via live chat and email. We also maintain an extensive self-serve knowledge base and a community forum where experienced %TYPE% users share tips and best practices. Enterprise plan customers additionally receive a dedicated account manager and access to our 24/7 priority support line with a guaranteed 1-hour first-response SLA.',
+  'Data security is fundamental to our %TYPE% service. All data is encrypted in transit using TLS 1.3 and at rest using AES-256 encryption. We conduct annual penetration tests with independent security researchers, maintain SOC 2 Type II certification, and provide a detailed security whitepaper on request. Access controls follow the principle of least privilege, and all employee access to production systems is logged and audited.',
+];
+
+function getAnswerPool(answerLength: string): string[] {
+  if (answerLength === 'short') return ANSWER_SHORT;
+  if (answerLength === 'long') return ANSWER_LONG;
+  return ANSWER_MEDIUM; // default: medium
+}
+
+function buildAnswer(template: string, businessType: string, tone: string): string {
+  let answer = template.replace(/%TYPE%/g, businessType);
+  // Apply a very light tone adjustment without any extra logic surface.
+  if (tone === 'formal') {
+    answer = answer.replace(/\bYes,\b/g, 'Certainly,').replace(/\bAbsolutely\b/g, 'Indeed');
+  } else if (tone === 'casual') {
+    answer = answer.replace(/\bYes,\b/g, 'Yep,').replace(/\bCertainly,\b/g, 'Sure,');
+  }
+  return answer;
+}
+
+export async function faqGenerator(
+  inputs: Record<string, unknown>,
+): Promise<{ items: FAQItem[] }> {
+  const rawCount = asNumber(inputs.count, 5);
+  const count = clamp(Math.round(rawCount), 1, 50);
+  const businessType = asString(inputs.business_type, 'generic').toLowerCase();
+  const questionStyle = asString(inputs.question_style, 'informational').toLowerCase();
+  const tone = asString(inputs.tone, 'neutral').toLowerCase();
+  const answerLength = asString(inputs.answer_length, 'medium').toLowerCase();
+  const seed = asString(inputs.seed, 'default');
+
+  // Resolve question pool — fall back to generic if business_type unknown.
+  const pool = QUESTION_POOLS[businessType] ?? QUESTION_POOLS['generic']!;
+
+  // Optionally bias toward question_style. For now we filter no questions
+  // by style (all pools are informational by default) — a future iteration
+  // can tag questions; the parameter is forwarded for FE compatibility.
+  void questionStyle;
+
+  // Deterministically shuffle the pool using the seeded RNG and take `count`
+  // items (capped at pool length to avoid duplicates).
+  const rng = makeRng(seed);
+  const shuffled = fisherYates(pool, rng);
+  const selected = shuffled.slice(0, Math.min(count, shuffled.length));
+
+  // Pick answers: we cycle through the answer pool deterministically. Each
+  // answer pick uses another draw from the same RNG stream so position
+  // correlates with seed, not just pool index.
+  const answerPool = getAnswerPool(answerLength);
+
+  const items: FAQItem[] = selected.map((question, index) => {
+    // Deterministic answer selection: draw a float and map to answer index.
+    const answerIndex = Math.floor(rng() * answerPool.length);
+    const rawAnswer = answerPool[answerIndex] ?? answerPool[0]!;
+    const answer = buildAnswer(rawAnswer, businessType !== 'generic' ? businessType : 'our', tone);
+
+    return {
+      id: `${seed}-${index}`,
+      question,
+      answer,
+      source: 'random' as const,
+    };
+  });
+
+  return { items };
+}
+
+// ────────────────────────────────────────────────────────────────────────
 // Tool dispatch map.
 // ────────────────────────────────────────────────────────────────────────
 
@@ -688,6 +868,7 @@ const HANDLERS: Record<string, ToolHandler> = {
   'generators.wifi_qr_generator': wifiQrGenerator,
   'generators.qr_code_generator': qrCodeGenerator,
   'generators.barcode_generator': barcodeGenerator,
+  'generators.faq_generator': (inputs) => faqGenerator(inputs),
 };
 
 /** Inventory `tool_id`s this runner is responsible for. Used by tests to
