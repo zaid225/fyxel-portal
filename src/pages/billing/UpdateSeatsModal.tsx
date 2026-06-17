@@ -60,7 +60,7 @@ export function UpdateSeatsModal({
       const res = await update.mutateAsync({ subscriptionId, seats: nextSeats });
       toast.success(
         t('seats.update_success', {
-          defaultValue: 'Seats updated to {{count}}',
+          defaultValue: 'Seats updated to {count}',
           count: res.seats,
         }),
       );
@@ -109,7 +109,7 @@ export function UpdateSeatsModal({
           <div className="flex justify-between">
             <span className="text-muted-foreground">
               {t('seats.confirm.from_to', {
-                defaultValue: '{{from}} → {{to}} seats',
+                defaultValue: '{from} → {to} seats',
                 from: currentSeats,
                 to: nextSeats,
               })}

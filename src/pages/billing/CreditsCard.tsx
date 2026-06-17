@@ -120,7 +120,7 @@ export function CreditsCard() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {t('credits.weight_premium', {
               count: CREDIT_SPEND_WEIGHTS.premium,
-              defaultValue: '{{count}} credits = a premium run (image or audio)',
+              defaultValue: '{count} credits = a premium run (image or audio)',
             })}
           </span>
         </div>
@@ -163,7 +163,7 @@ export function CreditsCard() {
                       {t('credits.buy.pack_option', {
                         packs: n,
                         credits: (CREDITS_PER_PACK * n).toLocaleString(),
-                        defaultValue: '{{packs}} × {{credits}} credits',
+                        defaultValue: '{packs} × {credits} credits',
                       })}
                     </SelectItem>
                   ))}
@@ -173,7 +173,7 @@ export function CreditsCard() {
             <div className="space-y-0.5">
               <p className="text-xs text-muted-foreground">
                 {t('credits.buy.price_preview', {
-                  defaultValue: '≈ {{price}} for {{credits}} credits',
+                  defaultValue: '≈ {price} for {credits} credits',
                   price: money(previewMinor, currency),
                   credits: creditsForPacks.toLocaleString(),
                 })}

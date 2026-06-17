@@ -133,13 +133,13 @@ export function AiImageGenShell({
       ? t('shell.error_model_unavailable', { defaultValue: 'Image generation is temporarily unavailable. Please try again in a moment.' })
       : t('shell.error_unknown');
   const limitTitle = state.errorCode === 'PAYLOAD_TOO_LARGE'
-    ? t('shell.limit_payload_title', { plan: planName, defaultValue: 'Your input is a bit too long for the {{plan}} plan' })
+    ? t('shell.limit_payload_title', { plan: planName, defaultValue: 'Your input is a bit too long for the {plan} plan' })
     : state.errorCode === 'QUOTA_EXCEEDED'
-      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {{plan}} plan AI runs" })
+      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {plan} plan AI runs" })
       : t('shell.limit_rate_title', { defaultValue: "You're going a little fast" });
   const limitBody = isRateLimit
     ? t('shell.limit_body_rate', { plan: planName, defaultValue: 'You\'re sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits.' })
-    : t('shell.limit_body', { plan: planName, defaultValue: 'The {{plan}} plan has a smaller limit. Upgrade to Pro for more daily AI runs and priority models.' });
+    : t('shell.limit_body', { plan: planName, defaultValue: 'The {plan} plan has a smaller limit. Upgrade to Pro for more daily AI runs and priority models.' });
 
   // Soft input-length awareness (proactive — PAYLOAD_TOO_LARGE is authoritative).
   // Keyed by plan SLUG; unknown/not-loaded → most generous cap (paid-safe).
@@ -162,13 +162,13 @@ export function AiImageGenShell({
                 data-testid={`${testidPrefix}-input-count`}
                 className={cn('tabular-nums', inputLong ? 'text-amber-600 dark:text-amber-500' : 'text-muted-foreground')}
               >
-                {t('shell.input_chars', { count: text.length.toLocaleString(), defaultValue: '{{count}} characters' })}
+                {t('shell.input_chars', { count: text.length.toLocaleString(), defaultValue: '{count} characters' })}
               </span>
               {inputLong ? (
                 <span className="text-amber-600 dark:text-amber-500">
                   {t('shell.input_long_hint', {
                     plan: planName,
-                    defaultValue: "That's a long prompt — on the {{plan}} plan it may be shortened. Upgrade for larger inputs.",
+                    defaultValue: "That's a long prompt — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
                   })}{' '}
                   <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
                     {t('shell.limit_upgrade_cta', { defaultValue: 'Upgrade plan' })}

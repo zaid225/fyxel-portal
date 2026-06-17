@@ -118,11 +118,11 @@ export function AiTextOrImageShell({
 
   // PAYLOAD_TOO_LARGE upsell phrasing differs by what was actually too big.
   const payloadTooLargeTitle = mode === 'image'
-    ? t('shell.limit_image_payload_title', { plan: planName, defaultValue: 'Your image is a bit too large for the {{plan}} plan' })
-    : t('shell.limit_payload_title', { plan: planName, defaultValue: 'Your input is a bit too long for the {{plan}} plan' });
+    ? t('shell.limit_image_payload_title', { plan: planName, defaultValue: 'Your image is a bit too large for the {plan} plan' })
+    : t('shell.limit_payload_title', { plan: planName, defaultValue: 'Your input is a bit too long for the {plan} plan' });
   const payloadTooLargeBody = mode === 'image'
-    ? t('shell.limit_image_body', { plan: planName, defaultValue: 'The {{plan}} plan accepts smaller images. Upgrade to Pro for larger uploads, more daily AI runs, and priority models.' })
-    : t('shell.limit_body', { plan: planName, defaultValue: 'The {{plan}} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
+    ? t('shell.limit_image_body', { plan: planName, defaultValue: 'The {plan} plan accepts smaller images. Upgrade to Pro for larger uploads, more daily AI runs, and priority models.' })
+    : t('shell.limit_body', { plan: planName, defaultValue: 'The {plan} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
 
   return (
     <div className="space-y-6">
@@ -154,13 +154,13 @@ export function AiTextOrImageShell({
                   data-testid={`${testidPrefix}-input-count`}
                   className={cn('tabular-nums', inputLong ? 'text-amber-600 dark:text-amber-500' : 'text-muted-foreground')}
                 >
-                  {t('shell.input_chars', { count: text.length.toLocaleString(), defaultValue: '{{count}} characters' })}
+                  {t('shell.input_chars', { count: text.length.toLocaleString(), defaultValue: '{count} characters' })}
                 </span>
                 {inputLong ? (
                   <span className="text-amber-600 dark:text-amber-500">
                     {t('shell.input_long_hint', {
                       plan: planName,
-                      defaultValue: "That's a long input — on the {{plan}} plan it may be shortened. Upgrade for larger inputs.",
+                      defaultValue: "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
                     })}{' '}
                     <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
                       {t('shell.limit_upgrade_cta', { defaultValue: 'Upgrade plan' })}

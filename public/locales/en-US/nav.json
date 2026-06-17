@@ -17,21 +17,21 @@
   },
   "search": {
     "trigger_label": "Search tools",
-    "placeholder": "Search {{count}} tools…",
+    "placeholder": "Search {count} tools…",
     "scope_all": "All categories",
     "scope_label": "Search scope",
     "section_recent": "Recently used",
     "section_featured": "Featured",
     "section_ai": "AI tools",
     "view_all_tools": "View all tools",
-    "view_all_in": "View all in {{category}}",
-    "group_count": "{{count}} results",
-    "no_results": "No tools match \"{{query}}\".",
+    "view_all_in": "View all in {category}",
+    "group_count": "{count} results",
+    "no_results": "No tools match \"{query}\".",
     "no_results_hint": "Try a broader term or browse a category:",
     "loading": "Loading tools…",
     "error_title": "Couldn't load tools.",
     "error_retry": "Retry",
-    "results_status": "{{count}} results"
+    "results_status": "{count} results"
   },
   "sidebar": {
     "collapse": "Collapse sidebar",
@@ -80,7 +80,7 @@
     "empty_category": "No tools active in this category yet.",
     "error_title": "Couldn't load tools.",
     "error_hint": "Check your connection and try again.",
-    "no_results": "No tools match “{{query}}”.",
+    "no_results": "No tools match “{query}”.",
     "retry": "Retry"
   },
   "announcement": {

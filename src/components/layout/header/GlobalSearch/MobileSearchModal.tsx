@@ -40,7 +40,7 @@ export function MobileSearchModal({ state, open, onOpenChange, onSelect }: Mobil
               value={state.query}
               onValueChange={state.setQuery}
               autoFocus
-              placeholder={t('nav:search.placeholder', { defaultValue: 'Search {{count}} tools…', count: state.toolCount })}
+              placeholder={t('nav:search.placeholder', { defaultValue: 'Search {count} tools…', count: state.toolCount })}
               className="h-9 flex-1"
             />
           </div>

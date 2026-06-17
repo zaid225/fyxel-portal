@@ -164,8 +164,8 @@
   "favorites": {
     "favorite": "Favorite",
     "favorited": "Favorited",
-    "favorite_label": "Favorite {{toolName}}",
-    "unfavorite_label": "Unfavorite {{toolName}}",
+    "favorite_label": "Favorite {toolName}",
+    "unfavorite_label": "Unfavorite {toolName}",
     "added": "Added to favorites",
     "removed": "Removed from favorites",
     "toggle_failed": "Could not update favorites",
@@ -176,6 +176,6 @@
     "views": "views",
     "favorites": "favorites",
     "comments": "comments",
-    "stats_aria": "{{views}} views, {{favorites}} favorites, {{comments}} comments"
+    "stats_aria": "{views} views, {favorites} favorites, {comments} comments"
   }
 }

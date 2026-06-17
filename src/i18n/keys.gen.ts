@@ -3497,6 +3497,20 @@ export interface ToolsResource {
     x_label: string;
     y_label: string;
   };
+  business_name_generator: {
+    count_label: string;
+    style_label: string;
+    style_options: {
+      abstract: string;
+      classic: string;
+      modern: string;
+      playful: string;
+      professional: string;
+    };
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+  };
   caesar_cipher: {
     description: string;
     mode_label: string;
@@ -4026,6 +4040,26 @@ export interface ToolsResource {
     valid_blurb: string;
     valid_title: string;
   };
+  cta_generator: {
+    count_label: string;
+    goal_label: string;
+    goal_options: {
+      buy: string;
+      contact: string;
+      download: string;
+      signup: string;
+      subscribe: string;
+    };
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    tone_label: string;
+    tone_options: {
+      friendly: string;
+      professional: string;
+      urgent: string;
+    };
+  };
   cubic_bezier: {
     description: string;
     preset_custom: string;
@@ -4202,6 +4236,13 @@ export interface ToolsResource {
   engineering_unit_converter: {
     description: string;
     title: string;
+  };
+  enrichment: {
+    example_input: string;
+    example_output: string;
+    examples_heading: string;
+    faq_heading: string;
+    use_cases_heading: string;
   };
   env_to_json: {
     count_chip: string;
@@ -7193,6 +7234,7 @@ export interface ToolsResource {
     copied: string;
     copy_failed: string;
     copy_output: string;
+    create_variant: string;
     download_cta: string;
     download_image: string;
     download_txt: string;
@@ -7207,6 +7249,8 @@ export interface ToolsResource {
     error_not_implemented: string;
     error_unknown: string;
     error_validation: string;
+    explain_output: string;
+    explanation_heading: string;
     ffmpeg_progress_hint: string;
     generate_cta: string;
     generated_image_alt: string;
@@ -7214,6 +7258,7 @@ export interface ToolsResource {
     image_output_placeholder: string;
     image_prompt_label: string;
     image_prompt_placeholder: string;
+    improve_output: string;
     incomplete: {
       OUTPUT_INCOMPLETE: string;
       OUTPUT_TRUNCATED: string;
@@ -7259,6 +7304,20 @@ export interface ToolsResource {
     title: string;
     urls_help: string;
     urls_label: string;
+  };
+  slogan_generator: {
+    count_label: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    tone_label: string;
+    tone_options: {
+      bold: string;
+      friendly: string;
+      luxury: string;
+      minimal: string;
+      playful: string;
+    };
   };
   social_image_resizer: {
     description: string;
@@ -8885,6 +8944,16 @@ export type ToolsKey =
   | "box_shadow_generator.title"
   | "box_shadow_generator.x_label"
   | "box_shadow_generator.y_label"
+  | "business_name_generator.count_label"
+  | "business_name_generator.style_label"
+  | "business_name_generator.style_options.abstract"
+  | "business_name_generator.style_options.classic"
+  | "business_name_generator.style_options.modern"
+  | "business_name_generator.style_options.playful"
+  | "business_name_generator.style_options.professional"
+  | "business_name_generator.text_help"
+  | "business_name_generator.text_label"
+  | "business_name_generator.text_placeholder"
   | "caesar_cipher.description"
   | "caesar_cipher.mode_label"
   | "caesar_cipher.mode_options.decode"
@@ -9304,6 +9373,20 @@ export type ToolsKey =
   | "csv_validate.title"
   | "csv_validate.valid_blurb"
   | "csv_validate.valid_title"
+  | "cta_generator.count_label"
+  | "cta_generator.goal_label"
+  | "cta_generator.goal_options.buy"
+  | "cta_generator.goal_options.contact"
+  | "cta_generator.goal_options.download"
+  | "cta_generator.goal_options.signup"
+  | "cta_generator.goal_options.subscribe"
+  | "cta_generator.text_help"
+  | "cta_generator.text_label"
+  | "cta_generator.text_placeholder"
+  | "cta_generator.tone_label"
+  | "cta_generator.tone_options.friendly"
+  | "cta_generator.tone_options.professional"
+  | "cta_generator.tone_options.urgent"
   | "cubic_bezier.description"
   | "cubic_bezier.preset_custom"
   | "cubic_bezier.preset_help"
@@ -9441,6 +9524,11 @@ export type ToolsKey =
   | "emi_calculator.total_label"
   | "engineering_unit_converter.description"
   | "engineering_unit_converter.title"
+  | "enrichment.example_input"
+  | "enrichment.example_output"
+  | "enrichment.examples_heading"
+  | "enrichment.faq_heading"
+  | "enrichment.use_cases_heading"
   | "env_to_json.count_chip"
   | "env_to_json.description"
   | "env_to_json.env_help"
@@ -11796,6 +11884,7 @@ export type ToolsKey =
   | "shell.copied"
   | "shell.copy_failed"
   | "shell.copy_output"
+  | "shell.create_variant"
   | "shell.download_cta"
   | "shell.download_image"
   | "shell.download_txt"
@@ -11810,6 +11899,8 @@ export type ToolsKey =
   | "shell.error_not_implemented"
   | "shell.error_unknown"
   | "shell.error_validation"
+  | "shell.explain_output"
+  | "shell.explanation_heading"
   | "shell.ffmpeg_progress_hint"
   | "shell.generate_cta"
   | "shell.generated_image_alt"
@@ -11817,6 +11908,7 @@ export type ToolsKey =
   | "shell.image_output_placeholder"
   | "shell.image_prompt_label"
   | "shell.image_prompt_placeholder"
+  | "shell.improve_output"
   | "shell.incomplete.OUTPUT_INCOMPLETE"
   | "shell.incomplete.OUTPUT_TRUNCATED"
   | "shell.input_chars"
@@ -11858,6 +11950,16 @@ export type ToolsKey =
   | "sitemap_generator.title"
   | "sitemap_generator.urls_help"
   | "sitemap_generator.urls_label"
+  | "slogan_generator.count_label"
+  | "slogan_generator.text_help"
+  | "slogan_generator.text_label"
+  | "slogan_generator.text_placeholder"
+  | "slogan_generator.tone_label"
+  | "slogan_generator.tone_options.bold"
+  | "slogan_generator.tone_options.friendly"
+  | "slogan_generator.tone_options.luxury"
+  | "slogan_generator.tone_options.minimal"
+  | "slogan_generator.tone_options.playful"
   | "social_image_resizer.description"
   | "social_image_resizer.help"
   | "social_image_resizer.image_label"

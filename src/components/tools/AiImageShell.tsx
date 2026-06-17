@@ -141,15 +141,15 @@ export function AiImageShell({
     : state.errorCode === 'NOT_IMPLEMENTED' ? t('shell.error_not_implemented')
     : t('shell.error_unknown');
   const limitTitle = state.errorCode === 'PAYLOAD_TOO_LARGE'
-    ? t('shell.limit_image_payload_title', { plan: planName, defaultValue: 'Your image is a bit too large for the {{plan}} plan' })
+    ? t('shell.limit_image_payload_title', { plan: planName, defaultValue: 'Your image is a bit too large for the {plan} plan' })
     : state.errorCode === 'QUOTA_EXCEEDED'
-      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {{plan}} plan AI runs" })
+      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {plan} plan AI runs" })
       : t('shell.limit_rate_title', { defaultValue: "You're going a little fast" });
   const limitBody = isRateLimit
     ? t('shell.limit_body_rate', { plan: planName, defaultValue: 'You\'re sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits.' })
     : state.errorCode === 'PAYLOAD_TOO_LARGE'
-      ? t('shell.limit_image_body', { plan: planName, defaultValue: 'The {{plan}} plan accepts smaller images. Upgrade to Pro for larger uploads, more daily AI runs, and priority models.' })
-      : t('shell.limit_body', { plan: planName, defaultValue: 'The {{plan}} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
+      ? t('shell.limit_image_body', { plan: planName, defaultValue: 'The {plan} plan accepts smaller images. Upgrade to Pro for larger uploads, more daily AI runs, and priority models.' })
+      : t('shell.limit_body', { plan: planName, defaultValue: 'The {plan} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
 
   return (
     <div className="space-y-6">
@@ -203,7 +203,7 @@ export function AiImageShell({
                 >
                   <Rocket className="h-4 w-4" />
                   <AlertTitle>
-                    {t('shell.truncated_title', { plan: planName, defaultValue: 'Response shortened to fit the {{plan}} plan' })}
+                    {t('shell.truncated_title', { plan: planName, defaultValue: 'Response shortened to fit the {plan} plan' })}
                   </AlertTitle>
                   <AlertDescription className="space-y-2">
                     <p className="text-muted-foreground">

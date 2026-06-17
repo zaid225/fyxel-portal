@@ -217,15 +217,15 @@ export function AiAudioShell({
     : state.errorCode === 'MODEL_UNAVAILABLE' ? t('shell.error_model_unavailable')
     : t('shell.error_unknown');
   const limitTitle = state.errorCode === 'PAYLOAD_TOO_LARGE'
-    ? t('shell.limit_audio_payload_title', { plan: planName, defaultValue: 'Your audio file is a bit too large for the {{plan}} plan' })
+    ? t('shell.limit_audio_payload_title', { plan: planName, defaultValue: 'Your audio file is a bit too large for the {plan} plan' })
     : state.errorCode === 'QUOTA_EXCEEDED'
-      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {{plan}} plan AI runs" })
+      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {plan} plan AI runs" })
       : t('shell.limit_rate_title', { defaultValue: "You're going a little fast" });
   const limitBody = isRateLimit
     ? t('shell.limit_body_rate', { plan: planName, defaultValue: "You're sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits." })
     : state.errorCode === 'PAYLOAD_TOO_LARGE'
       ? t('shell.limit_audio_body', { plan: planName, defaultValue: 'Audio files are capped at about 18 MB. Trim the clip or compress it to a lower bitrate, then try again — or upgrade to Pro for larger uploads and more daily AI runs.' })
-      : t('shell.limit_body', { plan: planName, defaultValue: 'The {{plan}} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
+      : t('shell.limit_body', { plan: planName, defaultValue: 'The {plan} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
 
   return (
     <div className="space-y-6">
@@ -340,7 +340,7 @@ export function AiAudioShell({
                 >
                   <Rocket className="h-4 w-4" />
                   <AlertTitle>
-                    {t('shell.truncated_audio_title', { plan: planName, defaultValue: 'Transcript shortened to fit the {{plan}} plan' })}
+                    {t('shell.truncated_audio_title', { plan: planName, defaultValue: 'Transcript shortened to fit the {plan} plan' })}
                   </AlertTitle>
                   <AlertDescription className="space-y-2">
                     <p className="text-muted-foreground">

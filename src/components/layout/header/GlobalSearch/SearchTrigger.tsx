@@ -54,7 +54,7 @@ export function SearchTrigger({
           value={query}
           onValueChange={onQueryChange}
           onFocus={onFocus}
-          placeholder={t('nav:search.placeholder', { defaultValue: 'Search {{count}} tools…', count: toolCount })}
+          placeholder={t('nav:search.placeholder', { defaultValue: 'Search {count} tools…', count: toolCount })}
           aria-label={t('nav:search.trigger_label', { defaultValue: 'Search tools' })}
           className="h-9"
         />

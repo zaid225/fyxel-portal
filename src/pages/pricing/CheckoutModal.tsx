@@ -139,7 +139,7 @@ export function CheckoutModal({
             <span className="text-muted-foreground text-sm">{cycleLabel}</span>
           </div>
           {seats ? (
-            <p className="text-muted-foreground text-xs">{t('checkout.seats', { defaultValue: '{{n}} seats', n: seats })}</p>
+            <p className="text-muted-foreground text-xs">{t('checkout.seats', { defaultValue: '{n} seats', n: seats })}</p>
           ) : null}
         </div>
 
@@ -167,7 +167,7 @@ export function CheckoutModal({
           {couponError ? <p className="text-destructive text-xs">{couponError}</p> : null}
           {preview ? (
             <p className="text-xs text-green-600 dark:text-green-500">
-              {t('checkout.coupon_applied', { defaultValue: 'Coupon {{code}} applied', code: preview.code })}
+              {t('checkout.coupon_applied', { defaultValue: 'Coupon {code} applied', code: preview.code })}
             </p>
           ) : null}
         </div>

@@ -34,7 +34,7 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
       ) : (
         <>
           <p className="text-muted-foreground mt-2 text-sm">
-            {t('version', { defaultValue: 'Version {{v}}', v: doc.version })}
+            {t('version', { defaultValue: 'Version {v}', v: doc.version })}
           </p>
           <article
             className="prose prose-sm dark:prose-invert mt-8 max-w-none"

@@ -211,7 +211,7 @@ function SeatManagerCard({
             </div>
             {atMin ? (
               <p className="text-muted-foreground text-xs">
-                {t('seats.min_note', { defaultValue: 'Minimum {{count}} seats on this plan.', count: minSeats })}
+                {t('seats.min_note', { defaultValue: 'Minimum {count} seats on this plan.', count: minSeats })}
               </p>
             ) : null}
           </div>
@@ -220,7 +220,7 @@ function SeatManagerCard({
           <div className="space-y-0.5 text-right">
             <p className="text-muted-foreground text-xs">
               {t('seats.price_preview_label', {
-                defaultValue: '{{seats}} × {{unit}}',
+                defaultValue: '{seats} × {unit}',
                 seats: draft,
                 unit: money(unitMinor, currency),
               })}

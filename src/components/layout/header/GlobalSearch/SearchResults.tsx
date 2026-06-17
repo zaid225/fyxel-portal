@@ -49,7 +49,7 @@ export function SearchResults({ state, onSelect }: SearchResultsProps) {
   if (state.groups.length === 0) {
     return (
       <div className="px-4 py-8 text-sm">
-        <p className="text-foreground">{t('nav:search.no_results', { defaultValue: 'No tools match "{{query}}".', query: state.query })}</p>
+        <p className="text-foreground">{t('nav:search.no_results', { defaultValue: 'No tools match "{query}".', query: state.query })}</p>
         {state.suggestions.length > 0 ? (
           <>
             <p className="mt-3 text-xs text-muted-foreground">
@@ -77,7 +77,7 @@ export function SearchResults({ state, onSelect }: SearchResultsProps) {
     <>
       {state.isSearching && state.groups.length > 0 ? (
         <div className="sr-only" role="status" aria-live="polite">
-          {t('nav:search.results_status', { defaultValue: '{{count}} results', count: state.groups.reduce((n, g) => n + g.totalCount, 0) })}
+          {t('nav:search.results_status', { defaultValue: '{count} results', count: state.groups.reduce((n, g) => n + g.totalCount, 0) })}
         </div>
       ) : null}
       {state.groups.map((group) => {
@@ -85,7 +85,7 @@ export function SearchResults({ state, onSelect }: SearchResultsProps) {
         return (
           <CommandGroup
             key={group.categoryId}
-            heading={`${group.categoryName} · ${t('nav:search.group_count', { defaultValue: '{{count}} results', count: group.totalCount })}`}
+            heading={`${group.categoryName} · ${t('nav:search.group_count', { defaultValue: '{count} results', count: group.totalCount })}`}
           >
             <div className="sr-only">
               <GroupIcon aria-hidden="true" />
@@ -99,7 +99,7 @@ export function SearchResults({ state, onSelect }: SearchResultsProps) {
                 onSelect={() => navigate(`/tools/${group.categorySlug}`)}
               >
                 <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                <span>{t('nav:search.view_all_in', { defaultValue: 'View all in {{category}}', category: group.categoryName })}</span>
+                <span>{t('nav:search.view_all_in', { defaultValue: 'View all in {category}', category: group.categoryName })}</span>
               </CommandItem>
             ) : null}
           </CommandGroup>

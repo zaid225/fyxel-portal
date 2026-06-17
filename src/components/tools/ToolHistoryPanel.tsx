@@ -77,7 +77,7 @@ export function ToolHistoryPanel({ toolFullSlug }: ToolHistoryPanelProps) {
                 <History className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 {t('history.title', {
                   count: entries.length,
-                  defaultValue: 'Recent runs ({{count}})',
+                  defaultValue: 'Recent runs ({count})',
                 })}
                 <ChevronDown
                   className={cn(

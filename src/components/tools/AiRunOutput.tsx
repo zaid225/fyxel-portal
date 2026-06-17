@@ -105,13 +105,13 @@ export function AiRunOutput({
   const limitTitle = state.errorCode === 'PAYLOAD_TOO_LARGE'
     ? payloadTooLargeTitle
     : state.errorCode === 'QUOTA_EXCEEDED'
-      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {{plan}} plan AI runs" })
+      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {plan} plan AI runs" })
       : t('shell.limit_rate_title', { defaultValue: "You're going a little fast" });
   const limitBody = isRateLimit
     ? t('shell.limit_body_rate', { plan: planName, defaultValue: 'You\'re sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits.' })
     : state.errorCode === 'PAYLOAD_TOO_LARGE'
       ? payloadTooLargeBody
-      : t('shell.limit_body', { plan: planName, defaultValue: 'The {{plan}} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
+      : t('shell.limit_body', { plan: planName, defaultValue: 'The {plan} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
 
   return (
     <>
@@ -155,7 +155,7 @@ export function AiRunOutput({
                 >
                   <Rocket className="h-4 w-4" />
                   <AlertTitle>
-                    {t('shell.truncated_title', { plan: planName, defaultValue: 'Response shortened to fit the {{plan}} plan' })}
+                    {t('shell.truncated_title', { plan: planName, defaultValue: 'Response shortened to fit the {plan} plan' })}
                   </AlertTitle>
                   <AlertDescription className="space-y-2">
                     <p className="text-muted-foreground">

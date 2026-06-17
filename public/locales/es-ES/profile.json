@@ -13,7 +13,7 @@
     "remove": "Quitar foto",
     "uploading": "Subiendo…",
     "removing": "Quitando…",
-    "constraints": "JPG, PNG o WebP. Hasta {{max}}.",
+    "constraints": "JPG, PNG o WebP. Hasta {max}.",
     "confirm_remove_title": "¿Quitar tu foto?",
     "confirm_remove_body": "Tu avatar volverá a mostrar tus iniciales. Puedes subir una foto nueva cuando quieras.",
     "confirm_remove_cancel": "Cancelar",
@@ -41,7 +41,7 @@
     "bio": {
       "label": "Biografía",
       "placeholder": "Cuéntales algo sobre ti.",
-      "counter": "{{current}}/{{max}}"
+      "counter": "{current}/{max}"
     },
     "timezone": {
       "label": "Zona horaria",
@@ -62,7 +62,7 @@
     "avatar_removed": "Foto eliminada.",
     "avatar_failed": "No se pudo actualizar tu foto. Inténtalo de nuevo.",
     "avatar_invalid_type": "Elige una imagen JPG, PNG o WebP.",
-    "avatar_too_large": "La imagen debe ser de {{max}} o menos."
+    "avatar_too_large": "La imagen debe ser de {max} o menos."
   },
   "errors": {
     "load_failed": "No se pudo cargar tu perfil.",
@@ -107,10 +107,10 @@
     },
     "validation": {
       "first_name_required": "First name is required.",
-      "first_name_too_long": "First name must be {{max}} characters or fewer.",
-      "last_name_too_long": "Last name must be {{max}} characters or fewer.",
-      "username_too_short": "Username must be at least {{min}} characters.",
-      "username_too_long": "Username must be {{max}} characters or fewer.",
+      "first_name_too_long": "First name must be {max} characters or fewer.",
+      "last_name_too_long": "Last name must be {max} characters or fewer.",
+      "username_too_short": "Username must be at least {min} characters.",
+      "username_too_long": "Username must be {max} characters or fewer.",
       "username_invalid": "Use only letters, numbers, dashes, and underscores."
     }
   },

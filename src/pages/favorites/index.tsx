@@ -88,7 +88,7 @@ export default function FavoritesPage() {
         </div>
         {resolved.length > 0 ? (
           <Badge variant="secondary" data-testid="favorites-count">
-            {t('page.count', { count: resolved.length, defaultValue: '{{count}} favorites' })}
+            {t('page.count', { count: resolved.length, defaultValue: '{count} favorites' })}
           </Badge>
         ) : null}
       </header>

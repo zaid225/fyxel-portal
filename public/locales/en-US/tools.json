@@ -32,7 +32,7 @@
     ]
   },
   "history": {
-    "title": "Recent runs ({{count}})",
+    "title": "Recent runs ({count})",
     "clear": "Clear",
     "restore": "Restore",
     "remove": "Remove this run",
@@ -3565,9 +3565,9 @@
     },
     "help": "OCR runs locally — ~1–3 seconds per page. First run downloads the language model.",
     "running_cta": "Running OCR…",
-    "pages_chip": "{{n}} pages",
-    "words_chip": "{{n}} words",
-    "confidence_chip": "{{n}}% confidence"
+    "pages_chip": "{n} pages",
+    "words_chip": "{n} words",
+    "confidence_chip": "{n}% confidence"
   },
   "html_to_pdf": {
     "title": "HTML to PDF",
@@ -3581,8 +3581,8 @@
       "letter": "Letter"
     },
     "download_cta": "Download PDF",
-    "pages_chip": "{{n}} pages",
-    "bytes_chip": "{{n}} KB"
+    "pages_chip": "{n} pages",
+    "bytes_chip": "{n} KB"
   },
   "docx_to_pdf": {
     "title": "DOCX to PDF",
@@ -3596,10 +3596,10 @@
     },
     "idle_placeholder": "Upload a .docx to preview the converted PDF here.",
     "warnings_title": "{count, plural, one {# fidelity warning} other {# fidelity warnings}}",
-    "warnings_more": "…and {{n}} more",
+    "warnings_more": "…and {n} more",
     "download_cta": "Download PDF",
-    "pages_chip": "{{n}} pages",
-    "bytes_chip": "{{n}} KB"
+    "pages_chip": "{n} pages",
+    "bytes_chip": "{n} KB"
   },
   "jsonld_validator": {
     "title": "JSON-LD Schema Validator",
@@ -3660,9 +3660,9 @@
     "host_placeholder": "example.com or 192.168.1.1",
     "port_label": "Port",
     "common_label": "Common ports:",
-    "result_open": "Port {{port}} is open on {{host}}",
-    "result_closed": "Port {{port}} is closed or filtered on {{host}}",
-    "latency_label": "Latency: {{ms}} ms"
+    "result_open": "Port {port} is open on {host}",
+    "result_closed": "Port {port} is closed or filtered on {host}",
+    "latency_label": "Latency: {ms} ms"
   },
   "commit_message": {
     "title": "AI Commit Message Generator",
@@ -3830,7 +3830,7 @@
     "to_label": "To",
     "rate_label": "Rate",
     "tax_label": "Tax",
-    "fy_note": "Based on {{fy}} slabs per Finance Act 2025 (Budget 2025). For planning only — consult a tax professional for filing."
+    "fy_note": "Based on {fy} slabs per Finance Act 2025 (Budget 2025). For planning only — consult a tax professional for filing."
   },
   "dice_roller": {
     "title": "Dice Roller",
@@ -3856,7 +3856,7 @@
     "order_asc": "Ascending",
     "order_desc": "Descending",
     "dedupe_label": "Remove duplicates",
-    "count_chip": "{{n}} items"
+    "count_chip": "{n} items"
   },
   "number_list_generator": {
     "title": "Number List Generator",
@@ -3872,7 +3872,7 @@
     "start_label": "Start",
     "end_label": "End",
     "step_label": "Step",
-    "count_chip": "{{n}} numbers"
+    "count_chip": "{n} numbers"
   },
   "random_picker": {
     "title": "Random Picker",
@@ -3889,7 +3889,7 @@
     "names_label": "Names",
     "team_count_label": "Number of teams",
     "shuffle_cta": "Shuffle teams",
-    "team_n": "Team {{n}}"
+    "team_n": "Team {n}"
   },
   "random_sentence_generator": {
     "title": "Random Sentence Generator",
@@ -3974,8 +3974,8 @@
     "input_heading": "Your bio",
     "text_label": "Bio text",
     "limits_heading": "Platform limits",
-    "words_chip": "{{n}} words",
-    "lines_chip": "{{n}} lines",
+    "words_chip": "{n} words",
+    "lines_chip": "{n} lines",
     "empty_state": "Type a bio to see live character counts for every platform."
   },
   "caption_character_counter": {
@@ -4092,7 +4092,7 @@
     "status_invalid": "Invalid for platform",
     "status_unknown": "Unknown",
     "view_profile": "View profile",
-    "summary": "{{available}} of {{total}} platforms available"
+    "summary": "{available} of {total} platforms available"
   },
   "title_tag_checker": {
     "title": "Title Tag Checker",
@@ -4106,7 +4106,7 @@
     "title": "Structured Data Tester",
     "description": "Find every JSON-LD, Microdata, and RDFa block on a page and validate each against Schema.org required properties. Reports per-block errors + warnings.",
     "html_label": "Page HTML",
-    "total_chip": "{{n}} blocks",
+    "total_chip": "{n} blocks",
     "no_issues": "✓ No issues — valid structured data."
   },
   "tfidf_content_tool": {
@@ -4118,7 +4118,7 @@
     "analyze_cta": "Analyze",
     "terms_heading": "Top terms by TF-IDF",
     "bigrams_heading": "Top bigrams",
-    "stats": "{{tokens}} tokens · {{unique}} unique · {{docs}} paragraphs"
+    "stats": "{tokens} tokens · {unique} unique · {docs} paragraphs"
   },
   "accessibility_checker": {
     "title": "Accessibility Checker",
@@ -4165,7 +4165,7 @@
     "work_end_label": "Work end (24h)",
     "plan_cta": "Find overlap",
     "grid_heading": "Hour-by-hour grid",
-    "best_summary": "Best overlap: {{count}} of {{total}} zones in working hours."
+    "best_summary": "Best overlap: {count} of {total} zones in working hours."
   },
   "vehicle_reg_parser": {
     "title": "Indian Vehicle Registration Parser",
@@ -4190,8 +4190,8 @@
     "amount_label": "Amount",
     "from_label": "From",
     "to_label": "To",
-    "rate_label": "1 {{from}} = {{rate}} {{to}}",
-    "as_of_label": "Rates as of {{date}}"
+    "rate_label": "1 {from} = {rate} {to}",
+    "as_of_label": "Rates as of {date}"
   },
   "youtube_title_generator": {
     "title": "YouTube Title Generator",
@@ -4285,7 +4285,7 @@
     "description": "Find every email address in pasted text. Returns unique emails, total occurrences, and groups by domain. Pure JS — your text never leaves the browser.",
     "text_label": "Text",
     "extract_cta": "Extract emails",
-    "found_chip": "{{unique}} unique · {{total}} total",
+    "found_chip": "{unique} unique · {total} total",
     "by_domain_heading": "By domain",
     "none_found": "No email addresses found."
   },
@@ -4294,7 +4294,7 @@
     "description": "Extract every domain name from pasted text or URLs. Captures bare domains (example.com) plus those embedded in URLs (https://example.com/page).",
     "text_label": "Text",
     "extract_cta": "Extract domains",
-    "found_chip": "{{n}} domains",
+    "found_chip": "{n} domains",
     "none_found": "No domains found."
   },
   "href_extractor": {
@@ -4302,7 +4302,7 @@
     "description": "Pull every <a href=\"…\"> value from pasted HTML and classify each as absolute, root-relative, protocol-relative, fragment, mailto, or relative.",
     "html_label": "HTML",
     "extract_cta": "Extract hrefs",
-    "found_chip": "{{n}} links found"
+    "found_chip": "{n} links found"
   },
   "ip_format_converter": {
     "title": "IP Format Converter",
@@ -4329,7 +4329,7 @@
     "title": "URL Validator (Bulk)",
     "description": "Validate dozens of URLs at once against RFC 3986. For each URL: pass/fail, protocol, host, path, HTTPS flag. Pure JS via the URL constructor.",
     "urls_label": "URLs (one per line)",
-    "summary": "{{valid}} valid · {{invalid}} invalid · {{https}} HTTPS"
+    "summary": "{valid} valid · {invalid} invalid · {https} HTTPS"
   },
   "mac_address_lookup": {
     "title": "MAC Address Lookup",
@@ -4443,7 +4443,7 @@
     "description": "Convert an Excel spreadsheet to a JSON array of row objects. First sheet, first row taken as headers. 100% client-side via SheetJS.",
     "file_label": "Upload .xlsx",
     "upload_hint": "Drop an Excel file here.",
-    "row_count": "{{n}} rows"
+    "row_count": "{n} rows"
   },
   "xlsx_to_html": {
     "title": "XLSX to HTML Table",
@@ -4458,8 +4458,8 @@
     "json_label": "JSON (array of objects)",
     "json_help": "Each object becomes one row. The union of all keys becomes the column header set.",
     "download_cta": "Download .xlsx",
-    "row_count": "{{n}} rows",
-    "byte_count": "{{n}} KB"
+    "row_count": "{n} rows",
+    "byte_count": "{n} KB"
   },
   "noindex_checker": {
     "title": "Noindex Checker",
@@ -4489,7 +4489,7 @@
     "title": "SVG Stroke to Fill",
     "description": "Convert every stroke=\"…\" attribute on a parsed SVG to fill=\"…\". Useful when migrating outline icons (Lucide-style) to a solid/filled glyph style. Strips stroke-width, linecap, linejoin and friends.",
     "svg_label": "SVG source",
-    "changed_chip": "{{n}} elements converted"
+    "changed_chip": "{n} elements converted"
   },
   "text_to_handwriting": {
     "title": "Text to Handwriting",
@@ -4629,7 +4629,7 @@
     "html_label": "Page HTML",
     "source_label": "Source domain (optional)",
     "source_help": "Internal links to this domain are excluded. Leave blank to count all http(s) anchors.",
-    "total_chip": "{{n}} outbound links",
+    "total_chip": "{n} outbound links",
     "top_domains_heading": "Top destination domains"
   },
   "seo_content_checker": {
@@ -4659,7 +4659,7 @@
     "signature_field": "Signature algorithm",
     "pub_key_field": "Public key algorithm",
     "fingerprint_field": "SHA-256 fingerprint",
-    "sans_heading": "Subject Alternative Names ({{n}})"
+    "sans_heading": "Subject Alternative Names ({n})"
   },
   "ssl_cert_format_converter": {
     "title": "SSL Certificate Format Converter",
@@ -4674,7 +4674,7 @@
     "cols_label": "Columns",
     "rows_label": "Rows",
     "format_label": "Output format",
-    "tile_count": "{{n}} tiles generated"
+    "tile_count": "{n} tiles generated"
   },
   "docx_to_html": {
     "title": "DOCX to HTML",
@@ -4689,10 +4689,10 @@
     "description": "Convert N images to PNG, JPG, or WebP in one batch via canvas. Reports per-file byte-size delta vs. source. Drag multiple files in at once.",
     "files_label": "Upload images",
     "upload_hint": "Drop multiple image files.",
-    "selected_chip": "{{n}} files selected",
+    "selected_chip": "{n} files selected",
     "format_label": "Output format",
     "quality_label": "Quality (0.1-1.0)",
-    "summary": "{{ok}} of {{total}} converted successfully"
+    "summary": "{ok} of {total} converted successfully"
   },
   "backlink_checker": {
     "title": "Backlink Checker",
@@ -5419,7 +5419,7 @@
     "ai_text_help": "The AI will read this text and generate relevant Q&A pairs.",
     "ai_text_required": "Please enter some text or topic before running.",
     "count_label": "Number of FAQs",
-    "count_options": "{{count}} questions",
+    "count_options": "{count} questions",
     "tone_label": "Tone",
     "tone_options": {
       "neutral": "Neutral",
@@ -5462,7 +5462,7 @@
     "copy_item_label": "Copy this Q&A pair",
     "remove_label": "Remove this FAQ",
     "no_items": "No FAQ items were generated. Try adjusting your inputs.",
-    "short_count": "The AI returned {{got}} of the {{want}} requested FAQs. You can run again for more.",
+    "short_count": "The AI returned {got} of the {want} requested FAQs. You can run again for more.",
     "copy_text": "Copy as Text",
     "copy_json": "Copy as JSON",
     "export_text": "Text"

@@ -63,8 +63,8 @@ export function FavoriteButton({ toolSlug, toolName, iconOnly = false, className
   }
 
   const label = isFavorited
-    ? t('favorites.unfavorite_label', { defaultValue: 'Unfavorite {{toolName}}', toolName })
-    : t('favorites.favorite_label', { defaultValue: 'Favorite {{toolName}}', toolName });
+    ? t('favorites.unfavorite_label', { defaultValue: 'Unfavorite {toolName}', toolName })
+    : t('favorites.favorite_label', { defaultValue: 'Favorite {toolName}', toolName });
 
   return (
     <Button

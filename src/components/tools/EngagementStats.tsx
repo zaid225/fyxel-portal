@@ -30,7 +30,7 @@ function format(n: number | null | undefined): string {
 export function EngagementStats({ viewCount, favoriteCount, commentCount, compact = false, className }: EngagementStatsProps) {
   const { t } = useTranslation('common');
   const ariaSummary = t('engagement.stats_aria', {
-    defaultValue: '{{views}} views, {{favorites}} favorites, {{comments}} comments',
+    defaultValue: '{views} views, {favorites} favorites, {comments} comments',
     views: format(viewCount),
     favorites: format(favoriteCount),
     comments: format(commentCount),
