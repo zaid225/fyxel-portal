@@ -1332,6 +1332,10 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'text.ai_email_builder': lazy(
     () => import('@/pages/tools/text/ai-email-builder/AiEmailBuilderPage'),
   ),
+  // Generators — FAQ Generator (two-tab: AI + offline/random).
+  'generators.faq_generator': lazy(
+    () => import('@/pages/tools/generators/faq-generator/FaqGeneratorPage'),
+  ),
 });
 
 /**
