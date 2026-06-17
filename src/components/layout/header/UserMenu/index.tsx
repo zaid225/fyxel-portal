@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuthStore, type User } from '@/stores/authStore';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { usePermissions } from '@/hooks/usePermissions';
 import { telemetry } from '@/lib/telemetry';
 import { UserMenuTrigger } from './UserMenuTrigger';
 import { UserMenuHeader } from './UserMenuHeader';
@@ -58,6 +59,19 @@ export function UserMenu() {
   const { isLoaded: userLoaded, user: clerkUser } = useUser();
   const storeUser = useAuthStore((s) => s.user);
   const isMobile = useIsMobile();
+
+  // Keep the `['me']` query (plan + permissions) WARM app-wide. `UserMenu` is
+  // mounted in the Header on EVERY page, but the actual `usePermissions()` /
+  // `usePlan()` consumers (UserMenuItems, UserMenuHeader, MobileUserMenu) live
+  // INSIDE the dropdown content, which Radix only mounts when the menu OPENS.
+  // On a public tool page (not under <ProtectedRoute>) nothing else activates
+  // the query, so opening the dropdown used to trigger a cold fetch — the plan
+  // flashed "Free" (usePlan's default) before resolving to "Pro". Activating
+  // the query here (it self-gates on `clerkLoaded && isAuthenticated` and is
+  // staleTime-cached for 5 min) means the plan is already cached by the time
+  // the user opens the menu — no fetch-on-open, no flash. Result intentionally
+  // unused; this call exists for the cache-warming side effect.
+  usePermissions();
 
   // T-HDR-13 — PRD-14 §12 row 1. Fire `header.profile_menu.opened` once per
   // open transition.

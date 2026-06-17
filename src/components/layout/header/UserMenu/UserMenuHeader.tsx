@@ -61,12 +61,16 @@ function getDisplayName(first?: string, last?: string): string {
 
 export function UserMenuHeader({ user }: UserMenuHeaderProps) {
   const { user: clerkUser } = useUser();
-  const { name: planName } = usePlan();
+  const { name: planName, isLoaded: planLoaded } = usePlan();
   const { isUnverified } = useEmailVerification();
   const imageUrl = clerkUser?.imageUrl;
   const name = getDisplayName(user.firstName, user.lastName);
   const initials = getInitials(user.firstName, user.lastName, user.email);
-  const workspaceAndPlan = `${WORKSPACE_NAME_MVP} · ${planName} plan`;
+  // Until the plan resolves, show only the workspace — never the `usePlan`
+  // 'Free' default, which would flash before the real plan (e.g. 'Pro') lands.
+  const workspaceAndPlan = planLoaded
+    ? `${WORKSPACE_NAME_MVP} · ${planName} plan`
+    : WORKSPACE_NAME_MVP;
 
   return (
     <DropdownMenuLabel className="font-normal">

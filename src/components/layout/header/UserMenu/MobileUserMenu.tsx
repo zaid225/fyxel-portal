@@ -150,12 +150,16 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
   // gating + a follow-up task. See the inline note in the avatar XL block).
   const hasSyncAttempted = useAuthStore((s) => s.hasSyncAttempted);
   const pendingSync = !hasSyncAttempted;
-  const { name: planName } = usePlan();
+  const { name: planName, isLoaded: planLoaded } = usePlan();
 
   const imageUrl = clerkUser?.imageUrl;
   const name = getDisplayName(user.firstName, user.lastName);
   const initials = getInitials(user.firstName, user.lastName, user.email);
-  const workspaceAndPlan = `${WORKSPACE_NAME_MVP} · ${planName} plan`;
+  // Until the plan resolves, show only the workspace — never the 'Free' default
+  // (which would flash before the real plan lands).
+  const workspaceAndPlan = planLoaded
+    ? `${WORKSPACE_NAME_MVP} · ${planName} plan`
+    : WORKSPACE_NAME_MVP;
 
   const showBilling = hasPermission(PERMISSIONS.BILLING_VIEW);
   // Admin console is a SEPARATE app (nexvert-admin), not an in-portal route.

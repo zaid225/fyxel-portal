@@ -37,7 +37,13 @@ interface PlanBadgeProps {
 }
 
 export function PlanBadge({ className }: PlanBadgeProps) {
-  const { name, label, isPastDue } = usePlan();
+  const { name, label, isPastDue, isLoaded } = usePlan();
+
+  // Don't render the chip until the plan is known. Rendering before load would
+  // paint the `usePlan` 'Free' default for a frame, then swap to the real plan
+  // (e.g. 'Pro') — the "Free flashes then Pro" flicker. Absent-then-correct
+  // reads far better than wrong-then-correct.
+  if (!isLoaded) return null;
 
   const variant = isPastDue ? 'destructive' : name === 'Free' ? 'secondary' : 'outline';
   const ariaLabel = isPastDue
