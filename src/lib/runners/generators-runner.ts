@@ -855,6 +855,224 @@ export async function faqGenerator(
 }
 
 // ────────────────────────────────────────────────────────────────────────
+// 9. generators.username_generator  (LIVE — deterministic, offline)
+//
+// Produces distinct seeded usernames in four styles:
+//   adjective_noun, noun_number, random, leet
+// ────────────────────────────────────────────────────────────────────────
+
+const USERNAME_ADJECTIVES: string[] = [
+  'swift', 'brave', 'cool', 'dark', 'epic',
+  'fast', 'gold', 'hidden', 'iron', 'jade',
+  'keen', 'loud', 'misty', 'noble', 'odd',
+  'pale', 'quiet', 'red', 'solar', 'tiny',
+];
+
+const USERNAME_NOUNS: string[] = [
+  'falcon', 'tiger', 'wolf', 'dragon', 'eagle',
+  'hawk', 'lion', 'panda', 'raven', 'shark',
+  'storm', 'thunder', 'viper', 'whale', 'zebra',
+  'comet', 'frost', 'ghost', 'pixel', 'spark',
+];
+
+function leetify(s: string): string {
+  return s
+    .replace(/a/g, '4')
+    .replace(/e/g, '3')
+    .replace(/o/g, '0')
+    .replace(/i/g, '1')
+    .replace(/s/g, '5');
+}
+
+const SEP_MAP: Record<string, string> = { none: '', _: '_', '.': '.', '-': '-' };
+
+export function usernameGenerator(inputs: Record<string, unknown>): { items: string[] } {
+  const style = asString(inputs.style, 'adjective_noun');
+  const count = clamp(Math.round(asNumber(inputs.count, 10)), 1, 50);
+  const sepKey = asString(inputs.separator, 'none');
+  const sep = sepKey in SEP_MAP ? SEP_MAP[sepKey]! : '';
+  const maxLength = clamp(Math.round(asNumber(inputs.max_length, 20)), 6, 30);
+  const seed = asString(inputs.seed, 'default');
+  const rng = makeRng(seed);
+
+  const seen = new Set<string>();
+  const items: string[] = [];
+
+  // Random alphanumeric chars for 'random' style
+  const ALPHANUM = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const randomStr = (len: number): string => {
+    let s = '';
+    for (let i = 0; i < len; i++) {
+      s += ALPHANUM[Math.floor(rng() * ALPHANUM.length)];
+    }
+    return s;
+  };
+
+  let attempts = 0;
+  const maxAttempts = count * 100;
+
+  while (items.length < count && attempts < maxAttempts) {
+    attempts++;
+    let username: string;
+
+    if (style === 'random') {
+      const len = Math.min(maxLength, 12);
+      username = randomStr(len);
+    } else if (style === 'noun_number') {
+      const noun = USERNAME_NOUNS[Math.floor(rng() * USERNAME_NOUNS.length)]!;
+      const digits = Math.floor(rng() * 2) === 0 ? 3 : 4;
+      const num = Math.floor(rng() * Math.pow(10, digits));
+      const numStr = num.toString().padStart(digits, '0');
+      username = sep === '' ? noun + numStr : noun + sep + numStr;
+    } else {
+      // adjective_noun or leet (same base, then leetify)
+      const adj = USERNAME_ADJECTIVES[Math.floor(rng() * USERNAME_ADJECTIVES.length)]!;
+      const noun = USERNAME_NOUNS[Math.floor(rng() * USERNAME_NOUNS.length)]!;
+      if (sep === '') {
+        // camelCase join
+        username = adj + noun.charAt(0).toUpperCase() + noun.slice(1);
+      } else {
+        username = adj + sep + noun;
+      }
+      if (style === 'leet') {
+        username = leetify(username);
+      }
+    }
+
+    // Truncate to max_length
+    username = username.slice(0, maxLength);
+
+    if (!seen.has(username)) {
+      seen.add(username);
+      items.push(username);
+    }
+  }
+
+  // If pool exhausted (rare), append seeded numbers to fill
+  let suffix = 0;
+  while (items.length < count) {
+    const base = items[items.length % Math.max(1, items.length - 1)] ?? 'user';
+    const candidate = (base + suffix).slice(0, maxLength);
+    if (!seen.has(candidate)) {
+      seen.add(candidate);
+      items.push(candidate);
+    }
+    suffix++;
+  }
+
+  return { items };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 10. generators.coupon_code_generator  (LIVE — deterministic, offline)
+//
+// Generates distinct seeded coupon codes with optional prefix and grouping.
+// ────────────────────────────────────────────────────────────────────────
+
+const CHARSETS: Record<string, string> = {
+  alphanumeric: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+  alpha: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  numeric: '0123456789',
+  // no_ambiguous: A-Z0-9 minus 0, O, 1, I, L
+  no_ambiguous: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
+};
+
+function buildCouponBody(length: number, charset: string, groupSize: number, rng: () => number): string {
+  // Generate `length` chars from charset
+  let body = '';
+  for (let i = 0; i < length; i++) {
+    body += charset[Math.floor(rng() * charset.length)];
+  }
+  // Insert dashes every group_size characters if requested
+  if (groupSize > 0) {
+    const parts: string[] = [];
+    for (let i = 0; i < body.length; i += groupSize) {
+      parts.push(body.slice(i, i + groupSize));
+    }
+    body = parts.join('-');
+  }
+  return body;
+}
+
+export function couponCodeGenerator(inputs: Record<string, unknown>): { items: string[] } {
+  const count = clamp(Math.round(asNumber(inputs.count, 10)), 1, 100);
+  const length = clamp(Math.round(asNumber(inputs.length, 8)), 4, 16);
+  const prefix = asString(inputs.prefix, '').toUpperCase().trim();
+  const charsetKey = asString(inputs.charset, 'no_ambiguous');
+  const charset = CHARSETS[charsetKey] ?? CHARSETS['no_ambiguous']!;
+  const groupSize = clamp(Math.round(asNumber(inputs.group_size, 0)), 0, 8);
+  const seed = asString(inputs.seed, 'default');
+  const rng = makeRng(seed);
+
+  const seen = new Set<string>();
+  const items: string[] = [];
+
+  let attempts = 0;
+  const maxAttempts = count * 200;
+
+  while (items.length < count && attempts < maxAttempts) {
+    attempts++;
+    const body = buildCouponBody(length, charset, groupSize, rng);
+    const code = prefix ? `${prefix}-${body}` : body;
+    if (!seen.has(code)) {
+      seen.add(code);
+      items.push(code);
+    }
+  }
+
+  return { items };
+}
+
+// ────────────────────────────────────────────────────────────────────────
+// 11. generators.invoice_id_generator  (LIVE — sequential, offline)
+//
+// Generates sequential invoice IDs with optional date segment.
+// NOT random — fully deterministic given inputs.
+// ────────────────────────────────────────────────────────────────────────
+
+function formatDateSegment(date: Date, segment: string): string {
+  const yyyy = date.getUTCFullYear().toString();
+  const mm = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+  const dd = date.getUTCDate().toString().padStart(2, '0');
+  if (segment === 'YYYY') return yyyy;
+  if (segment === 'YYYYMM') return yyyy + mm;
+  if (segment === 'YYYYMMDD') return yyyy + mm + dd;
+  return '';
+}
+
+export function invoiceIdGenerator(inputs: Record<string, unknown>): { items: string[] } {
+  const count = clamp(Math.round(asNumber(inputs.count, 10)), 1, 100);
+  const prefix = asString(inputs.prefix, 'INV').trim();
+  const startNumber = Math.round(asNumber(inputs.start_number, 1001));
+  const padding = clamp(Math.round(asNumber(inputs.padding, 5)), 0, 10);
+  const dateSegment = asString(inputs.date_segment, 'none');
+  const separatorRaw = asString(inputs.separator, '-');
+  const sep = separatorRaw === 'none' ? '' : separatorRaw;
+
+  // Parse the date
+  const dateInput = asString(inputs.date, '');
+  const date = dateInput ? new Date(dateInput) : new Date();
+
+  const dateSeg = dateSegment !== 'none' ? formatDateSegment(date, dateSegment) : '';
+
+  const items: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const num = startNumber + i;
+    const paddedNum = num.toString().padStart(padding, '0');
+
+    // Build segments: prefix, dateSeg (if any), paddedNum
+    const segments: string[] = [];
+    if (prefix) segments.push(prefix);
+    if (dateSeg) segments.push(dateSeg);
+    segments.push(paddedNum);
+
+    items.push(segments.join(sep));
+  }
+
+  return { items };
+}
+
+// ────────────────────────────────────────────────────────────────────────
 // Tool dispatch map.
 // ────────────────────────────────────────────────────────────────────────
 
@@ -869,6 +1087,9 @@ const HANDLERS: Record<string, ToolHandler> = {
   'generators.qr_code_generator': qrCodeGenerator,
   'generators.barcode_generator': barcodeGenerator,
   'generators.faq_generator': (inputs) => faqGenerator(inputs),
+  'generators.username_generator': (inputs) => usernameGenerator(inputs),
+  'generators.coupon_code_generator': (inputs) => couponCodeGenerator(inputs),
+  'generators.invoice_id_generator': (inputs) => invoiceIdGenerator(inputs),
 };
 
 /** Inventory `tool_id`s this runner is responsible for. Used by tests to
