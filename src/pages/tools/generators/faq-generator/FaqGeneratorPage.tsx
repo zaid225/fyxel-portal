@@ -13,7 +13,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, Download, Play, RefreshCw, Trash2 } from 'lucide-react';
+import { Braces, Copy, Download, FileText, Play, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -90,6 +90,12 @@ export function parseFaqText(raw: string, source: FAQItem['source']): FAQItem[] 
   }
 
   return items;
+}
+
+// ─── Plain-text formatter ─────────────────────────────────────────────────────
+
+function toPlainText(items: FAQItem[]): string {
+  return items.map((i) => `Q: ${i.question}\nA: ${i.answer}`).join('\n\n');
 }
 
 // ─── Download helper ─────────────────────────────────────────────────────────
@@ -280,9 +286,28 @@ function Body({ toolFullSlug }: BodyProps) {
 
   async function copyAll() {
     if (items.length === 0) return;
-    const text = items.map((i) => `Q: ${i.question}\nA: ${i.answer}`).join('\n\n');
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(toPlainText(items));
+      toast.success(t('shell.copied'));
+    } catch {
+      toast.error(t('shell.copy_failed'));
+    }
+  }
+
+  async function copyAsText() {
+    if (items.length === 0) return;
+    try {
+      await navigator.clipboard.writeText(toPlainText(items));
+      toast.success(t('shell.copied'));
+    } catch {
+      toast.error(t('shell.copy_failed'));
+    }
+  }
+
+  async function copyAsJson() {
+    if (items.length === 0) return;
+    try {
+      await navigator.clipboard.writeText(toJson(items));
       toast.success(t('shell.copied'));
     } catch {
       toast.error(t('shell.copy_failed'));
@@ -583,6 +608,28 @@ function Body({ toolFullSlug }: BodyProps) {
                   {t('faq_generator.copy_all')}
                 </Button>
 
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={copyAsText}
+                  data-testid="faq-copy-text"
+                  className="gap-2"
+                >
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  {t('faq_generator.copy_text')}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={copyAsJson}
+                  data-testid="faq-copy-json"
+                  className="gap-2"
+                >
+                  <Braces className="h-4 w-4" aria-hidden="true" />
+                  {t('faq_generator.copy_json')}
+                </Button>
+
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="gap-2" data-testid="faq-export-trigger">
@@ -591,6 +638,12 @@ function Body({ toolFullSlug }: BodyProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={() => download('faq.txt', toPlainText(items), 'text/plain')}
+                      data-testid="faq-export-text"
+                    >
+                      {t('faq_generator.export_text')}
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => download('faq.json', toJson(items), 'application/json')}
                       data-testid="faq-export-json"
