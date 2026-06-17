@@ -44,10 +44,12 @@ import { api, ApiError } from '@/lib/api';
 // ----- Contract types (PRD-15 §8.1) -----
 
 export interface SessionClientInfo {
-  browser: string;
-  os: string;
-  /** 'desktop' | 'mobile' | 'tablet' | 'unknown' — backend may emit other strings; FE treats unknown as desktop chrome. */
-  device_type: string;
+  /** May be null when the upstream session activity lacks browser info. */
+  browser: string | null;
+  /** Clerk's session activity does NOT expose an OS field, so this is frequently null. */
+  os: string | null;
+  /** 'desktop' | 'mobile' | 'tablet' | 'unknown' — backend may emit other strings; FE treats unknown as desktop chrome. May be null. */
+  device_type: string | null;
 }
 
 export interface SessionGeoInfo {

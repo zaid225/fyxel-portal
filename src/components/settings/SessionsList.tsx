@@ -139,15 +139,27 @@ function locationLine(geo: UserSession['geo']): string {
   return 'Location unavailable';
 }
 
-function DeviceIcon({ kind, className }: { kind: string; className?: string }) {
-  const normalized = kind.toLowerCase();
+function DeviceIcon({ kind, className }: { kind: string | null | undefined; className?: string }) {
+  const normalized = (kind ?? '').toLowerCase();
   if (normalized === 'mobile') return <Smartphone className={className} aria-hidden />;
   if (normalized === 'tablet') return <Tablet className={className} aria-hidden />;
   return <Monitor className={className} aria-hidden />;
 }
 
-function chromeLine(s: UserSession): string {
-  return `${s.client.browser} on ${s.client.os}`;
+/**
+ * "Browser on OS" — but the upstream (Clerk) session activity often has no OS
+ * (and occasionally no browser). NEVER interpolate raw null/undefined — that
+ * rendered the literal "Chrome 145 on null" to users. Degrade gracefully:
+ * both → "Chrome 145 on Windows"; browser only → "Chrome 145"; os only →
+ * "Windows"; neither → "Unknown device".
+ */
+export function chromeLine(s: UserSession): string {
+  const browser = s.client.browser?.trim() ?? '';
+  const os = s.client.os?.trim() ?? '';
+  if (browser && os) return `${browser} on ${os}`;
+  if (browser) return browser;
+  if (os) return os;
+  return 'Unknown device';
 }
 
 /* -------------------------------------------------------------------------- */
