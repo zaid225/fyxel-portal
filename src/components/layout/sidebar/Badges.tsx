@@ -12,6 +12,7 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { PublicTool } from '@/hooks/useToolsCatalog';
+import { isAiTool } from '@/lib/tools/is-ai-tool';
 
 /** Days within which a tool is considered "new". */
 const NEW_WINDOW_DAYS = 14;
@@ -80,6 +81,17 @@ export function SoonBadge() {
   );
 }
 
+export function AiBadge() {
+  const { t } = useTranslation(['nav']);
+  return (
+    <Badge
+      label={t('nav:badge.ai', { defaultValue: 'AI' })}
+      ariaLabel={t('nav:badge.ai_tool', { defaultValue: 'AI-powered tool' })}
+      className="bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200"
+    />
+  );
+}
+
 /** True when `created_at` parses and is within the New window. */
 export function isNew(createdAt?: string | null): boolean {
   if (!createdAt) return false;
@@ -104,12 +116,14 @@ export function ToolBadges({
   tool: PublicTool;
   comingSoon: boolean;
 }) {
+  const showAi = isAiTool(tool);
   const showNew = !comingSoon && isNew(tool.created_at);
   const showBeta = !comingSoon && readBoolMeta(tool.metadata, 'beta');
   const showPro = !comingSoon && tool.plan_gate !== 'free';
 
   return (
     <>
+      {showAi ? <AiBadge /> : null}
       {showNew ? <NewBadge /> : null}
       {showBeta ? <BetaBadge /> : null}
       {showPro ? <ProBadge /> : null}

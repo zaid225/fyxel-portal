@@ -50,6 +50,8 @@ import { resolveCategoryIcon } from '@/lib/category-icons';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 import { ToolEnrichmentSections } from '@/components/tools/ToolEnrichmentSections';
 import { toFaqPageJsonLd } from '@/lib/faq/faq-export';
+import { AiBadge } from '@/components/layout/sidebar/Badges';
+import { isAiTool } from '@/lib/tools/is-ai-tool';
 
 /**
  * Props accepted by the shell. `children` is the per-tool body (input
@@ -194,6 +196,7 @@ export function ToolPageShell({
         <div className="flex-1 min-w-0">
           <h1 className="flex flex-wrap items-center gap-2 text-2xl md:text-3xl font-semibold tracking-tight">
             <span>{tool.name}</span>
+            {isAiTool(tool) ? <AiBadge /> : null}
             {isNew ? <Badge className="text-xs">New</Badge> : null}
             {isBeta ? (
               <Badge variant="secondary" className="text-xs">
