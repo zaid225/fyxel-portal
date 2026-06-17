@@ -199,8 +199,8 @@ function PlanCard({
       ) : null}
       <CardContent className="space-y-5 p-6">
         <div className="space-y-1">
-          <h3 className="text-lg font-semibold">{t(`plans.${plan.slug}.name`)}</h3>
-          <p className="text-muted-foreground text-sm">{t(`plans.${plan.slug}.tagline`)}</p>
+          <h3 className="text-lg font-semibold">{t(`plans.${plan.slug}.name`, { defaultValue: plan.name })}</h3>
+          <p className="text-muted-foreground text-sm">{t(`plans.${plan.slug}.tagline`, { defaultValue: plan.description ?? plan.name })}</p>
         </div>
 
         <div>
