@@ -54,5 +54,11 @@
   "TARGET_USER_NOT_FOUND": "That user could not be found.",
   "ELEVATED_TARGET_FORBIDDEN": "You can’t impersonate a user who holds an elevated role or permission.",
   "INVALID_SECOND_APPROVER": "The second approver must be a different admin who holds the impersonation permission.",
-  "SUPPORT_TICKET_CONSENT_MISSING": "A valid support ticket is required for this consent type."
+  "SUPPORT_TICKET_CONSENT_MISSING": "A valid support ticket is required for this consent type.",
+  "REAUTH_REQUIRED": "This action requires a fresh sign-in. Please try again.",
+  "ORG_OWNER_BLOCKED": "You own one or more organizations. Transfer ownership before deleting your account.",
+  "NO_PENDING_REQUEST": "No scheduled deletion request was found.",
+  "ALREADY_COMPLETED": "Your account deletion has already completed and cannot be reversed.",
+  "TOKEN_EXPIRED": "That cancellation link has expired.",
+  "INVALID_TOKEN": "That cancellation link is invalid or has already been used."
 }

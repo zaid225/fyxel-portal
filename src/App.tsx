@@ -537,16 +537,12 @@ function App() {
             }
             path="/settings/billing"
           />
+          {/* /settings/account/delete — deep-link redirect; the self-serve
+              deletion dialog lives in DangerZoneCard on /settings/account
+              (and /settings/profile) so a dedicated page is unnecessary.
+              Redirect preserves the URL contract without a dead placeholder. */}
           <Route
-            element={
-              <Layout>
-                <Placeholder
-                  title="Delete account"
-                  description="Permanent account deletion (GDPR)."
-                  upcomingIn="Phase 4 (PRD-10 — Account deletion)"
-                />
-              </Layout>
-            }
+            element={<Navigate to="/settings/account" replace />}
             path="/settings/account/delete"
           />
           <Route

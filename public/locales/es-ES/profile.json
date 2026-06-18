@@ -74,7 +74,33 @@
     "open": "Abrir cuenta y seguridad"
   },
   "danger_zone": {
-    "heading": "Zona de peligro"
+    "heading": "Zona de peligro",
+    "delete": {
+      "card_title": "Delete this account",
+      "card_description": "Permanently delete your account, cancel your subscription, and purge your data. A 14-day grace period applies — you can cancel before then.",
+      "card_cta": "Delete account",
+      "dialog_title": "Delete your account",
+      "dialog_description": "This action is irreversible. Please read what happens before continuing.",
+      "impact_heading": "What will happen:",
+      "impact_subscription": "Your subscription will be cancelled immediately.",
+      "impact_data": "Your data will be pseudonymized and purged within 14 days.",
+      "impact_grace": "You have {days} days to cancel before deletion executes.",
+      "type_label": "Type DELETE to confirm",
+      "type_aria_label": "Type the word DELETE to enable the delete button",
+      "ack_label": "I understand this is permanent and cannot be undone.",
+      "ack_aria_label": "Acknowledge that account deletion is permanent",
+      "dialog_cancel": "Cancel",
+      "dialog_confirm": "Delete my account",
+      "reauth_title": "Confirm your identity",
+      "reauth_description": "To protect your account, enter your password before we proceed.",
+      "reauth_confirm_label": "Confirm & continue",
+      "success_title": "Account scheduled for deletion",
+      "success_body": "Your account is scheduled for deletion on {{deadline}}. You can cancel any time before then.",
+      "success_cancel_hint": "Changed your mind? Cancel the deletion request below.",
+      "success_close": "Close",
+      "cancel_deletion": "Cancel deletion",
+      "cancelling": "Cancelling…"
+    }
   },
   "identity": {
     "heading": "Identity",
