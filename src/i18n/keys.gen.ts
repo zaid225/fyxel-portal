@@ -1286,6 +1286,7 @@ export interface ErrorsResource {
   ACCOUNT_PAST_DUE: string;
   AI_PROVIDER_ERROR: string;
   AI_QUOTA_EXCEEDED: string;
+  ALREADY_COMPLETED: string;
   CONFLICT: string;
   CONVERSION_FAILED: string;
   DOWNLOAD_FAILED: string;
@@ -1301,6 +1302,7 @@ export interface ErrorsResource {
   INVALID_FILE_TYPE: string;
   INVALID_INPUT: string;
   INVALID_SECOND_APPROVER: string;
+  INVALID_TOKEN: string;
   INVALID_URL: string;
   LEGAL_VERSION_GONE: string;
   MAINTENANCE_MODE: string;
@@ -1311,7 +1313,9 @@ export interface ErrorsResource {
   NETWORK_ERROR: string;
   NOT_FOUND: string;
   NOT_IMPLEMENTED: string;
+  NO_PENDING_REQUEST: string;
   OFFLINE: string;
+  ORG_OWNER_BLOCKED: string;
   PAYLOAD_TOO_LARGE: string;
   PAYMENT_FAILED: string;
   PAYMENT_REQUIRED: string;
@@ -1319,12 +1323,14 @@ export interface ErrorsResource {
   PLAN_REQUIRED: string;
   QUOTA_EXCEEDED: string;
   RATE_LIMIT_EXCEEDED: string;
+  REAUTH_REQUIRED: string;
   REQUEST_TIMEOUT: string;
   SELF_IMPERSONATION_FORBIDDEN: string;
   SESSION_EXPIRED: string;
   STORAGE_UNAVAILABLE: string;
   SUPPORT_TICKET_CONSENT_MISSING: string;
   TARGET_USER_NOT_FOUND: string;
+  TOKEN_EXPIRED: string;
   TOOL_RUN_FAILED: string;
   UNAUTHORIZED: string;
   UNKNOWN: string;
@@ -1340,6 +1346,7 @@ export type ErrorsKey =
   | "ACCOUNT_PAST_DUE"
   | "AI_PROVIDER_ERROR"
   | "AI_QUOTA_EXCEEDED"
+  | "ALREADY_COMPLETED"
   | "CONFLICT"
   | "CONVERSION_FAILED"
   | "DOWNLOAD_FAILED"
@@ -1355,6 +1362,7 @@ export type ErrorsKey =
   | "INVALID_FILE_TYPE"
   | "INVALID_INPUT"
   | "INVALID_SECOND_APPROVER"
+  | "INVALID_TOKEN"
   | "INVALID_URL"
   | "LEGAL_VERSION_GONE"
   | "MAINTENANCE_MODE"
@@ -1365,7 +1373,9 @@ export type ErrorsKey =
   | "NETWORK_ERROR"
   | "NOT_FOUND"
   | "NOT_IMPLEMENTED"
+  | "NO_PENDING_REQUEST"
   | "OFFLINE"
+  | "ORG_OWNER_BLOCKED"
   | "PAYLOAD_TOO_LARGE"
   | "PAYMENT_FAILED"
   | "PAYMENT_REQUIRED"
@@ -1373,12 +1383,14 @@ export type ErrorsKey =
   | "PLAN_REQUIRED"
   | "QUOTA_EXCEEDED"
   | "RATE_LIMIT_EXCEEDED"
+  | "REAUTH_REQUIRED"
   | "REQUEST_TIMEOUT"
   | "SELF_IMPERSONATION_FORBIDDEN"
   | "SESSION_EXPIRED"
   | "STORAGE_UNAVAILABLE"
   | "SUPPORT_TICKET_CONSENT_MISSING"
   | "TARGET_USER_NOT_FOUND"
+  | "TOKEN_EXPIRED"
   | "TOOL_RUN_FAILED"
   | "UNAUTHORIZED"
   | "UNKNOWN"
@@ -2479,6 +2491,32 @@ export interface ProfileResource {
     uploading: string;
   };
   danger_zone: {
+    delete: {
+      ack_aria_label: string;
+      ack_label: string;
+      cancel_deletion: string;
+      cancelling: string;
+      card_cta: string;
+      card_description: string;
+      card_title: string;
+      dialog_cancel: string;
+      dialog_confirm: string;
+      dialog_description: string;
+      dialog_title: string;
+      impact_data: string;
+      impact_grace: string;
+      impact_heading: string;
+      impact_subscription: string;
+      reauth_confirm_label: string;
+      reauth_description: string;
+      reauth_title: string;
+      success_body: string;
+      success_cancel_hint: string;
+      success_close: string;
+      success_title: string;
+      type_aria_label: string;
+      type_label: string;
+    };
     heading: string;
   };
   errors: {
@@ -2612,6 +2650,30 @@ export type ProfileKey =
   | "avatar.remove"
   | "avatar.removing"
   | "avatar.uploading"
+  | "danger_zone.delete.ack_aria_label"
+  | "danger_zone.delete.ack_label"
+  | "danger_zone.delete.cancel_deletion"
+  | "danger_zone.delete.cancelling"
+  | "danger_zone.delete.card_cta"
+  | "danger_zone.delete.card_description"
+  | "danger_zone.delete.card_title"
+  | "danger_zone.delete.dialog_cancel"
+  | "danger_zone.delete.dialog_confirm"
+  | "danger_zone.delete.dialog_description"
+  | "danger_zone.delete.dialog_title"
+  | "danger_zone.delete.impact_data"
+  | "danger_zone.delete.impact_grace"
+  | "danger_zone.delete.impact_heading"
+  | "danger_zone.delete.impact_subscription"
+  | "danger_zone.delete.reauth_confirm_label"
+  | "danger_zone.delete.reauth_description"
+  | "danger_zone.delete.reauth_title"
+  | "danger_zone.delete.success_body"
+  | "danger_zone.delete.success_cancel_hint"
+  | "danger_zone.delete.success_close"
+  | "danger_zone.delete.success_title"
+  | "danger_zone.delete.type_aria_label"
+  | "danger_zone.delete.type_label"
   | "danger_zone.heading"
   | "errors.load_failed"
   | "errors.load_retry"
