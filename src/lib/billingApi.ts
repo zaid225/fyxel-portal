@@ -270,7 +270,7 @@ export interface CreditCheckout {
 /** Create a Razorpay ORDER for a credit top-up. `packs` defaults server-side to 1. */
 export function createCreditCheckout(
   token: string,
-  body: { currency?: Currency; packs?: number },
+  body: { currency?: Currency; packs?: number; couponCode?: string },
 ): Promise<CreditCheckout> {
   return api.post<CreditCheckout>('/api/billing/credits/checkout', body, { token });
 }

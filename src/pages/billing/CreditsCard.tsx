@@ -13,9 +13,9 @@
 // derived from the locked pack price (₹149 / $2 per 1,000 credits) so the user
 // sees an approximate total before opening Razorpay — the real amount in the
 // modal always comes from the order.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Coins, Sparkles } from 'lucide-react';
+import { Coins, Sparkles, Tag, X, Loader2 } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -33,15 +33,17 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useCurrency } from '@/hooks/useCurrency';
+import { ApiError } from '@/lib/api';
+import { toast } from 'sonner';
 import {
   CREDITS_PER_PACK,
   CREDIT_SPEND_WEIGHTS,
   type CreditTransaction,
   type Currency,
 } from '@/lib/billingApi';
-import { useCredits } from '@/features/billing/useCredits';
-import { BuyCreditsButton } from '@/features/billing/BuyCreditsButton';
+import { useCredits, useBuyCredits } from '@/features/billing/useCredits';
 
 /**
  * Display-only fallback price per pack, in the currency's MINOR unit. The locked
@@ -59,15 +61,96 @@ function money(minor: number, currency: Currency): string {
 
 export function CreditsCard() {
   const { t } = useTranslation('billing');
+  const { t: tErrors } = useTranslation('errors');
   const { currency, setCurrency } = useCurrency();
   const { data, isLoading, isError } = useCredits();
+  const buy = useBuyCredits();
+
   const [packs, setPacks] = useState(1);
+
+  // ── Coupon state ───────────────────────────────────────────────────────────
+  const [couponInput, setCouponInput] = useState('');
+  // appliedCode is the code that will actually be sent to checkout.
+  // It is set when the user clicks "Apply"; cleared when they click X.
+  const [appliedCode, setAppliedCode] = useState('');
+  const [couponError, setCouponError] = useState('');
+  // Coupon preview echoed back from the last successful purchase (for display).
+  const [couponDiscount, setCouponDiscount] = useState<{
+    code: string;
+    discountMinor: number;
+    originalAmountMinor: number;
+  } | null>(null);
+  const couponInputRef = useRef<HTMLInputElement>(null);
 
   const balance = data?.balance ?? 0;
   const transactions = data?.transactions ?? [];
 
   const previewMinor = PACK_PRICE_MINOR[currency] * packs;
   const creditsForPacks = CREDITS_PER_PACK * packs;
+
+  // ── Coupon handlers ────────────────────────────────────────────────────────
+  function handleApplyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponError('');
+    setAppliedCode(code);
+    // Clear any prior discount display — the real discount only comes from checkout.
+    setCouponDiscount(null);
+  }
+
+  function handleClearCoupon() {
+    setCouponInput('');
+    setAppliedCode('');
+    setCouponError('');
+    setCouponDiscount(null);
+    couponInputRef.current?.focus();
+  }
+
+  // ── Buy handler (inline, so we can pass couponCode) ────────────────────────
+  async function handleBuy() {
+    if (buy.isPending) return;
+    setCouponError('');
+    try {
+      const { outcome, coupon } = await buy.mutateAsync({
+        currency,
+        packs,
+        ...(appliedCode ? { couponCode: appliedCode } : {}),
+      });
+      if (outcome === 'purchased') {
+        toast.success(t('credits.buy.success', { defaultValue: 'Credits added to your balance' }));
+        if (coupon) {
+          setCouponDiscount(coupon);
+        }
+      }
+      // dismissed: no toast — the user chose to close, not an error.
+    } catch (err) {
+      if (err instanceof ApiError) {
+        const code = err.code ?? 'UNKNOWN';
+        // Coupon-specific codes surface inline under the coupon field.
+        if (
+          code === 'COUPON_SCOPE_MISMATCH' ||
+          code === 'COUPON_PACK_MISMATCH' ||
+          code === 'NOT_FOUND' ||
+          (code === 'VALIDATION_ERROR' && appliedCode)
+        ) {
+          const msg = tErrors(code, { defaultValue: err.message ?? 'Invalid coupon code' });
+          setCouponError(msg);
+          return;
+        }
+        // NOT_IMPLEMENTED + USD = Razorpay international payments not enabled.
+        if (code === 'NOT_IMPLEMENTED' && currency === 'USD') {
+          toast.error(
+            t('credits.buy.error_usd', {
+              defaultValue:
+                'USD payments are not yet enabled. Please switch to INR and try again.',
+            }),
+          );
+          return;
+        }
+      }
+      toast.error(t('credits.buy.error', { defaultValue: "Couldn't start checkout. Please try again." }));
+    }
+  }
 
   return (
     <Card data-testid="credits-card">
@@ -148,6 +231,8 @@ export function CreditsCard() {
               ))}
             </div>
           </div>
+
+          {/* Pack qty + price preview row */}
           <div className="flex flex-wrap items-end gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="credits-packs" className="text-xs">
@@ -171,15 +256,121 @@ export function CreditsCard() {
               </Select>
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs text-muted-foreground">
-                {t('credits.buy.price_preview', {
-                  defaultValue: '≈ {price} for {credits} credits',
-                  price: money(previewMinor, currency),
-                  credits: creditsForPacks.toLocaleString(),
-                })}
-              </p>
-              <BuyCreditsButton packs={packs} data-testid="credits-buy" />
+              {/* Price preview: show discounted price when a coupon discount is known */}
+              {couponDiscount ? (
+                <p className="text-xs">
+                  <span className="text-muted-foreground line-through mr-1">
+                    {money(couponDiscount.originalAmountMinor, currency)}
+                  </span>
+                  <span className="font-medium text-green-600 dark:text-green-500">
+                    {money(couponDiscount.originalAmountMinor - couponDiscount.discountMinor, currency)}
+                  </span>
+                  <span className="text-muted-foreground ml-1">
+                    {t('credits.buy.coupon_applied_badge', {
+                      code: couponDiscount.code,
+                      discount: money(couponDiscount.discountMinor, currency),
+                      defaultValue: '· Coupon {code} applied −{discount}',
+                    })}
+                  </span>
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t('credits.buy.price_preview', {
+                    defaultValue: '≈ {price} for {credits} credits',
+                    price: money(previewMinor, currency),
+                    credits: creditsForPacks.toLocaleString(),
+                  })}
+                </p>
+              )}
+              <Button
+                type="button"
+                onClick={() => void handleBuy()}
+                disabled={buy.isPending}
+                data-testid="credits-buy"
+              >
+                {buy.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Coins className="h-4 w-4" aria-hidden="true" />
+                )}
+                {t('credits.buy.cta', { defaultValue: 'Buy credits' })}
+              </Button>
             </div>
+          </div>
+
+          {/* Coupon code input */}
+          <div className="space-y-1.5">
+            <Label htmlFor="credits-coupon" className="text-xs">
+              {t('credits.buy.coupon_label', { defaultValue: 'Coupon code (optional)' })}
+            </Label>
+            {appliedCode ? (
+              /* Applied state: show the code as a chip with a clear button */
+              <div className="flex items-center gap-2">
+                <div
+                  className="inline-flex items-center gap-1.5 rounded-md border border-green-300 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:border-green-700 dark:bg-green-950 dark:text-green-400"
+                  data-testid="coupon-applied-chip"
+                >
+                  <Tag className="h-3 w-3" aria-hidden="true" />
+                  {appliedCode}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClearCoupon}
+                  className="text-muted-foreground hover:text-foreground rounded p-0.5 transition-colors"
+                  aria-label={t('credits.buy.coupon_clear_aria', { defaultValue: 'Remove coupon code' })}
+                  data-testid="coupon-clear"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              /* Input state: text field + Apply button */
+              <div className="flex gap-2">
+                <Input
+                  id="credits-coupon"
+                  ref={couponInputRef}
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value);
+                    if (couponError) setCouponError('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleApplyCoupon();
+                  }}
+                  placeholder={t('credits.buy.coupon_placeholder', {
+                    defaultValue: 'e.g. WELCOME10',
+                  })}
+                  className="h-8 w-36 text-xs uppercase"
+                  data-testid="coupon-input"
+                  aria-describedby={couponError ? 'coupon-error' : undefined}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 text-xs"
+                  onClick={handleApplyCoupon}
+                  disabled={!couponInput.trim()}
+                  data-testid="coupon-apply"
+                >
+                  {t('credits.buy.coupon_apply', { defaultValue: 'Apply' })}
+                </Button>
+              </div>
+            )}
+            {/* Inline coupon error — surfaces COUPON_SCOPE_MISMATCH, COUPON_PACK_MISMATCH,
+                VALIDATION_ERROR, NOT_FOUND from the backend */}
+            {couponError && (
+              <p
+                id="coupon-error"
+                className="text-destructive text-xs"
+                role="alert"
+                data-testid="coupon-error"
+              >
+                {couponError}
+              </p>
+            )}
           </div>
         </div>
 

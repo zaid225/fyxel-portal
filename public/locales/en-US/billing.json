@@ -115,7 +115,12 @@
       "pack_option": "{packs} × {credits} credits",
       "price_preview": "≈ {price} for {credits} credits",
       "success": "Credits added to your balance",
-      "error": "Couldn't start checkout. Please try again."
+      "error": "Couldn't start checkout. Please try again.",
+      "coupon_label": "Coupon code (optional)",
+      "coupon_placeholder": "e.g. WELCOME10",
+      "coupon_apply": "Apply",
+      "coupon_clear_aria": "Remove coupon code",
+      "coupon_applied_badge": "· Coupon {code} applied −{discount}"
     },
     "ledger": {
       "title": "Recent activity",

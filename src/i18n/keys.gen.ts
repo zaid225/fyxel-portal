@@ -191,6 +191,11 @@ export interface BillingResource {
   credits: {
     balance_unit: string;
     buy: {
+      coupon_applied_badge: string;
+      coupon_apply: string;
+      coupon_clear_aria: string;
+      coupon_label: string;
+      coupon_placeholder: string;
       cta: string;
       error: string;
       pack_option: string;
@@ -311,6 +316,11 @@ export type BillingKey =
   | "activation.pending.title"
   | "change_plan"
   | "credits.balance_unit"
+  | "credits.buy.coupon_applied_badge"
+  | "credits.buy.coupon_apply"
+  | "credits.buy.coupon_clear_aria"
+  | "credits.buy.coupon_label"
+  | "credits.buy.coupon_placeholder"
   | "credits.buy.cta"
   | "credits.buy.error"
   | "credits.buy.pack_option"
@@ -1289,6 +1299,8 @@ export interface ErrorsResource {
   ALREADY_COMPLETED: string;
   CONFLICT: string;
   CONVERSION_FAILED: string;
+  COUPON_PACK_MISMATCH: string;
+  COUPON_SCOPE_MISMATCH: string;
   DOWNLOAD_FAILED: string;
   DUPLICATE_ENTRY: string;
   ELEVATED_TARGET_FORBIDDEN: string;
@@ -1349,6 +1361,8 @@ export type ErrorsKey =
   | "ALREADY_COMPLETED"
   | "CONFLICT"
   | "CONVERSION_FAILED"
+  | "COUPON_PACK_MISMATCH"
+  | "COUPON_SCOPE_MISMATCH"
   | "DOWNLOAD_FAILED"
   | "DUPLICATE_ENTRY"
   | "ELEVATED_TARGET_FORBIDDEN"

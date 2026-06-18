@@ -86,6 +86,8 @@ export interface BuyCreditsArgs {
   currency: Currency;
   /** Number of packs to buy (1 pack = CREDITS_PER_PACK credits). Defaults to 1. */
   packs?: number;
+  /** Optional coupon code to apply to the credit order. */
+  couponCode?: string;
 }
 
 /**
@@ -96,6 +98,12 @@ export interface BuyCreditsArgs {
  */
 export interface BuyCreditsResult {
   outcome: 'purchased' | 'dismissed';
+  /** Coupon info echoed from the backend when a code was applied. */
+  coupon?: {
+    code: string;
+    discountMinor: number;
+    originalAmountMinor: number;
+  };
 }
 
 /**
@@ -115,6 +123,7 @@ export function useBuyCredits() {
       const order = await createCreditCheckout(token, {
         currency: args.currency,
         packs: args.packs,
+        ...(args.couponCode ? { couponCode: args.couponCode } : {}),
       });
 
       const Razorpay = await loadRazorpayCheckout();
@@ -182,7 +191,10 @@ export function useBuyCredits() {
         ]);
       }
 
-      return { outcome };
+      return {
+        outcome,
+        coupon: (order as unknown as { coupon?: BuyCreditsResult['coupon'] }).coupon,
+      };
     },
   });
 }

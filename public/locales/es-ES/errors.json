@@ -3,7 +3,11 @@
     "namespace": "errors",
     "description": "Spanish (es-ES) translation of the errors namespace. Authored under PRD-17 §18.3 / task T-205. Keys are stable backend error CODES (§7.1) — do not translate the keys themselves.",
     "task": "T-205",
-    "pendingKeys": ["LEGAL_VERSION_GONE"],
+    "pendingKeys": [
+      "LEGAL_VERSION_GONE",
+      "COUPON_SCOPE_MISMATCH",
+      "COUPON_PACK_MISMATCH"
+    ],
     "nextOwner": "translator"
   },
   "UNKNOWN": "Algo ha salido mal. Inténtalo de nuevo.",
@@ -62,5 +66,7 @@
   "NO_PENDING_REQUEST": "No scheduled deletion request was found.",
   "ALREADY_COMPLETED": "Your account deletion has already completed and cannot be reversed.",
   "TOKEN_EXPIRED": "That cancellation link has expired.",
-  "INVALID_TOKEN": "That cancellation link is invalid or has already been used."
+  "INVALID_TOKEN": "That cancellation link is invalid or has already been used.",
+  "COUPON_SCOPE_MISMATCH": "This coupon cannot be used for credit packs",
+  "COUPON_PACK_MISMATCH": "This coupon is not valid for this credit pack"
 }
