@@ -11,4 +11,12 @@ describe('ai-runner writing registration', () => {
     }
     expect(aiRunner.categories).toContain('writing');
   });
+
+  it('registers the two Tier-3 writing tools', () => {
+    for (const id of ['writing.argument_mapper', 'writing.clarity_pass']) {
+      expect(AI_RUNNER_TOOL_IDS).toContain(id);
+      expect(SYSTEM_PROMPTS[id]).toBeTruthy();
+      expect(MODEL_ROUTING[id]).toBeTruthy();
+    }
+  });
 });
