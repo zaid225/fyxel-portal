@@ -1,0 +1,31 @@
+{
+  "__pending_translation": true,
+  "namespace": "tools",
+  "locale": "es-ES",
+  "stubOf": "en-US",
+  "task": "WRITING-COACH-01",
+  "nextOwner": "TOOLS-TRANSLATE-01",
+  "prd": "PRD-19 §6.1 mirror rule",
+  "description": "Translator-pass tracker for the tools namespace in es-ES. Keys in pendingKeys mirror en-US verbatim and need a translator pass. Remove keys as translated; set __pending_translation false when empty.",
+  "lastTranslatorPass": null,
+  "pendingKeys": [
+    "reverse_outliner.text_label",
+    "reverse_outliner.text_placeholder",
+    "reverse_outliner.text_help",
+    "reverse_outliner.col_claimed",
+    "reverse_outliner.col_actual",
+    "reverse_outliner.col_drift",
+    "reverse_outliner.repeats",
+    "feedback_decoder.text_label",
+    "feedback_decoder.text_placeholder",
+    "feedback_decoder.text_help",
+    "feedback_decoder.where",
+    "feedback_decoder.why",
+    "feedback_decoder.evidence",
+    "outline_builder.text_label",
+    "outline_builder.text_placeholder",
+    "outline_builder.text_help",
+    "outline_builder.gaps"
+  ],
+  "pendingKeyCount": 17
+}
