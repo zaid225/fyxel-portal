@@ -5598,5 +5598,18 @@
     "text_placeholder": "Dump your raw notes, bullet points, half-ideas…",
     "text_help": "We organize only your ideas and flag gaps — we never invent content for you.",
     "gaps": "Gaps to fill:"
+  },
+  "argument_mapper": {
+    "text_label": "Your argument",
+    "text_placeholder": "Paste an argument or essay…",
+    "text_help": "We map your claims and evidence and flag the gaps — red borders mark unsupported claims and dangling evidence. We never rewrite your argument."
+  },
+  "clarity_pass": {
+    "text_label": "Your draft",
+    "text_placeholder": "Paste the draft you want a clarity check on…",
+    "text_help": "We flag hard sentences and explain why — we never rewrite them for you.",
+    "why_hard": "Why it’s hard",
+    "reader": "What the reader feels",
+    "none": "No hard-to-read sentences flagged. Nice and clear."
   }
 }
