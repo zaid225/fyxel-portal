@@ -95,7 +95,7 @@
       "reauth_description": "To protect your account, enter your password before we proceed.",
       "reauth_confirm_label": "Confirm & continue",
       "success_title": "Account scheduled for deletion",
-      "success_body": "Your account is scheduled for deletion on {{deadline}}. You can cancel any time before then.",
+      "success_body": "Your account is scheduled for deletion on {deadline}. You can cancel any time before then.",
       "success_cancel_hint": "Changed your mind? Cancel the deletion request below.",
       "success_close": "Close",
       "cancel_deletion": "Cancel deletion",
