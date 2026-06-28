@@ -66,13 +66,26 @@ export function StructuredToolShell({
   async function run() {
     if (!text) return;
     setState({ ...INITIAL, status: 'running' });
-    const result = await aiRunner.run({ toolId, toolSlug: toolFullSlug, inputs: { text, ...extraInputs } });
-    if (result.ok) {
-      const o = result.outputs as Record<string, unknown>;
-      setState({ status: 'success', data: o.data ?? null, errorCode: null, errorMessage: null });
-      recordToolRun(toolFullSlug, { inputSnapshot: { text, ...extraInputs }, outputSnapshot: o });
-    } else {
-      setState({ status: 'error', data: null, errorCode: result.errorCode, errorMessage: result.errorMessage });
+    try {
+      const result = await aiRunner.run({ toolId, toolSlug: toolFullSlug, inputs: { text, ...extraInputs } });
+      if (result.ok) {
+        const o = result.outputs as Record<string, unknown>;
+        setState({ status: 'success', data: o.data ?? null, errorCode: null, errorMessage: null });
+        recordToolRun(toolFullSlug, { inputSnapshot: { text, ...extraInputs }, outputSnapshot: o });
+      } else {
+        setState({ status: 'error', data: null, errorCode: result.errorCode, errorMessage: result.errorMessage });
+      }
+    } catch (e) {
+      // Defense-in-depth: aiRunner.run() already catches AI failures and returns
+      // { ok: false }, so this only fires on an unexpected throw (broken import,
+      // setState during a concurrent transition) — don't strand the shell in
+      // 'running' forever.
+      setState({
+        status: 'error',
+        data: null,
+        errorCode: 'UNKNOWN',
+        errorMessage: e instanceof Error ? e.message : 'unexpected error',
+      });
     }
   }
 
