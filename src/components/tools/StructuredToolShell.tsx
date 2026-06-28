@@ -78,9 +78,18 @@ export function StructuredToolShell({
 
   const isRunning = state.status === 'running';
   const isPlanLimit = !!state.errorCode && PLAN_LIMIT_CODES.has(state.errorCode);
+  const isRateLimit = state.errorCode === 'RATE_LIMIT_EXCEEDED';
   const errorBlurb = state.errorCode === 'VALIDATION_FAILED' ? t('shell.error_validation')
     : state.errorCode === 'NOT_IMPLEMENTED' ? t('shell.error_not_implemented')
     : t('shell.error_unknown');
+  const limitTitle = state.errorCode === 'PAYLOAD_TOO_LARGE'
+    ? t('shell.limit_payload_title', { plan: planName, defaultValue: 'Your input is a bit too long for the {plan} plan' })
+    : state.errorCode === 'QUOTA_EXCEEDED'
+      ? t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {plan} plan AI runs" })
+      : t('shell.limit_rate_title', { defaultValue: "You're going a little fast" });
+  const limitBody = isRateLimit
+    ? t('shell.limit_body_rate', { plan: planName, defaultValue: 'You\'re sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits.' })
+    : t('shell.limit_body', { plan: planName, defaultValue: 'The {plan} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.' });
 
   return (
     <div className="space-y-6">
@@ -105,9 +114,9 @@ export function StructuredToolShell({
         isPlanLimit ? (
           <Alert data-testid={`${testidPrefix}-limit`} className="border-primary/40 bg-primary/5 text-foreground [&>svg]:text-primary">
             <Rocket className="h-4 w-4" />
-            <AlertTitle>{t('shell.limit_quota_title', { plan: planName, defaultValue: "You've used up your {plan} plan AI runs" })}</AlertTitle>
+            <AlertTitle>{limitTitle}</AlertTitle>
             <AlertDescription className="space-y-3">
-              <p className="text-muted-foreground">{t('shell.limit_body', { plan: planName, defaultValue: 'The {plan} plan has a smaller limit. Upgrade for more daily AI runs.' })}</p>
+              <p className="text-muted-foreground">{limitBody}</p>
               <QuotaUpsellActions errorCode={state.errorCode} />
             </AlertDescription>
           </Alert>
