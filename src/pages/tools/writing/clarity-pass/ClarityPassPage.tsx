@@ -25,6 +25,7 @@ function ClarityResult({ data }: { data: unknown }) {
       {flags.map((f, i) => (
         <Card key={i}>
           <CardContent className="space-y-2 p-4 text-sm">
+            {/* i18n-allow: decorative quotation marks */}
             <p className="border-l-2 border-amber-500/60 pl-3 italic">"{f.sentence}"</p>
             <p className="text-muted-foreground">
               <span className="font-medium text-foreground">{t('clarity_pass.why_hard')}: </span>

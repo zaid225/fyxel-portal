@@ -32,11 +32,12 @@ function ArgumentGraph({ data }: { data: unknown }) {
     const flagged = new Set([...(map.unsupported_claims ?? []), ...(map.dangling_evidence ?? [])]);
     const perRow: Record<NodeType, number> = { thesis: 0, claim: 0, sub_claim: 0, evidence: 0 };
     const rfNodes: Node[] = (map.nodes ?? []).map((n) => {
-      const col = perRow[n.type]++;
+      const col = n.type in perRow ? perRow[n.type]++ : 0;
+      const y = ROW[n.type] ?? 560;
       const isFlagged = flagged.has(n.id);
       return {
         id: n.id,
-        position: { x: col * 240, y: ROW[n.type] },
+        position: { x: col * 240, y },
         data: { label: n.text },
         style: {
           width: 210, fontSize: 12, borderRadius: 8, padding: 8,
@@ -51,7 +52,7 @@ function ArgumentGraph({ data }: { data: unknown }) {
       style: e.relation === 'rebuts' ? { stroke: '#ef4444', strokeDasharray: '4 4' } : undefined,
     }));
     return { nodes: rfNodes, edges: rfEdges };
-  }, [map]);
+  }, [data]); // data is the stable state.data reference
 
   return (
     <div style={{ height: 460 }} className="rounded-md border">

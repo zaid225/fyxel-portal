@@ -196,7 +196,7 @@ export const MODEL_ROUTING: Record<string, ModelRoute> = {
   'writing.feedback_decoder': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'writing.outline_builder':  { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   // Writing Coach (Tier 3) — structured JSON output tools.
-  'writing.argument_mapper': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.1-pro-preview' },
+  'writing.argument_mapper': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'writing.clarity_pass':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
 };
 
