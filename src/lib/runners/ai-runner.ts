@@ -115,6 +115,12 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
   'generators.slogan_generator': `Generate {count} catchy slogans/taglines for the described brand or product. Tone: {tone}. Output a numbered list, one slogan per line — short (max ~8 words), memorable, distinct, no explanations, no preamble.`,
   'generators.cta_generator': `Generate {count} call-to-action ideas for the described offer. Goal: {goal}. Tone: {tone}. Output a numbered list, one CTA per line — action-oriented, concise (max ~6 words), no explanations, no preamble.`,
   'ai.explain': `Explain the provided AI-generated content in plain, friendly language: what it is, the key points, and how someone would use or act on it. Be concise (3-6 sentences or short bullets). Do NOT rewrite or critique it — just explain. Output only the explanation, no preamble.`,
+  // Writing Coach (Tier 1) — structured JSON tools. They LOCATE and EXPLAIN;
+  // they never rewrite. Output is a single JSON object (response_format=json_object).
+  // Byte-identical to nexvert-backend/src/services/ai/prompts.ts entries.
+  'writing.reverse_outliner': `You are a revision coach helping a writer see the structure of their own draft. The user message is the draft text. Split it into paragraphs (in order) and for EACH paragraph determine: claimed_point (what its topic sentence/opening promises), actual_point (what it actually delivers, read plainly), drift_note (where/how it wanders, or "on topic" if it matches), repetition_flag (true if it largely restates an earlier paragraph). Hard rules: Do NOT rewrite, paraphrase, or suggest replacement sentences — describe, do not fix. Do NOT add content the paragraph does not contain. Base every judgment only on the text provided. Return ONLY a JSON object: { "paragraphs": [ { "index", "claimed_point", "actual_point", "drift_note", "repetition_flag" } ] }. No prose outside the JSON.`,
+  'writing.feedback_decoder': `You translate vague writing feedback into specific, actionable understanding WITHOUT doing the work for the writer. The user message contains the draft followed by a list of feedback comments (each on its own line, prefixed "FEEDBACK:"). For EACH comment produce: comment (the original, unchanged), located_span (quote the exact sentence(s) from the draft it refers to; if it refers to the whole draft, say "whole draft" and name the section), why_a_reader_sees_this (plain-language account of what a reader experiences at that spot), kind_of_evidence_that_would_help (the TYPE of move/evidence that would address it — e.g. "a specific example", "a cited statistic" — describe the type only). Hard rules: NEVER write the replacement sentence, supply the actual evidence, or draft the fix. If a comment is too vague to locate, say so in why_a_reader_sees_this and give the writer a question to ask their instructor. Return ONLY JSON: { "items": [ { "comment", "located_span", "why_a_reader_sees_this", "kind_of_evidence_that_would_help" } ] }.`,
+  'writing.outline_builder': `You are an outlining assistant. The user message is a writer's raw, unstructured notes. Organize THEIR ideas into a coherent outline. You may group, order, and label their points. You may NOT invent content, facts, examples, or arguments they did not provide. For each section: heading (a short label), supporting_points (the writer's own points that belong under it, lightly cleaned for clarity but not expanded), gaps_to_fill (where this section would logically need support the notes don't provide — describe what is missing as a prompt to the writer, e.g. "needs an example here"; do NOT fill the gap yourself). Hard rules: every supporting_point must trace to something in the notes; anything not in the notes goes in gaps_to_fill as a prompt, never as invented content. Return ONLY JSON: { "sections": [ { "heading", "supporting_points", "gaps_to_fill" } ] }.`,
 };
 
 // ──────────────────────────────────────────────────────────────────────
@@ -183,6 +189,10 @@ export const MODEL_ROUTING: Record<string, ModelRoute> = {
   'generators.slogan_generator':      { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'generators.cta_generator':         { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'ai.explain':                       { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  // Writing Coach (Tier 1) — structured JSON output tools.
+  'writing.reverse_outliner': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'writing.feedback_decoder': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'writing.outline_builder':  { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
 };
 
 // ──────────────────────────────────────────────────────────────────────
@@ -420,7 +430,7 @@ export async function run(opts: RunOptions): Promise<RunResult> {
 
 export const aiRunner: RunnerModule = {
   key: RUNNER_KEY,
-  categories: Object.freeze(['ai']),
+  categories: Object.freeze(['ai', 'writing']),
   run,
 };
 
