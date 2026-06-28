@@ -25,19 +25,19 @@ function FeedbackResult({ data }: { data: unknown }) {
             <p className="font-medium">{it.comment}</p>
             <p className="text-muted-foreground">
               <span className="font-medium text-foreground">
-                {t('feedback_decoder.where', { defaultValue: 'Where' })}:{' '}
+                {t('feedback_decoder.where', { defaultValue: 'Where' })}
               </span>
               &ldquo;{it.located_span}&rdquo;
             </p>
             <p className="text-muted-foreground">
               <span className="font-medium text-foreground">
-                {t('feedback_decoder.why', { defaultValue: 'Why a reader sees this' })}:{' '}
+                {t('feedback_decoder.why', { defaultValue: 'Why a reader sees this' })}
               </span>
               {it.why_a_reader_sees_this}
             </p>
             <p className="text-muted-foreground">
               <span className="font-medium text-foreground">
-                {t('feedback_decoder.evidence', { defaultValue: 'What would help' })}:{' '}
+                {t('feedback_decoder.evidence', { defaultValue: 'What would help' })}
               </span>
               {it.kind_of_evidence_that_would_help}
             </p>

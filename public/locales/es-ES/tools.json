@@ -18,9 +18,9 @@
     "text_label": "Your draft, then the feedback",
     "text_placeholder": "Paste your draft, then put each feedback comment on its own line starting with FEEDBACK:",
     "text_help": "Prefix each comment with FEEDBACK:. We locate and explain each one — we don't write the fix.",
-    "where": "Where",
-    "why": "Why a reader sees this",
-    "evidence": "What would help"
+    "where": "Where:",
+    "why": "Why a reader sees this:",
+    "evidence": "What would help:"
   },
   "outline_builder": {
     "text_label": "Your notes",

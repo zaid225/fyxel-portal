@@ -23,10 +23,10 @@ function ReverseOutlineResult({ data }: { data: unknown }) {
       <table className="w-full text-sm">
         <thead className="text-left text-muted-foreground">
           <tr>
-            <th className="p-2">#</th>
-            <th className="p-2">{t('reverse_outliner.col_claimed', { defaultValue: 'Claims to be about' })}</th>
-            <th className="p-2">{t('reverse_outliner.col_actual', { defaultValue: 'Actually delivers' })}</th>
-            <th className="p-2">{t('reverse_outliner.col_drift', { defaultValue: 'Drift' })}</th>
+            <th scope="col" className="p-2">#</th>
+            <th scope="col" className="p-2">{t('reverse_outliner.col_claimed', { defaultValue: 'Claims to be about' })}</th>
+            <th scope="col" className="p-2">{t('reverse_outliner.col_actual', { defaultValue: 'Actually delivers' })}</th>
+            <th scope="col" className="p-2">{t('reverse_outliner.col_drift', { defaultValue: 'Drift' })}</th>
           </tr>
         </thead>
         <tbody>
