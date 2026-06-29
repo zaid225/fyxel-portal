@@ -5,6 +5,24 @@
     "stubOf": "en-US",
     "description": "Stub mirror of en-US tools namespace. Keys mirror English verbatim pending a translator pass — see tools._meta.json pendingKeys."
   },
+  "text_humanizer": {
+    "text_label": "Text to humanize",
+    "text_placeholder": "Paste the text you want to rewrite in a more natural, human voice…",
+    "text_help": "The tool rewrites AI-sounding prose to flow more naturally. Meaning, code, and markup are preserved exactly."
+  },
+  "ai_text_detector": {
+    "text_label": "Text to analyse",
+    "text_placeholder": "Paste the text you want to analyse (minimum ~120 words for reliable results)…",
+    "text_help": "Results are a probabilistic signal, not a verdict. Always read the limitations below the result.",
+    "signals_heading": "Signal breakdown",
+    "signal_corpus": "Corpus similarity",
+    "signal_judge": "Model judgement",
+    "caveats_heading": "Important limitations",
+    "band_low": "Reads very human",
+    "band_medium": "Mixed signals",
+    "band_high": "Reads machine-like",
+    "band_inconclusive": "Inconclusive"
+  },
   "reverse_outliner": {
     "text_label": "Your draft",
     "text_placeholder": "Paste your draft (at least two paragraphs)…",

@@ -115,6 +115,12 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
   'generators.slogan_generator': `Generate {count} catchy slogans/taglines for the described brand or product. Tone: {tone}. Output a numbered list, one slogan per line — short (max ~8 words), memorable, distinct, no explanations, no preamble.`,
   'generators.cta_generator': `Generate {count} call-to-action ideas for the described offer. Goal: {goal}. Tone: {tone}. Output a numbered list, one CTA per line — action-oriented, concise (max ~6 words), no explanations, no preamble.`,
   'ai.explain': `Explain the provided AI-generated content in plain, friendly language: what it is, the key points, and how someone would use or act on it. Be concise (3-6 sentences or short bullets). Do NOT rewrite or critique it — just explain. Output only the explanation, no preamble.`,
+  // Writing Intelligence — AI Text Humanizer (RAG-guided rewrite).
+  // Byte-identical to nexvert-backend/src/services/ai/prompts.ts 'ai.text_humanizer'.
+  'ai.text_humanizer': `You rewrite text so it reads like natural, human-written prose — varied sentence length and rhythm, plain word choices, no robotic uniformity or AI tells (no "In conclusion", "It's important to note", "Moreover" chains). You may be shown a few HUMAN-WRITTEN reference passages purely as a STYLE example — match their natural rhythm and texture, but NEVER copy their words, facts, or content. Preserve the original meaning, language, and any code/markup exactly. Output ONLY the rewritten text — no preamble, no commentary, no quotes.`,
+  // Writing Intelligence — AI Text Detector (LLM-judge band).
+  // Byte-identical to nexvert-backend/src/services/ai/prompts.ts 'ai.ai_text_detector'.
+  'ai.ai_text_detector': `You are ONE weak signal in an ensemble AI-text detector — not the decision. Read the passage and estimate the probability it was generated primarily by an AI language model, from textual cues only: uniform sentence rhythm, low lexical surprise, hedging filler, absence of concrete specific detail, overly balanced structure (cues FOR); idiosyncratic voice, specific lived detail, irregular rhythm, surprising word choice (cues AGAINST). You MUST NOT output a verdict like "this is AI". Acknowledge if the passage is short, edited, or ambiguous (these lower confidence). Return ONLY JSON: { "ai_probability": <0..1>, "rationale": "<2-3 sentences>" }.`,
   // Writing Coach (Tier 1) — structured JSON tools. They LOCATE and EXPLAIN;
   // they never rewrite. Output is a single JSON object (response_format=json_object).
   // Byte-identical to nexvert-backend/src/services/ai/prompts.ts entries.
@@ -191,6 +197,9 @@ export const MODEL_ROUTING: Record<string, ModelRoute> = {
   'generators.slogan_generator':      { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'generators.cta_generator':         { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'ai.explain':                       { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  // Writing Intelligence — Humanizer + Detector (pro-gated; RAG + LLM-judge).
+  'ai.text_humanizer':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  'ai.ai_text_detector': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   // Writing Coach (Tier 1) — structured JSON output tools.
   'writing.reverse_outliner': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'writing.feedback_decoder': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
