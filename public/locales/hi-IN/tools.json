@@ -36,7 +36,9 @@
     "metric_sentence_length_variance": "वाक्य लंबाई भिन्नता",
     "metric_ttr": "शब्द-कुल शब्द अनुपात",
     "metric_avg_sentence_length": "औसत वाक्य लंबाई",
-    "metric_perplexity": "जटिलता"
+    "metric_perplexity": "जटिलता",
+    "reverted_title": "आपका मूल पाठ रखा गया — फिर से लिखने पर अर्थ बदल जाता",
+    "reverted_note": "धूसर हिस्से आपके मूल पाठ के रूप में रखे गए — उन्हें फिर से लिखने पर अर्थ बदल जाता।"
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",

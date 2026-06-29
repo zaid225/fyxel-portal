@@ -36,7 +36,9 @@
     "metric_sentence_length_variance": "Varianza de longitud de oración",
     "metric_ttr": "Razón tipo-token",
     "metric_avg_sentence_length": "Longitud media de oración",
-    "metric_perplexity": "Perplejidad"
+    "metric_perplexity": "Perplejidad",
+    "reverted_title": "Se mantuvo tu original — reescribirlo cambiaría el significado",
+    "reverted_note": "Los fragmentos en gris se mantuvieron como tu original — reescribirlos cambiaría el significado."
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",

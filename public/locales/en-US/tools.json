@@ -5606,7 +5606,9 @@
     "metric_sentence_length_variance": "Sentence length variance",
     "metric_ttr": "Type-token ratio",
     "metric_avg_sentence_length": "Avg. sentence length",
-    "metric_perplexity": "Perplexity"
+    "metric_perplexity": "Perplexity",
+    "reverted_title": "Kept your original — rewriting would change the meaning",
+    "reverted_note": "Greyed spans were kept as your original — rewriting them would change the meaning."
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",

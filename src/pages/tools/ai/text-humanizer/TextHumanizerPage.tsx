@@ -40,6 +40,9 @@ interface HumanizerChunk {
   atypicality: number;
   flagged: boolean;
   humanized?: string;
+  // Meaning-preservation gate: kept as the user's original because rewriting
+  // would have changed the meaning (mirrors backend HumanizerSchema).
+  reverted?: boolean;
 }
 
 interface HumanizerData {
@@ -253,7 +256,18 @@ function OriginalHighlight({ chunks }: OriginalHighlightProps) {
       </p>
       <div className="rounded-md border bg-muted/30 p-3 text-sm leading-relaxed">
         {chunks.map((chunk) =>
-          chunk.flagged ? (
+          chunk.reverted ? (
+            // Meaning-preservation gate kept this span as the user's original.
+            <mark
+              key={chunk.index}
+              className="rounded bg-muted px-0.5 text-muted-foreground"
+              title={t('text_humanizer.reverted_title', {
+                defaultValue: 'Kept your original — rewriting would change the meaning',
+              })}
+            >
+              {chunk.text}
+            </mark>
+          ) : chunk.flagged ? (
             <mark
               key={chunk.index}
               className="rounded bg-amber-100 px-0.5 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
@@ -266,6 +280,13 @@ function OriginalHighlight({ chunks }: OriginalHighlightProps) {
           ),
         )}
       </div>
+      {chunks.some((c) => c.reverted) ? (
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.reverted_note', {
+            defaultValue: 'Greyed spans were kept as your original — rewriting them would change the meaning.',
+          })}
+        </p>
+      ) : null}
     </div>
   );
 }
