@@ -20,6 +20,7 @@ interface ChunkSignals {
 
 interface DetectorChunk {
   index: number;
+  text?: string;
   char_start: number;
   char_end: number;
   atypicality: number;
@@ -186,15 +187,20 @@ function ChunkHeatmapCard({ chunk, displayIndex, originalText }: ChunkHeatmapCar
   const pct = Math.round(chunk.atypicality * 100);
   const bg = atypicalityToBg(chunk.atypicality);
 
-  // Reconstruct snippet from originalText if offsets are valid, else fall back to index label.
+  // Prefer the chunk's own text field (now present from backend).
+  // Fall back to slicing originalText by char offsets for backward compat,
+  // then to null (renders just the "Chunk N / atypicality" header).
+  const snippetFromText = typeof chunk.text === 'string' && chunk.text.length > 0
+    ? chunk.text
+    : null;
+
   const hasValidOffsets =
+    snippetFromText === null &&
     typeof originalText === 'string' &&
     chunk.char_end > chunk.char_start &&
     chunk.char_end <= originalText.length;
 
-  const snippet = hasValidOffsets
-    ? originalText!.slice(chunk.char_start, chunk.char_end)
-    : null;
+  const snippet = snippetFromText ?? (hasValidOffsets ? originalText!.slice(chunk.char_start, chunk.char_end) : null);
 
   const label = t('ai_text_detector.chunk_label', {
     defaultValue: 'Chunk {{n}}',
