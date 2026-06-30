@@ -35,3 +35,8 @@ coverage/
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Local agent scratch (not for version control)
+.claude/sessions/
+.claude/worktrees/
+.superpowers/
