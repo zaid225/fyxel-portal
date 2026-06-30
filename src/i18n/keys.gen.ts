@@ -3287,8 +3287,24 @@ export interface ToolsResource {
     band_low: string;
     band_medium: string;
     caveats_heading: string;
+    chunk_atypicality: string;
+    chunk_label: string;
+    chunks_heading: string;
+    classification_full_ai: string;
+    classification_full_human: string;
+    classification_inconclusive: string;
+    classification_mix: string;
+    grammar_heading: string;
     signal_corpus: string;
+    signal_corpus_semantic_explanation: string;
+    signal_corpus_semantic_label: string;
     signal_judge: string;
+    signal_judge_explanation: string;
+    signal_judge_label: string;
+    signal_ngram_explanation: string;
+    signal_ngram_label: string;
+    signal_stylometric_explanation: string;
+    signal_stylometric_label: string;
     signals_heading: string;
     text_help: string;
     text_label: string;
@@ -7868,6 +7884,36 @@ export interface ToolsResource {
     title: string;
   };
   text_humanizer: {
+    already_human_message: string;
+    caveats_heading: string;
+    classification_full_ai: string;
+    classification_full_human: string;
+    classification_inconclusive: string;
+    classification_mix: string;
+    copied: string;
+    copy_aria: string;
+    copy_cta: string;
+    flagged_title: string;
+    humanized_heading: string;
+    humanized_status_note: string;
+    inconclusive_message: string;
+    invalid_response: string;
+    metric_avg_sentence_length: string;
+    metric_burstiness: string;
+    metric_col_after: string;
+    metric_col_before: string;
+    metric_col_name: string;
+    metric_col_trend: string;
+    metric_col_value: string;
+    metric_lexical_diversity: string;
+    metric_perplexity: string;
+    metric_sentence_length_variance: string;
+    metric_ttr: string;
+    metrics_delta_heading: string;
+    metrics_proof_heading: string;
+    original_heading: string;
+    reverted_note: string;
+    reverted_title: string;
     text_help: string;
     text_label: string;
     text_placeholder: string;
@@ -8855,8 +8901,24 @@ export type ToolsKey =
   | "ai_text_detector.band_low"
   | "ai_text_detector.band_medium"
   | "ai_text_detector.caveats_heading"
+  | "ai_text_detector.chunk_atypicality"
+  | "ai_text_detector.chunk_label"
+  | "ai_text_detector.chunks_heading"
+  | "ai_text_detector.classification_full_ai"
+  | "ai_text_detector.classification_full_human"
+  | "ai_text_detector.classification_inconclusive"
+  | "ai_text_detector.classification_mix"
+  | "ai_text_detector.grammar_heading"
   | "ai_text_detector.signal_corpus"
+  | "ai_text_detector.signal_corpus_semantic_explanation"
+  | "ai_text_detector.signal_corpus_semantic_label"
   | "ai_text_detector.signal_judge"
+  | "ai_text_detector.signal_judge_explanation"
+  | "ai_text_detector.signal_judge_label"
+  | "ai_text_detector.signal_ngram_explanation"
+  | "ai_text_detector.signal_ngram_label"
+  | "ai_text_detector.signal_stylometric_explanation"
+  | "ai_text_detector.signal_stylometric_label"
   | "ai_text_detector.signals_heading"
   | "ai_text_detector.text_help"
   | "ai_text_detector.text_label"
@@ -12458,6 +12520,36 @@ export type ToolsKey =
   | "text_diff.text_b_label"
   | "text_diff.text_b_placeholder"
   | "text_diff.title"
+  | "text_humanizer.already_human_message"
+  | "text_humanizer.caveats_heading"
+  | "text_humanizer.classification_full_ai"
+  | "text_humanizer.classification_full_human"
+  | "text_humanizer.classification_inconclusive"
+  | "text_humanizer.classification_mix"
+  | "text_humanizer.copied"
+  | "text_humanizer.copy_aria"
+  | "text_humanizer.copy_cta"
+  | "text_humanizer.flagged_title"
+  | "text_humanizer.humanized_heading"
+  | "text_humanizer.humanized_status_note"
+  | "text_humanizer.inconclusive_message"
+  | "text_humanizer.invalid_response"
+  | "text_humanizer.metric_avg_sentence_length"
+  | "text_humanizer.metric_burstiness"
+  | "text_humanizer.metric_col_after"
+  | "text_humanizer.metric_col_before"
+  | "text_humanizer.metric_col_name"
+  | "text_humanizer.metric_col_trend"
+  | "text_humanizer.metric_col_value"
+  | "text_humanizer.metric_lexical_diversity"
+  | "text_humanizer.metric_perplexity"
+  | "text_humanizer.metric_sentence_length_variance"
+  | "text_humanizer.metric_ttr"
+  | "text_humanizer.metrics_delta_heading"
+  | "text_humanizer.metrics_proof_heading"
+  | "text_humanizer.original_heading"
+  | "text_humanizer.reverted_note"
+  | "text_humanizer.reverted_title"
   | "text_humanizer.text_help"
   | "text_humanizer.text_label"
   | "text_humanizer.text_placeholder"
