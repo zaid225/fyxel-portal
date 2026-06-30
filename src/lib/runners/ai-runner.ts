@@ -198,7 +198,8 @@ export const MODEL_ROUTING: Record<string, ModelRoute> = {
   'generators.cta_generator':         { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'ai.explain':                       { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   // Writing Intelligence — Humanizer + Detector (pro-gated; RAG + LLM-judge).
-  'ai.text_humanizer':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  // Pro-gated → PRO head = fallback (GPT-4o via OpenRouter; best fact/length fidelity).
+  'ai.text_humanizer':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'openai/gpt-4o' },
   'ai.ai_text_detector': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   // Writing Coach (Tier 1) — structured JSON output tools.
   'writing.reverse_outliner': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
