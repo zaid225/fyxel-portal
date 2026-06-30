@@ -3281,6 +3281,19 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  ai_text_detector: {
+    band_high: string;
+    band_inconclusive: string;
+    band_low: string;
+    band_medium: string;
+    caveats_heading: string;
+    signal_corpus: string;
+    signal_judge: string;
+    signals_heading: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+  };
   ai_timezone_convert: {
     description: string;
     from_label: string;
@@ -3327,6 +3340,11 @@ export interface ToolsResource {
       yd2: string;
     };
     value_label: string;
+  };
+  argument_mapper: {
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
   };
   ascii_art_generator: {
     description: string;
@@ -3699,6 +3717,14 @@ export interface ToolsResource {
     input_label: string;
     input_placeholder: string;
     title: string;
+  };
+  clarity_pass: {
+    none: string;
+    reader: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    why_hard: string;
   };
   clippath_generator: {
     description: string;
@@ -4529,6 +4555,14 @@ export interface ToolsResource {
     description: string;
     title: string;
     yaml_label: string;
+  };
+  feedback_decoder: {
+    evidence: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+    where: string;
+    why: string;
   };
   fibonacci_sequence: {
     count_help: string;
@@ -6406,6 +6440,12 @@ export interface ToolsResource {
     type_label: string;
     window_chip: string;
   };
+  outline_builder: {
+    gaps: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
+  };
   page_size_checker: {
     assets_label: string;
     description: string;
@@ -7071,6 +7111,15 @@ export interface ToolsResource {
     text_label: string;
     text_placeholder: string;
     title: string;
+  };
+  reverse_outliner: {
+    col_actual: string;
+    col_claimed: string;
+    col_drift: string;
+    repeats: string;
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
   };
   rgb_to_hex: {
     copy_hex: string;
@@ -7817,6 +7866,11 @@ export interface ToolsResource {
     text_b_label: string;
     text_b_placeholder: string;
     title: string;
+  };
+  text_humanizer: {
+    text_help: string;
+    text_label: string;
+    text_placeholder: string;
   };
   text_repeater: {
     count_help: string;
@@ -8796,6 +8850,17 @@ export type ToolsKey =
   | "ai_study_notes_summarizer.text_label"
   | "ai_study_notes_summarizer.text_placeholder"
   | "ai_study_notes_summarizer.title"
+  | "ai_text_detector.band_high"
+  | "ai_text_detector.band_inconclusive"
+  | "ai_text_detector.band_low"
+  | "ai_text_detector.band_medium"
+  | "ai_text_detector.caveats_heading"
+  | "ai_text_detector.signal_corpus"
+  | "ai_text_detector.signal_judge"
+  | "ai_text_detector.signals_heading"
+  | "ai_text_detector.text_help"
+  | "ai_text_detector.text_label"
+  | "ai_text_detector.text_placeholder"
   | "ai_timezone_convert.description"
   | "ai_timezone_convert.from_label"
   | "ai_timezone_convert.help"
@@ -8831,6 +8896,9 @@ export type ToolsKey =
   | "area_converter.unit_options.mm2"
   | "area_converter.unit_options.yd2"
   | "area_converter.value_label"
+  | "argument_mapper.text_help"
+  | "argument_mapper.text_label"
+  | "argument_mapper.text_placeholder"
   | "ascii_art_generator.description"
   | "ascii_art_generator.dimensions_chip"
   | "ascii_art_generator.spacing_help"
@@ -9121,6 +9189,12 @@ export type ToolsKey =
   | "cin_validator.input_label"
   | "cin_validator.input_placeholder"
   | "cin_validator.title"
+  | "clarity_pass.none"
+  | "clarity_pass.reader"
+  | "clarity_pass.text_help"
+  | "clarity_pass.text_label"
+  | "clarity_pass.text_placeholder"
+  | "clarity_pass.why_hard"
   | "clippath_generator.description"
   | "clippath_generator.preset_label"
   | "clippath_generator.preset_options.arrow"
@@ -9769,6 +9843,12 @@ export type ToolsKey =
   | "fc_yaml_to_json.description"
   | "fc_yaml_to_json.title"
   | "fc_yaml_to_json.yaml_label"
+  | "feedback_decoder.evidence"
+  | "feedback_decoder.text_help"
+  | "feedback_decoder.text_label"
+  | "feedback_decoder.text_placeholder"
+  | "feedback_decoder.where"
+  | "feedback_decoder.why"
   | "fibonacci_sequence.count_help"
   | "fibonacci_sequence.count_label"
   | "fibonacci_sequence.description"
@@ -11245,6 +11325,10 @@ export type ToolsKey =
   | "otp_generator.title"
   | "otp_generator.type_label"
   | "otp_generator.window_chip"
+  | "outline_builder.gaps"
+  | "outline_builder.text_help"
+  | "outline_builder.text_label"
+  | "outline_builder.text_placeholder"
   | "page_size_checker.assets_label"
   | "page_size_checker.description"
   | "page_size_checker.html_label"
@@ -11773,6 +11857,13 @@ export type ToolsKey =
   | "reverse_lines.text_label"
   | "reverse_lines.text_placeholder"
   | "reverse_lines.title"
+  | "reverse_outliner.col_actual"
+  | "reverse_outliner.col_claimed"
+  | "reverse_outliner.col_drift"
+  | "reverse_outliner.repeats"
+  | "reverse_outliner.text_help"
+  | "reverse_outliner.text_label"
+  | "reverse_outliner.text_placeholder"
   | "rgb_to_hex.copy_hex"
   | "rgb_to_hex.description"
   | "rgb_to_hex.help"
@@ -12367,6 +12458,9 @@ export type ToolsKey =
   | "text_diff.text_b_label"
   | "text_diff.text_b_placeholder"
   | "text_diff.title"
+  | "text_humanizer.text_help"
+  | "text_humanizer.text_label"
+  | "text_humanizer.text_placeholder"
   | "text_repeater.count_help"
   | "text_repeater.count_label"
   | "text_repeater.description"

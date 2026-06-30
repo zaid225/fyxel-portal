@@ -1350,6 +1350,30 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'generators.invoice_id_generator': lazy(
     () => import('@/pages/tools/generators/invoice-id-generator/InvoiceIdGeneratorPage'),
   ),
+  // Writing Intelligence — AI Text Humanizer + AI Text Detector (pro-gated).
+  'ai.text_humanizer': lazy(
+    () => import('@/pages/tools/ai/text-humanizer/TextHumanizerPage'),
+  ),
+  'ai.ai_text_detector': lazy(
+    () => import('@/pages/tools/ai/ai-text-detector/AiTextDetectorPage'),
+  ),
+  // Writing Coach — 3 structured AI tools (StructuredToolShell, read-only diagnosis).
+  'writing.reverse_outliner': lazy(
+    () => import('@/pages/tools/writing/reverse-outliner/ReverseOutlinerPage'),
+  ),
+  'writing.feedback_decoder': lazy(
+    () => import('@/pages/tools/writing/feedback-decoder/FeedbackDecoderPage'),
+  ),
+  'writing.outline_builder': lazy(
+    () => import('@/pages/tools/writing/outline-builder/OutlineBuilderPage'),
+  ),
+  // Writing Coach (Tier 3) — graph + flagged-sentence diagnosis tools.
+  'writing.argument_mapper': lazy(
+    () => import('@/pages/tools/writing/argument-mapper/ArgumentMapperPage'),
+  ),
+  'writing.clarity_pass': lazy(
+    () => import('@/pages/tools/writing/clarity-pass/ClarityPassPage'),
+  ),
 });
 
 /**
