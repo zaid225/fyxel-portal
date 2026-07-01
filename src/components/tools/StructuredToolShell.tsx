@@ -34,6 +34,12 @@ export interface StructuredToolShellProps {
   defaultInput?: string;
   extraInputs?: Record<string, unknown>;
   knobs?: ReactNode;
+  /** Optional controlled text. When provided the shell defers to the parent's
+   *  state (needed for tools whose input can come from an upload tab etc.). */
+  value?: string;
+  onValueChange?: (next: string) => void;
+  /** Optional content rendered ABOVE the textarea (e.g. an input-mode tab row). */
+  inputAccessory?: ReactNode;
   testidPrefix: string;
   /** Render the validated outputs.data. Receives `unknown`; narrow inside. */
   children: (data: unknown) => ReactNode;
@@ -49,11 +55,16 @@ const INITIAL: RunState = { status: 'idle', data: null, errorCode: null, errorMe
 
 export function StructuredToolShell({
   toolId, toolFullSlug, inputLabel, inputPlaceholder, inputHelp,
-  inputRows = 10, defaultInput = '', extraInputs = {}, knobs, testidPrefix, children,
+  inputRows = 10, defaultInput = '', extraInputs = {}, knobs,
+  value, onValueChange, inputAccessory, testidPrefix, children,
 }: StructuredToolShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName } = usePlan();
-  const [text, setText] = useState(defaultInput);
+  const [internalText, setInternalText] = useState(defaultInput);
+  // Controlled when the parent passes `value`; otherwise the shell owns the text.
+  const controlled = value !== undefined;
+  const text = controlled ? value : internalText;
+  const setText = (next: string) => (controlled ? onValueChange?.(next) : setInternalText(next));
   const [state, setState] = useState<RunState>(INITIAL);
 
   useToolRestore(
@@ -109,6 +120,7 @@ export function StructuredToolShell({
       <Card>
         <CardHeader><CardTitle className="text-lg">{t('shell.input_heading')}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
+          {inputAccessory}
           <div className="space-y-2">
             <Label htmlFor={`${testidPrefix}-text`}>{inputLabel}</Label>
             <Textarea id={`${testidPrefix}-text`} data-testid={`${testidPrefix}-text`} rows={inputRows}

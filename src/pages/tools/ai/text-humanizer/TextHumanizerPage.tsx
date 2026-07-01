@@ -14,16 +14,27 @@
 //   • No inline components defined inside render (rerender-no-inline-components).
 
 import { useTranslation } from 'react-i18next';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, Download, Upload, ClipboardType, Wand2 } from 'lucide-react';
 import { useState, useCallback } from 'react';
 
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { StructuredToolShell } from '@/components/tools/StructuredToolShell';
+import { FileTextInput } from '@/components/tools/FileTextInput';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { downloadBlob, textToHtml, textToPdfBlob } from '@/lib/tools/export-text';
+import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
+
+type Register = 'auto' | 'academic' | 'web' | 'casual';
+const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
 
 // ---------------------------------------------------------------------------
 // Domain types (mirror HumanizerSchema from backend structured.ts)
@@ -389,13 +400,16 @@ function HumanizedPanel({ data }: HumanizedPanelProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xs text-muted-foreground">
-          {t('text_humanizer.humanized_status_note', {
-            defaultValue: 'Atypical spans (amber) were rewritten for a more natural voice.',
-          })}
-        </p>
-        <ClassificationBadge classification={data.classification} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            {t('text_humanizer.humanized_status_note', {
+              defaultValue: 'Atypical spans (amber) were rewritten for a more natural voice.',
+            })}
+          </p>
+          <ClassificationBadge classification={data.classification} />
+        </div>
+        <ExportMenu data={data} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -468,6 +482,189 @@ function HumanizerResult({ data }: HumanizerResultProps) {
   );
 }
 
+// --- Export menu (download the humanized text in multiple formats) ---
+
+interface ExportMenuProps {
+  data: HumanizerData;
+}
+
+function ExportMenu({ data }: ExportMenuProps) {
+  const { t } = useTranslation('tools');
+  const humanized = data.humanized_text ?? '';
+  if (!humanized) return null;
+
+  const asJson = () =>
+    JSON.stringify(
+      {
+        humanized_text: humanized,
+        classification: data.classification,
+        metrics_before: data.metrics_before ?? null,
+        metrics_after: data.metrics_after ?? null,
+        caveats: data.caveats,
+      },
+      null,
+      2,
+    );
+
+  const exportPdf = () => {
+    void (async () => {
+      const blob = await textToPdfBlob(humanized);
+      downloadBlob('humanized.pdf', blob, 'application/pdf');
+    })();
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="gap-2" data-testid="hm-export">
+          <Download className="h-4 w-4" aria-hidden="true" />
+          {t('text_humanizer.export_cta', { defaultValue: 'Export' })}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => downloadBlob('humanized.txt', humanized, 'text/plain')}>
+          {t('text_humanizer.export_txt', { defaultValue: 'Text (.txt)' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => downloadBlob('humanized.md', humanized, 'text/markdown')}>
+          {t('text_humanizer.export_md', { defaultValue: 'Markdown (.md)' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => downloadBlob('humanized.html', textToHtml(humanized, 'Humanized text'), 'text/html')}>
+          {t('text_humanizer.export_html', { defaultValue: 'HTML (.html)' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => downloadBlob('humanized.json', asJson(), 'application/json')}>
+          {t('text_humanizer.export_json', { defaultValue: 'JSON + metadata (.json)' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={exportPdf}>
+          {t('text_humanizer.export_pdf', { defaultValue: 'PDF (.pdf)' })}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+// --- Input-mode tabs: paste text, or upload a file (client-side extraction) ---
+
+interface InputModeTabsProps {
+  mode: 'paste' | 'upload';
+  onMode: (mode: 'paste' | 'upload') => void;
+  onExtract: (text: string) => void;
+}
+
+function InputModeTabs({ mode, onMode, onExtract }: InputModeTabsProps) {
+  const { t } = useTranslation('tools');
+  return (
+    <div className="space-y-3">
+      <div className="inline-flex rounded-md border p-0.5">
+        <button
+          type="button"
+          onClick={() => onMode('paste')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-medium transition-colors',
+            mode === 'paste' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+          data-testid="hm-mode-paste"
+        >
+          <ClipboardType className="h-3.5 w-3.5" />
+          {t('text_humanizer.mode_paste', { defaultValue: 'Paste text' })}
+        </button>
+        <button
+          type="button"
+          onClick={() => onMode('upload')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-medium transition-colors',
+            mode === 'upload' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+          data-testid="hm-mode-upload"
+        >
+          <Upload className="h-3.5 w-3.5" />
+          {t('text_humanizer.mode_upload', { defaultValue: 'Upload PDF / Word' })}
+        </button>
+      </div>
+      {mode === 'upload' ? (
+        <FileTextInput
+          testidPrefix="hm-upload"
+          onExtract={(text) => onExtract(text)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+// --- Studio knobs: register + "match my voice" ---
+
+interface HumanizerKnobsProps {
+  register: Register;
+  onRegister: (r: Register) => void;
+  styleOpen: boolean;
+  onToggleStyle: () => void;
+  styleSample: string;
+  onStyleSample: (v: string) => void;
+}
+
+function HumanizerKnobs({
+  register, onRegister, styleOpen, onToggleStyle, styleSample, onStyleSample,
+}: HumanizerKnobsProps) {
+  const { t } = useTranslation('tools');
+  return (
+    <div className="space-y-3">
+      <div className="space-y-1.5">
+        <Label className="text-xs text-muted-foreground">
+          {t('text_humanizer.register_label', { defaultValue: 'Style register' })}
+        </Label>
+        <div className="inline-flex flex-wrap gap-1">
+          {REGISTERS.map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => onRegister(r)}
+              className={cn(
+                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                register === r
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+              data-testid={`hm-register-${r}`}
+            >
+              {t(`text_humanizer.register_${r}`, {
+                defaultValue: r === 'auto' ? 'Auto' : r.charAt(0).toUpperCase() + r.slice(1),
+              })}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onToggleStyle}
+          className="h-7 gap-1.5 px-2 text-xs"
+          data-testid="hm-style-toggle"
+        >
+          <Wand2 className="h-3.5 w-3.5" />
+          {styleOpen
+            ? t('text_humanizer.style_hide', { defaultValue: 'Hide "match my voice"' })
+            : t('text_humanizer.style_show', { defaultValue: 'Match my writing voice (optional)' })}
+        </Button>
+        {styleOpen ? (
+          <Textarea
+            rows={4}
+            value={styleSample}
+            onChange={(e) => onStyleSample(e.target.value)}
+            placeholder={t('text_humanizer.style_placeholder', {
+              defaultValue: 'Paste 1–3 paragraphs of your own writing. We mirror its rhythm and tone — never its content.',
+            })}
+            className="resize-y text-sm"
+            spellCheck={false}
+            data-testid="hm-style-sample"
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
@@ -479,6 +676,22 @@ export interface TextHumanizerPageProps {
 
 export default function TextHumanizerPage({ category, tool }: TextHumanizerPageProps) {
   const { t } = useTranslation('tools');
+  const [text, setText] = useState('');
+  const [mode, setMode] = useState<'paste' | 'upload'>('paste');
+  const [register, setRegister] = useState<Register>('auto');
+  const [styleOpen, setStyleOpen] = useState(false);
+  const [styleSample, setStyleSample] = useState('');
+
+  // Only send set options; the backend defaults register + ignores empty style.
+  const extraInputs: Record<string, unknown> = {};
+  if (register !== 'auto') extraInputs.register = register;
+  if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
+
+  const handleExtract = useCallback((extracted: string) => {
+    setText(extracted);
+    if (extracted) setMode('paste'); // drop back to the editable textarea with the text filled
+  }, []);
+
   return (
     <ToolPageShell category={category} tool={tool}>
       <StructuredToolShell
@@ -489,6 +702,20 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
         inputPlaceholder={t('text_humanizer.text_placeholder')}
         inputHelp={t('text_humanizer.text_help')}
         inputRows={10}
+        value={text}
+        onValueChange={setText}
+        extraInputs={extraInputs}
+        inputAccessory={<InputModeTabs mode={mode} onMode={setMode} onExtract={handleExtract} />}
+        knobs={
+          <HumanizerKnobs
+            register={register}
+            onRegister={setRegister}
+            styleOpen={styleOpen}
+            onToggleStyle={() => setStyleOpen((o) => !o)}
+            styleSample={styleSample}
+            onStyleSample={setStyleSample}
+          />
+        }
       >
         {(data) => <HumanizerResult data={data} />}
       </StructuredToolShell>
