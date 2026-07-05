@@ -29,12 +29,28 @@ import { Separator } from '@/components/ui/separator';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
 import { downloadBlob, textToHtml, textToPdfBlob } from '@/lib/tools/export-text';
 import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 type Register = 'auto' | 'academic' | 'web' | 'casual';
 const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
+
+// English dialect for the grammar polish. 'auto' → the backend auto-detects from the
+// text's spellings. Dialect only affects deterministic grammar fixes (colour vs color);
+// it never changes the humanized meaning or the evasion result.
+type Dialect = 'auto' | 'american' | 'british' | 'australian' | 'canadian' | 'indian';
+const DIALECTS: { value: Dialect; label: string }[] = [
+  { value: 'auto', label: 'Auto-detect' },
+  { value: 'american', label: 'American' },
+  { value: 'british', label: 'British' },
+  { value: 'australian', label: 'Australian' },
+  { value: 'canadian', label: 'Canadian' },
+  { value: 'indian', label: 'Indian' },
+];
 
 // ---------------------------------------------------------------------------
 // Domain types (mirror HumanizerSchema from backend structured.ts)
@@ -657,6 +673,8 @@ function InputModeTabs({ mode, onMode, onExtract }: InputModeTabsProps) {
 interface HumanizerKnobsProps {
   register: Register;
   onRegister: (r: Register) => void;
+  dialect: Dialect;
+  onDialect: (d: Dialect) => void;
   styleOpen: boolean;
   onToggleStyle: () => void;
   styleSample: string;
@@ -664,7 +682,7 @@ interface HumanizerKnobsProps {
 }
 
 function HumanizerKnobs({
-  register, onRegister, styleOpen, onToggleStyle, styleSample, onStyleSample,
+  register, onRegister, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample,
 }: HumanizerKnobsProps) {
   const { t } = useTranslation('tools');
   return (
@@ -693,6 +711,33 @@ function HumanizerKnobs({
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs text-muted-foreground" htmlFor="hm-dialect-trigger">
+          {t('text_humanizer.dialect_label', { defaultValue: 'English dialect' })}
+        </Label>
+        <Select value={dialect} onValueChange={(v) => onDialect(v as Dialect)}>
+          <SelectTrigger
+            id="hm-dialect-trigger"
+            className="h-8 w-full max-w-[220px] text-xs"
+            data-testid="hm-dialect"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {DIALECTS.map((d) => (
+              <SelectItem key={d.value} value={d.value} className="text-xs">
+                {t(`text_humanizer.dialect_${d.value}`, { defaultValue: d.label })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.dialect_help', {
+            defaultValue: 'Only affects grammar polish — never changes the humanized meaning.',
+          })}
+        </p>
       </div>
 
       <div className="space-y-1.5">
@@ -741,12 +786,14 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const [text, setText] = useState('');
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
   const [register, setRegister] = useState<Register>('auto');
+  const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
   const [styleSample, setStyleSample] = useState('');
 
   // Only send set options; the backend defaults register + ignores empty style.
   const extraInputs: Record<string, unknown> = {};
   if (register !== 'auto') extraInputs.register = register;
+  if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
 
   const handleExtract = useCallback((extracted: string) => {
@@ -772,6 +819,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
           <HumanizerKnobs
             register={register}
             onRegister={setRegister}
+            dialect={dialect}
+            onDialect={setDialect}
             styleOpen={styleOpen}
             onToggleStyle={() => setStyleOpen((o) => !o)}
             styleSample={styleSample}
