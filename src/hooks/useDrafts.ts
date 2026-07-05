@@ -1,9 +1,8 @@
 // useDrafts (T-130; PRD-08 §6.1 + §6.4).
 //
-// TanStack Query + Mutation wrappers around `GET /api/drafts` and
-// `DELETE /api/drafts/:id`. The backend route lives at
-// `nexvert-backend/src/routes/drafts.ts` (T-106) and is owner-scoped
-// (Clerk token required).
+// TanStack Query + Mutation wrappers around the `/api/drafts` CRUD. The
+// backend route lives at `nexvert-backend/src/routes/drafts.ts` (T-106) and
+// is owner-scoped (Clerk token required).
 //
 // Surface today:
 //   - useDraftsList(opts) — paginated list query keyed by (limit, offset,
@@ -11,20 +10,25 @@
 //     navigation between /drafts and a tool runner doesn't refetch.
 //   - useDeleteDraft() — soft-delete mutation; invalidates the list on
 //     success so the row disappears from the table immediately.
+//   - useDraftDetail(id) — one draft WITH its inline payloads; consumed by
+//     the `?draftId=` restore path in <ToolDraftMount>.
+//   - useSaveDraft() — create (POST) or update (PATCH when a draftId is
+//     supplied). The backend POST is a plain insert — repeated creates make
+//     duplicate rows — so the save UI passes the id from its previous save
+//     and this hook PATCHes it; a PATCH whose draft vanished (deleted from
+//     /drafts in another tab, or purged by the retention cron) falls back
+//     to POST so "Save draft" never dead-ends on NOT_FOUND.
 //
-// Restore + share-link generation are intentionally NOT included here:
-//   - "Restore" is a route navigation (`/tools/:category/:slug?draftId=…`)
-//     not an API call; the runner page (Batch 04 / PRD-12) consumes the
-//     query param.
-//   - Share-link generate/revoke endpoints land with SHARING-01 (phase-2c
-//     universal share-link primitive). The drafts schema reserves the
-//     `share_token` / `share_expires_at` / `share_visibility` columns so
-//     today's UI can render read-only state (copy link if present) without
-//     a backend round-trip.
+// Share-link generation is intentionally NOT included here: generate/revoke
+// endpoints land with SHARING-01 (phase-2c universal share-link primitive).
+// The drafts schema reserves the `share_token` / `share_expires_at` /
+// `share_visibility` columns so today's UI can render read-only state.
 //
 // Auth: every call pulls a Clerk JWT via `useAuth().getToken()`. The
 // `/drafts` route is mounted under `<ProtectedRoute />` so unauthenticated
-// callers bounce to `/login?from=/drafts` before this hook ever fires.
+// callers bounce to `/login?from=/drafts` before this hook ever fires;
+// <ToolDraftMount> renders on public tool pages and gates on `isSignedIn`
+// before invoking either mutation.
 
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
@@ -95,6 +99,107 @@ export function useDeleteDraft() {
     },
     onSuccess: () => {
       // Invalidate ALL list queries (any limit/offset/toolSlug combo).
+      void queryClient.invalidateQueries({ queryKey: DRAFTS_QUERY_KEY });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Draft detail (GET /api/drafts/:id) — full row including inline payloads.
+// ---------------------------------------------------------------------------
+
+/** Full draft row as returned by GET /api/drafts/:id (and POST/PATCH). */
+export interface DraftDetail extends DraftRow {
+  user_id: string;
+  input_inline: Record<string, unknown> | null;
+  input_r2_key: string | null;
+  output_inline: Record<string, unknown> | null;
+  output_r2_key: string | null;
+  plan_at_save: string | null;
+  organization_id: string | null;
+  deleted_at: string | null;
+  metadata: Record<string, unknown> | null;
+}
+
+interface DraftDetailResponse {
+  success: true;
+  data: DraftDetail;
+}
+
+/**
+ * Fetch one draft with its payloads. Pass `null` to disable (no `?draftId=`
+ * in the URL, or the viewer is signed out — the endpoint 401s without a
+ * token, so callers gate on `isSignedIn` via the `id` they pass).
+ */
+export function useDraftDetail(id: string | null): UseQueryResult<DraftDetail, ApiError> {
+  const { getToken } = useClerkAuth();
+  return useQuery<DraftDetail, ApiError>({
+    queryKey: [...DRAFTS_QUERY_KEY, 'detail', id],
+    enabled: id !== null && id.length > 0,
+    queryFn: async ({ signal }) => {
+      const token = await getToken();
+      const res = await api.get<DraftDetailResponse>(`/api/drafts/${id}`, { token, signal });
+      return res.data;
+    },
+    staleTime: 15_000,
+    retry: (failureCount, error) =>
+      error instanceof ApiError && (error.status === 401 || error.status === 403 || error.status === 404)
+        ? false
+        : failureCount < 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Save draft (POST /api/drafts, or PATCH /api/drafts/:id when updating).
+// ---------------------------------------------------------------------------
+
+export interface SaveDraftInput {
+  /** Draft to update; omit/null to create a new one. */
+  draftId?: string | null;
+  tool_slug: string;
+  title: string;
+  input_inline?: Record<string, unknown>;
+  output_inline?: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
+}
+
+export function useSaveDraft() {
+  const { getToken } = useClerkAuth();
+  const queryClient = useQueryClient();
+  return useMutation<DraftDetail, ApiError, SaveDraftInput>({
+    mutationFn: async ({ draftId, tool_slug, title, input_inline, output_inline, metadata }) => {
+      const token = await getToken();
+      // Both backend schemas are .strict() — send only their allowed fields
+      // (notably PATCH must NOT carry tool_slug).
+      const createBody = {
+        tool_slug,
+        title,
+        ...(input_inline !== undefined ? { input_inline } : {}),
+        ...(output_inline !== undefined ? { output_inline } : {}),
+        ...(metadata !== undefined ? { metadata } : {}),
+      };
+      if (draftId) {
+        try {
+          const res = await api.patch<DraftDetailResponse>(
+            `/api/drafts/${draftId}`,
+            {
+              title,
+              ...(input_inline !== undefined ? { input_inline } : {}),
+              ...(output_inline !== undefined ? { output_inline } : {}),
+              ...(metadata !== undefined ? { metadata } : {}),
+            },
+            { token },
+          );
+          return res.data;
+        } catch (err) {
+          // Draft deleted elsewhere (other tab, retention cron) → recreate.
+          if (!(err instanceof ApiError && err.status === 404)) throw err;
+        }
+      }
+      const res = await api.post<DraftDetailResponse>('/api/drafts', createBody, { token });
+      return res.data;
+    },
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: DRAFTS_QUERY_KEY });
     },
   });

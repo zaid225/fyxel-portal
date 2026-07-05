@@ -6,7 +6,7 @@
 // Used by: seo.http_header_viewer, seo.page_size_checker,
 //          seo.redirect_checker, seo.website_analyzer, networking.port_checker
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play } from 'lucide-react';
 
@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { proxyRunner } from '@/lib/runners/proxy-runner';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 
 export interface ProxyToolShellProps {
   toolId: string;
@@ -29,6 +30,14 @@ export interface ProxyToolShellProps {
   renderOutputs: (outputs: Record<string, unknown>) => ReactNode;
   /** Disable Run when fields are empty / invalid. */
   canRun: boolean;
+  /** Optional history/draft "Restore" receiver. The shell doesn't own the
+   *  input fields (the page does, via `inputs` + `buildInputs`), so restore
+   *  is forwarded: primitive fields from the recorded input snapshot are
+   *  handed to the page to map back onto its own field state. Heavy/binary
+   *  values (data:/blob: URLs) and omitted-field descriptors are dropped.
+   *  When absent the shell doesn't subscribe, so the history panel keeps
+   *  its Restore button hidden for this tool. */
+  onRestore?: (input: Record<string, unknown>) => void;
 }
 
 interface S {
@@ -41,10 +50,28 @@ interface S {
 const I: S = { status: 'idle', outputs: null, ec: null, em: null, ms: null };
 
 export function ProxyToolShell({
-  toolId, toolFullSlug, testidPrefix, inputs, buildInputs, renderOutputs, canRun,
+  toolId, toolFullSlug, testidPrefix, inputs, buildInputs, renderOutputs, canRun, onRestore,
 }: ProxyToolShellProps) {
   const { t } = useTranslation('tools');
   const [state, setState] = useState<S>(I);
+
+  // History "Restore" — forwarded to the page via `onRestore` (the page owns
+  // the field state). Latest-ref keeps the subscribed handler stable without
+  // ever invoking a stale page closure; subscribing under '' (a no-op slug)
+  // when the page didn't opt in keeps the panel's Restore button hidden.
+  const onRestoreRef = useRef(onRestore);
+  onRestoreRef.current = onRestore;
+  useToolRestore(
+    onRestore ? toolFullSlug : '',
+    useCallback((input: Record<string, unknown>) => {
+      const primitives: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(input)) {
+        if (typeof v === 'number' || typeof v === 'boolean') primitives[k] = v;
+        else if (typeof v === 'string' && !v.startsWith('data:') && !v.startsWith('blob:')) primitives[k] = v;
+      }
+      onRestoreRef.current?.(primitives);
+    }, []),
+  );
 
   async function run() {
     setState({ ...I, status: 'running' });

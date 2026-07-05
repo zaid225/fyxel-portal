@@ -4,7 +4,7 @@
 // progress hint while the ffmpeg core (~30 MB) downloads + processes →
 // downloadable result with byte-size delta. The first run is slow (core
 // download); subsequent runs reuse the cached FFmpeg instance.
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Loader2, Play } from 'lucide-react';
 
@@ -14,6 +14,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { mediaClientRunner } from '@/lib/runners/media-client-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 
 export interface FfmpegToolShellProps {
   toolId: string;
@@ -26,6 +27,15 @@ export interface FfmpegToolShellProps {
   canRun: boolean;
   /** Download filename suggestion (e.g. "trimmed.mp4"). */
   downloadName?: string;
+  /** Optional history/draft "Restore" receiver. The shell doesn't own the
+   *  input fields (the page does, via `inputs` + `buildInputs`), so restore
+   *  is forwarded: only primitive CONFIG fields (trim times, quality,
+   *  format, …) from the recorded snapshot are handed to the page — the
+   *  media file itself is never restorable (data:/blob: URLs and
+   *  omitted-field descriptors are dropped; never fabricate a file). When
+   *  absent the shell doesn't subscribe, so the history panel keeps its
+   *  Restore button hidden for this tool. */
+  onRestore?: (input: Record<string, unknown>) => void;
 }
 
 interface S {
@@ -39,9 +49,27 @@ interface S {
 }
 const INITIAL: S = { status: 'idle', dataUrl: '', byteSize: null, originalSize: null, outputExt: '', errorCode: null, errorMessage: null };
 
-export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName }: FfmpegToolShellProps) {
+export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName, onRestore }: FfmpegToolShellProps) {
   const { t } = useTranslation('tools');
   const [state, setState] = useState<S>(INITIAL);
+
+  // History "Restore" — forwarded to the page via `onRestore` (the page owns
+  // the config state). Latest-ref keeps the subscribed handler stable without
+  // ever invoking a stale page closure; subscribing under '' (a no-op slug)
+  // when the page didn't opt in keeps the panel's Restore button hidden.
+  const onRestoreRef = useRef(onRestore);
+  onRestoreRef.current = onRestore;
+  useToolRestore(
+    onRestore ? toolFullSlug : '',
+    useCallback((input: Record<string, unknown>) => {
+      const primitives: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(input)) {
+        if (typeof v === 'number' || typeof v === 'boolean') primitives[k] = v;
+        else if (typeof v === 'string' && !v.startsWith('data:') && !v.startsWith('blob:')) primitives[k] = v;
+      }
+      onRestoreRef.current?.(primitives);
+    }, []),
+  );
 
   async function run() {
     setState({ ...INITIAL, status: 'running' });

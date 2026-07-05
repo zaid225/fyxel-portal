@@ -5,6 +5,19 @@
     "stubOf": "en-US",
     "description": "Stub mirror of en-US tools namespace. Keys mirror English verbatim pending a translator pass — see tools._meta.json pendingKeys."
   },
+  "drafts": {
+    "save_button": "ड्राफ़्ट सहेजें",
+    "saved_toast": "ड्राफ़्ट सहेज लिया गया।",
+    "updated_toast": "ड्राफ़्ट अपडेट हो गया।",
+    "view_link": "ड्राफ़्ट देखें",
+    "sign_in_required": "ड्राफ़्ट सहेजने के लिए साइन इन करें।",
+    "nothing_to_save": "पहले टूल चलाएँ — फिर अपना काम ड्राफ़्ट के रूप में सहेजें।",
+    "restored_toast": "ड्राफ़्ट बहाल हो गया।",
+    "restore_failed": "यह ड्राफ़्ट बहाल नहीं हो सका।",
+    "restore_empty": "इस ड्राफ़्ट में इस टूल के लिए बहाल करने योग्य इनपुट नहीं है।",
+    "restore_unavailable": "यह टूल अभी ड्राफ़्ट अपने आप बहाल नहीं कर सकता।",
+    "past_due": "आपका भुगतान बकाया है — नए ड्राफ़्ट सहेजने के लिए बिलिंग अपडेट करें।"
+  },
   "text_humanizer": {
     "text_label": "Humanize करने के लिए पाठ",
     "text_placeholder": "वह पाठ पेस्ट करें जिसे आप एक अधिक प्राकृतिक, मानवीय आवाज़ में पुनर्लिखित करना चाहते हैं…",

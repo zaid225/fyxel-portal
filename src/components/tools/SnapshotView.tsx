@@ -22,6 +22,24 @@ export function hasSnapshotContent(value: unknown): boolean {
   return true; // number / boolean
 }
 
+/**
+ * Is there anything a restore could actually APPLY? Stricter than
+ * `hasSnapshotContent`: the sanitizer's `{ note: 'omitted' }` descriptors are
+ * showable (as chips) but not restorable — an input that is nothing but
+ * descriptors (e.g. an image tool's `{ image: <omitted binary> }`) must not
+ * offer a Restore button that dead-clicks, nor claim "restored" on a draft.
+ */
+export function hasRestorableContent(value: unknown): boolean {
+  if (typeof value === 'string') return value.length > 0;
+  if (typeof value === 'number' || typeof value === 'boolean') return true;
+  if (Array.isArray(value)) return value.some(hasRestorableContent);
+  if (value !== null && typeof value === 'object') {
+    if ((value as { note?: unknown }).note === 'omitted') return false;
+    return Object.values(value as Record<string, unknown>).some(hasRestorableContent);
+  }
+  return false;
+}
+
 /** A sanitizer "omitted" descriptor (binary / too-large field). */
 function asOmittedNote(value: unknown): { reason: string; approxBytes?: number } | null {
   if (value && typeof value === 'object' && (value as { note?: unknown }).note === 'omitted') {

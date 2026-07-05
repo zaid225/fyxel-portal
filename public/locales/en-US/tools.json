@@ -39,6 +39,19 @@
     "inputs": "Inputs",
     "output": "Result"
   },
+  "drafts": {
+    "save_button": "Save draft",
+    "saved_toast": "Draft saved.",
+    "updated_toast": "Draft updated.",
+    "view_link": "View drafts",
+    "sign_in_required": "Sign in to save drafts.",
+    "nothing_to_save": "Run the tool first — then save your work as a draft.",
+    "restored_toast": "Draft restored.",
+    "restore_failed": "Couldn't restore this draft.",
+    "restore_empty": "This draft has no restorable input for this tool.",
+    "restore_unavailable": "This tool can't restore drafts automatically yet.",
+    "past_due": "Your subscription payment is past due — update billing to save new drafts."
+  },
   "shell": {
     "run_cta": "Run",
     "running_cta": "Running…",

@@ -5,6 +5,19 @@
     "stubOf": "en-US",
     "description": "Stub mirror of en-US tools namespace. Keys mirror English verbatim pending a translator pass — see tools._meta.json pendingKeys."
   },
+  "drafts": {
+    "save_button": "Guardar borrador",
+    "saved_toast": "Borrador guardado.",
+    "updated_toast": "Borrador actualizado.",
+    "view_link": "Ver borradores",
+    "sign_in_required": "Inicia sesión para guardar borradores.",
+    "nothing_to_save": "Ejecuta la herramienta primero y luego guarda tu trabajo como borrador.",
+    "restored_toast": "Borrador restaurado.",
+    "restore_failed": "No se pudo restaurar este borrador.",
+    "restore_empty": "Este borrador no tiene entradas restaurables para esta herramienta.",
+    "restore_unavailable": "Esta herramienta aún no puede restaurar borradores automáticamente.",
+    "past_due": "Tu pago está vencido: actualiza la facturación para guardar nuevos borradores."
+  },
   "text_humanizer": {
     "text_label": "Texto a humanizar",
     "text_placeholder": "Pega el texto que quieres reescribir con una voz más natural y humana…",

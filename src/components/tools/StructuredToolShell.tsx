@@ -6,7 +6,7 @@
 // Reuses the quota-upsell + history wiring. Per the platform invariant the
 // result is read-only diagnosis — no "apply fix" affordance.
 
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, Rocket, RefreshCw } from 'lucide-react';
 
@@ -67,10 +67,16 @@ export function StructuredToolShell({
   const setText = (next: string) => (controlled ? onValueChange?.(next) : setInternalText(next));
   const [state, setState] = useState<RunState>(INITIAL);
 
+  // History "Restore": keep the subscription handler STABLE while never
+  // invoking a stale closure — in controlled mode `setText` closes over the
+  // parent's `onValueChange`, so route through a ref updated each render
+  // (latest-ref pattern) instead of capturing the first render's `setText`.
+  const setTextRef = useRef(setText);
+  setTextRef.current = setText;
   useToolRestore(
     toolFullSlug,
     useCallback((input: Record<string, unknown>) => {
-      if (typeof input.text === 'string') setText(input.text);
+      if (typeof input.text === 'string') setTextRef.current(input.text);
     }, []),
   );
 

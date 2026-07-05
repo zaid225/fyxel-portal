@@ -32,7 +32,7 @@
 //   │ error   → plan upsell OR destructive alert (shared)      │
 //   └──────────────────────────────────────────────────────────┘
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, Rocket, RefreshCw, Download, ImageIcon, Loader2 } from 'lucide-react';
 
@@ -44,6 +44,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ImageInput } from '@/components/tools/ImageInput';
 import { aiRunner } from '@/lib/runners/ai-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
@@ -103,6 +104,17 @@ export function AiImageEditShell({
   const [image, setImage] = useState('');
   const [instruction, setInstruction] = useState('');
   const [state, setState] = useState<RunState>(INITIAL);
+
+  // History "Restore": the source image is binary (history stores it as an
+  // omitted-field descriptor) and is never fabricated back — only the
+  // instruction text (`input.text`) is restorable. setInstruction is a
+  // stable useState setter, so the handler can be dep-free.
+  useToolRestore(
+    toolFullSlug,
+    useCallback((input: Record<string, unknown>) => {
+      if (typeof input.text === 'string') setInstruction(input.text);
+    }, []),
+  );
 
   // object-remover needs an instruction; the other tools run on image alone.
   const instructionRequired = showInstruction;

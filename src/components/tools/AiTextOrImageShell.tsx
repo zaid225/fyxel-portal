@@ -27,7 +27,7 @@
 //   └──────────────────────────────────────────────────────────┘
 //   ┌─ AiRunOutput (error + output cards) ─────────────────────┐
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
@@ -43,6 +43,7 @@ import {
 } from '@/components/tools/AiRunOutput';
 import { aiRunner } from '@/lib/runners/ai-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 
@@ -84,6 +85,20 @@ export function AiTextOrImageShell({
   // `image` is a base64 data URL once a file is picked, or '' when empty.
   const [image, setImage] = useState('');
   const [state, setState] = useState<AiRunState>(INITIAL_RUN_STATE);
+
+  // History "Restore": only the TEXT side is restorable (an image input is
+  // stored as an omitted-field descriptor, never fabricated back). Restoring
+  // also flips the mode toggle so the repopulated textarea is visible. Both
+  // setters are stable useState setters, so the handler can be dep-free.
+  useToolRestore(
+    toolFullSlug,
+    useCallback((input: Record<string, unknown>) => {
+      if (typeof input.text === 'string') {
+        setText(input.text);
+        setMode('text');
+      }
+    }, []),
+  );
 
   const canRun = mode === 'text' ? text.length > 0 : image.length > 0;
 

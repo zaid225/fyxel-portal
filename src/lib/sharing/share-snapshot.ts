@@ -193,6 +193,29 @@ export function sanitizeSnapshot(snapshot: ToolRunSnapshot): SanitizedSharePaylo
 
 const registry = new Map<string, ToolRunSnapshot>();
 
+// Registry mutations are observable so React consumers (e.g. the draft-save
+// mount, which should only offer "Save draft" once there is a run to save)
+// can subscribe via useSyncExternalStore instead of polling a plain Map.
+const registryListeners = new Set<() => void>();
+
+function notifyRegistryChange(): void {
+  registryListeners.forEach((l) => {
+    try {
+      l();
+    } catch {
+      /* listener threw — ignore */
+    }
+  });
+}
+
+/** Subscribe to registry changes; returns an unsubscribe function. */
+export function subscribeToolRunSnapshots(listener: () => void): () => void {
+  registryListeners.add(listener);
+  return () => {
+    registryListeners.delete(listener);
+  };
+}
+
 /**
  * Record the last successful run for a tool. Called by the runner shells on
  * their success path. `key` is the tool's full slug path
@@ -215,6 +238,7 @@ export function recordToolRun(key: string, snapshot: ToolRunSnapshot): void {
   } catch {
     // Never let history persistence break recording for sharing.
   }
+  notifyRegistryChange();
 }
 
 /** Read the last recorded run for a tool, or `null` if none. */
@@ -226,9 +250,11 @@ export function getToolRunSnapshot(key: string): ToolRunSnapshot | null {
 /** Forget a tool's last run (e.g. when its inputs are cleared/reset). */
 export function clearToolRunSnapshot(key: string): void {
   registry.delete(key);
+  notifyRegistryChange();
 }
 
 /** Test-only: wipe the whole registry between cases. */
 export function __resetToolRunRegistry(): void {
   registry.clear();
+  notifyRegistryChange();
 }

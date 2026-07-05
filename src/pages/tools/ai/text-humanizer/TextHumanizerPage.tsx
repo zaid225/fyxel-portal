@@ -102,6 +102,29 @@ function higherIsBetter(key: string): boolean {
   return HIGHER_IS_BETTER.has(key);
 }
 
+// Headline "% converted": how far the machine-pattern signal dropped after
+// humanizing. Prefers the trained-detector score (the live delegated path),
+// falls back to the atypicality mean (per-chunk path). Both live in [0,1], so a
+// simple relative drop gives an honest percentage. Returns null when neither
+// snapshot carries a usable pair (older responses, or the detector was down).
+const HEADLINE_KEYS = ['machine_pattern_score', 'atypicality_mean'] as const;
+
+function computeReduction(
+  before: Record<string, number> | undefined,
+  after: Record<string, number> | undefined,
+): { pct: number; beforePct: number; afterPct: number } | null {
+  if (!before || !after) return null;
+  for (const key of HEADLINE_KEYS) {
+    const b = before[key];
+    const a = after[key];
+    if (typeof b === 'number' && typeof a === 'number' && b > 0) {
+      const pct = Math.max(0, Math.min(100, Math.round(((b - a) / b) * 100)));
+      return { pct, beforePct: Math.round(b * 100), afterPct: Math.round(a * 100) };
+    }
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Sub-components (MODULE LEVEL — react-best-practices: rerender-no-inline-components)
 // ---------------------------------------------------------------------------
@@ -180,6 +203,43 @@ function MetricsProof({ metrics }: MetricsProofProps) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+// --- Headline "% converted" stat (front-and-center analytics) ---
+
+interface HumanizedHeadlineProps {
+  before: Record<string, number> | undefined;
+  after: Record<string, number> | undefined;
+}
+
+function HumanizedHeadline({ before, after }: HumanizedHeadlineProps) {
+  const { t } = useTranslation('tools');
+  const red = computeReduction(before, after);
+  if (red === null) return null;
+  return (
+    <div
+      className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/30"
+      data-testid="hm-headline"
+    >
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="text-3xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+          −{red.pct}%
+        </span>
+        <span className="text-sm font-medium text-emerald-800 dark:text-emerald-300">
+          {t('text_humanizer.headline_label', {
+            defaultValue: 'machine-pattern signals reduced',
+          })}
+        </span>
+      </div>
+      <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+        {t('text_humanizer.headline_detail', {
+          defaultValue: 'Signal score {before}% → {after}% — lower reads more natural.',
+          before: red.beforePct,
+          after: red.afterPct,
+        })}
+      </p>
     </div>
   );
 }
@@ -411,6 +471,8 @@ function HumanizedPanel({ data }: HumanizedPanelProps) {
         </div>
         <ExportMenu data={data} />
       </div>
+
+      <HumanizedHeadline before={data.metrics_before} after={data.metrics_after} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <OriginalHighlight chunks={data.chunks} />

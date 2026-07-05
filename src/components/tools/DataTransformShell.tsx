@@ -1,6 +1,6 @@
 // DataTransformShell — shared shell for "text → text" format-transform tools.
 // Used by file_conversion data tools (json_to_md, csv_to_xml, html_to_pug, etc.).
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Play } from 'lucide-react';
 import { toast } from 'sonner';
@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 
 export interface DataTransformShellProps {
   toolId: string;
@@ -40,6 +41,16 @@ export function DataTransformShell({
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+
+  // History "Restore": the recorded snapshot keys the text under this
+  // shell's own `inputKey` — read it back. setInput is a stable setter.
+  useToolRestore(
+    toolFullSlug,
+    useCallback((snapshot: Record<string, unknown>) => {
+      const v = snapshot[inputKey];
+      if (typeof v === 'string') setInput(v);
+    }, [inputKey]),
+  );
 
   async function run() {
     setRunning(true);

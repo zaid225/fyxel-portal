@@ -183,7 +183,25 @@ function renderShipped(
       <Suspense fallback={<ToolPageLazyFallback />}>
         <ShippedPage category={category} tool={tool} />
         <ToolEngagementMount toolSlug={tool.slug} toolName={tool.name} />
+        {/* Drafts (PRD-08): save the last recorded run / consume ?draftId=
+            restore deep-links from /drafts. Lazy for the same reason as the
+            engagement overlay — it pulls Clerk hooks, which must stay out of
+            the shared tool-page chunk. `key` forces a remount when the user
+            navigates tool→tool through this same dispatcher instance — the
+            mount tracks its save-target draft id in a ref, and without the
+            remount a save on tool B would PATCH tool A's draft. */}
+        <Suspense fallback={null}>
+          <LazyToolDraftMount
+            key={`/tools/${category.slug}/${tool.slug}`}
+            toolSlug={tool.slug}
+            toolFullSlug={`/tools/${category.slug}/${tool.slug}`}
+            toolName={tool.name}
+          />
+        </Suspense>
         <ToolShareMount
+          // Same remount-per-tool guard: without it, a share minted on tool A
+          // keeps rendering its <SharingActions> (A's short code) on tool B.
+          key={`share:/tools/${category.slug}/${tool.slug}`}
           toolId={tool.id}
           toolSlug={tool.slug}
           toolName={tool.name}
@@ -241,6 +259,12 @@ function ToolEngagementMount({ toolSlug, toolName }: { toolSlug: string; toolNam
 }
 const LazyToolEngagement = lazy(() =>
   import('@/components/tools/ToolEngagementOverlay').then((m) => ({ default: m.ToolEngagementOverlay })),
+);
+
+// Clerk-coupled like the engagement overlay (drafts require sign-in), so it
+// loads in its own chunk instead of the shared tool-page bundle.
+const LazyToolDraftMount = lazy(() =>
+  import('@/components/tools/ToolDraftMount').then((m) => ({ default: m.ToolDraftMount })),
 );
 
 function ToolDetailView({ category, tool }: { category: PublicCategory; tool: PublicTool }) {

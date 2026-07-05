@@ -4314,6 +4314,19 @@ export interface ToolsResource {
     text_label: string;
     title: string;
   };
+  drafts: {
+    nothing_to_save: string;
+    past_due: string;
+    restore_empty: string;
+    restore_failed: string;
+    restore_unavailable: string;
+    restored_toast: string;
+    save_button: string;
+    saved_toast: string;
+    sign_in_required: string;
+    updated_toast: string;
+    view_link: string;
+  };
   electrical_unit_converter: {
     description: string;
     title: string;
@@ -9705,6 +9718,17 @@ export type ToolsKey =
   | "domain_extractor.none_found"
   | "domain_extractor.text_label"
   | "domain_extractor.title"
+  | "drafts.nothing_to_save"
+  | "drafts.past_due"
+  | "drafts.restore_empty"
+  | "drafts.restore_failed"
+  | "drafts.restore_unavailable"
+  | "drafts.restored_toast"
+  | "drafts.save_button"
+  | "drafts.saved_toast"
+  | "drafts.sign_in_required"
+  | "drafts.updated_toast"
+  | "drafts.view_link"
   | "electrical_unit_converter.description"
   | "electrical_unit_converter.title"
   | "email_extractor.by_domain_heading"

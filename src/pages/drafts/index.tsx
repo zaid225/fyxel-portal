@@ -3,8 +3,8 @@
 // Authenticated drafts list:
 //   - Renders the user's tool_drafts (most recently updated first)
 //   - Restore CTA → deep-links to `/tools/:category/:slug?draftId=<id>`.
-//     The Batch 04 runner (PRD-12) will consume `draftId` and hydrate
-//     the input/output payloads.
+//     <ToolDraftMount> (mounted by the tool dispatcher) consumes `draftId`
+//     and broadcasts the draft's inline input to the runner shell.
 //   - Delete uses AlertDialog confirmation (irreversible from the UI;
 //     soft-delete on the backend lets a 30-day cleanup cron purge later).
 //   - Share-link area shows the read-only state today: if a token is
@@ -460,8 +460,8 @@ function EmptyState() {
     <div className="mt-6 flex flex-col items-center gap-3 rounded-lg border border-dashed bg-card p-10 text-center">
       <h2 className="text-lg font-semibold">No drafts yet</h2>
       <p className="max-w-md text-sm text-muted-foreground">
-        Drafts let you save what you&apos;re working on inside a tool and come back later. Open any
-        tool and your work appears here automatically.
+        Drafts let you save what you&apos;re working on inside a tool and come back later. Run a
+        tool, then use its &quot;Save draft&quot; button and it&apos;ll show up here.
       </p>
       <Button asChild>
         <Link to="/tools">Browse tools</Link>

@@ -30,7 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useToolHistory, type ToolHistoryEntry } from '@/hooks/useToolHistory';
 import { requestToolRestore, useToolHasRestoreListener } from '@/hooks/useToolRestore';
-import { SnapshotView, hasSnapshotContent } from '@/components/tools/SnapshotView';
+import { SnapshotView, hasSnapshotContent, hasRestorableContent } from '@/components/tools/SnapshotView';
 
 interface ToolHistoryPanelProps {
   /** Tool's full slug path (`/tools/<category>/<slug>`) — the history key. */
@@ -136,7 +136,9 @@ function HistoryRow({
   const { t } = useTranslation('tools');
   const [expanded, setExpanded] = useState(false);
   const preview = previewOf(entry.input);
-  const showRestore = canRestore && hasSnapshotContent(entry.input);
+  // Restorable (not merely showable): descriptor-only inputs — e.g. an image
+  // tool's `{ image: <omitted binary> }` — would make Restore a dead click.
+  const showRestore = canRestore && hasRestorableContent(entry.input);
 
   return (
     <li className="py-2" data-testid="tool-history-row">

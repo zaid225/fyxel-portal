@@ -28,7 +28,7 @@
 //   │ error   → plan upsell OR destructive alert (shared)      │
 //   └──────────────────────────────────────────────────────────┘
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Sparkles, Rocket, RefreshCw, Download, ImageIcon, Loader2 } from 'lucide-react';
@@ -40,6 +40,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { aiRunner } from '@/lib/runners/ai-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
@@ -90,6 +91,15 @@ export function AiImageGenShell({
   const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
   const [text, setText] = useState(defaultPrompt);
   const [state, setState] = useState<RunState>(INITIAL);
+
+  // History "Restore": re-populate the prompt from `input.text`. Stable
+  // handler so the subscription doesn't churn each render.
+  useToolRestore(
+    toolFullSlug,
+    useCallback((input: Record<string, unknown>) => {
+      if (typeof input.text === 'string') setText(input.text);
+    }, []),
+  );
 
   async function run() {
     if (!text) return;

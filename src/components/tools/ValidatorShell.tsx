@@ -2,7 +2,7 @@
 // validators). Single text input → runner → structured result list
 // with a prominent valid/invalid badge.
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Play, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 
 export interface ValidatorShellProps {
   toolId: string;
@@ -43,6 +44,17 @@ export function ValidatorShell({
   const { t } = useTranslation('tools');
   const [value, setValue] = useState(defaultValue);
   const [state, setState] = useState<RunState>(INITIAL);
+
+  // History "Restore": the recorded snapshot keys the value under this
+  // shell's own `inputKey` (e.g. 'pan'), so the reverse mapping reads it
+  // back. setValue is a stable useState setter — safe to close over.
+  useToolRestore(
+    toolFullSlug,
+    useCallback((input: Record<string, unknown>) => {
+      const v = input[inputKey];
+      if (typeof v === 'string') setValue(v);
+    }, [inputKey]),
+  );
 
   async function handleRun() {
     setState({ ...INITIAL, status: 'running' });

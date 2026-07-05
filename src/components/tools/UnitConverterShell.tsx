@@ -5,7 +5,7 @@
 // Per-tool pages compose this with their own tool_id, runner, units list,
 // and i18n key namespace.
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Play, ArrowLeftRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
+import { useToolRestore } from '@/hooks/useToolRestore';
 
 export interface UnitOption { value: string; }
 export interface UnitConverterShellProps {
@@ -52,6 +53,20 @@ export function UnitConverterShell({
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
   const [state, setState] = useState<RunState>(INITIAL);
+
+  // History "Restore": snapshot shape is { value: number, from, to } (see
+  // recordToolRun below). Units are validated against this converter's own
+  // list so a foreign/corrupt entry can't leave a Select unrenderable.
+  useToolRestore(
+    toolFullSlug,
+    useCallback((input: Record<string, unknown>) => {
+      const { value: v, from: f, to: target } = input;
+      if (typeof v === 'number' && Number.isFinite(v)) setValue(String(v));
+      else if (typeof v === 'string') setValue(v);
+      if (typeof f === 'string' && units.some((u) => u.value === f)) setFrom(f);
+      if (typeof target === 'string' && units.some((u) => u.value === target)) setTo(target);
+    }, [units]),
+  );
 
   async function handleRun() {
     setState({ ...INITIAL, status: 'running' });
