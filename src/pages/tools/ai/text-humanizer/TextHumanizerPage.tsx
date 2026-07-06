@@ -14,7 +14,7 @@
 //   • No inline components defined inside render (rerender-no-inline-components).
 
 import { useTranslation } from 'react-i18next';
-import { Copy, Check, Download, Upload, ClipboardType, Wand2 } from 'lucide-react';
+import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers } from 'lucide-react';
 import { useState, useCallback } from 'react';
 
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
@@ -35,6 +35,7 @@ import {
 import { downloadBlob, textToHtml, textToPdfBlob } from '@/lib/tools/export-text';
 import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
+import { DocumentPreservePanel } from './DocumentPreservePanel';
 
 type Register = 'auto' | 'academic' | 'web' | 'casual';
 const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
@@ -772,6 +773,57 @@ function HumanizerKnobs({
   );
 }
 
+// --- Page-mode tabs: humanize TEXT, or PRESERVE document formatting ---
+
+type PageMode = 'text' | 'document';
+
+interface PageModeTabsProps {
+  mode: PageMode;
+  onMode: (mode: PageMode) => void;
+}
+
+function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
+  const { t } = useTranslation('tools');
+  return (
+    <div className="space-y-2">
+      <div className="inline-flex flex-wrap rounded-md border p-0.5">
+        <button
+          type="button"
+          onClick={() => onMode('text')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
+            mode === 'text' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+          data-testid="hm-pagemode-text"
+        >
+          <ClipboardType className="h-3.5 w-3.5" />
+          {t('text_humanizer.pagemode_text', { defaultValue: 'Humanize text' })}
+        </button>
+        <button
+          type="button"
+          onClick={() => onMode('document')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
+            mode === 'document' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+          data-testid="hm-pagemode-document"
+        >
+          <Layers className="h-3.5 w-3.5" />
+          {t('text_humanizer.pagemode_document', { defaultValue: 'Preserve document formatting' })}
+        </button>
+      </div>
+      {mode === 'document' ? (
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.pagemode_document_help', {
+            defaultValue:
+              'Upload a Word / PowerPoint / PDF and keep its exact layout. We extract every block and losslessly rebuild the file, with a coverage preview of what would be humanized.',
+          })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
@@ -783,6 +835,7 @@ export interface TextHumanizerPageProps {
 
 export default function TextHumanizerPage({ category, tool }: TextHumanizerPageProps) {
   const { t } = useTranslation('tools');
+  const [pageMode, setPageMode] = useState<PageMode>('text');
   const [text, setText] = useState('');
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
   const [register, setRegister] = useState<Register>('auto');
@@ -801,11 +854,19 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
     if (extracted) setMode('paste'); // drop back to the editable textarea with the text filled
   }, []);
 
+  const toolFullSlug = `/tools/${category.slug}/${tool.slug}`;
+
   return (
     <ToolPageShell category={category} tool={tool}>
+      <div className="mb-6">
+        <PageModeTabs mode={pageMode} onMode={setPageMode} />
+      </div>
+      {pageMode === 'document' ? (
+        <DocumentPreservePanel toolFullSlug={toolFullSlug} />
+      ) : (
       <StructuredToolShell
         toolId="ai.text_humanizer"
-        toolFullSlug={`/tools/${category.slug}/${tool.slug}`}
+        toolFullSlug={toolFullSlug}
         testidPrefix="hm"
         inputLabel={t('text_humanizer.text_label')}
         inputPlaceholder={t('text_humanizer.text_placeholder')}
@@ -830,6 +891,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
       >
         {(data) => <HumanizerResult data={data} />}
       </StructuredToolShell>
+      )}
     </ToolPageShell>
   );
 }
