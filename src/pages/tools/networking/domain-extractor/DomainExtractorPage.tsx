@@ -21,7 +21,7 @@ interface S { status: 'idle' | 'running' | 'success' | 'error'; output: string; 
 const I: S = { status: 'idle', output: '', count: null, em: null };
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('Visit https://nexvert.app and https://github.com/nexvert. Also example.com.');
+  const [text, setText] = useState('Visit https://app.fyxel.com and https://github.com/fyxel. Also example.com.');
   const [state, setState] = useState<S>(I);
   async function run() {
     setState({ ...I, status: 'running' });

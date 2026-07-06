@@ -1,6 +1,6 @@
 // i18n setup (T-200 / PRD-17 §5.3).
 //
-// This file configures the single `i18next` instance for the public Nexvert app.
+// This file configures the single `i18next` instance for the public Fyxel app.
 // It is imported by `main.tsx` and wrapped in <I18nextProvider> at the root.
 //
 // Scope owned by T-200:
@@ -54,7 +54,7 @@ void i18n.init({
   detection: {
     order: ['querystring', 'localStorage', 'navigator', 'htmlTag'],
     caches: ['localStorage'],
-    lookupLocalStorage: 'nexvert.lang',
+    lookupLocalStorage: 'fyxel.lang',
     lookupQuerystring: 'lng',
   },
   interpolation: {

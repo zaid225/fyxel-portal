@@ -4,7 +4,7 @@
 // `<SessionsList />` inside /settings/account?tab=sessions. The backend
 // contract lives in PRD-15 §8.1–§8.3 (planning/002-batch-02-core-platform/
 // prds/prd-15-password-recovery-and-sessions.md) and the cross-repo
-// implementation lands in T-SEC-03..T-SEC-05 (nexvert-backend).
+// implementation lands in T-SEC-03..T-SEC-05 (fyxel-backend).
 //
 // Wire diagram:
 //

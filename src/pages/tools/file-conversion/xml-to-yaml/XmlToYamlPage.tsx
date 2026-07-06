@@ -6,7 +6,7 @@ import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 const DEFAULT = `<?xml version="1.0"?>
 <config>
-  <name>Nexvert</name>
+  <name>Fyxel</name>
   <tools>
     <tool>json_format</tool>
     <tool>csv_to_json</tool>

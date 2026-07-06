@@ -36,7 +36,7 @@ function Body() {
   const { t } = useTranslation('tools');
   const [contact, setContact] = useState('Jordan');
   const [status, setStatus] = useState('iMessage · 2:14 PM');
-  const [script, setScript] = useState('Yo did you see the new converter site?\n> the nexvert one? yeah, just signed up\nIt does base64 + json + every pdf thing without a server\n> exactly. no more "trust us bro" tools\nokay sending the link in the group chat now 🚀\n> 💯');
+  const [script, setScript] = useState('Yo did you see the new converter site?\n> the fyxel one? yeah, just signed up\nIt does base64 + json + every pdf thing without a server\n> exactly. no more "trust us bro" tools\nokay sending the link in the group chat now 🚀\n> 💯');
   const [showHeader, setShowHeader] = useState(true);
   const previewRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);

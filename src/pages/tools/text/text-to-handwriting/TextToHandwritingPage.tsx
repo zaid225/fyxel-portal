@@ -22,7 +22,7 @@ export default function TextToHandwritingPage({ category, tool }: TextToHandwrit
 }
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('Dear friend,\n\nThis text was rendered as handwriting on a canvas. No fonts uploaded, no server. Just the browser.\n\nYours,\nNexvert');
+  const [text, setText] = useState('Dear friend,\n\nThis text was rendered as handwriting on a canvas. No fonts uploaded, no server. Just the browser.\n\nYours,\nFyxel');
   const [font, setFont] = useState('Caveat');
   const [size, setSize] = useState('32');
   const [ink, setInk] = useState('#1e3a8a');

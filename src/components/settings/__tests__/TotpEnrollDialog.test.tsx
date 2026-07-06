@@ -58,7 +58,7 @@ function buildUser(over: Partial<UserMock> = {}): UserMock {
   return {
     createTOTP: vi
       .fn()
-      .mockResolvedValue({ secret: 'BASE32SECRET', uri: 'otpauth://totp/Nexvert:ada' }),
+      .mockResolvedValue({ secret: 'BASE32SECRET', uri: 'otpauth://totp/Fyxel:ada' }),
     verifyTOTP: vi.fn().mockResolvedValue(undefined),
     reload: vi.fn().mockResolvedValue(undefined),
     createBackupCode: vi

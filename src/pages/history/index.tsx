@@ -94,7 +94,7 @@ export default function HistoryPage() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'Run history · Nexvert';
+    document.title = 'Run history · Fyxel';
     return () => {
       document.title = prev;
     };
@@ -146,7 +146,7 @@ export default function HistoryPage() {
         <header className="mb-6 md:mb-8">
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Run history</h1>
           <p className="mt-2 text-muted-foreground max-w-2xl">
-            Every conversion you&apos;ve run on Nexvert. Filter by tool, status, or date range to
+            Every conversion you&apos;ve run on Fyxel. Filter by tool, status, or date range to
             zero in on a past run.
           </p>
         </header>

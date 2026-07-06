@@ -16,7 +16,7 @@
 //     no-op, no duplicate slugs in the persisted array).
 //   - `collapseCategory` is idempotent on an absent slug.
 //   - `setExpanded` accepts an arbitrary array and Set-dedupes it.
-//   - The persisted payload under `nexvert-sidebar` carries
+//   - The persisted payload under `fyxel-sidebar` carries
 //     `expandedCategorySlugs` only (NOT the action functions).
 //   - `merge` defensively drops malformed payloads:
 //       • payload missing `expandedCategorySlugs` → keep current state
@@ -33,7 +33,7 @@
 // Zustand's `persist` middleware reads `localStorage` exactly once at
 // store-construction time and writes it back every time the store
 // mutates. To exercise the `merge` codepath we have to:
-//   1. Seed `localStorage['nexvert-sidebar']` BEFORE the store loads
+//   1. Seed `localStorage['fyxel-sidebar']` BEFORE the store loads
 //      (vi.resetModules + dynamic import).
 //   2. Re-import the module to trigger a fresh hydration.
 //
@@ -43,11 +43,11 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-const STORAGE_KEY = 'nexvert-sidebar-v5';
+const STORAGE_KEY = 'fyxel-sidebar-v5';
 const PERSIST_VERSION = 5;
 // Previous version's storage key — used when seeding v4 payloads to
 // exercise the v4→v5 migration (PRD-17-NAV §7 `migrate` callback).
-const STORAGE_KEY_V4 = 'nexvert-sidebar-v4';
+const STORAGE_KEY_V4 = 'fyxel-sidebar-v4';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -253,7 +253,7 @@ describe('sidebarStore — setExpanded (bulk replace)', () => {
 // ---------------------------------------------------------------------------
 
 describe('sidebarStore — persistence (write)', () => {
-  it('writes the expandedCategorySlugs under `nexvert-sidebar` on mutate', async () => {
+  it('writes the expandedCategorySlugs under `fyxel-sidebar` on mutate', async () => {
     const { useSidebarStore } = await import('@/stores/sidebarStore');
     useSidebarStore.getState().expandCategory('text');
     useSidebarStore.getState().expandCategory('json');
@@ -279,7 +279,7 @@ describe('sidebarStore — persistence (write)', () => {
     ]);
   });
 
-  it('writes desktopCollapsed under `nexvert-sidebar-v5` on toggle', async () => {
+  it('writes desktopCollapsed under `fyxel-sidebar-v5` on toggle', async () => {
     const { useSidebarStore } = await import('@/stores/sidebarStore');
     useSidebarStore.getState().toggleDesktopCollapsed();
 
@@ -423,8 +423,8 @@ describe('sidebarStore — v4 → v5 migration', () => {
   });
 
   it('does NOT read from the prior v4 storage key (key changed v4 → v5)', async () => {
-    // PRD-17-NAV §7 bumps the storage NAME from `nexvert-sidebar-v4` to
-    // `nexvert-sidebar-v5`. That means a real-user upgrade hitting this
+    // PRD-17-NAV §7 bumps the storage NAME from `fyxel-sidebar-v4` to
+    // `fyxel-sidebar-v5`. That means a real-user upgrade hitting this
     // code will not see their v4 state (different localStorage key). We
     // explicitly verify that here so an accidental future revert to the
     // v4 key is caught by CI.

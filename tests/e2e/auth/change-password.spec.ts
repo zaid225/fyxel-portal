@@ -29,7 +29,7 @@ test.skip(!HAS_E2E_ENV, SKIP_NO_ENV);
 const CURRENT_PASSWORD = process.env.CLERK_TEST_PASSWORD ?? '';
 // A distinct new password. The operator should reset it after the run or
 // point CLERK_TEST_PASSWORD at a throwaway user (README).
-const NEW_PASSWORD = process.env.CHANGE_PASSWORD_NEW ?? 'Nexvert-E2E-Changed-1!';
+const NEW_PASSWORD = process.env.CHANGE_PASSWORD_NEW ?? 'Fyxel-E2E-Changed-1!';
 const RUN_DESTRUCTIVE = process.env.CHANGE_PASSWORD_DESTRUCTIVE === '1';
 
 test.describe('Auth · change-password (T-SEC-19 #2)', () => {

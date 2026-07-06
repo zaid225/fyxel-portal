@@ -89,7 +89,7 @@ describe('UuidV5GeneratorPage — render + happy path', () => {
 
     fireEvent.change(
       (await screen.findByTestId('uuid-v5-name')) as HTMLInputElement,
-      { target: { value: 'https://nexvert.dev' } },
+      { target: { value: 'https://fyxel.com' } },
     );
     await user.click(screen.getByTestId('uuid-v5-run'));
 

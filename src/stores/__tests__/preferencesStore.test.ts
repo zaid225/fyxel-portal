@@ -151,7 +151,7 @@ describe('preferencesStore — setPreferences (bulk patch)', () => {
 });
 
 describe('preferencesStore — cross-tab sync (storage event)', () => {
-  it('rehydrates the live store when sibling tab writes nexvert.preferences', () => {
+  it('rehydrates the live store when sibling tab writes fyxel.preferences', () => {
     const detach = attachCrossTabSync();
     try {
       const payload = JSON.stringify({
@@ -188,7 +188,7 @@ describe('preferencesStore — cross-tab sync (storage event)', () => {
     try {
       window.dispatchEvent(
         new StorageEvent('storage', {
-          key: 'nexvert-theme', // legacy key — not ours
+          key: 'fyxel-theme', // legacy key — not ours
           newValue: JSON.stringify({ state: { mode: 'dark' } }),
           oldValue: null,
           storageArea: window.localStorage,

@@ -206,7 +206,7 @@ describe('hash-generator — happy paths', () => {
   it('reports a stable durationMs ≥ 0 and outputByteSize > 0 on success', async () => {
     const result = await run({
       toolId: 'encoding_security.sha256_hash',
-      inputs: { text: 'nexvert' },
+      inputs: { text: 'fyxel' },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok=true');

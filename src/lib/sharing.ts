@@ -119,7 +119,7 @@ export function buildShareIntentUrl(
  * .sharing.embed.iframe shape (origin from env so dev/staging/prod
  * each render with their own origin):
  *
- *   <iframe src='https://nexvert.app/embed/s/<shortCode>' width='600'
+ *   <iframe src='https://app.fyxel.com/embed/s/<shortCode>' width='600'
  *           height='400'></iframe>
  *
  * Width/height match the inventory default. Future per-tool overrides
@@ -175,7 +175,7 @@ export interface CopyResult {
  * embed modal copy-snippet button.
  *
  * Why we don't ship a `<input>+document.execCommand('copy')` fallback:
- * every browser Nexvert targets (Chrome / Edge / Firefox / Safari current
+ * every browser Fyxel targets (Chrome / Edge / Firefox / Safari current
  * versions) ships the async Clipboard API in secure contexts. The legacy
  * fallback would inject DOM, race React renders, and only matter for
  * insecure-context (http://) deploys we explicitly do not support.

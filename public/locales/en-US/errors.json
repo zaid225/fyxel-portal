@@ -5,7 +5,7 @@
     "task": "T-201"
   },
   "UNKNOWN": "Something went wrong. Please try again.",
-  "NETWORK_ERROR": "We can't reach Nexvert right now. Check your connection and try again.",
+  "NETWORK_ERROR": "We can't reach Fyxel right now. Check your connection and try again.",
   "OFFLINE": "You're offline. Reconnect to continue.",
   "REQUEST_TIMEOUT": "The request took too long. Please try again.",
   "INTERNAL_ERROR": "An internal error occurred. Our team has been notified.",
@@ -47,7 +47,7 @@
   "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
   "MFA_REQUIRED": "Multi-factor authentication is required.",
   "MFA_FAILED": "That code didn't match. Please try again.",
-  "MAINTENANCE_MODE": "Nexvert is briefly under maintenance. We'll be back shortly.",
+  "MAINTENANCE_MODE": "Fyxel is briefly under maintenance. We'll be back shortly.",
   "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
   "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
   "SELF_IMPERSONATION_FORBIDDEN": "You can’t impersonate yourself.",

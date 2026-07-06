@@ -5,7 +5,7 @@
 // header `<FeedbackButton>` (which submits to POST /api/feedback) and the
 // per-tool report panel (T-258, separate epic).
 //
-// Backend: GET /api/me/reports (see nexvert-backend/src/routes/me/reports.ts)
+// Backend: GET /api/me/reports (see fyxel-backend/src/routes/me/reports.ts)
 //   ?page (1+) & limit (1-100) & status (open|in_review|resolved|dismissed|duplicate)
 //   & kind (tool_bug|abuse|copyright|security|feedback|inappropriate_content|spam|other)
 //

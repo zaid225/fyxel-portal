@@ -1,7 +1,7 @@
 // <Trans> wrapper utility (T-207 / PRD-17 §5.7, §17).
 //
 // Thin re-export of react-i18next's <Trans> component with a narrowed,
-// disciplined prop surface that enforces the Nexvert i18n conventions:
+// disciplined prop surface that enforces the Fyxel i18n conventions:
 //
 //   - `i18nKey` is REQUIRED and must be a stable string identifier
 //     (never derived from display text — PRD-17 §5.5).
@@ -25,7 +25,7 @@
 //      key as a child, omitting `i18nKey`, etc.) that the upstream
 //      <Trans> permits but our lint guardrails (T-209) reject.
 //
-// Keep this file byte-identical to `nexvert-admin/src/i18n/Trans.tsx`
+// Keep this file byte-identical to `fyxel-admin/src/i18n/Trans.tsx`
 // (cross-repo CI diff in T-209 lint:i18n will enforce).
 //
 // Scope owned by T-207:

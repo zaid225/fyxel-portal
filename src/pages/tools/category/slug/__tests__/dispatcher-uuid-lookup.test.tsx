@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 // The backend writes `tools.id` as a RANDOM UUID and stores the inventory
 // tool_id (e.g. `"code.html_beautify"`) inside `tools.metadata.tool_id`
-// (see nexvert-backend/src/db/seeds/tools-inventory.ts:259). The
+// (see fyxel-backend/src/db/seeds/tools-inventory.ts:259). The
 // SHIPPED_TOOL_PAGES registry is keyed by inventory tool_id. A naive
 // `getShippedToolPage(tool.id)` against the UUID never matches —
 // EVERY shipped tool would fall through to the legacy "Runner UI lands

@@ -2,7 +2,7 @@
 //
 // TanStack Query wrappers around the already-shipped backend routes:
 //   - GET   /api/me/profile  → the canonical profile shape (Clerk identity
-//                              fields + Nexvert-DB bio/timezone/preferences).
+//                              fields + Fyxel-DB bio/timezone/preferences).
 //   - PATCH /api/me/profile  → partial update of { firstName, lastName, bio,
 //                              timezone }; backend syncs name → Clerk, stores
 //                              bio/timezone in the DB, and writes the audit

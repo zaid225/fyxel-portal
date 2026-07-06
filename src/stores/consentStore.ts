@@ -67,7 +67,7 @@ export type ConsentChoice = Record<ConsentCategory, boolean>;
 // Constants
 // ---------------------------------------------------------------------------
 
-export const CONSENT_STORAGE_KEY = 'nexvert.consent';
+export const CONSENT_STORAGE_KEY = 'fyxel.consent';
 
 /**
  * Persist-middleware schema version (localStorage migration buster) AND the

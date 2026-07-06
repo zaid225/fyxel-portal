@@ -21,8 +21,8 @@ type SchemaType = (typeof TYPES)[number];
 const TEMPLATES: Record<SchemaType, string> = {
   WebSite: JSON.stringify({ name: 'My Site', url: 'https://example.com', potentialAction: { '@type': 'SearchAction', target: 'https://example.com/search?q={search_term_string}', 'query-input': 'required name=search_term_string' } }, null, 2),
   Article: JSON.stringify({ headline: 'My Article', author: { '@type': 'Person', name: 'Alice' }, datePublished: '2026-05-31', image: 'https://example.com/img.jpg' }, null, 2),
-  Product: JSON.stringify({ name: 'My Product', image: 'https://example.com/p.jpg', description: '...', sku: 'SKU-1', brand: { '@type': 'Brand', name: 'Nexvert' }, offers: { '@type': 'Offer', price: '29.00', priceCurrency: 'USD' } }, null, 2),
-  Organization: JSON.stringify({ name: 'Nexvert', url: 'https://nexvert.dev', logo: 'https://nexvert.dev/logo.png' }, null, 2),
+  Product: JSON.stringify({ name: 'My Product', image: 'https://example.com/p.jpg', description: '...', sku: 'SKU-1', brand: { '@type': 'Brand', name: 'Fyxel' }, offers: { '@type': 'Offer', price: '29.00', priceCurrency: 'USD' } }, null, 2),
+  Organization: JSON.stringify({ name: 'Fyxel', url: 'https://fyxel.com', logo: 'https://fyxel.com/logo.png' }, null, 2),
   Person: JSON.stringify({ name: 'Alice', jobTitle: 'Engineer', url: 'https://alice.example' }, null, 2),
   Event: JSON.stringify({ name: 'My Event', startDate: '2026-06-01T18:00', location: { '@type': 'Place', name: 'Online' } }, null, 2),
   Recipe: JSON.stringify({ name: 'Pancakes', recipeIngredient: ['200g flour', '2 eggs'], recipeInstructions: 'Mix and cook.' }, null, 2),

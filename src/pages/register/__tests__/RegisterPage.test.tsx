@@ -6,7 +6,7 @@
 //      acceptance criteria: firstName, lastName, organizationName, email,
 //      password, agreeToTerms checkbox + "Continue with Google" button.
 //   2. `captureAttributionFromUrl` runs ONCE on mount and writes to the
-//      `nexvert.attribution` localStorage key when UTM params are present
+//      `fyxel.attribution` localStorage key when UTM params are present
 //      in the URL. This is the load-bearing behavior — without it, the
 //      first-touch marketing signal would be lost before the user reaches
 //      /verify-email.
@@ -51,7 +51,7 @@ vi.mock('@clerk/clerk-react', () => ({
 // Clerk module at lazy-import time.
 import RegisterPage from '@/pages/register';
 
-const STORAGE_KEY = 'nexvert.attribution';
+const STORAGE_KEY = 'fyxel.attribution';
 
 // jsdom does not implement ResizeObserver, but the Radix Checkbox the
 // page uses for the agree-to-terms control reaches for it during layout
@@ -111,7 +111,7 @@ describe('AUTH-INIT-05 /register page', () => {
     const originalLocation = window.location;
     Object.defineProperty(window, 'location', {
       writable: true,
-      value: new URL('https://app.nexvert.app/register?utm_source=google&utm_medium=cpc&utm_campaign=launch'),
+      value: new URL('https://app.fyxel.com/register?utm_source=google&utm_medium=cpc&utm_campaign=launch'),
     });
 
     try {
@@ -139,7 +139,7 @@ describe('AUTH-INIT-05 /register page', () => {
     const originalLocation = window.location;
     Object.defineProperty(window, 'location', {
       writable: true,
-      value: new URL('https://app.nexvert.app/register?utm_source=facebook&utm_medium=social&utm_campaign=q2'),
+      value: new URL('https://app.fyxel.com/register?utm_source=facebook&utm_medium=social&utm_campaign=q2'),
     });
 
     try {

@@ -63,10 +63,10 @@ describe('resolveOgValues', () => {
 
 describe('applyOgMeta — tag creation', () => {
   it('creates the managed OG + Twitter tags in document.head', () => {
-    applyOgMeta({ title: 'Hello', description: 'World', url: 'https://nexvert.app/s/abc12345' });
+    applyOgMeta({ title: 'Hello', description: 'World', url: 'https://app.fyxel.com/s/abc12345' });
     expect(getContent('property', 'og:title')).toBe('Hello');
     expect(getContent('property', 'og:description')).toBe('World');
-    expect(getContent('property', 'og:url')).toBe('https://nexvert.app/s/abc12345');
+    expect(getContent('property', 'og:url')).toBe('https://app.fyxel.com/s/abc12345');
     expect(getContent('property', 'og:type')).toBe('website');
     expect(getContent('name', 'twitter:card')).toBe('summary');
     expect(getContent('name', 'twitter:title')).toBe('Hello');
@@ -109,7 +109,7 @@ describe('applyOgMeta — cleanup', () => {
     // Simulate a static index.html og:title that did NOT come from this helper.
     const staticTag = document.createElement('meta');
     staticTag.setAttribute('property', 'og:title');
-    staticTag.setAttribute('content', 'Static Nexvert title');
+    staticTag.setAttribute('content', 'Static Fyxel title');
     document.head.appendChild(staticTag);
 
     const cleanup = applyOgMeta({ title: 'Runtime title', url: 'https://x/s/abc' });
@@ -118,7 +118,7 @@ describe('applyOgMeta — cleanup', () => {
 
     cleanup();
     // After cleanup the static tag is restored, NOT removed.
-    expect(getContent('property', 'og:title')).toBe('Static Nexvert title');
+    expect(getContent('property', 'og:title')).toBe('Static Fyxel title');
     expect(document.head.querySelectorAll('meta[property="og:title"]').length).toBe(1);
   });
 

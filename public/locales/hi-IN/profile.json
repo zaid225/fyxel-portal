@@ -5,7 +5,7 @@
     "task": "T-205"
   },
   "heading": "प्रोफ़ाइल",
-  "subheading": "Nexvert पर आपकी सार्वजनिक पहचान — प्रदर्शन नाम, बायो, फ़ोटो और समय क्षेत्र।",
+  "subheading": "Fyxel पर आपकी सार्वजनिक पहचान — प्रदर्शन नाम, बायो, फ़ोटो और समय क्षेत्र।",
   "avatar": {
     "heading": "फ़ोटो",
     "alt": "आपकी प्रोफ़ाइल फ़ोटो",
@@ -45,7 +45,7 @@
     },
     "timezone": {
       "label": "समय क्षेत्र",
-      "description": "Nexvert में दिनांक और समय दिखाने के लिए उपयोग किया जाता है।",
+      "description": "Fyxel में दिनांक और समय दिखाने के लिए उपयोग किया जाता है।",
       "placeholder": "समय क्षेत्र चुनें",
       "search_placeholder": "समय क्षेत्र खोजें…",
       "empty": "कोई समय क्षेत्र नहीं मिला।"
@@ -104,7 +104,7 @@
   },
   "identity": {
     "heading": "Identity",
-    "subheading": "Your name, username, and primary email — used across Nexvert.",
+    "subheading": "Your name, username, and primary email — used across Fyxel.",
     "name_section": {
       "heading": "Name",
       "description": "Shown to others and used in greetings."

@@ -13,7 +13,7 @@ import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { fileConversionRunner } from '@/lib/runners/file-conversion-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
-const SAMPLE = `{\n  "name": "Nexvert",\n  "version": "1.0",\n  "features": ["converters", "generators"]\n}`;
+const SAMPLE = `{\n  "name": "Fyxel",\n  "version": "1.0",\n  "features": ["converters", "generators"]\n}`;
 
 export interface JsonToYamlPageProps { category: PublicCategory; tool: PublicTool; }
 export default function JsonToYamlPage({ category, tool }: JsonToYamlPageProps) {

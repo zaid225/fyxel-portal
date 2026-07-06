@@ -5,7 +5,7 @@
 // Image / Video at MVP) that provide higher-level discovery entry points on
 // top of the 21 tool categories (ui-architecture-prd.md §33).
 //
-// Backend contract (nexvert-backend/src/routes/suites/index.ts, verified):
+// Backend contract (fyxel-backend/src/routes/suites/index.ts, verified):
 //   - Endpoint:  /api/suites
 //   - Response:  { success: true, data: {
 //                   summary, url_pattern, renders_in,
@@ -23,7 +23,7 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
-/** Mirrors nexvert-backend/src/lib/suites.ts `Suite`. */
+/** Mirrors fyxel-backend/src/lib/suites.ts `Suite`. */
 export interface Suite {
   id: string;
   title: string;

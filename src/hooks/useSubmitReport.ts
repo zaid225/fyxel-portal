@@ -1,7 +1,7 @@
 // useSubmitReport — POST /api/reports (T-258 / PRD-16 §10.1).
 //
 // Mirrors the backend submit-report contract from
-// `nexvert-backend/src/routes/reports/index.ts`. Honors:
+// `fyxel-backend/src/routes/reports/index.ts`. Honors:
 //   - honeypot field `hp_company` (caller MUST send an empty string; bots
 //     that fill any value get a 451 from the server)
 //   - reason × kind allow-map (see reason-policy.ts on backend)
@@ -14,7 +14,7 @@ import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { api, ApiError } from '@/lib/api';
 import type { ReportKind } from '@/hooks/useMyReports';
 
-// Canonical reason set — mirrors `nexvert-backend/src/db/schema.ts#reportReasonEnum`
+// Canonical reason set — mirrors `fyxel-backend/src/db/schema.ts#reportReasonEnum`
 // (the auth source of truth). `useMyReports.ReportReason` is the LEGACY list
 // (T-259 pre-PRD-16 alignment) and is intentionally not reused here so
 // submit + list code can evolve independently. Backend isAllowedCombo()
@@ -53,7 +53,7 @@ export interface SubmitReportInput {
 /**
  * Flat result the dialog consumes. Derived from the backend envelope, whose
  * `data` shape is `{ report: {...}, wasDeduped }` (see
- * nexvert-backend/src/routes/reports/index.ts — the 200/201 success branch).
+ * fyxel-backend/src/routes/reports/index.ts — the 200/201 success branch).
  *
  * `wasDeduped` is load-bearing for the submission-feedback polish: the backend
  * returns 200 + the EXISTING report's reference when a duplicate lands inside

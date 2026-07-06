@@ -1,5 +1,5 @@
 <!--
-nexvert-portal pull request template.
+fyxel-portal pull request template.
 Keep PRs scoped to one epic / one concern. See CLAUDE.md → "i18n governance (PRD-19)"
 and planning/003-batch-03-engagement-i18n/prd-19-shared-ui-copy-governance.md before
 adding any user-visible UI.
@@ -46,8 +46,8 @@ adding any user-visible UI.
 - [ ] New keys added to `public/locales/en-US/<namespace>.json`.
 - [ ] Mirrored verbatim to `public/locales/es-ES/<namespace>.json` + `public/locales/hi-IN/<namespace>.json` — portal serves all three locales as first-class (unlike admin chrome which is English-only at MVP per OQ-18a).
 - [ ] Paired `_meta.json` `pendingKeys` lists updated for any new pending mirror.
-- [ ] No new entries added to `nexvert-backend/scripts/lint-i18n.allow.json`. (Allowlist shrinks monotonically post T-281.)
-- [ ] If any `errors.<CODE>` key was added, the backend `ErrorCode` enum entry exists in `nexvert-backend/src/errors/service-error.ts` (or backend ticket linked).
+- [ ] No new entries added to `fyxel-backend/scripts/lint-i18n.allow.json`. (Allowlist shrinks monotonically post T-281.)
+- [ ] If any `errors.<CODE>` key was added, the backend `ErrorCode` enum entry exists in `fyxel-backend/src/errors/service-error.ts` (or backend ticket linked).
 
 ## Other portal guardrails
 
@@ -67,7 +67,7 @@ adding any user-visible UI.
 - [ ] For tool-runner changes: tested at least one round-trip in en-US **plus** spot-checked the locale switcher renders the new strings without a console missing-key warning in either es-ES or hi-IN.
 
 <!--
-After merge: if this PR adds a permission key, the next iteration on `nexvert-backend`
-and `nexvert-admin` will fail their permissions-sync lint until they mirror. Open the
+After merge: if this PR adds a permission key, the next iteration on `fyxel-backend`
+and `fyxel-admin` will fail their permissions-sync lint until they mirror. Open the
 follow-up PR(s) in the same hour to keep the three repos byte-identical.
 -->

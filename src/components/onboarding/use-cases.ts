@@ -7,7 +7,7 @@
 //   - `id` is the value persisted to the backend (`useCase`). Keep these
 //     stable — they are analytics dimensions and the resume key.
 //   - `categorySlug` maps the pick to a REAL catalog category slug (see
-//     nexvert-backend seed: ai | code | file | image | json | media | svg |
+//     fyxel-backend seed: ai | code | file | image | json | media | svg |
 //     text). The nudge step resolves this against the live `useToolsCatalog`
 //     payload and falls back to `/tools` if the category isn't present, so a
 //     catalog reshuffle can never produce a dead CTA.

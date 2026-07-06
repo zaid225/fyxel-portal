@@ -35,7 +35,7 @@ const INITIAL: RunState = { status: 'idle', outputs: null, errorCode: null, erro
 
 function Body({ toolFullSlug }: BodyProps) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('Just shipped a new tool — check it out at https://nexvert.dev #buildinpublic');
+  const [text, setText] = useState('Just shipped a new tool — check it out at https://fyxel.com #buildinpublic');
   const [max, setMax] = useState('280');
   const [state, setState] = useState<RunState>(INITIAL);
 

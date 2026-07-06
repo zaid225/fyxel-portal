@@ -65,7 +65,7 @@ export interface ToolPageShellProps {
   category: PublicCategory;
   tool: PublicTool;
   children: ReactNode;
-  /** Optional override for the `<title>` tag. Default: `${tool.name} · Nexvert`. */
+  /** Optional override for the `<title>` tag. Default: `${tool.name} · Fyxel`. */
   seoTitleOverride?: string;
   /** Optional override for `<meta name="description">`. Default: inventory description. */
   seoDescriptionOverride?: string;
@@ -121,8 +121,8 @@ export function ToolPageShell({
   const effectiveSeoDescription = seoDescriptionOverride ?? enrichDesc;
 
   const description =
-    effectiveSeoDescription ?? tool.description_md ?? `${tool.name} — Nexvert tool.`;
-  const title = effectiveSeoTitle ?? `${tool.name} · Nexvert`;
+    effectiveSeoDescription ?? tool.description_md ?? `${tool.name} — Fyxel tool.`;
+  const title = effectiveSeoTitle ?? `${tool.name} · Fyxel`;
   const canonicalPath = `/tools/${category.slug}/${tool.slug}`;
 
   // Compute FAQPage JSON-LD payload once so the effect below can depend on it.

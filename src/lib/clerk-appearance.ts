@@ -89,7 +89,7 @@ const variables = {
  *
  * We deliberately do NOT override structural sizing (widths, paddings,
  * grid columns) — only colour-bearing surfaces. Letting Clerk own layout
- * means a future Clerk redesign won't break Nexvert chrome.
+ * means a future Clerk redesign won't break Fyxel chrome.
  */
 const elements = {
   // Outer surface

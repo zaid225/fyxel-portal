@@ -4,7 +4,7 @@
 // for the sidebar's category list and the (future) public catalog UI.
 //
 // Contract (planning/sidebar-navigation-prd.md v2 §10.2 + backend
-// nexvert-backend/src/routes/tools/index.ts):
+// fyxel-backend/src/routes/tools/index.ts):
 //   - Endpoint:   /api/tools?includeComingSoon=true
 //   - Response:   { success: true, categories: PublicCategory[] }
 //   - Cache:      backend sets `Cache-Control: max-age=60`; client mirrors
@@ -100,7 +100,7 @@ export function normalizeCategorySlug(rawSlug: string): string {
 /**
  * Normalize a catalog tool's slug to the FE-routing convention. The
  * backend's tools-inventory seed (`deriveSlug` in
- * `nexvert-backend/src/db/seeds/tools-inventory.ts`) strips only the
+ * `fyxel-backend/src/db/seeds/tools-inventory.ts`) strips only the
  * leading `/tools/` from the inventory's full slug — leaving 2-segment
  * values like `"code-dev/html-beautify"` or `"text/case-converter"` in
  * the DB. The FE route `/tools/:category/:slug` expects a SINGLE-segment

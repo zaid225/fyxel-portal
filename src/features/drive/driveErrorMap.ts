@@ -8,7 +8,7 @@
 // --------------------------------
 // 1. RAW backend codes — what `ApiError.code` actually holds. The Drive routes
 //    throw `ServiceError` and `handleServiceError` returns the *enum* value
-//    verbatim (nexvert-backend src/errors/service-error.ts → the 19 `DRIVE_*`
+//    verbatim (fyxel-backend src/errors/service-error.ts → the 19 `DRIVE_*`
 //    enum members reachable by a FE caller). These are what we receive at
 //    runtime, so they MUST all be present here.
 // 2. FRIENDLY codes — the user-facing taxonomy the copy was authored against

@@ -32,7 +32,7 @@ import {
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { api, ApiError } from '@/lib/api';
 
-// ─── Types (mirror nexvert-backend/src/services/comments/index.ts) ───
+// ─── Types (mirror fyxel-backend/src/services/comments/index.ts) ───
 
 export type CommentStatus =
   | 'visible'
@@ -399,7 +399,7 @@ export function useToggleCommentLike() {
 // gates anonymous viewers behind a sign-in prompt before ever calling this.
 //
 // Reasons are the backend's closed `COMMENT_REPORT_REASONS` enum
-// (nexvert-backend/src/lib/schemas/comments.ts → ReportCommentSchema):
+// (fyxel-backend/src/lib/schemas/comments.ts → ReportCommentSchema):
 // spam | abuse | off_topic | illegal | other. `description` is optional;
 // when present the backend enforces 2..2000 chars after trim.
 //

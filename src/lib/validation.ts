@@ -1,4 +1,4 @@
-// Password validation rules for Nexvert auth.
+// Password validation rules for Fyxel auth.
 //
 // Used by:
 //   - lib/schemas/auth.ts — zod refinements

@@ -507,7 +507,7 @@ describe('usePermissions() — isSuperAdmin bypass', () => {
     );
     apiGetSpy.mockResolvedValueOnce({
       success: true,
-      user: { id: 'u_root', email: 'root@nexvert.test' },
+      user: { id: 'u_root', email: 'root@fyxel.test' },
       roles,
       permissions: [],
       isSuperAdmin: true,
@@ -576,7 +576,7 @@ describe('usePermissions() — non-super-admin permission resolution', () => {
     );
     apiGetSpy.mockResolvedValueOnce({
       success: true,
-      user: { id: 'u_member', email: 'member@nexvert.test' },
+      user: { id: 'u_member', email: 'member@fyxel.test' },
       roles,
       permissions,
       isSuperAdmin: false,
@@ -651,7 +651,7 @@ describe('usePermissions() — hasSystemRole derivation', () => {
     );
     apiGetSpy.mockResolvedValueOnce({
       success: true,
-      user: { id: 'u_role', email: 'role@nexvert.test' },
+      user: { id: 'u_role', email: 'role@fyxel.test' },
       roles,
       permissions: [],
       isSuperAdmin,
@@ -713,7 +713,7 @@ describe('usePermissions() — bulk-query dedup', () => {
     );
     apiGetSpy.mockResolvedValueOnce({
       success: true,
-      user: { id: 'u_dedup', email: 'dedup@nexvert.test' },
+      user: { id: 'u_dedup', email: 'dedup@fyxel.test' },
       roles: [],
       permissions: [PERMISSIONS.TOOLS_RUN],
       isSuperAdmin: false,

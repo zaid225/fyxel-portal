@@ -9,8 +9,8 @@
 // backend response carries `status:401` or `error.code === 'UNAUTHORIZED'`.
 // PRD-13 §8 ("Session recovery flow") is the canonical spec.
 //
-// This file is intentionally byte-identical between nexvert-portal and
-// nexvert-admin (same as api.ts, useSessionExpiry, useAuth, authStore —
+// This file is intentionally byte-identical between fyxel-portal and
+// fyxel-admin (same as api.ts, useSessionExpiry, useAuth, authStore —
 // the cross-repo mirror pattern from reuse-map §2).
 
 type EventMap = {

@@ -13,8 +13,8 @@
 //
 // Architectural shape after T-225
 // --------------------------------
-//   preferencesStore  (source of truth, persists to `nexvert.preferences`)
-//        │  theme_preset:  '__nexvert_seed__' | <tweakcn id>
+//   preferencesStore  (source of truth, persists to `fyxel.preferences`)
+//        │  theme_preset:  '__fyxel_seed__' | <tweakcn id>
 //        │  theme_mode:    'light' | 'dark' | 'system'
 //        ▼
 //   themeStore  (this file — derived facade, NOT persisted)
@@ -28,9 +28,9 @@
 //     'system' — we resolve via matchMedia inside the facade).
 //   - `useThemeStore((s) => s.themeId)` returns the active preset id.
 //   - `setMode(m)`, `toggleMode()`, `setTheme(id)` write through to
-//     preferencesStore. The legacy `nexvert-theme` localStorage key is
+//     preferencesStore. The legacy `fyxel-theme` localStorage key is
 //     NO LONGER WRITTEN — preferencesStore owns persistence under
-//     `nexvert.preferences`. Existing `nexvert-theme` entries are read
+//     `fyxel.preferences`. Existing `fyxel-theme` entries are read
 //     ONCE during preferencesStore's first-hydrate via its `merge` hook
 //     (PRD-15 §16.1 one-shot migration) and then ignored.
 //   - `initializeMode()` is now a one-shot DOM apply on app boot. It does
@@ -72,7 +72,7 @@ import {
  *  like `mode === 'dark'` keep working. */
 export type ThemeMode = 'light' | 'dark';
 
-/** Sentinel for "use the Nexvert default palette from index.css". Re-exported
+/** Sentinel for "use the Fyxel default palette from index.css". Re-exported
  *  unchanged from preferencesStore so ThemeSwitcher's `DEFAULT_THEME_ID`
  *  import path stays valid. */
 export const DEFAULT_THEME_ID = DEFAULT_THEME_PRESET;
@@ -80,7 +80,7 @@ export const DEFAULT_THEME_ID = DEFAULT_THEME_PRESET;
 interface ThemeState {
   /** Resolved colour mode (`'system'` → `'light' | 'dark'` via matchMedia). */
   mode: ThemeMode;
-  /** Active tweakcn preset id; equal to `DEFAULT_THEME_ID` when the Nexvert
+  /** Active tweakcn preset id; equal to `DEFAULT_THEME_ID` when the Fyxel
    *  seed palette in index.css should win. */
   themeId: string;
   /** Set the colour mode. Writes through to preferencesStore. */

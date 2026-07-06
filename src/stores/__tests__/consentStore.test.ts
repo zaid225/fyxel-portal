@@ -128,7 +128,7 @@ describe('consentStore — persisted policy-version re-consent buster', () => {
   it('re-shows the banner when the persisted decision is from an older policy', () => {
     // Simulate a persisted blob from an older policy version.
     localStorage.setItem(
-      'nexvert.consent',
+      'fyxel.consent',
       JSON.stringify({
         state: {
           categories: { analytics: true, marketing: true, ai_training: false, sharing: true },

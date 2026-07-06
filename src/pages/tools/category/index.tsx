@@ -38,9 +38,9 @@ export default function ToolsCategoryPage() {
   useEffect(() => {
     const prev = document.title;
     if (category) {
-      document.title = `${category.name} · Nexvert`;
+      document.title = `${category.name} · Fyxel`;
     } else {
-      document.title = 'Tools · Nexvert';
+      document.title = 'Tools · Fyxel';
     }
     return () => {
       document.title = prev;

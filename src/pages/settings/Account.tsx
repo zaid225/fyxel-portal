@@ -1,6 +1,6 @@
 // /settings/account page shell (T-PROF-AUG-01).
 //
-// Clerk-identity surface for the Nexvert app. Per PRD-10 §15.1 the page
+// Clerk-identity surface for the Fyxel app. Per PRD-10 §15.1 the page
 // is built around 5 tabs:
 //   1. Identity            (default)  — custom <IdentitySection />   (T-PROF-AUG-02)
 //   2. Security            — change password / 2FA / recent activity  (PRD-15 §6)

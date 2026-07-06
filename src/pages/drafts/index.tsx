@@ -77,7 +77,7 @@ export default function DraftsPage() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'My drafts · Nexvert';
+    document.title = 'My drafts · Fyxel';
     return () => {
       document.title = prev;
     };

@@ -13,7 +13,7 @@
 // Persisted shape (v5):
 //   { expandedCategorySlugs: string[], desktopCollapsed: boolean }
 //
-// Storage: localStorage, key 'nexvert-sidebar-v5', version 5.
+// Storage: localStorage, key 'fyxel-sidebar-v5', version 5.
 //
 // The `migrate` callback salvages the `expandedCategorySlugs` slice from
 // any older persisted payload (v1–v4) so users who already expanded
@@ -49,7 +49,7 @@ interface SidebarState {
   setDesktopCollapsed: (collapsed: boolean) => void;
 }
 
-const STORAGE_KEY = 'nexvert-sidebar-v5';
+const STORAGE_KEY = 'fyxel-sidebar-v5';
 const PERSIST_VERSION = 5;
 
 /** Pull a clean `string[]` of expanded slugs out of any unknown payload. */

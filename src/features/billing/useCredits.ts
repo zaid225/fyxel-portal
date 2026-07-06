@@ -171,7 +171,7 @@ export function useBuyCredits() {
             order_id: order.orderId,
             amount: order.amount,
             currency: order.currency,
-            name: 'Nexvert',
+            name: 'Fyxel',
             handler: (resp) => { void onSuccess(resp); },
             modal: { ondismiss: () => finish('dismissed') },
           });

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Ralph for nexvert-portal — wraps the shared scripts/ralph-v2/ralph.sh.
+# Ralph for fyxel-portal — wraps the shared scripts/ralph-v2/ralph.sh.
 #
 # Run from anywhere:
-#   ./nexvert-portal/scripts/ralph/ralph.sh           # default 30 iterations
-#   ./nexvert-portal/scripts/ralph/ralph.sh 60        # custom
+#   ./fyxel-portal/scripts/ralph/ralph.sh           # default 30 iterations
+#   ./fyxel-portal/scripts/ralph/ralph.sh 60        # custom
 #
 # Or from the repo root:
-#   cd nexvert-portal && ./scripts/ralph/ralph.sh
+#   cd fyxel-portal && ./scripts/ralph/ralph.sh
 
 set -e
 
-# Resolve the project root (parent of nexvert-portal).
+# Resolve the project root (parent of fyxel-portal).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PROJECT_ROOT="$(cd "$REPO_DIR/.." && pwd)"

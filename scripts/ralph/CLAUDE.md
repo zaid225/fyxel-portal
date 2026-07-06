@@ -1,20 +1,20 @@
-# Ralph Agent Instructions — nexvert-portal
+# Ralph Agent Instructions — fyxel-portal
 
-You are an autonomous coding agent working on **Nexvert Portal** — the public user-facing SPA for the Nexvert converter / formatter / AI-tools platform.
+You are an autonomous coding agent working on **Fyxel Portal** — the public user-facing SPA for the Fyxel converter / formatter / AI-tools platform.
 
 ## Project Context
 
 - **Stack**: React 19 · Vite 7 · TypeScript · Tailwind v4 · Clerk auth · Zustand · TanStack Query · React Router v7 · shadcn/ui (Radix) · sonner · react-hook-form + zod · lucide-react
 - **Backend**: Cloudflare Workers (Hono) at `VITE_API_URL` (default localhost:8787)
 - **Routes**: Public + authenticated user pages. Tool runners under `/tools/<category>/<slug>`. Workspace pages at `/dashboard`, `/drafts`, `/history`, `/favorites`, `/reports`, `/settings/*`.
-- **Auth**: Clerk (`@clerk/clerk-react`); permissions mirrored from `nexvert-backend/src/lib/permissions.ts` (BYTE-IDENTICAL — never edit just one).
+- **Auth**: Clerk (`@clerk/clerk-react`); permissions mirrored from `fyxel-backend/src/lib/permissions.ts` (BYTE-IDENTICAL — never edit just one).
 
 ## Global Non-Negotiables
 
 1. **No direct backend hand-rolling** — always use the API client at `src/lib/api.ts`.
 2. **ApiResponse envelope** — every backend response: `{ success: boolean, data?: T, error?: string }`.
 3. **camelCase everywhere** — JSON keys, params, TS interfaces.
-4. **Permission keys live in `src/lib/permissions.ts`** — must stay byte-identical to backend + admin copies. Run `pnpm lint:auth` in `nexvert-backend` after any change.
+4. **Permission keys live in `src/lib/permissions.ts`** — must stay byte-identical to backend + admin copies. Run `pnpm lint:auth` in `fyxel-backend` after any change.
 5. **Theme tokens** — never hardcode hex. Use Tailwind utilities + tweakcn CSS variables.
 6. **i18n-aware** — for new chrome strings, use `react-i18next` keys (per planning/003-batch-03-engagement-i18n/prd-17). No hardcoded English in JSX text or shadcn `label`/`description`/`placeholder` props.
 7. **No tool runtime coupling** — favorites, comments, preferences, i18n MUST NOT enter `services/converters/*` (see planning/003-batch-03-engagement-i18n PRD §"Tool safety contract").

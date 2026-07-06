@@ -85,7 +85,7 @@ export function useShare(shortCode: string | null | undefined): UseQueryResult<S
  * Richer owner-only row shape returned by GET /api/me/shares. Adds
  * `last_viewed_at` + `revoked_at` (owner telemetry) over the public
  * `ShareRecord` and OMITS the snapshot blobs (the list never needs them).
- * Mirror of the projection in nexvert-backend/src/routes/me/shares.ts —
+ * Mirror of the projection in fyxel-backend/src/routes/me/shares.ts —
  * adding a column there requires updating this interface in the same PR.
  */
 export interface MyShareRow {

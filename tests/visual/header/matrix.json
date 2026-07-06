@@ -19,11 +19,11 @@
     },
     "themeMode": {
       "values": ["light", "dark"],
-      "control": "Click <HeaderModeButton> (sun/moon icon in the live Header) to toggle. State persists in <localStorage:nexvert-theme>."
+      "control": "Click <HeaderModeButton> (sun/moon icon in the live Header) to toggle. State persists in <localStorage:fyxel-theme>."
     },
     "themeId": {
-      "values": ["__nexvert_seed__"],
-      "control": "Baseline matrix is captured against the Nexvert seed palette (DEFAULT_THEME_ID). Other tweakcn themes are NOT part of this baseline — they are sampled separately via PRD-14 §15 acceptance criterion 9 (manual axe pass on 3+ themes). Adding alt-theme coverage to this matrix would 5× the baseline count without proportional regression-detection value."
+      "values": ["__fyxel_seed__"],
+      "control": "Baseline matrix is captured against the Fyxel seed palette (DEFAULT_THEME_ID). Other tweakcn themes are NOT part of this baseline — they are sampled separately via PRD-14 §15 acceptance criterion 9 (manual axe pass on 3+ themes). Adding alt-theme coverage to this matrix would 5× the baseline count without proportional regression-detection value."
     }
   },
   "variants": [

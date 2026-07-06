@@ -25,7 +25,7 @@
 // here add no value and the indirection only obscures the call site.
 //
 // Keep this file byte-identical to
-// `nexvert-admin/src/i18n/usePlural.ts` (cross-repo CI diff in T-209
+// `fyxel-admin/src/i18n/usePlural.ts` (cross-repo CI diff in T-209
 // lint:i18n will enforce).
 //
 // Scope owned by T-207:
@@ -82,7 +82,7 @@ export function usePlural(namespace?: string): (
  *
  * Example translation value:
  *
- *   "comments.byline.author": "{role, select, staff{Nexvert staff} admin{Admin} other{User}}: {name}"
+ *   "comments.byline.author": "{role, select, staff{Fyxel staff} admin{Admin} other{User}}: {name}"
  *
  * Call site:
  *

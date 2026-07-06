@@ -17,8 +17,8 @@
 //   - payload values forward verbatim (no transformation)
 //   - re-subscribing after unsubscribe works
 //
-// The file is byte-identical between `nexvert-portal/src/lib/eventBus.ts`
-// and `nexvert-admin/src/lib/eventBus.ts` per the cross-repo mirror pattern
+// The file is byte-identical between `fyxel-portal/src/lib/eventBus.ts`
+// and `fyxel-admin/src/lib/eventBus.ts` per the cross-repo mirror pattern
 // (reuse-map §2). The same test surface can be ported to admin once admin
 // adopts Vitest under the parent T-416 strategy.
 

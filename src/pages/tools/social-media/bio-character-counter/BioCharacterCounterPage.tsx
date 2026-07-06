@@ -18,7 +18,7 @@ export default function BioCharacterCounterPage({ category, tool }: BioCharacter
 
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('Designer • Developer • Cat parent\nBuilding tools that ship at https://nexvert.app');
+  const [text, setText] = useState('Designer • Developer • Cat parent\nBuilding tools that ship at https://app.fyxel.com');
   const [data, setData] = useState<{ platforms: PlatformRow[]; words: number; lines: number } | null>(null);
 
   // Live-recompute on every keystroke (handler is pure, ~0.1ms for typical bios).

@@ -11,7 +11,7 @@ signup→verify→login→logout→login-again sequence, as Playwright specs tha
 | `mfa-enroll.spec.ts` | T-SEC-19 #3 | Enable MFA → TotpEnrollDialog scan state → (opt-in) verify a TOTP code → recovery codes. |
 | `mfa-challenge.spec.ts` | T-SEC-19 #4 | MFA-on-login. **Documents that the portal Login has no second-factor UI yet** — asserts the current "additional verification required" guard + `fixme` for the full flow. |
 | `session-lifecycle.spec.ts` | T-SEC-19 #5, #6 | Sessions list + revoke-all dialog; forced `session.expired` → `/login`; logout → re-login round-trip. |
-| `signup-lifecycle.spec.ts` | AUTH-INIT-14 | Browser front half of the lifecycle: drive the real `<Signup>` form → email-verify step (Tier A, always runs); (opt-in) consume the code → `/dashboard` → logout → login-again (Tier B). The backend HTTP surface of the same lifecycle is in `nexvert-backend/tests/smoke/auth-lifecycle.smoke.test.ts`. |
+| `signup-lifecycle.spec.ts` | AUTH-INIT-14 | Browser front half of the lifecycle: drive the real `<Signup>` form → email-verify step (Tier A, always runs); (opt-in) consume the code → `/dashboard` → logout → login-again (Tier B). The backend HTTP surface of the same lifecycle is in `fyxel-backend/tests/smoke/auth-lifecycle.smoke.test.ts`. |
 
 All specs latch on `data-testid` markers that the components carry **specifically for this suite**
 (PasswordChangeForm, MfaSection, TotpEnrollDialog, SessionsList).
@@ -24,7 +24,7 @@ pnpm test:e2e tests/e2e/auth
 
 # Against the local dev server + a Clerk TEST instance:
 E2E_BASE_URL=http://localhost:5173 \
-CLERK_TEST_EMAIL=qa@nexvert.test \
+CLERK_TEST_EMAIL=qa@fyxel.test \
 CLERK_TEST_PASSWORD='…' \
 VITE_CLERK_PUBLISHABLE_KEY=pk_test_… \
 CLERK_SECRET_KEY=sk_test_… \
@@ -51,9 +51,9 @@ pnpm test:e2e tests/e2e/auth
 | `CLERK_RESET_CODE` | The 6-digit reset code, read from a mailbox fixture. | forgot-password Tier B |
 | `CLERK_RESET_NEW_PASSWORD` | New password to set in the reset consume-leg. | forgot-password Tier B |
 | `CHANGE_PASSWORD_DESTRUCTIVE=1` + `CHANGE_PASSWORD_NEW` | Opt in to actually rotating the test user's password. | change-password submit |
-| `MFA_ENROLL_VERIFY=1` + (`MFA_ENROLL_TOTP_CODE` or injected `__nexvertTotp`) | Opt in to actually enabling MFA + a way to produce a valid TOTP code. | mfa-enroll verify |
+| `MFA_ENROLL_VERIFY=1` + (`MFA_ENROLL_TOTP_CODE` or injected `__fyxelTotp`) | Opt in to actually enabling MFA + a way to produce a valid TOTP code. | mfa-enroll verify |
 | `MFA_USER_EMAIL` / `MFA_USER_PASSWORD` | A test user that ALREADY has MFA enabled. | mfa-challenge current-contract |
-| `SIGNUP_EMAIL_DOMAIN` (or `SIGNUP_EMAIL`) | Mailbox/catch-all domain a fresh signup email is minted under (default `nexvert.test`). Tier A only needs the gate. | signup-lifecycle Tier A |
+| `SIGNUP_EMAIL_DOMAIN` (or `SIGNUP_EMAIL`) | Mailbox/catch-all domain a fresh signup email is minted under (default `fyxel.test`). Tier A only needs the gate. | signup-lifecycle Tier A |
 | `SIGNUP_VERIFY=1` + `SIGNUP_VERIFY_CODE` | Opt in to the destructive verify+login-again legs (creates a real Clerk user) + the 6-digit code from a mailbox fixture. | signup-lifecycle Tier B |
 | `SIGNUP_PASSWORD` / `SIGNUP_FIRST_NAME` / `SIGNUP_LAST_NAME` | Override the seeded signup credentials (optional; sane defaults). | signup-lifecycle |
 
@@ -76,9 +76,9 @@ round-trip.
 Two options:
 1. **`MFA_ENROLL_TOTP_CODE`** — a sidecar service computes the current code from the enrolment secret and
    exports it just-in-time. Simplest for CI.
-2. **`window.__nexvertTotp(secret)`** — inject a small RFC-6238 TOTP function via Playwright
+2. **`window.__fyxelTotp(secret)`** — inject a small RFC-6238 TOTP function via Playwright
    `page.addInitScript` (WebCrypto HMAC-SHA1) and let the spec read the on-screen secret + compute the code
-   in-page. The spec already calls `window.__nexvertTotp` when no precomputed code is supplied.
+   in-page. The spec already calls `window.__fyxelTotp` when no precomputed code is supplied.
 
 > Both MFA verify legs are **destructive** (they permanently enable MFA on the user) and gated behind
 > `MFA_ENROLL_VERIFY=1`. Use a dedicated throwaway test user, or disable MFA again afterward.

@@ -1,7 +1,7 @@
 // AI runner (RUNNER-ai-runner — phase-5).
 //
-// This is a thin client-side proxy that POSTs to the Nexvert backend's
-// `/api/ai/run/{tool_id}` endpoint. The backend (nexvert-backend, Hono
+// This is a thin client-side proxy that POSTs to the Fyxel backend's
+// `/api/ai/run/{tool_id}` endpoint. The backend (fyxel-backend, Hono
 // Worker on Cloudflare) holds the OpenRouter API key, performs the LLM
 // call with the per-tool optimized system prompt, and returns a
 // canonical `{ ok, outputs, usage, model_used }` envelope.
@@ -16,7 +16,7 @@
 // script_writer, content_improver) POST to the backend.
 //
 // ─────────────────────────────────────────────────────────────────────
-// BACKEND CONTRACT — what `nexvert-backend` must implement
+// BACKEND CONTRACT — what `fyxel-backend` must implement
 // ─────────────────────────────────────────────────────────────────────
 // POST /api/ai/run/:tool_id
 //   Body: { inputs: Record<string, unknown> }
@@ -116,14 +116,14 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
   'generators.cta_generator': `Generate {count} call-to-action ideas for the described offer. Goal: {goal}. Tone: {tone}. Output a numbered list, one CTA per line — action-oriented, concise (max ~6 words), no explanations, no preamble.`,
   'ai.explain': `Explain the provided AI-generated content in plain, friendly language: what it is, the key points, and how someone would use or act on it. Be concise (3-6 sentences or short bullets). Do NOT rewrite or critique it — just explain. Output only the explanation, no preamble.`,
   // Writing Intelligence — AI Text Humanizer (RAG-guided rewrite).
-  // Byte-identical to nexvert-backend/src/services/ai/prompts.ts 'ai.text_humanizer'.
+  // Byte-identical to fyxel-backend/src/services/ai/prompts.ts 'ai.text_humanizer'.
   'ai.text_humanizer': `You rewrite text so it reads like natural, human-written prose — varied sentence length and rhythm, plain word choices, no robotic uniformity or AI tells (no "In conclusion", "It's important to note", "Moreover" chains). You may be shown a few HUMAN-WRITTEN reference passages purely as a STYLE example — match their natural rhythm and texture, but NEVER copy their words, facts, or content. Preserve the original meaning, language, and any code/markup exactly. Output ONLY the rewritten text — no preamble, no commentary, no quotes.`,
   // Writing Intelligence — AI Text Detector (LLM-judge band).
-  // Byte-identical to nexvert-backend/src/services/ai/prompts.ts 'ai.ai_text_detector'.
+  // Byte-identical to fyxel-backend/src/services/ai/prompts.ts 'ai.ai_text_detector'.
   'ai.ai_text_detector': `You are ONE weak signal in an ensemble AI-text detector — not the decision. Read the passage and estimate the probability it was generated primarily by an AI language model, from textual cues only: uniform sentence rhythm, low lexical surprise, hedging filler, absence of concrete specific detail, overly balanced structure (cues FOR); idiosyncratic voice, specific lived detail, irregular rhythm, surprising word choice (cues AGAINST). You MUST NOT output a verdict like "this is AI". Acknowledge if the passage is short, edited, or ambiguous (these lower confidence). Return ONLY JSON: { "ai_probability": <0..1>, "rationale": "<2-3 sentences>" }.`,
   // Writing Coach (Tier 1) — structured JSON tools. They LOCATE and EXPLAIN;
   // they never rewrite. Output is a single JSON object (response_format=json_object).
-  // Byte-identical to nexvert-backend/src/services/ai/prompts.ts entries.
+  // Byte-identical to fyxel-backend/src/services/ai/prompts.ts entries.
   'writing.reverse_outliner': `You are a revision coach helping a writer see the structure of their own draft. The user message is the draft text. Split it into paragraphs (in order) and for EACH paragraph determine: claimed_point (what its topic sentence/opening promises), actual_point (what it actually delivers, read plainly), drift_note (where/how it wanders, or "on topic" if it matches), repetition_flag (true if it largely restates an earlier paragraph). Hard rules: Do NOT rewrite, paraphrase, or suggest replacement sentences — describe, do not fix. Do NOT add content the paragraph does not contain. Base every judgment only on the text provided. Return ONLY a JSON object: { "paragraphs": [ { "index", "claimed_point", "actual_point", "drift_note", "repetition_flag" } ] }. No prose outside the JSON.`,
   'writing.feedback_decoder': `You translate vague writing feedback into specific, actionable understanding WITHOUT doing the work for the writer. The user message contains the draft followed by a list of feedback comments (each on its own line, prefixed "FEEDBACK:"). For EACH comment produce: comment (the original, unchanged), located_span (quote the exact sentence(s) from the draft it refers to; if it refers to the whole draft, say "whole draft" and name the section), why_a_reader_sees_this (plain-language account of what a reader experiences at that spot), kind_of_evidence_that_would_help (the TYPE of move/evidence that would address it — e.g. "a specific example", "a cited statistic" — describe the type only). Hard rules: NEVER write the replacement sentence, supply the actual evidence, or draft the fix. If a comment is too vague to locate, say so in why_a_reader_sees_this and give the writer a question to ask their instructor. Return ONLY JSON: { "items": [ { "comment", "located_span", "why_a_reader_sees_this", "kind_of_evidence_that_would_help" } ] }.`,
   'writing.outline_builder': `You are an outlining assistant. The user message is a writer's raw, unstructured notes. Organize THEIR ideas into a coherent outline. You may group, order, and label their points. You may NOT invent content, facts, examples, or arguments they did not provide. For each section: heading (a short label), supporting_points (the writer's own points that belong under it, lightly cleaned for clarity but not expanded), gaps_to_fill (where this section would logically need support the notes don't provide — describe what is missing as a prompt to the writer, e.g. "needs an example here"; do NOT fill the gap yourself). Hard rules: every supporting_point must trace to something in the notes; anything not in the notes goes in gaps_to_fill as a prompt, never as invented content. Return ONLY JSON: { "sections": [ { "heading", "supporting_points", "gaps_to_fill" } ] }.`,
@@ -292,11 +292,11 @@ async function callBackend(toolId: string, inputs: RunInputs): Promise<RunOutput
       jsonBody: { inputs },
     });
   } catch (e) {
-    throw new NotImplementedError(`AI backend is not reachable. The nexvert-backend Hono Worker at /api/ai/* must be deployed before AI tools work. (${e instanceof Error ? e.message : String(e)})`);
+    throw new NotImplementedError(`AI backend is not reachable. The fyxel-backend Hono Worker at /api/ai/* must be deployed before AI tools work. (${e instanceof Error ? e.message : String(e)})`);
   }
   // Common case: backend not deployed yet → 404 or HTML response.
   if (res.status === 404) {
-    throw new NotImplementedError(`AI backend endpoint /api/ai/run/${toolId} is not deployed yet. The Nexvert backend team needs to wire OpenRouter via the contract in docs/AI_BACKEND_CONTRACT.md.`);
+    throw new NotImplementedError(`AI backend endpoint /api/ai/run/${toolId} is not deployed yet. The Fyxel backend team needs to wire OpenRouter via the contract in docs/AI_BACKEND_CONTRACT.md.`);
   }
   const ct = res.headers.get('content-type') ?? '';
   if (!ct.includes('application/json')) {

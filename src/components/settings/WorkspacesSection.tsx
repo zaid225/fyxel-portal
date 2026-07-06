@@ -7,7 +7,7 @@
 // `<Organization>` SDK.
 //
 //   - Data       → /api/me (canonical shape from `buildMeResponse` in
-//                  nexvert-backend/src/routes/me.ts). Surfaced via
+//                  fyxel-backend/src/routes/me.ts). Surfaced via
 //                  `useWorkspaces()`.
 //   - Counts     → /api/me/nav-summary (`pending_invitations`). Surfaced
 //                  via `useNavSummary()`.

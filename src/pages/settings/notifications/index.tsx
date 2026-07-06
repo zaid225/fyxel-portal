@@ -160,7 +160,7 @@ export default function NotificationsSettings() {
           Notifications
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Choose which emails Nexvert sends you. Transactional and security
+          Choose which emails Fyxel sends you. Transactional and security
           emails can&rsquo;t be disabled — they confirm actions you took and
           help keep your account safe.
         </p>
@@ -293,7 +293,7 @@ export default function NotificationsSettings() {
       )}
 
       <p className="mt-6 text-xs text-muted-foreground">
-        Want to stop a specific email entirely? Every Nexvert email includes
+        Want to stop a specific email entirely? Every Fyxel email includes
         a one-click unsubscribe link in its footer.
       </p>
     </div>

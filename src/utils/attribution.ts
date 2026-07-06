@@ -7,12 +7,12 @@
 // `users.first_touch_*` columns.
 //
 // Adapted from sitewarming-user-portal/src/utils/attribution.ts. Differences:
-//   - STORAGE_KEY = 'nexvert.attribution' (sitewarming used 'sw_app_attribution').
-//   - OWN_HOSTNAMES rewritten for Nexvert domains. Includes `localhost` +
-//     `127.0.0.1` so dev navigation between `app.nexvert.app` and
+//   - STORAGE_KEY = 'fyxel.attribution' (sitewarming used 'sw_app_attribution').
+//   - OWN_HOSTNAMES rewritten for Fyxel domains. Includes `localhost` +
+//     `127.0.0.1` so dev navigation between `app.fyxel.com` and
 //     `localhost:5173` isn't misclassified as a `localhost` referral.
 //   - persistAttributionFromExternal() dropped — only sitewarming needed it
-//     (parked-domain auth-popup forwarding via postMessage). Nexvert has no
+//     (parked-domain auth-popup forwarding via postMessage). Fyxel has no
 //     parked-domain flow at v1; the URL-param + document.referrer derivation
 //     is sufficient.
 //
@@ -22,7 +22,7 @@
 // attribution. This matches GA's first-touch model and is the right call
 // for "who acquired this user" reporting.
 //
-// Cross-origin note: nexvert.app (marketing site) and app.nexvert.app
+// Cross-origin note: fyxel.com (marketing site) and app.fyxel.com
 // (this app) are different origins. The marketing site cannot share its
 // localStorage with us; it appends UTM params to its outbound CTA URLs
 // instead. We capture from those URL params here.
@@ -37,7 +37,7 @@ export interface Attribution {
   initial_referrer?: string;
 }
 
-const STORAGE_KEY = 'nexvert.attribution';
+const STORAGE_KEY = 'fyxel.attribution';
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
@@ -48,12 +48,12 @@ function isBrowser(): boolean {
 // `localhost` + `127.0.0.1` are included so dev navigation between
 // vite dev-server and the marketing site stub doesn't pollute attribution.
 const OWN_HOSTNAMES = [
-  'nexvert.app',
-  'www.nexvert.app',
-  'app.nexvert.app',
-  'staging.nexvert.app',
-  'staging.app.nexvert.app',
-  'admin.nexvert.app',
+  'fyxel.com',
+  'www.fyxel.com',
+  'app.fyxel.com',
+  'staging.fyxel.com',
+  'staging.app.fyxel.com',
+  'admin.fyxel.com',
   'localhost',
   '127.0.0.1',
 ];

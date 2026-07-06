@@ -56,7 +56,7 @@ export interface Announcement {
 // Storage key spec'd by T-109. Note: per OQ-36, dismissals do not roam
 // across browsers/devices for anonymous users — that is a known limitation
 // pending a server-side anonymous-dismissal mechanism.
-const DISMISSED_STORAGE_KEY = 'nexvert-dismissed-announcements';
+const DISMISSED_STORAGE_KEY = 'fyxel-dismissed-announcements';
 
 function readLocalDismissedIds(): string[] {
   if (typeof window === 'undefined') return [];

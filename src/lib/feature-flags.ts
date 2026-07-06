@@ -1,4 +1,4 @@
-// Source of truth for all Nexvert feature flag keys (FE-side registry).
+// Source of truth for all Fyxel feature flag keys (FE-side registry).
 //
 // CRITICAL: This file must stay **byte-identical** with:
 //   - app/src/lib/feature-flags.ts
@@ -43,7 +43,7 @@
 // exclusively from this map. Per PRD-30 §6, anonymous-targeted rules
 // (`country` + `percentage`) are served via the per-key
 // `/api/flags/:key` endpoint, which is not consumed by the FE SDK
-// (every flagged surface in Nexvert is itself signed-in-only today).
+// (every flagged surface in Fyxel is itself signed-in-only today).
 
 export const FEATURE_FLAGS = {
   // --- product pillars (cross-cutting gates) ----------------------------
@@ -65,7 +65,7 @@ export const FEATURE_FLAGS = {
    * NOT gated by this flag:
    *   - The 7 ORG_* permission keys in `permissions.ts` (always present)
    *   - The route reservations in `App.tsx` (always render Placeholders)
-   *   - The 7 `nexvert.workspace.*` telemetry events (no-op until wired)
+   *   - The 7 `fyxel.workspace.*` telemetry events (no-op until wired)
    *
    * The split is intentional: permissions + routes + telemetry are
    * **structural** (need to exist for the lint/typecheck/test

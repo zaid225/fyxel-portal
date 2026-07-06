@@ -1,6 +1,6 @@
 // chat-protocol — FE mirror of the WS wire protocol.
 //
-// Source of truth: nexvert-backend/src/durable-objects/chat-protocol.ts. Both
+// Source of truth: fyxel-backend/src/durable-objects/chat-protocol.ts. Both
 // directions are JSON envelopes with a discriminating `type`. Every `type` /
 // `code` is a stable English-keyed identifier (NEVER localized copy) — the UI
 // maps them to translations, per the repo i18n governance.

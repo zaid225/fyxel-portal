@@ -45,7 +45,7 @@ interface HeaderProps {
   showMenuButton?: boolean;
   /**
    * 2026-05-30 layout: when the desktop sidebar owns the brand mark
-   * (Logo + Nexvert wordmark moved to the sidebar's top rail), the
+   * (Logo + Fyxel wordmark moved to the sidebar's top rail), the
    * Header should NOT render its own Logo or the Header would
    * duplicate the brand. The mobile Header still passes `showLogo`
    * (default `true`) because the mobile Sheet is closed by default

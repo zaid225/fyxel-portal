@@ -64,9 +64,9 @@ export default function ToolDetailPage() {
   useEffect(() => {
     const prev = document.title;
     if (tool) {
-      document.title = `${tool.name} · Nexvert`;
+      document.title = `${tool.name} · Fyxel`;
     } else {
-      document.title = 'Tool · Nexvert';
+      document.title = 'Tool · Fyxel';
     }
     return () => {
       document.title = prev;
@@ -137,7 +137,7 @@ export default function ToolDetailPage() {
  * Resolve the inventory `tool_id` (e.g. `"code.html_beautify"`) for a
  * catalog row. The backend writes `tools.id` as a RANDOM UUID and stores
  * the inventory tool_id inside `tools.metadata.tool_id` (see
- * `nexvert-backend/src/db/seeds/tools-inventory.ts:259`). So a naive
+ * `fyxel-backend/src/db/seeds/tools-inventory.ts:259`). So a naive
  * `getShippedToolPage(tool.id)` lookup against the UUID never matches
  * the registry's inventory-keyed entries — every shipped tool would
  * fall through to the legacy placeholder.

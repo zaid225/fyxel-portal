@@ -6,10 +6,10 @@
 // mode+themeId, `sidebarStore` own expanded categories, and i18next own
 // the language out-of-band.
 //
-// Persistence shape (localStorage key `nexvert.preferences`, version 1):
+// Persistence shape (localStorage key `fyxel.preferences`, version 1):
 //
 //   {
-//     theme_preset: string,                 // tweakcn preset id; '__nexvert_seed__' = default palette
+//     theme_preset: string,                 // tweakcn preset id; '__fyxel_seed__' = default palette
 //     theme_mode:   'light' | 'dark' | 'system',
 //     language:     'en-US' | 'es-ES' | 'hi-IN',
 //     density:      'comfortable' | 'compact',
@@ -19,18 +19,18 @@
 //
 // Cross-tab sync — PRD-15 §5.6:
 //   A module-level `storage` event listener picks up writes to
-//   `nexvert.preferences` from sibling tabs and rehydrates the live
+//   `fyxel.preferences` from sibling tabs and rehydrates the live
 //   store in place. Theme changes in tab A reflect in tab B within
 //   ~10ms with no polling.
 //
 // Migration vs. existing stores:
 //   - `themeStore` and `sidebarStore` are NOT touched in this task.
-//     They keep their own localStorage keys (`nexvert-theme`,
-//     `nexvert-sidebar`) and call sites continue to work unchanged.
+//     They keep their own localStorage keys (`fyxel-theme`,
+//     `fyxel-sidebar`) and call sites continue to work unchanged.
 //     T-224 owns the head-script + legacy-localStorage migration that
 //     unifies the on-disk format. Once T-224 lands, the legacy stores
 //     can be folded into thin selectors over this one.
-//   - On first hydration, if `nexvert.preferences` is absent we seed
+//   - On first hydration, if `fyxel.preferences` is absent we seed
 //     from the existing legacy keys so existing users don't lose their
 //     theme/mode/sidebar choices the moment T-223 ships.
 //
@@ -49,7 +49,7 @@ import { i18n, SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/i18n';
 // Types
 // ---------------------------------------------------------------------------
 
-export const DEFAULT_THEME_PRESET = '__nexvert_seed__';
+export const DEFAULT_THEME_PRESET = '__fyxel_seed__';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Density = 'comfortable' | 'compact';
@@ -82,7 +82,7 @@ interface PreferencesState extends Preferences {
 // Defaults — PRD-15 §6.1 ("Mode: System" default + sensible chrome)
 // ---------------------------------------------------------------------------
 
-export const PREFERENCES_STORAGE_KEY = 'nexvert.preferences';
+export const PREFERENCES_STORAGE_KEY = 'fyxel.preferences';
 const PREFERENCES_PERSIST_VERSION = 1;
 
 const FACTORY_DEFAULTS: Preferences = {
@@ -142,7 +142,7 @@ interface LegacyThemePayload {
 function readLegacyTheme(): PreferencesPatch {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = window.localStorage.getItem('nexvert-theme');
+    const raw = window.localStorage.getItem('fyxel-theme');
     if (!raw) return {};
     const parsed = JSON.parse(raw) as LegacyThemePayload;
     const out: PreferencesPatch = {};
@@ -164,8 +164,8 @@ function readLegacyTheme(): PreferencesPatch {
 function readLegacyLanguage(): PreferencesPatch {
   if (typeof window === 'undefined') return {};
   try {
-    // i18next-browser-languagedetector caches under 'nexvert.lang' per i18n/index.ts.
-    const raw = window.localStorage.getItem('nexvert.lang');
+    // i18next-browser-languagedetector caches under 'fyxel.lang' per i18n/index.ts.
+    const raw = window.localStorage.getItem('fyxel.lang');
     if (isSupportedLanguage(raw)) return { language: raw };
     return {};
   } catch {

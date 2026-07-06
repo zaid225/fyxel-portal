@@ -5,7 +5,7 @@
 // happens locally in the browser and is sent to the OS/browser's built-in
 // recognizer. Chromium-family browsers stream the audio to a vendor cloud
 // service for transcription; Safari uses on-device dictation. Either way,
-// no third-party SDK is loaded by Nexvert.
+// no third-party SDK is loaded by Fyxel.
 //
 // Controls: language picker, interim-results toggle, start/stop, append
 // vs. replace mode, copy + download.

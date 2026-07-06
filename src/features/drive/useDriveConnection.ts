@@ -14,7 +14,7 @@
 // Why startDriveConnect fetches a URL instead of letting the backend 302:
 //
 // The backend `/api/drive/connect/start` route is behind `clerkAuth`, which
-// is BEARER-ONLY (nexvert-backend/src/middleware/auth.ts reads
+// is BEARER-ONLY (fyxel-backend/src/middleware/auth.ts reads
 // `Authorization: Bearer <token>` and calls verifyToken(); it does NOT read
 // a Clerk session cookie). A full-page navigation cannot attach a bearer
 // header, and a `fetch(redirect:'manual')` returns an *opaqueredirect* whose

@@ -1,6 +1,6 @@
 // /settings/profile page shell (T-PROF-AUG-03).
 //
-// PRD-10 §6.2 owns this route as the home for Nexvert-DB profile fields
+// PRD-10 §6.2 owns this route as the home for Fyxel-DB profile fields
 // (first/last/display name, bio, timezone, avatar). The full RHF + Zod
 // form lands in a follow-up epic alongside the `/api/me/profile` PATCH
 // boundary (T-PROF-AUG-06). This shell exists today to:
@@ -12,7 +12,7 @@
 //      the actual scope of T-PROF-AUG-03 per PRD-10 §6.2 "Linked
 //      accounts section (link to Clerk's UserProfile widget at
 //      /settings/account)". The card here is the canonical bridge from
-//      Nexvert-DB profile surface → Clerk-identity surface.
+//      Fyxel-DB profile surface → Clerk-identity surface.
 //
 // When the §6.2 form lands, it slots ABOVE the linked-accounts card —
 // the card itself is the durable T-PROF-AUG-03 artifact and is keyed
@@ -61,7 +61,7 @@ export default function Profile() {
 
       {/* Profile details (PRD-10 §6.2 — T-PROF-AUG-06).
           Avatar editor (Clerk-direct) sits above the RHF + Zod form for the
-          Nexvert-owned fields. The linked-accounts + danger-zone cards below
+          Fyxel-owned fields. The linked-accounts + danger-zone cards below
           are untouched (T-PROF-AUG-03 / T-PROF-AUG-04). */}
       <section
         aria-labelledby="profile-form-heading"
@@ -95,7 +95,7 @@ export default function Profile() {
 
       {/* Linked accounts — T-PROF-AUG-03.
           ─────────────────────────────────
-          Cross-link from this Nexvert-DB-owned page to the Clerk-identity
+          Cross-link from this Fyxel-DB-owned page to the Clerk-identity
           surface at /settings/account. PRD-10 §6.2 lists this as a first-
           class section of the profile page: email, phone, password, MFA,
           and connected OAuth providers all live behind the Clerk widget,

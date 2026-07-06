@@ -11,7 +11,7 @@
     "nextOwner": "translator"
   },
   "UNKNOWN": "Algo ha salido mal. Inténtalo de nuevo.",
-  "NETWORK_ERROR": "No podemos conectar con Nexvert ahora mismo. Comprueba tu conexión e inténtalo de nuevo.",
+  "NETWORK_ERROR": "No podemos conectar con Fyxel ahora mismo. Comprueba tu conexión e inténtalo de nuevo.",
   "OFFLINE": "Estás sin conexión. Vuelve a conectarte para continuar.",
   "REQUEST_TIMEOUT": "La solicitud ha tardado demasiado. Inténtalo de nuevo.",
   "INTERNAL_ERROR": "Se ha producido un error interno. Nuestro equipo ya ha sido avisado.",
@@ -52,7 +52,7 @@
   "SESSION_EXPIRED": "Tu sesión ha expirado. Inicia sesión de nuevo.",
   "MFA_REQUIRED": "Se requiere autenticación multifactor.",
   "MFA_FAILED": "Ese código no coincide. Inténtalo de nuevo.",
-  "MAINTENANCE_MODE": "Nexvert está en mantenimiento breve. Volveremos enseguida.",
+  "MAINTENANCE_MODE": "Fyxel está en mantenimiento breve. Volveremos enseguida.",
   "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
   "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
   "LEGAL_VERSION_GONE": "This item is no longer available.",

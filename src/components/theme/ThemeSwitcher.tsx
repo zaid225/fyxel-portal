@@ -5,7 +5,7 @@
 // Dropdown that swaps the active tweakcn preset at runtime. Reads the
 // catalogue from `@/lib/themes`, persists the selection in the
 // unified preferencesStore (under the `theme_preset` key — see
-// `nexvert.preferences` localStorage entry), and shows a tiny 4-swatch
+// `fyxel.preferences` localStorage entry), and shows a tiny 4-swatch
 // preview per theme so users can pick by feel. The selection is the same
 // dimension surfaced on `/settings/preferences` (T-226), so a change made
 // here propagates to the settings page form and vice versa within the
@@ -162,7 +162,7 @@ export function ThemeSwitcher() {
         >
           <ThemeRow
             id={DEFAULT_THEME_ID}
-            name="Nexvert default"
+            name="Fyxel default"
             swatch={activeSwatch}
             active={themeId === DEFAULT_THEME_ID}
             onPick={setTheme}

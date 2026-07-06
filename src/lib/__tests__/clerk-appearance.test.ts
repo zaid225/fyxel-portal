@@ -37,7 +37,7 @@
 //    carry a second arg inside `var(...)`; the other variables do not.
 //    Pinned because the fallback is the only reason those two render in
 //    a half-loaded theme.
-// 6. Elements coverage — every Clerk element ID Nexvert overrides today
+// 6. Elements coverage — every Clerk element ID Fyxel overrides today
 //    is present; values are non-empty strings. Class strings use only
 //    tweakcn token classes (no raw colour literals).
 // 7. Determinism — re-importing the module yields the same singleton.

@@ -36,9 +36,9 @@ test.skip(!HAS_E2E_ENV, SKIP_NO_ENV);
 // Tier A can still exercise the request path; Clerk replies 200 for unknown
 // emails too (it never leaks account existence), so the confirmation renders
 // regardless.
-const RESET_EMAIL = process.env.CLERK_RESET_EMAIL ?? 'reset-e2e@nexvert.test';
+const RESET_EMAIL = process.env.CLERK_RESET_EMAIL ?? 'reset-e2e@fyxel.test';
 const RESET_CODE = process.env.CLERK_RESET_CODE ?? null;
-const RESET_NEW_PASSWORD = process.env.CLERK_RESET_NEW_PASSWORD ?? 'Nexvert-E2E-Reset-1!';
+const RESET_NEW_PASSWORD = process.env.CLERK_RESET_NEW_PASSWORD ?? 'Fyxel-E2E-Reset-1!';
 
 test.describe('Auth · forgot-password → reset (T-SEC-19 #1)', () => {
   test('Tier A — requesting a reset code shows the "Check your inbox" card', async ({ page }) => {

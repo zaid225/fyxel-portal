@@ -1,4 +1,4 @@
-// nexvert-portal/src/pages/tools/writing/clarity-pass/ClarityPassPage.tsx
+// fyxel-portal/src/pages/tools/writing/clarity-pass/ClarityPassPage.tsx
 //
 // Clarity Pass — LOCATE/EXPLAIN only, no rewrite affordance.
 // Renders the AI's structured ClarityPassSchema output as flagged-sentence cards.

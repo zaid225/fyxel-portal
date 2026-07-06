@@ -11,11 +11,11 @@
 //      the unified shape so a follow-up reload picks up the latest values).
 //
 // **Scope owned by T-224 (this file):**
-//   - Read unified `nexvert.preferences` key (zustand persist envelope shape).
+//   - Read unified `fyxel.preferences` key (zustand persist envelope shape).
 //   - On absence, migrate from three legacy localStorage keys:
-//       `nexvert-theme`  — zustand persist for `useThemeStore` ({state:{mode,themeId}})
-//       `nexvert.lang`   — i18next-browser-languagedetector cache (raw BCP-47 string)
-//       `nexvert-sidebar`— zustand persist for `useSidebarStore` (no field maps to
+//       `fyxel-theme`  — zustand persist for `useThemeStore` ({state:{mode,themeId}})
+//       `fyxel.lang`   — i18next-browser-languagedetector cache (raw BCP-47 string)
+//       `fyxel-sidebar`— zustand persist for `useSidebarStore` (no field maps to
 //                          `sidebar_collapsed`; left at default so this key is
 //                          merely *read* — never deleted — until follow-up T-22x
 //                          folds the legacy store into a selector)
@@ -59,9 +59,9 @@ const FACTORY_DEFAULTS: Preferences = {
   sidebar_show_coming_soon: false,
 };
 
-const LEGACY_THEME_KEY = 'nexvert-theme';
-const LEGACY_LANG_KEY = 'nexvert.lang';
-// `nexvert-sidebar` (useSidebarStore) is intentionally not read — its sole field
+const LEGACY_THEME_KEY = 'fyxel-theme';
+const LEGACY_LANG_KEY = 'fyxel.lang';
+// `fyxel-sidebar` (useSidebarStore) is intentionally not read — its sole field
 // (`expandedCategorySlugs`) does not map onto any unified preference field. We
 // reserve the key name here for documentation completeness only.
 
@@ -81,7 +81,7 @@ export interface HydrationResult {
   effectiveMode: 'light' | 'dark';
   /** True iff a legacy-key migration ran during this call (false on warm boots). */
   migrated: boolean;
-  /** True iff the unified `nexvert.preferences` key already existed before this call. */
+  /** True iff the unified `fyxel.preferences` key already existed before this call. */
   hadUnifiedKey: boolean;
 }
 
@@ -142,7 +142,7 @@ function sanitizePreferences(input: unknown): Partial<Preferences> {
 // ---------------------------------------------------------------------------
 
 /**
- * Read the unified `nexvert.preferences` localStorage entry written by Zustand's
+ * Read the unified `fyxel.preferences` localStorage entry written by Zustand's
  * `persist` middleware. Returns `null` if the key is missing or unparseable —
  * never throws.
  *
@@ -175,9 +175,9 @@ interface LegacyThemeEnvelope {
  * partial Preferences object suitable for seeding the unified store.
  *
  * Legacy → unified field mapping:
- *   - `nexvert-theme` .state.mode      → theme_mode (only 'light'|'dark'; 'system' never persisted in v2)
- *   - `nexvert-theme` .state.themeId   → theme_preset
- *   - `nexvert.lang`                    → language (raw BCP-47 string)
+ *   - `fyxel-theme` .state.mode      → theme_mode (only 'light'|'dark'; 'system' never persisted in v2)
+ *   - `fyxel-theme` .state.themeId   → theme_preset
+ *   - `fyxel.lang`                    → language (raw BCP-47 string)
  *
  * Returns `{}` when no legacy data is present or every entry is malformed.
  */
@@ -214,7 +214,7 @@ export function readLegacyDefaults(win?: Window | null): Partial<Preferences> {
 }
 
 /**
- * Migrate from legacy keys into the unified `nexvert.preferences` key when the
+ * Migrate from legacy keys into the unified `fyxel.preferences` key when the
  * unified key is absent. Idempotent: returns `null` if the unified key already
  * exists (no rewrite happens — preserves any user edits that came in via the
  * new code path).

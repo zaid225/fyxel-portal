@@ -4242,6 +4242,57 @@ export interface ToolsResource {
     text_placeholder: string;
     title: string;
   };
+  detector_v2: {
+    band_high: string;
+    band_inconclusive: string;
+    band_low: string;
+    band_medium: string;
+    bucket_ai: string;
+    bucket_ai_hint: string;
+    bucket_human: string;
+    bucket_human_hint: string;
+    bucket_mixed: string;
+    bucket_mixed_hint: string;
+    caveats_heading: string;
+    class_full_ai: string;
+    class_full_human: string;
+    class_inconclusive: string;
+    class_mix: string;
+    dir_high: string;
+    dir_low: string;
+    dir_neutral: string;
+    donut_aria: string;
+    empty_body: string;
+    empty_title: string;
+    filter_label: string;
+    heatmap_heading: string;
+    marker_dashed: string;
+    marker_dotted: string;
+    marker_solid: string;
+    meta_sentences: string;
+    meta_words: string;
+    selection_hint: string;
+    selection_readout: string;
+    sentence_title: string;
+    signal_avgWordLen: string;
+    signal_bigramRepetition: string;
+    signal_fleschKincaidGrade: string;
+    signal_fleschReadingEase: string;
+    signal_gunningFog: string;
+    signal_hapaxRatio: string;
+    signal_lexicalDensity: string;
+    signal_longWordRatio: string;
+    signal_meanSentenceLen: string;
+    signal_punctuationDensity: string;
+    signal_sentLenCV: string;
+    signal_sentLenSD: string;
+    signal_stopwordRatio: string;
+    signal_trigramRepetition: string;
+    signal_ttr: string;
+    signals_heading: string;
+    too_short: string;
+    what_this_means: string;
+  };
   dice_roller: {
     description: string;
     notation_help: string;
@@ -9662,6 +9713,55 @@ export type ToolsKey =
   | "dedupe_lines.text_label"
   | "dedupe_lines.text_placeholder"
   | "dedupe_lines.title"
+  | "detector_v2.band_high"
+  | "detector_v2.band_inconclusive"
+  | "detector_v2.band_low"
+  | "detector_v2.band_medium"
+  | "detector_v2.bucket_ai"
+  | "detector_v2.bucket_ai_hint"
+  | "detector_v2.bucket_human"
+  | "detector_v2.bucket_human_hint"
+  | "detector_v2.bucket_mixed"
+  | "detector_v2.bucket_mixed_hint"
+  | "detector_v2.caveats_heading"
+  | "detector_v2.class_full_ai"
+  | "detector_v2.class_full_human"
+  | "detector_v2.class_inconclusive"
+  | "detector_v2.class_mix"
+  | "detector_v2.dir_high"
+  | "detector_v2.dir_low"
+  | "detector_v2.dir_neutral"
+  | "detector_v2.donut_aria"
+  | "detector_v2.empty_body"
+  | "detector_v2.empty_title"
+  | "detector_v2.filter_label"
+  | "detector_v2.heatmap_heading"
+  | "detector_v2.marker_dashed"
+  | "detector_v2.marker_dotted"
+  | "detector_v2.marker_solid"
+  | "detector_v2.meta_sentences"
+  | "detector_v2.meta_words"
+  | "detector_v2.selection_hint"
+  | "detector_v2.selection_readout"
+  | "detector_v2.sentence_title"
+  | "detector_v2.signal_avgWordLen"
+  | "detector_v2.signal_bigramRepetition"
+  | "detector_v2.signal_fleschKincaidGrade"
+  | "detector_v2.signal_fleschReadingEase"
+  | "detector_v2.signal_gunningFog"
+  | "detector_v2.signal_hapaxRatio"
+  | "detector_v2.signal_lexicalDensity"
+  | "detector_v2.signal_longWordRatio"
+  | "detector_v2.signal_meanSentenceLen"
+  | "detector_v2.signal_punctuationDensity"
+  | "detector_v2.signal_sentLenCV"
+  | "detector_v2.signal_sentLenSD"
+  | "detector_v2.signal_stopwordRatio"
+  | "detector_v2.signal_trigramRepetition"
+  | "detector_v2.signal_ttr"
+  | "detector_v2.signals_heading"
+  | "detector_v2.too_short"
+  | "detector_v2.what_this_means"
   | "dice_roller.description"
   | "dice_roller.notation_help"
   | "dice_roller.notation_label"

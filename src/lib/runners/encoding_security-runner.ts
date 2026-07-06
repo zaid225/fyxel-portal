@@ -345,7 +345,7 @@ function urlDecode(inputs: RunInputs): RunOutputs {
 }
 
 // html_entities_encode + html_entities_decode were RELOCATED 2026-05-29
-// to `nexvert-portal/src/lib/runners/string-escape.ts` per
+// to `fyxel-portal/src/lib/runners/string-escape.ts` per
 // `TOOLS_INVENTORY.json#runner_key: string-escape`. The dispatcher
 // resolves by `tools.runner_key`, so duplicating handlers here would create
 // silent precedence drift — see the header note in string-escape.ts.
@@ -381,7 +381,7 @@ function jwtDecode(inputs: RunInputs): RunOutputs {
 }
 
 // Standalone hash tools (md5_hash, sha1_hash, sha256_hash, sha512_hash)
-// were RELOCATED 2026-05-29 to `nexvert-portal/src/lib/runners/hash-generator.ts`
+// were RELOCATED 2026-05-29 to `fyxel-portal/src/lib/runners/hash-generator.ts`
 // per `TOOLS_INVENTORY.json#runner_key: hash-generator`. The dispatcher
 // resolves by `tools.runner_key`, so duplicating handlers here would create
 // silent precedence drift — see the header note in hash-generator.ts. The
@@ -483,7 +483,7 @@ async function bcryptHash(inputs: RunInputs): Promise<RunOutputs> {
 }
 
 // `encoding_security.uuid_v4_generator` previously lived here. As of
-// 2026-05-29 it was relocated to `nexvert-portal/src/lib/runners/random-data.ts`
+// 2026-05-29 it was relocated to `fyxel-portal/src/lib/runners/random-data.ts`
 // because the inventory now declares `runner_key: random-data` on that
 // entry. The dispatcher resolves by `tools.runner_key`, so a duplicate
 // definition here would create silent precedence drift between two

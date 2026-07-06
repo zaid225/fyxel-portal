@@ -1,7 +1,7 @@
 # AI Backend Contract — `/api/ai/run/{tool_id}`
 
-**Owner:** nexvert-backend (Hono Worker on Cloudflare).
-**Consumer:** nexvert-portal `src/lib/runners/ai-runner.ts`.
+**Owner:** fyxel-backend (Hono Worker on Cloudflare).
+**Consumer:** fyxel-portal `src/lib/runners/ai-runner.ts`.
 **Status:** FE-shipped 2026-06-01 (Batch 02 closeout). Backend implementation pending.
 
 The FE proxies all `ai.*` tools to a single backend endpoint. The backend
@@ -73,9 +73,9 @@ yet" copy via `shell.error_not_implemented`.
 
 ## Tool → prompt → model routing
 
-Source of truth: `nexvert-portal/src/lib/runners/ai-runner.ts` exports
+Source of truth: `fyxel-portal/src/lib/runners/ai-runner.ts` exports
 `SYSTEM_PROMPTS` and `MODEL_ROUTING` constants. Backend should import the
-same values (or mirror them under `nexvert-backend/src/ai/prompts.ts`) so
+same values (or mirror them under `fyxel-backend/src/ai/prompts.ts`) so
 prompts stay in lockstep.
 
 | tool_id | Primary (free) | Fallback (paid) | Inputs |
@@ -90,7 +90,7 @@ prompts stay in lockstep.
 | `ai.script_writer` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.1-pro-preview` | `text` (topic), `format`, `duration` |
 | `ai.content_improver` | `meta-llama/llama-3.3-70b-instruct:free` | `google/gemini-3.5-flash` | `text` |
 
-> The full per-tool routing for all ~36 backend tools lives in `MODEL_ROUTING` in `nexvert-portal/src/lib/runners/ai-runner.ts` (byte-mirrored in `nexvert-backend/src/services/ai/openrouter.ts`). The rows above are the canonical text/code/essay set; vision tools (`ai.alt_text_generator`, `ai.image_caption`) use the free VL primary `nvidia/nemotron-nano-12b-v2-vl:free`.
+> The full per-tool routing for all ~36 backend tools lives in `MODEL_ROUTING` in `fyxel-portal/src/lib/runners/ai-runner.ts` (byte-mirrored in `fyxel-backend/src/services/ai/openrouter.ts`). The rows above are the canonical text/code/essay set; vision tools (`ai.alt_text_generator`, `ai.image_caption`) use the free VL primary `nvidia/nemotron-nano-12b-v2-vl:free`.
 
 **Model policy (June 2026, verified live OpenRouter catalog).** Free primaries are real `:free` ids so free/anon users never incur cost (text → `meta-llama/llama-3.3-70b-instruct:free`, code → `qwen/qwen3-coder:free`, vision → `nvidia/nemotron-nano-12b-v2-vl:free`). Paid fallbacks use `google/gemini-3.5-flash` for the bulk; only the hardest generation tools (code explainer/bug-finder, essay/script/readme/email writers, study-notes & essay paraphrasers) escalate to `google/gemini-3.1-pro-preview`. Short/cheap tools (titles, hashtags, bios, meta-descriptions) stay on flash. The earlier `gemini-2.0-flash-exp:free` / `gemini-3-flash` / `gemini-3-pro` / `deepseek-v4-flash:free` ids were removed — they 404 on the live catalog.
 

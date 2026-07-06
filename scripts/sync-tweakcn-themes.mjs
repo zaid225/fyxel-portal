@@ -91,7 +91,7 @@ async function fetchTheme(id) {
   const url = `${REGISTRY_URL}/${encodeURIComponent(id)}`;
   let res;
   try {
-    res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'nexvert-theme-sync/1.0' } });
+    res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'fyxel-theme-sync/1.0' } });
   } catch (err) {
     console.warn(`  ✖ ${id}  network error: ${err && err.message ? err.message : err}`);
     return null;

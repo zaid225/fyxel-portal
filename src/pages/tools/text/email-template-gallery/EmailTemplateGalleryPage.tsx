@@ -81,7 +81,7 @@ const TEMPLATES: Template[] = [
     description: 'New-user onboarding',
     vars: [
       { name: 'name', label: 'Recipient name', default: 'Sam' },
-      { name: 'company', label: 'Company name', default: 'Nexvert' },
+      { name: 'company', label: 'Company name', default: 'Fyxel' },
       { name: 'getting_started_url', label: 'Getting started URL', default: 'https://example.com/start' },
     ],
     html: `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;color:#111;max-width:600px;margin:auto">
@@ -228,7 +228,7 @@ function toFormat(tpl: Template, format: FormatId, vars: Record<string, string>)
         .replace(/\{\{(\w+)\}\}/g, '{$1}')
         .replace(/<!DOCTYPE html>/i, '')
         .trim();
-      return `// React Email component — ${title}\nimport * as React from 'react';\n\nexport interface ${title.replace(/\s/g, '')}Props { ${schema.map((s) => `${s.name}: string`).join('; ')} }\n\nexport default function ${title.replace(/\s/g, '')}Email({ ${propsList} }: ${title.replace(/\s/g, '')}Props) {\n  return (\n    <>${filled}</>\n  );\n}\n// Source: nexvert.text.email_template_gallery / ${id}\n`;
+      return `// React Email component — ${title}\nimport * as React from 'react';\n\nexport interface ${title.replace(/\s/g, '')}Props { ${schema.map((s) => `${s.name}: string`).join('; ')} }\n\nexport default function ${title.replace(/\s/g, '')}Email({ ${propsList} }: ${title.replace(/\s/g, '')}Props) {\n  return (\n    <>${filled}</>\n  );\n}\n// Source: fyxel.text.email_template_gallery / ${id}\n`;
     }
   }
 }

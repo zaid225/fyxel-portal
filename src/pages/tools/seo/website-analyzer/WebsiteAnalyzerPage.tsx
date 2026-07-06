@@ -27,7 +27,7 @@ const I: S = { status: 'idle', o: null, ec: null, em: null };
 
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [html, setHtml] = useState('<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1">\n  <title>Nexvert — All your converters in one place</title>\n  <meta name="description" content="A converter platform. Files, text, code, color — all in your browser.">\n  <link rel="canonical" href="https://nexvert.app">\n  <meta property="og:title" content="Nexvert">\n  <meta property="og:description" content="A converter platform.">\n  <meta property="og:image" content="/og.png">\n</head>\n<body>\n  <h1>Nexvert</h1>\n  <p>Type the URL or paste your page source above.</p>\n</body>\n</html>');
+  const [html, setHtml] = useState('<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1">\n  <title>Fyxel — All your converters in one place</title>\n  <meta name="description" content="A converter platform. Files, text, code, color — all in your browser.">\n  <link rel="canonical" href="https://fyxel.com">\n  <meta property="og:title" content="Fyxel">\n  <meta property="og:description" content="A converter platform.">\n  <meta property="og:image" content="/og.png">\n</head>\n<body>\n  <h1>Fyxel</h1>\n  <p>Type the URL or paste your page source above.</p>\n</body>\n</html>');
   const [state, setState] = useState<S>(I);
 
   async function run() {

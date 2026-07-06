@@ -1,6 +1,6 @@
 // usePermissions (T-33).
 //
-// Adapted from sketch-portal/src/hooks/usePermissions.ts. The Nexvert
+// Adapted from sketch-portal/src/hooks/usePermissions.ts. The Fyxel
 // backend exposes the locked /api/me contract (T-21):
 //
 //   { success: true,

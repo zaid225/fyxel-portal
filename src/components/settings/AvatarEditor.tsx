@@ -2,7 +2,7 @@
 //
 // Browser-direct avatar upload/remove via Clerk's `user.setProfileImage()`,
 // the same pattern PasswordChangeForm uses for `user.updatePassword()`. We do
-// NOT route this through nexvert-backend: there is no backend image endpoint,
+// NOT route this through fyxel-backend: there is no backend image endpoint,
 // and Clerk explicitly recommends the frontend method to avoid the harsher
 // backend-SDK rate limit. The tradeoff (no audit_logs row for an avatar
 // change) matches how password change already behaves in this repo.

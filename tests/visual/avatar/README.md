@@ -52,7 +52,7 @@ Each variant in `matrix.json` corresponds 1:1 to a named export in `UserAvatar.s
    - **Inline scratch route** (most lightweight): temporarily mount `<UserAvatar {...storyArgs} />` in a dev-only route under `import.meta.env.DEV`, navigate, screenshot, revert the route. This matches the `/dev/header-snapshots` pattern from T-HDR-14.
    - **Future Storybook**: when Storybook is installed, the story renders automatically — `pnpm storybook` → navigate to `Avatar/UserAvatar` → select the variant → capture.
 
-2. **Set theme mode to light** (default). The matrix's base 15 cells are captured against the light Nexvert seed palette. Dark spot-checks are documented in `matrix.json` → `dimensions.themeMode` but are not required for every variant.
+2. **Set theme mode to light** (default). The matrix's base 15 cells are captured against the light Fyxel seed palette. Dark spot-checks are documented in `matrix.json` → `dimensions.themeMode` but are not required for every variant.
 
 3. **Capture the avatar element only.** Use DevTools "Capture node screenshot" on the avatar root, OR a rectangle around it with ≤ 4 px padding. Save as `baselines/<variant-id>.png` where `<variant-id>` matches the `id` field in `matrix.json` (e.g., `md-initials-only.png`).
 

@@ -47,7 +47,7 @@ Tests live in a `__tests__` folder beside each unit (repo convention), plus one 
 
 Run:
 ```bash
-cd nexvert-portal && pnpm add fuse.js cmdk
+cd fyxel-portal && pnpm add fuse.js cmdk
 ```
 Expected: `fuse.js` and `cmdk` appear under `dependencies` in `package.json`; `pnpm-lock.yaml` updated.
 
@@ -154,13 +154,13 @@ export { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, Command
 
 - [ ] **Step 3: Verify typecheck**
 
-Run: `cd nexvert-portal && pnpm typecheck`
+Run: `cd fyxel-portal && pnpm typecheck`
 Expected: PASS (no type errors from the new file / deps).
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add package.json pnpm-lock.yaml src/components/ui/command.tsx
 git commit -m "feat(search): add fuse.js + cmdk deps and shadcn Command primitive"
 ```
@@ -213,18 +213,18 @@ paths to its `pendingKeys` list. Insert after the `"header"` object:
 
 - [ ] **Step 2: Regenerate i18n key types**
 
-Run: `cd nexvert-portal && pnpm i18n:keys`
+Run: `cd fyxel-portal && pnpm i18n:keys`
 Expected: `src/i18n/keys.gen.ts` regenerates with the new `search.*` paths; no error.
 
 - [ ] **Step 3: Verify JSON validity (all three) + typecheck**
 
-Run: `cd nexvert-portal && for l in en-US es-ES hi-IN; do node -e "JSON.parse(require('fs').readFileSync('public/locales/$l/nav.json','utf8'));console.log('$l ok')"; done && pnpm typecheck`
+Run: `cd fyxel-portal && for l in en-US es-ES hi-IN; do node -e "JSON.parse(require('fs').readFileSync('public/locales/$l/nav.json','utf8'));console.log('$l ok')"; done && pnpm typecheck`
 Expected: prints `en-US ok`, `es-ES ok`, `hi-IN ok`; typecheck PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add public/locales/en-US/nav.json public/locales/es-ES/nav.json public/locales/hi-IN/nav.json src/i18n/keys.gen.ts
 git commit -m "feat(search): add nav i18n keys for global search (tri-locale)"
 ```
@@ -275,7 +275,7 @@ describe('isEditableTarget', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/lib/__tests__/is-editable-target.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/lib/__tests__/is-editable-target.test.ts`
 Expected: FAIL — cannot resolve `@/lib/is-editable-target`.
 
 - [ ] **Step 3: Implement the util**
@@ -296,7 +296,7 @@ export function isEditableTarget(el: EventTarget | null): boolean {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/lib/__tests__/is-editable-target.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/lib/__tests__/is-editable-target.test.ts`
 Expected: PASS (5 tests).
 
 - [ ] **Step 5: Refactor the sidebar SearchInput to use it**
@@ -308,13 +308,13 @@ import { isEditableTarget } from '@/lib/is-editable-target';
 
 - [ ] **Step 6: Verify sidebar tests + typecheck still pass**
 
-Run: `cd nexvert-portal && pnpm typecheck && pnpm vitest run src/hooks/__tests__/useSidebarSearch.test.ts`
+Run: `cd fyxel-portal && pnpm typecheck && pnpm vitest run src/hooks/__tests__/useSidebarSearch.test.ts`
 Expected: PASS.
 
 - [ ] **Step 7: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/lib/is-editable-target.ts src/lib/__tests__/is-editable-target.test.ts src/components/layout/sidebar/SearchInput.tsx
 git commit -m "refactor(search): extract shared isEditableTarget util"
 ```
@@ -420,7 +420,7 @@ describe('createToolFuse', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/lib/__tests__/global-search-fuse.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/lib/__tests__/global-search-fuse.test.ts`
 Expected: FAIL — cannot resolve `@/lib/global-search-fuse`.
 
 - [ ] **Step 3: Implement**
@@ -523,13 +523,13 @@ export function createToolFuse(tools: SearchableTool[]): Fuse<SearchableTool> {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/lib/__tests__/global-search-fuse.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/lib/__tests__/global-search-fuse.test.ts`
 Expected: PASS. If "ranks name above description" is flaky, adjust the `summar` fixture only — do not loosen weights.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/lib/global-search-fuse.ts src/lib/__tests__/global-search-fuse.test.ts
 git commit -m "feat(search): add tool catalog flatten + fuse.js index builder"
 ```
@@ -582,7 +582,7 @@ describe('recentToolsStore', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/stores/__tests__/recentToolsStore.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/stores/__tests__/recentToolsStore.test.ts`
 Expected: FAIL — cannot resolve `@/stores/recentToolsStore`.
 
 - [ ] **Step 3: Implement (mirror sidebarStore persist conventions)**
@@ -599,7 +599,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export const RECENT_TOOLS_LIMIT = 5;
-const STORAGE_KEY = 'nexvert-recent-tools-v1';
+const STORAGE_KEY = 'fyxel-recent-tools-v1';
 const PERSIST_VERSION = 1;
 
 interface RecentToolsState {
@@ -642,13 +642,13 @@ export const useRecentToolsStore = create<RecentToolsState>()(
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/stores/__tests__/recentToolsStore.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/stores/__tests__/recentToolsStore.test.ts`
 Expected: PASS (4 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/stores/recentToolsStore.ts src/stores/__tests__/recentToolsStore.test.ts
 git commit -m "feat(search): add recentToolsStore (last-5 opened, persisted)"
 ```
@@ -717,7 +717,7 @@ describe('useToolSearchIndex', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/hooks/__tests__/useToolSearchIndex.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/hooks/__tests__/useToolSearchIndex.test.ts`
 Expected: FAIL — cannot resolve `@/hooks/useToolSearchIndex`.
 
 - [ ] **Step 3: Implement**
@@ -770,13 +770,13 @@ export function useToolSearchIndex(): ToolSearchIndex {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/hooks/__tests__/useToolSearchIndex.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/hooks/__tests__/useToolSearchIndex.test.ts`
 Expected: PASS (3 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/hooks/useToolSearchIndex.ts src/hooks/__tests__/useToolSearchIndex.test.ts
 git commit -m "feat(search): add useToolSearchIndex memoized index hook"
 ```
@@ -818,13 +818,13 @@ export interface EmptyStateSections {
 
 - [ ] **Step 2: Verify typecheck**
 
-Run: `cd nexvert-portal && pnpm typecheck`
+Run: `cd fyxel-portal && pnpm typecheck`
 Expected: PASS.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/components/layout/header/GlobalSearch/types.ts
 git commit -m "feat(search): add global search view types"
 ```
@@ -920,7 +920,7 @@ describe('useGlobalSearch', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/hooks/__tests__/useGlobalSearch.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/hooks/__tests__/useGlobalSearch.test.ts`
 Expected: FAIL — cannot resolve `@/hooks/useGlobalSearch`.
 
 - [ ] **Step 3: Implement**
@@ -1053,13 +1053,13 @@ export function useGlobalSearch(): GlobalSearchResult {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/hooks/__tests__/useGlobalSearch.test.ts`
+Run: `cd fyxel-portal && pnpm vitest run src/hooks/__tests__/useGlobalSearch.test.ts`
 Expected: PASS (4 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/hooks/useGlobalSearch.ts src/hooks/__tests__/useGlobalSearch.test.ts
 git commit -m "feat(search): add useGlobalSearch controller hook"
 ```
@@ -1130,7 +1130,7 @@ describe('ResultRow', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/ResultRow.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/ResultRow.test.tsx`
 Expected: FAIL — cannot resolve `ResultRow`.
 
 - [ ] **Step 3: Implement (reuse ToolBadges + resolveIcon; highlight via substring segmenter)**
@@ -1208,13 +1208,13 @@ export function ResultRow({ tool, query, onSelect }: ResultRowProps) {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/ResultRow.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/ResultRow.test.tsx`
 Expected: PASS (4 tests). Note: cmdk renders items with `role="option"`; the disabled item carries `aria-disabled="true"`.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/components/layout/header/GlobalSearch/ResultRow.tsx src/components/layout/header/GlobalSearch/__tests__/ResultRow.test.tsx
 git commit -m "feat(search): add ResultRow component"
 ```
@@ -1273,7 +1273,7 @@ describe('EmptyState', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/EmptyState.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/EmptyState.test.tsx`
 Expected: FAIL — cannot resolve `EmptyState`.
 
 - [ ] **Step 3: Implement**
@@ -1331,13 +1331,13 @@ export function EmptyState({ sections, query, onSelect }: EmptyStateProps) {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/EmptyState.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/EmptyState.test.tsx`
 Expected: PASS (2 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/components/layout/header/GlobalSearch/EmptyState.tsx src/components/layout/header/GlobalSearch/__tests__/EmptyState.test.tsx
 git commit -m "feat(search): add EmptyState component"
 ```
@@ -1405,7 +1405,7 @@ describe('SearchResults', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/SearchResults.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/SearchResults.test.tsx`
 Expected: FAIL — cannot resolve `SearchResults`.
 
 - [ ] **Step 3: Implement**
@@ -1521,13 +1521,13 @@ export function SearchResults({ state, onSelect }: SearchResultsProps) {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/SearchResults.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/SearchResults.test.tsx`
 Expected: PASS (4 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/components/layout/header/GlobalSearch/SearchResults.tsx src/components/layout/header/GlobalSearch/__tests__/SearchResults.test.tsx
 git commit -m "feat(search): add SearchResults state dispatcher"
 ```
@@ -1571,7 +1571,7 @@ describe('CategoryScopeSelect', () => {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/CategoryScopeSelect.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/CategoryScopeSelect.test.tsx`
 Expected: FAIL — cannot resolve `CategoryScopeSelect`.
 
 - [ ] **Step 3: Implement on the existing shadcn `Select`**
@@ -1627,13 +1627,13 @@ export function CategoryScopeSelect({ scope, options, onChange, className }: Cat
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/CategoryScopeSelect.test.tsx`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch/__tests__/CategoryScopeSelect.test.tsx`
 Expected: PASS (2 tests). If Radix Select's portal/pointer events misbehave under jsdom, the click-to-open assertion may need `{ pointerEventsCheck: 0 }` on `userEvent.setup()` — apply that, do not change the component.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/components/layout/header/GlobalSearch/CategoryScopeSelect.tsx src/components/layout/header/GlobalSearch/__tests__/CategoryScopeSelect.test.tsx
 git commit -m "feat(search): add CategoryScopeSelect scope dropdown"
 ```
@@ -1955,13 +1955,13 @@ describe('GlobalSearch (desktop)', () => {
 
 - [ ] **Step 5: Run the orchestrator + sibling tests**
 
-Run: `cd nexvert-portal && pnpm vitest run src/components/layout/header/GlobalSearch`
+Run: `cd fyxel-portal && pnpm vitest run src/components/layout/header/GlobalSearch`
 Expected: PASS across `ResultRow`, `EmptyState`, `SearchResults`, `CategoryScopeSelect`, and `GlobalSearch`. The debounce in `useGlobalSearch` is 150ms — the typing test relies on real timers via `userEvent`, which advances wall-clock; if it flakes, wrap the result assertion in `await screen.findByText(..., {}, { timeout: 1000 })`.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/components/layout/header/GlobalSearch/SearchTrigger.tsx src/components/layout/header/GlobalSearch/MobileSearchModal.tsx src/components/layout/header/GlobalSearch/index.tsx src/components/layout/header/GlobalSearch/__tests__/GlobalSearch.test.tsx
 git commit -m "feat(search): add SearchTrigger, MobileSearchModal, and GlobalSearch orchestrator"
 ```
@@ -1996,18 +1996,18 @@ import { GlobalSearch } from './header/GlobalSearch';
 
 - [ ] **Step 2: Typecheck + run the header-adjacent suites**
 
-Run: `cd nexvert-portal && pnpm typecheck && pnpm vitest run src/components/layout`
+Run: `cd fyxel-portal && pnpm typecheck && pnpm vitest run src/components/layout`
 Expected: PASS. If a pre-existing `Header.test.tsx` snapshot exists and fails on the new node, update the snapshot intentionally (`pnpm vitest run -u src/components/layout`) and eyeball the diff to confirm only the search node was added.
 
 - [ ] **Step 3: Manual smoke (dev server)**
 
-Run: `cd nexvert-portal && pnpm dev`
+Run: `cd fyxel-portal && pnpm dev`
 Then in the browser: header shows the search; `⌘K`/`/` focuses it; typing shows grouped results; the scope dropdown filters; Enter/click navigates; resize < 1024px collapses to the icon → modal.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add src/components/layout/Header.tsx
 git commit -m "feat(search): mount GlobalSearch in the app header"
 ```
@@ -2019,7 +2019,7 @@ git commit -m "feat(search): mount GlobalSearch in the app header"
 **Files:**
 - Create: `tests/e2e/global-search.spec.ts`
 
-> Check existing specs under `tests/e2e/` first for the project's auth/setup helpers and base URL conventions; mirror them. If the catalog requires the dev API, ensure the e2e config starts both the app and `nexvert-backend` (or mock `/api/tools`). The skeleton below assumes an unauthenticated landing route renders the header.
+> Check existing specs under `tests/e2e/` first for the project's auth/setup helpers and base URL conventions; mirror them. If the catalog requires the dev API, ensure the e2e config starts both the app and `fyxel-backend` (or mock `/api/tools`). The skeleton below assumes an unauthenticated landing route renders the header.
 
 - [ ] **Step 1: Write the e2e spec**
 
@@ -2055,13 +2055,13 @@ test.describe('Global tool search', () => {
 
 - [ ] **Step 2: Run the e2e spec**
 
-Run: `cd nexvert-portal && pnpm test:e2e global-search`
+Run: `cd fyxel-portal && pnpm test:e2e global-search`
 Expected: PASS. On a Linux CI without WebKit/meta-key support, use `Control+k` instead of `Meta+k`; adjust the spec to the platform if needed.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add tests/e2e/global-search.spec.ts
 git commit -m "test(search): add global search e2e spec"
 ```
@@ -2074,28 +2074,28 @@ git commit -m "test(search): add global search e2e spec"
 
 - [ ] **Step 1: Typecheck**
 
-Run: `cd nexvert-portal && pnpm typecheck`
+Run: `cd fyxel-portal && pnpm typecheck`
 Expected: PASS.
 
 - [ ] **Step 2: Unit + component suite**
 
-Run: `cd nexvert-portal && pnpm test`
+Run: `cd fyxel-portal && pnpm test`
 Expected: All green, including the new `global-search-fuse`, `recentToolsStore`, `useToolSearchIndex`, `useGlobalSearch`, `is-editable-target`, and the GlobalSearch component suite.
 
 - [ ] **Step 3: i18n parity (other locales fall back to en-US, but check the linter)**
 
-Run: `cd nexvert-portal && pnpm lint:i18n:gdrive:all || echo 'review parity output'`
+Run: `cd fyxel-portal && pnpm lint:i18n:gdrive:all || echo 'review parity output'`
 Expected: New `search.*` keys exist in en-US; other locales may warn as missing (acceptable — runtime falls back to en-US per PRD-17 §5.5). Add translated stubs only if the parity gate is enforced in CI.
 
 - [ ] **Step 4: Production build**
 
-Run: `cd nexvert-portal && pnpm build`
+Run: `cd fyxel-portal && pnpm build`
 Expected: `tsc -b` + `vite build` succeed; cmdk + fuse.js bundle without barrel-import warnings.
 
 - [ ] **Step 5: Final commit (if any verification fixes were made)**
 
 ```bash
-cd nexvert-portal
+cd fyxel-portal
 git add -A
 git commit -m "chore(search): verification fixes for global tool search"
 ```

@@ -1,6 +1,6 @@
 // AI Text Detector (ai.ai_text_detector) — LIVE detector-v2 path.
 //
-// Flow: paste text → POST /api/ai/detect (nexvert-backend Worker) → the Worker
+// Flow: paste text → POST /api/ai/detect (fyxel-backend Worker) → the Worker
 // authenticates (Clerk) + plan-gates, then delegates to the node-processor's
 // /api/detect/v2 with the internal service token → returns a DetectorV2Result,
 // which we render with the shared <DetectionResult /> dashboard component.

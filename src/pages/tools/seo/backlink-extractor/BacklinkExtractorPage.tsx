@@ -39,7 +39,7 @@ function Body({ slug }: { slug: string }) {
           <Label htmlFor="be-html">{t('backlink_extractor.html_label')}</Label>
           <Textarea id="be-html" data-testid="be-html" rows={10} value={html} onChange={(e) => setHtml(e.target.value)} className="font-mono text-xs" />
           <Label htmlFor="be-src">{t('backlink_extractor.source_label')}</Label>
-          <Input id="be-src" data-testid="be-src" value={source} onChange={(e) => setSource(e.target.value)} placeholder="nexvert.app" />
+          <Input id="be-src" data-testid="be-src" value={source} onChange={(e) => setSource(e.target.value)} placeholder="app.fyxel.com" />
           <p className="text-xs text-muted-foreground">{t('backlink_extractor.source_help')}</p>
           <Button onClick={run} disabled={!html.trim()} size="lg" className="gap-2" data-testid="be-run"><Play className="h-4 w-4" />{t('shell.run_cta')}</Button>
         </CardContent></Card>

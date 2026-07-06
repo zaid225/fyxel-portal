@@ -75,7 +75,7 @@ import { SHIPPED_TOOL_PAGES } from './index';
  *
  * Source: planning/TOOLS_INVENTORY.json#meta.categories — these mirror
  * the inventory's `id` / `label` / `icon` / `description` / `priority`
- * fields verbatim. The DB seed (nexvert-backend/src/db/seeds/tool-categories.ts)
+ * fields verbatim. The DB seed (fyxel-backend/src/db/seeds/tool-categories.ts)
  * is the authoritative source; this map shadows it for offline / drift
  * cases only.
  */

@@ -1,7 +1,7 @@
 // Unit tests for profileFormSchema (PRD-10 §6.2).
 //
 // The schema MUST stay in parity with the backend `patchBodySchema`
-// (nexvert-backend/src/routes/me/profile.ts): firstName required 1..100,
+// (fyxel-backend/src/routes/me/profile.ts): firstName required 1..100,
 // lastName optional 0..100, bio ≤500 graphemes, timezone a runtime-valid
 // IANA zone. These tests guard each of those contract points.
 

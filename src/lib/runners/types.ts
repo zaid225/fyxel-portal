@@ -3,8 +3,8 @@
 // Why this file exists
 // ────────────────────────────────────────────────────────────────────────
 // Every category runner (`text-runner`, `json_data-runner`, `code-runner`,
-// `css-runner`, etc.) — both the client-side ones in `nexvert-portal` and
-// the server-side ones in `nexvert-backend` — exposes the SAME `run()`
+// `css-runner`, etc.) — both the client-side ones in `fyxel-portal` and
+// the server-side ones in `fyxel-backend` — exposes the SAME `run()`
 // shape so the dispatch layer in PRD-04 (`tools.runner_key` → module) can
 // stay one polymorphic call site. Pinning the contract in a shared types
 // module forces every runner to honor it; a divergent runner signature

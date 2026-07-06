@@ -8,7 +8,7 @@
 //      re-render synchronously. The Suspense boundary higher in the tree
 //      handles any namespace that hasn't been fetched yet (~200ms skeleton).
 //   2. `i18next-browser-languagedetector` (T-200) caches the new value to
-//      `localStorage['nexvert.lang']` — the canonical anonymous persistence
+//      `localStorage['fyxel.lang']` — the canonical anonymous persistence
 //      surface.
 //   3. `<html lang="...">` attribute is updated so screen readers, search
 //      engines, and CSS pseudo-classes pick up the new language.
@@ -25,7 +25,7 @@
 //     untranslated by design (endonyms are language self-references and
 //     must render in each language's own script — PRD-17 §8.1).
 //
-// Byte-aligned with `nexvert-admin/src/components/i18n/LanguagePicker.tsx`.
+// Byte-aligned with `fyxel-admin/src/components/i18n/LanguagePicker.tsx`.
 // `lint:i18n` (T-209) will gate cross-repo drift.
 
 import { useEffect } from 'react';

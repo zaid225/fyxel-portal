@@ -1,7 +1,7 @@
 # Clerk vs DB — Read Order
 
 **Status:** Canonical
-**Scope:** `nexvert-portal` (frontend SPA)
+**Scope:** `fyxel-portal` (frontend SPA)
 **Last updated:** 2026-05-26 (T-PROF-AUG-07)
 **Authority:** [PRD-10 §14.1 boundary table](../../../planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md#141-canonical-boundary-table)
 
@@ -11,17 +11,17 @@
 
 ## TL;DR
 
-Nexvert keeps user identity in **two places**:
+Fyxel keeps user identity in **two places**:
 
 1. **Clerk** — auth, email, names, image, MFA, sessions, OAuth links.
-2. **Nexvert DB** — bio, timezone, preferences, plan, roles, permissions, last-active.
+2. **Fyxel DB** — bio, timezone, preferences, plan, roles, permissions, last-active.
 
 The FE reads from **both**, in a specific order, so the UI is fast AND correct:
 
 | When you need… | Read from | How |
 |---|---|---|
 | Instant chrome (header avatar, name, email — first paint) | **Clerk** | `useUser()` from `@clerk/clerk-react` |
-| Canonical truth (permissions, plan, bio, prefs, internal role) | **Nexvert DB** | `usePermissions()` → `/api/me` via TanStack Query, keyed by `ME_QUERY_KEY = ['me']` |
+| Canonical truth (permissions, plan, bio, prefs, internal role) | **Fyxel DB** | `usePermissions()` → `/api/me` via TanStack Query, keyed by `ME_QUERY_KEY = ['me']` |
 | Permission checks before render | **DB-derived** | `hasPermission()` / `<PermissionGuard>` (super_admin bypasses) |
 | Decisions where being wrong has user-visible cost (gate access, show plan limits, write data) | **DB only** | Wait for `usePermissions()` to settle; show `<Skeleton>` while loading |
 
@@ -63,8 +63,8 @@ function HeaderName() {
 - `firstName`, `lastName`, `username`
 - `primaryEmailAddress.emailAddress`
 - `imageUrl`, `hasImage`
-- `publicMetadata.nexvertPlanSlug` *(display-only — see §4)*
-- `publicMetadata.nexvertInternalRole` *(display-only — see §4)*
+- `publicMetadata.fyxelPlanSlug` *(display-only — see §4)*
+- `publicMetadata.fyxelInternalRole` *(display-only — see §4)*
 - `primaryEmailAddress.verification.status` *(used by `<VerifiedEmailGate>`)*
 - `twoFactorEnabled`, `externalAccounts` *(when surfacing badges)*
 
@@ -100,7 +100,7 @@ import { PermissionGuard } from '@/components/auth/PermissionGuard';
 </PermissionGuard>
 ```
 
-**Why not Clerk?** Clerk knows nothing about Nexvert's RBAC. `publicMetadata.nexvertInternalRole` is a snapshot for *quick visibility hints* (e.g., showing an "Admin" badge optimistically) — it is **never** trusted for access decisions. The backend will reject the request anyway if the permission was revoked.
+**Why not Clerk?** Clerk knows nothing about Fyxel's RBAC. `publicMetadata.fyxelInternalRole` is a snapshot for *quick visibility hints* (e.g., showing an "Admin" badge optimistically) — it is **never** trusted for access decisions. The backend will reject the request anyway if the permission was revoked.
 
 **`super_admin` bypasses every permission check.** This is enforced inside `usePermissions()` (`hasPermission` returns `true` unconditionally when `isSuperAdmin`).
 
@@ -150,7 +150,7 @@ The `usePermissions` hook mirrors the `/api/me.user` slice into `authStore` on s
 ```tsx
 // DON'T:
 const { user } = useUser();
-if (user?.publicMetadata?.nexvertPlanSlug === 'pro') {
+if (user?.publicMetadata?.fyxelPlanSlug === 'pro') {
   // ...gate a feature
 }
 
@@ -161,7 +161,7 @@ if (data?.plan.slug === 'pro') {
 }
 ```
 
-`publicMetadata.nexvertPlanSlug` exists on Clerk for **display-only quick reads** (e.g., a plan badge in the header that can be slightly stale during a Razorpay webhook race). Real entitlement checks always go through `/api/me/profile.plan` or `/api/me`, where the backend re-resolves from the `subscriptions` + `user_entitlement_overrides` tables.
+`publicMetadata.fyxelPlanSlug` exists on Clerk for **display-only quick reads** (e.g., a plan badge in the header that can be slightly stale during a Razorpay webhook race). Real entitlement checks always go through `/api/me/profile.plan` or `/api/me`, where the backend re-resolves from the `subscriptions` + `user_entitlement_overrides` tables.
 
 ---
 
@@ -194,8 +194,8 @@ This is governed by PRD-10 §14.1 and PRD-13. The short version for FE devs:
 | `firstName`, `lastName` | **Clerk** | Local DB columns are a read-cache; the `user.updated` webhook reconciles. |
 | `email` | **Clerk** | Email changes require Clerk's verification flow; the DB column trails it. |
 | `imageUrl`, `hasImage` | **Clerk** | Clerk hosts the CDN; we never store binary image data. |
-| `publicMetadata.nexvertPlanSlug` | **DB (`subscriptions`)** | The Clerk metadata is a stale snapshot the backend writes; the DB row is the truth. The FE may display the Clerk snapshot for speed, but **never decide on it**. |
-| `publicMetadata.nexvertInternalRole` | **DB (`user_roles` join)** | Same reasoning. `usePermissions()` always trusts the DB-resolved roles. |
+| `publicMetadata.fyxelPlanSlug` | **DB (`subscriptions`)** | The Clerk metadata is a stale snapshot the backend writes; the DB row is the truth. The FE may display the Clerk snapshot for speed, but **never decide on it**. |
+| `publicMetadata.fyxelInternalRole` | **DB (`user_roles` join)** | Same reasoning. `usePermissions()` always trusts the DB-resolved roles. |
 | Bio, timezone, preferences | **DB** (Clerk doesn't store these) | One source. |
 | Active sessions, MFA enrollment, OAuth connections | **Clerk** | Sessions are never mirrored to our DB. |
 

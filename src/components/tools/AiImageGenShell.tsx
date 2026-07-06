@@ -63,7 +63,7 @@ export interface AiImageGenShellProps {
   knobs?: ReactNode;
   /** Aspect-ratio class for the output frame (e.g. 'aspect-video'). Defaults to 'aspect-video'. */
   previewAspectClass?: string;
-  /** Filename stem for the downloaded PNG (no extension). Defaults to 'nexvert-image'. */
+  /** Filename stem for the downloaded PNG (no extension). Defaults to 'fyxel-image'. */
   downloadName?: string;
   testidPrefix: string;
 }
@@ -85,7 +85,7 @@ const INITIAL: RunState = {
 export function AiImageGenShell({
   toolId, toolFullSlug, promptLabel, promptPlaceholder, promptHelp,
   promptRows = 4, defaultPrompt = '', extraInputs = {}, knobs,
-  previewAspectClass = 'aspect-video', downloadName = 'nexvert-image', testidPrefix,
+  previewAspectClass = 'aspect-video', downloadName = 'fyxel-image', testidPrefix,
 }: AiImageGenShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName, planKey, isLoaded: planLoaded } = usePlan();

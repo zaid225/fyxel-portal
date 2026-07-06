@@ -3,7 +3,7 @@
 // Single public page that drives the two-mode POST /api/invitations/accept
 // endpoint. Replaces the Phase-4 placeholder; scoped to JUST the accept flow
 // (no org switcher / member list / settings — those are Phase-4-deferred per
-// nexvert-backend/CLAUDE.md "Org/team model").
+// fyxel-backend/CLAUDE.md "Org/team model").
 //
 // Params (query string): the backend keys invitations on (code, email), so we
 // read them from the URL. We accept BOTH `code` and `invitation_code` for the

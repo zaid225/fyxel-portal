@@ -1,4 +1,4 @@
-// Source of truth for all Nexvert RBAC permission keys.
+// Source of truth for all Fyxel RBAC permission keys.
 // This file is the canonical copy.
 //
 // CRITICAL: This file must stay **byte-identical** with:

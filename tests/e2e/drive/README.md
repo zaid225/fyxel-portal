@@ -4,7 +4,7 @@ The ~9 critical Google Drive scenarios that exercise the **portal** Drive surfac
 that **skip cleanly unless `E2E_BASE_URL` is set**.
 
 > **The admin slice is already done.** Scenario 8 (consent-gated moderation / connections view + axe)
-> lives in `nexvert-admin/e2e/drive-admin-integration.spec.ts`. That spec's header explicitly delegates
+> lives in `fyxel-admin/e2e/drive-admin-integration.spec.ts`. That spec's header explicitly delegates
 > the picker/export/connect scenarios to *this* repo. This README + `drive-flows.spec.ts` are the portal half.
 
 ## Scenarios
@@ -32,7 +32,7 @@ login is rate-limited + brittle, the picker is a cross-origin iframe). So `fixtu
 2. **Stubs `window.google.picker`** via `addInitScript` so `useDrivePicker.open()` resolves a deterministic
    picked file instead of opening Google's iframe.
 
-This is the **same rationale the admin repo adopted** (`nexvert-admin/e2e/helpers/drive-mocks.ts`): verify
+This is the **same rationale the admin repo adopted** (`fyxel-admin/e2e/helpers/drive-mocks.ts`): verify
 the FE state machine + our backend contract, not Google's servers. The real OAuth round-trip + real byte
 transfer (Node-owned) are covered by the backend manual smoke runbook (TST-GDRIVE-094/095), not here.
 
@@ -47,7 +47,7 @@ pnpm test:e2e tests/e2e/drive
 
 # Against local dev + a Clerk test instance:
 E2E_BASE_URL=http://localhost:5173 \
-CLERK_TEST_EMAIL=qa@nexvert.test CLERK_TEST_PASSWORD='…' \
+CLERK_TEST_EMAIL=qa@fyxel.test CLERK_TEST_PASSWORD='…' \
 VITE_CLERK_PUBLISHABLE_KEY=pk_test_… CLERK_SECRET_KEY=sk_test_… \
 PLAYWRIGHT_BASE_URL=http://localhost:5173 \
 pnpm test:e2e tests/e2e/drive

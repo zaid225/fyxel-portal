@@ -5,7 +5,7 @@
 //   - mode="reply"  → reply to a comment (parentId set)
 //   - mode="edit"   → edit an existing comment (editCommentId set, prefilled)
 //
-// Backend contract (nexvert-backend `CommentBodySchema`): body_md is 5–2000
+// Backend contract (fyxel-backend `CommentBodySchema`): body_md is 5–2000
 // chars. We mirror those bounds client-side so the user sees inline feedback
 // instead of a round-trip 400. The post/edit mutations (useComments.ts) own
 // cache invalidation + optimistic refresh; this component owns the input UI,
@@ -47,7 +47,7 @@ import {
   type CommentDraftMode,
 } from '@/lib/comment-draft-storage';
 
-/** Mirrors COMMENT_BODY_MIN/MAX_LENGTH in nexvert-backend/src/lib/schemas/comments.ts. */
+/** Mirrors COMMENT_BODY_MIN/MAX_LENGTH in fyxel-backend/src/lib/schemas/comments.ts. */
 const BODY_MIN = 5;
 const BODY_MAX = 2000;
 
@@ -107,7 +107,7 @@ export function CommentComposer({
     writeDraft(storageKey, value);
   }, [storageKey, value]);
 
-  // The backend abuse filter (nexvert-backend/src/lib/moderation/profanity.ts)
+  // The backend abuse filter (fyxel-backend/src/lib/moderation/profanity.ts)
   // rejects abusive comments with message `comments.errors.abusive_language`.
   // Surface a specific, actionable toast for that case; everything else falls
   // back to the generic post-failed copy.

@@ -1,7 +1,7 @@
 // authStore (T-35).
 //
 // Adapted from sketch-portal/src/stores/authStore.ts. Heavily slimmed
-// for Nexvert MVP per reuse-map risk #10 (single-user model). Dropped:
+// for Fyxel MVP per reuse-map risk #10 (single-user model). Dropped:
 //   - org / org list / org switching
 //   - subscription / plan
 //   - role enum + ROLE_PERMISSIONS map (server-side now via /api/me)
@@ -49,7 +49,7 @@ interface AuthState {
   logout: () => void;
 }
 
-const STORAGE_KEY = 'nexvert-auth';
+const STORAGE_KEY = 'fyxel-auth';
 /** Bump when persisted shape changes. */
 const PERSIST_VERSION = 1;
 

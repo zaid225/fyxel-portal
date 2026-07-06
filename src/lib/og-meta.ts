@@ -3,7 +3,7 @@
 //
 // Why this exists
 // ---------------
-// Nexvert is a client-rendered SPA (CLAUDE.md stack-lock: Vite + React, NO
+// Fyxel is a client-rendered SPA (CLAUDE.md stack-lock: Vite + React, NO
 // SSR/RSC). There is no server render pass that can emit per-share OG tags
 // into the initial HTML. So when a `/s/:shortCode` share resolves at runtime
 // we mutate `document.head` directly, creating/updating the small set of
@@ -38,9 +38,9 @@
 const MANAGED_ATTR = 'data-og-managed';
 
 export interface OgMetaInput {
-  /** OG + Twitter title. Falls back to a generic Nexvert title when empty. */
+  /** OG + Twitter title. Falls back to a generic Fyxel title when empty. */
   title?: string | null;
-  /** OG + Twitter description. Falls back to a generic Nexvert blurb. */
+  /** OG + Twitter description. Falls back to a generic Fyxel blurb. */
   description?: string | null;
   /** Canonical absolute URL for `og:url`. Omitted tag when empty. */
   url?: string | null;
@@ -52,12 +52,12 @@ export interface OgMetaInput {
  *  locale file) on purpose: OG/Twitter card copy is consumed by external
  *  crawlers, not rendered in-app, so it is not user-facing display text in
  *  the i18n sense — it has no `t()` scope and no per-viewer locale (the
- *  unfurling client picks the locale, not Nexvert). English is correct here. */
+ *  unfurling client picks the locale, not Fyxel). English is correct here. */
 // i18n-allow: OG/Twitter card metadata is consumed by external crawlers, not rendered in-app.
-export const OG_FALLBACK_TITLE = 'Shared on Nexvert';
+export const OG_FALLBACK_TITLE = 'Shared on Fyxel';
 // i18n-allow: OG/Twitter card metadata is consumed by external crawlers, not rendered in-app.
 export const OG_FALLBACK_DESCRIPTION =
-  'A shared tool result on Nexvert — the all-in-one converter and tools workspace.';
+  'A shared tool result on Fyxel — the all-in-one converter and tools workspace.';
 
 /** The exact tag set this helper manages, expressed as selector + how to set
  *  its content. `property` tags are OpenGraph; `name` tags are Twitter. */

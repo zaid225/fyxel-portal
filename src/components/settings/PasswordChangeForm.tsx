@@ -1,7 +1,7 @@
 // PasswordChangeForm (T-SEC-08).
 //
 // Embedded inside /settings/account?tab=security (PRD-15 §7.1 -> §7.2).
-// Wraps Clerk's `useUser().updatePassword()` in a Nexvert-styled card so
+// Wraps Clerk's `useUser().updatePassword()` in a Fyxel-styled card so
 // the chrome matches the rest of the settings surface (the alternative
 // — Clerk's <UserProfile/> appearance-scoped to the password card — was
 // rejected per the PRD §7.2 fallback clause because we need RHF + Zod

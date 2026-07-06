@@ -1,7 +1,7 @@
 // Zod schema for the /settings/profile editable form (PRD-10 §6.2).
 //
 // Mirrors the backend's `patchBodySchema`
-// (nexvert-backend/src/routes/me/profile.ts) field-for-field so the FE never
+// (fyxel-backend/src/routes/me/profile.ts) field-for-field so the FE never
 // blocks a value the PATCH endpoint accepts, nor accepts one it rejects:
 //
 //   firstName  required, trimmed, 1..100

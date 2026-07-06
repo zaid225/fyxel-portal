@@ -8,7 +8,7 @@
 //   * The picker is `window.google.picker.*` loaded from apis.google.com and
 //     opens a cross-origin iframe we can't drive deterministically.
 // This mirrors the EXACT rationale the admin repo already adopted for its
-// Drive admin E2E (`nexvert-admin/e2e/helpers/drive-mocks.ts`): intercept the
+// Drive admin E2E (`fyxel-admin/e2e/helpers/drive-mocks.ts`): intercept the
 // `/api/drive/*` backend surface with Playwright `page.route`, and stub the
 // Google-owned bits (`window.google.picker`) via `addInitScript`. We verify
 // the FE state machine + our backend contract — NOT Google's servers.
@@ -46,7 +46,7 @@ export interface DriveMockState {
 export function freshDriveState(overrides: Partial<DriveMockState> = {}): DriveMockState {
   return {
     conn: 'connected',
-    accountEmail: 'drive-e2e@nexvert.test',
+    accountEmail: 'drive-e2e@fyxel.test',
     scopes: ['https://www.googleapis.com/auth/drive.file', 'openid', 'email'],
     nextOpError: null,
     calls: [],
@@ -85,7 +85,7 @@ export async function installDriveMocks(
     // Minimal shim mimicking the slice useDrivePicker consumes. A real picked
     // file carries { id, name, mimeType, sizeBytes }.
     const w = window as unknown as Record<string, unknown>;
-    w.__nexvertDrivePicked = {
+    w.__fyxelDrivePicked = {
       id: 'file_e2e_001',
       name: 'sample.json',
       mimeType: 'application/json',

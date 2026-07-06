@@ -1031,7 +1031,7 @@ exports[`DriveScopeUpgradePrompt — snapshot > banner 1`] = `
         <span
           class="text-sm text-muted-foreground"
         >
-          To use this feature, Nexvert needs read access to your full Drive.
+          To use this feature, Fyxel needs read access to your full Drive.
         </span>
       </div>
     </div>

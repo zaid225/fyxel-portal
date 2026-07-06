@@ -1,8 +1,8 @@
-# nexvert-portal
+# fyxel-portal
 
-The Nexvert public product — a Vite + React 19 SPA that hosts the converter tool catalog, per-tool runners, account pages, and pricing/checkout. Anonymous-friendly for free tools; signed-in for anything that needs RBAC or quotas.
+The Fyxel public product — a Vite + React 19 SPA that hosts the converter tool catalog, per-tool runners, account pages, and pricing/checkout. Anonymous-friendly for free tools; signed-in for anything that needs RBAC or quotas.
 
-> **Folder note:** This directory is named `nexvert-portal/` but the npm package is still `"name": "nexvert-app"` in package.json. Folder name vs package name mismatch is intentional and cosmetic.
+> **Folder note:** This directory is named `fyxel-portal/` but the npm package is still `"name": "fyxel-app"` in package.json. Folder name vs package name mismatch is intentional and cosmetic.
 
 > **For agents:** durable engineering rules live in [CLAUDE.md](./CLAUDE.md). The deploy/oncall checklist lives in [RUNBOOK.md](./RUNBOOK.md).
 
@@ -46,7 +46,7 @@ cp .env.example .env
 pnpm dev
 
 # In another terminal, the backend must also be running:
-cd ../nexvert-backend && pnpm dev
+cd ../fyxel-backend && pnpm dev
 ```
 
 The app expects the backend at `http://localhost:8787`. The vite proxy in [`vite.config.ts`](./vite.config.ts) maps `/api/*` → `http://localhost:8787/api/*` in dev. In production, both deploy to Cloudflare with the API on a worker-routed subdomain.
@@ -71,7 +71,7 @@ The app expects the backend at `http://localhost:8787`. The vite proxy in [`vite
 ## Project layout
 
 ```
-nexvert-portal/
+fyxel-portal/
 ├── CLAUDE.md                     # Durable engineering rules — READ FIRST
 ├── RUNBOOK.md                    # Deploy / rollback / common errors
 ├── vite.config.ts                # Port 5173, dev proxy → 8787
@@ -138,12 +138,12 @@ nexvert-portal/
 
 ## Permissions
 
-`lib/permissions.ts` is byte-identical with `nexvert-backend` and `nexvert-admin` — CI lint enforces. To change a permission key:
+`lib/permissions.ts` is byte-identical with `fyxel-backend` and `fyxel-admin` — CI lint enforces. To change a permission key:
 
-1. Edit `nexvert-backend/src/lib/permissions.ts`
-2. Copy verbatim to `nexvert-portal/src/lib/permissions.ts` and `nexvert-admin/src/lib/permissions.ts`
-3. Update `nexvert-backend/src/db/seeds/rbac.ts` to grant the new key as appropriate
-4. Run `cd ../nexvert-backend && pnpm lint:auth` — must pass
+1. Edit `fyxel-backend/src/lib/permissions.ts`
+2. Copy verbatim to `fyxel-portal/src/lib/permissions.ts` and `fyxel-admin/src/lib/permissions.ts`
+3. Update `fyxel-backend/src/db/seeds/rbac.ts` to grant the new key as appropriate
+4. Run `cd ../fyxel-backend && pnpm lint:auth` — must pass
 
 **Usage in components:**
 ```tsx
@@ -191,9 +191,9 @@ The generated theme bundle lives at `src/lib/themes/tweakcn-themes.generated.ts`
 ## Cross-repo
 
 - This repo is **frontend only**. No backend code. No DB access.
-- Consumes [`nexvert-backend`](../nexvert-backend) over HTTP at `/api/*`.
+- Consumes [`fyxel-backend`](../fyxel-backend) over HTTP at `/api/*`.
 - Mirrors `lib/permissions.ts` byte-identical with backend + admin (CI enforced).
-- Does NOT share workspace deps with [`nexvert-admin`](../nexvert-admin) — each repo has its own shadcn copy, theme copy, hooks copy. This duplication is deliberate (per reuse-map §2).
+- Does NOT share workspace deps with [`fyxel-admin`](../fyxel-admin) — each repo has its own shadcn copy, theme copy, hooks copy. This duplication is deliberate (per reuse-map §2).
 
 ---
 
@@ -202,5 +202,5 @@ The generated theme bundle lives at `src/lib/themes/tweakcn-themes.generated.ts`
 - **Engineering rules:** [CLAUDE.md](./CLAUDE.md) — durable context for agents + humans
 - **Deploy:** [RUNBOOK.md](./RUNBOOK.md)
 - **Task graph:** [`../planning/run/master-prd.json`](../planning/run/master-prd.json)
-- **Backend API:** [`../nexvert-backend/README.md`](../nexvert-backend/README.md)
-- **Admin console:** [`../nexvert-admin/README.md`](../nexvert-admin/README.md)
+- **Backend API:** [`../fyxel-backend/README.md`](../fyxel-backend/README.md)
+- **Admin console:** [`../fyxel-admin/README.md`](../fyxel-admin/README.md)

@@ -25,7 +25,7 @@
 // /login (e.g. by clicking back) doesn't trigger the signOut path.
 //
 // Source: sitewarming-user-portal/src/pages/login/index.tsx — adapted
-// for Nexvert (RHF + Zod form, Clerk error mapping, FeatureStrip).
+// for Fyxel (RHF + Zod form, Clerk error mapping, FeatureStrip).
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -51,7 +51,7 @@ import { useFromOrDashboard } from '@/hooks/useFromOrDashboard';
 // sessionStorage key the OAuth flow uses to mark "we initiated this from /login"
 // so an already-signed-in user landing on /login doesn't accidentally trigger
 // the DB-existence gate. Cleared as soon as the gate has decided.
-const OAUTH_SOURCE_KEY = 'nexvert.oauth_initiated_from';
+const OAUTH_SOURCE_KEY = 'fyxel.oauth_initiated_from';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -113,7 +113,7 @@ export default function Login() {
             // Best-effort signOut. The error UI below still gates access.
           })
           .finally(() => {
-            setError('No Nexvert account found for that Google sign-in. Please sign up first.');
+            setError('No Fyxel account found for that Google sign-in. Please sign up first.');
           });
       }
       return;
@@ -230,7 +230,7 @@ export default function Login() {
           <CardHeader className="text-center px-4 sm:px-6">
             <CardTitle className="text-xl sm:text-2xl font-semibold">Welcome back</CardTitle>
             <CardDescription className="text-sm sm:text-base mt-2">
-              Sign in to your Nexvert account
+              Sign in to your Fyxel account
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 px-4 sm:px-6 pb-6 sm:pb-8">
@@ -347,7 +347,7 @@ export default function Login() {
         </Card>
 
         <p className="text-center text-sm text-muted-foreground">
-          New to Nexvert?{' '}
+          New to Fyxel?{' '}
           <Link to="/signup" className="text-primary hover:underline font-medium">
             Create an account
           </Link>

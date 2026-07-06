@@ -63,11 +63,11 @@ describe('generators-runner — happy paths (list_randomizer)', () => {
     const items = 'alpha\nbeta\ngamma\ndelta\nepsilon';
     const a = await run({
       toolId: 'generators.list_randomizer',
-      inputs: { items, seed: 'nexvert' },
+      inputs: { items, seed: 'fyxel' },
     });
     const b = await run({
       toolId: 'generators.list_randomizer',
-      inputs: { items, seed: 'nexvert' },
+      inputs: { items, seed: 'fyxel' },
     });
     expect(a.ok && b.ok).toBe(true);
     if (!a.ok || !b.ok) throw new Error('expected ok=true');
@@ -240,7 +240,7 @@ describe('generators-runner — happy paths (random_color_utility)', () => {
   it('emits one hex color by default', async () => {
     const result = await run({
       toolId: 'generators.random_color_utility',
-      inputs: { seed: 'nexvert' },
+      inputs: { seed: 'fyxel' },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok=true');
@@ -305,11 +305,11 @@ describe('generators-runner — happy paths (wifi_qr_generator)', () => {
   it('emits the canonical WIFI: payload for a WPA network', async () => {
     const result = await run({
       toolId: 'generators.wifi_qr_generator',
-      inputs: { ssid: 'NexvertGuest', password: 'Hello123', security: 'WPA' },
+      inputs: { ssid: 'FyxelGuest', password: 'Hello123', security: 'WPA' },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok=true');
-    expect(result.outputs.wifi_config_string).toBe('WIFI:T:WPA;S:NexvertGuest;P:Hello123;;');
+    expect(result.outputs.wifi_config_string).toBe('WIFI:T:WPA;S:FyxelGuest;P:Hello123;;');
     expect(result.outputs.has_password).toBe(true);
     expect(result.outputs.security).toBe('WPA');
   });
@@ -370,7 +370,7 @@ describe('generators-runner — library-gated tools', () => {
   it('qr_code_generator returns a PNG data URL with default size 256', async () => {
     const result = await run({
       toolId: 'generators.qr_code_generator',
-      inputs: { text: 'https://nexvert.dev' },
+      inputs: { text: 'https://fyxel.com' },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok=true');

@@ -1,15 +1,15 @@
 # Security Policy
 
-We take the security of Nexvert seriously. This document describes how to report
+We take the security of Fyxel seriously. This document describes how to report
 a vulnerability and what you can expect from us. (PRD-22 — Secret Hygiene &
 Vulnerability Disclosure.)
 
 ## Reporting a vulnerability
 
-- **Email:** [sec@nexvert.app](mailto:sec@nexvert.app)
-- **Web:** https://nexvert.app/security/report
-- **Encrypted reports:** PGP key at https://nexvert.app/.well-known/sec-pgp.asc
-- Machine-readable policy: [`/.well-known/security.txt`](https://nexvert.app/.well-known/security.txt) (RFC 9116) — served from this app's `public/.well-known/security.txt`.
+- **Email:** [sec@fyxel.com](mailto:sec@fyxel.com)
+- **Web:** https://app.fyxel.com/security/report
+- **Encrypted reports:** PGP key at https://app.fyxel.com/.well-known/sec-pgp.asc
+- Machine-readable policy: [`/.well-known/security.txt`](https://app.fyxel.com/.well-known/security.txt) (RFC 9116) — served from this app's `public/.well-known/security.txt`.
 
 Please include enough detail to reproduce: affected URL/endpoint, steps, impact,
 and any PoC. **Do not** include third-party secrets or another user's data in
@@ -19,7 +19,7 @@ your report.
 
 **In scope**
 
-- The production web app (`nexvert.app`), the admin console, and the backend API.
+- The production web app (`app.fyxel.com`), the admin console, and the backend API.
 
 **Out of scope**
 
@@ -54,7 +54,7 @@ architectural changes — we'll agree the timeline with you at triage.
 ## Recognition
 
 Valid reports are credited (with your consent) on our
-[hall of fame](https://nexvert.app/security/hall-of-fame). Cash bounties are not
+[hall of fame](https://app.fyxel.com/security/hall-of-fame). Cash bounties are not
 offered at this stage.
 
 ## For contributors: secret hygiene

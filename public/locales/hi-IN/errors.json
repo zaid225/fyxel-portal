@@ -11,7 +11,7 @@
     "nextOwner": "translator"
   },
   "UNKNOWN": "कुछ ग़लत हो गया। कृपया पुनः प्रयास करें।",
-  "NETWORK_ERROR": "हम अभी Nexvert तक नहीं पहुँच पा रहे हैं। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
+  "NETWORK_ERROR": "हम अभी Fyxel तक नहीं पहुँच पा रहे हैं। अपना कनेक्शन जाँचें और पुनः प्रयास करें।",
   "OFFLINE": "आप ऑफ़लाइन हैं। जारी रखने के लिए पुनः कनेक्ट करें।",
   "REQUEST_TIMEOUT": "अनुरोध में बहुत समय लग गया। कृपया पुनः प्रयास करें।",
   "INTERNAL_ERROR": "एक आंतरिक त्रुटि हुई। हमारी टीम को सूचित कर दिया गया है।",
@@ -52,7 +52,7 @@
   "SESSION_EXPIRED": "आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।",
   "MFA_REQUIRED": "मल्टी-फ़ैक्टर प्रमाणीकरण आवश्यक है।",
   "MFA_FAILED": "वह कोड मेल नहीं खाता। कृपया पुनः प्रयास करें।",
-  "MAINTENANCE_MODE": "Nexvert थोड़े समय के लिए रखरखाव में है। हम जल्द ही वापस आएँगे।",
+  "MAINTENANCE_MODE": "Fyxel थोड़े समय के लिए रखरखाव में है। हम जल्द ही वापस आएँगे।",
   "ACCOUNT_PAST_DUE": "Your payment is past due. Please update your billing to restore access.",
   "INSUFFICIENT_CREDITS": "You're out of credits. Top up to keep running this tool.",
   "LEGAL_VERSION_GONE": "This item is no longer available.",

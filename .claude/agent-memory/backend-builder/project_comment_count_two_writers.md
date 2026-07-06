@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-`tool_engagement_snapshots.comment_count` (nexvert-backend) is written by TWO
+`tool_engagement_snapshots.comment_count` (fyxel-backend) is written by TWO
 crons with DIFFERENT definitions, so the value oscillates:
 
 - `*/5 * * * *` `refresh-engagement` (`src/routes/cron/refresh-engagement.ts`)

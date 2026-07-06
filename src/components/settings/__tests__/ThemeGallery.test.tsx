@@ -17,7 +17,7 @@ import ICU from 'i18next-icu';
 // vi.mock factories are hoisted; reference state via vi.hoisted so the
 // mutable spy + state live in the same hoisted block.
 const mocks = vi.hoisted(() => ({
-  prefsState: { theme_preset: '__nexvert_seed__' },
+  prefsState: { theme_preset: '__fyxel_seed__' },
   setSpy: vi.fn(),
 }));
 
@@ -75,7 +75,7 @@ function renderGallery(initialQuery?: string) {
 
 beforeEach(() => {
   setSpy.mockClear();
-  prefsState.theme_preset = '__nexvert_seed__';
+  prefsState.theme_preset = '__fyxel_seed__';
 });
 
 describe('ThemeGallery — layout', () => {
@@ -146,9 +146,9 @@ describe('ThemeGallery — apply', () => {
     expect(screen.getByTestId('theme-card-mock-theme-1-apply')).toBeDisabled();
   });
 
-  it('the synthetic Nexvert default entry is always present at the top of the page', () => {
+  it('the synthetic Fyxel default entry is always present at the top of the page', () => {
     renderGallery();
-    expect(screen.getByTestId('theme-card-__nexvert_seed__')).toBeInTheDocument();
+    expect(screen.getByTestId('theme-card-__fyxel_seed__')).toBeInTheDocument();
   });
 });
 

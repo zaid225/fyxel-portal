@@ -179,7 +179,7 @@ export function SharingActions({
     if (!intent) return;
     emitChannelOpened(channel, shortCode);
     // `noopener,noreferrer` is required — without `noopener` the target
-    // page can use `window.opener` to navigate the Nexvert tab via
+    // page can use `window.opener` to navigate the Fyxel tab via
     // `window.opener.location = ...`. `noreferrer` is the same intent
     // for older Safari. Width/height omitted so the platforms render
     // their own intent dialog size.

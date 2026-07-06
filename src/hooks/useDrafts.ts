@@ -1,7 +1,7 @@
 // useDrafts (T-130; PRD-08 §6.1 + §6.4).
 //
 // TanStack Query + Mutation wrappers around the `/api/drafts` CRUD. The
-// backend route lives at `nexvert-backend/src/routes/drafts.ts` (T-106) and
+// backend route lives at `fyxel-backend/src/routes/drafts.ts` (T-106) and
 // is owner-scoped (Clerk token required).
 //
 // Surface today:

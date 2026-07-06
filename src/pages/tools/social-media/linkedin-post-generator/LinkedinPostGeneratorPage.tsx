@@ -99,7 +99,7 @@ function PostMockup() {
   const [timeAgo, setTimeAgo] = useState('3h');
   const [avatar, setAvatar] = useState('');
   const [image, setImage] = useState('');
-  const [text, setText] = useState('We shipped a thing today.\n\nFor years I watched engineers paste API keys into half-trusted sites just to base64-decode something. So we built Nexvert — every tool runs in your browser, your data never leaves the page, and the entire catalog is free.\n\nIf you\'ve ever quietly winced at "Free online JSON formatter (we promise we won\'t log it)" — this is for you.\n\n#buildinpublic #devtools #opensource');
+  const [text, setText] = useState('We shipped a thing today.\n\nFor years I watched engineers paste API keys into half-trusted sites just to base64-decode something. So we built Fyxel — every tool runs in your browser, your data never leaves the page, and the entire catalog is free.\n\nIf you\'ve ever quietly winced at "Free online JSON formatter (we promise we won\'t log it)" — this is for you.\n\n#buildinpublic #devtools #opensource');
   const [reactions, setReactions] = useState('847');
   const [comments, setComments] = useState('63');
   const [reposts, setReposts] = useState('41');

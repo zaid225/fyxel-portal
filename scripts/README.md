@@ -1,4 +1,4 @@
-# Nexvert app — scripts
+# Fyxel app — scripts
 
 ## `themes:sync` (sync-tweakcn-themes.mjs)
 

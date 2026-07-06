@@ -10,7 +10,7 @@
   },
   "drive": {
     "title": "Google Drive",
-    "description": "Import files directly from your Drive and save Nexvert results back to it — no uploads needed.",
+    "description": "Import files directly from your Drive and save Fyxel results back to it — no uploads needed.",
     "connect": "Connect Google Drive",
     "connecting": "Opening Google…",
     "connected": "Connected",
@@ -21,7 +21,7 @@
     "disconnectSuccess": "Disconnected from Google Drive.",
     "disconnectConfirm": {
       "title": "Disconnect Google Drive?",
-      "body": "Nexvert will no longer access your Drive. You can reconnect any time.",
+      "body": "Fyxel will no longer access your Drive. You can reconnect any time.",
       "ok": "Disconnect",
       "cancel": "Keep connected"
     },

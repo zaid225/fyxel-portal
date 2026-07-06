@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Currency } from '@/lib/billingApi';
 
-const KEY = 'nexvert.currency';
+const KEY = 'fyxel.currency';
 
 function read(): Currency | null {
   if (typeof window === 'undefined') return null;

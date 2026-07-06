@@ -1,9 +1,9 @@
 // PermissionGuard + AdminGuard (T-34).
 //
 // Adapted from sketch-portal/src/components/PermissionGuard.tsx with a
-// few Nexvert-specific changes:
+// few Fyxel-specific changes:
 //   - `AdminGuard` checks `hasSystemRole` instead of sketch's
-//     `canAccessAdmin` (which was a role string check). Nexvert ties
+//     `canAccessAdmin` (which was a role string check). Fyxel ties
 //     admin access to having any system role (super_admin / admin) since
 //     `ADMIN_ACCESS` is the canonical permission key.
 //   - Uses lucide Loader2 instead of an inline spinner div.

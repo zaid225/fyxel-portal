@@ -212,7 +212,7 @@ function App() {
           <FullWidthLayout>
             <Placeholder
               title="Accept invitation"
-              description="Join an organization on Nexvert."
+              description="Join an organization on Fyxel."
               upcomingIn="Phase 4 (PRD-16 — T-ORG-22)"
             />
           </FullWidthLayout>
@@ -408,7 +408,7 @@ function App() {
           }
           path="/history"
         />
-        {/* /settings/profile — Nexvert-DB profile fields shell (T-PROF-AUG-03;
+        {/* /settings/profile — Fyxel-DB profile fields shell (T-PROF-AUG-03;
             PRD-10 §6.2). Protected but NOT VerifiedEmailGated — profile editing
             stays available for unverified users (PRD-10 Q-PROF-AUG-04 default).
             The full RHF + Zod form lands in a follow-up epic; today's shell
@@ -457,7 +457,7 @@ function App() {
             preferences (esp. category-level opt-outs) must remain reachable
             for unverified users — same posture as /settings/account, since a
             user who can't verify their email also can't be locked out of
-            adjusting which emails Nexvert sends them. The UserMenu link
+            adjusting which emails Fyxel sends them. The UserMenu link
             stays gated by `SHOW_NOTIFICATIONS = false` until the backend
             half of T-400 ships; users can still reach the page by typing
             the URL or following a deep-link from an email footer. */}

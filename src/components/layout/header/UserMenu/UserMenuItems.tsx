@@ -56,7 +56,7 @@
 // `onSelect` because the inner Link's click bubbles up through Radix.
 //
 // Admin repo deferral: this task's master-prd.json scope is "app+admin", but
-// nexvert-admin/src/components/layout/ currently has no Header.tsx / UserMenu
+// fyxel-admin/src/components/layout/ currently has no Header.tsx / UserMenu
 // tree (same situation as T-HDR-01 / T-HDR-02). The admin Header will be
 // built in a follow-up; when it lands the §13 sub-tree should be created
 // from day one rather than re-refactored.
@@ -134,7 +134,7 @@ export function UserMenuItems() {
   // least one item; otherwise the dropdown shows two adjacent dividers,
   // which Radix doesn't auto-collapse.
   const showBilling = hasPermission(PERMISSIONS.BILLING_VIEW);
-  // The admin console is a SEPARATE deployed app (nexvert-admin), not a route
+  // The admin console is a SEPARATE deployed app (fyxel-admin), not a route
   // in this SPA — there is no in-portal `/admin`. So the shortcut is an
   // EXTERNAL link to the admin origin, shown only to system-role users AND only
   // when the admin URL is configured (`VITE_ADMIN_URL`). On a normal deployment

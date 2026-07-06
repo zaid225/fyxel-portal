@@ -2,7 +2,7 @@
 //
 // What this pins
 // ─────────────────────────────────────────────────────────────────────────
-// User-reported chrome bug: the desktop Header used to render the Nexvert
+// User-reported chrome bug: the desktop Header used to render the Fyxel
 // logo on the left while the Sidebar's top edge was an empty toggle row.
 // The 2026-05-30 fix moved the Logo into the Sidebar's top rail and added
 // a `showLogo` opt-out on `<Header>` so the Layout can suppress the
@@ -94,19 +94,19 @@ function renderHeader(props: Parameters<typeof Header>[0] = {}) {
 }
 
 describe('Header — showLogo prop', () => {
-  it('renders the Nexvert wordmark when showLogo is omitted (default true)', () => {
+  it('renders the Fyxel wordmark when showLogo is omitted (default true)', () => {
     renderHeader();
-    expect(screen.getByText('Nexvert')).toBeInTheDocument();
+    expect(screen.getByText('Fyxel')).toBeInTheDocument();
   });
 
-  it('renders the Nexvert wordmark when showLogo is explicitly true', () => {
+  it('renders the Fyxel wordmark when showLogo is explicitly true', () => {
     renderHeader({ showLogo: true });
-    expect(screen.getByText('Nexvert')).toBeInTheDocument();
+    expect(screen.getByText('Fyxel')).toBeInTheDocument();
   });
 
-  it('does NOT render the Nexvert wordmark when showLogo is false (desktop sidebar owns the brand)', () => {
+  it('does NOT render the Fyxel wordmark when showLogo is false (desktop sidebar owns the brand)', () => {
     renderHeader({ showLogo: false });
-    expect(screen.queryByText('Nexvert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fyxel')).not.toBeInTheDocument();
   });
 
   it('still renders the mobile menu button independent of showLogo', () => {
@@ -117,7 +117,7 @@ describe('Header — showLogo prop', () => {
       onMenuClick,
     });
     // No Logo because showLogo=false…
-    expect(screen.queryByText('Nexvert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fyxel')).not.toBeInTheDocument();
     // …but the burger button is still present so the Sidebar Sheet
     // remains reachable on mobile.
     expect(screen.getByLabelText(/open menu/i)).toBeInTheDocument();

@@ -1,4 +1,4 @@
-// Playwright config for Nexvert portal E2E tests.
+// Playwright config for Fyxel portal E2E tests.
 // T-HDR-15 (PRD-14 §14): "E2E tests: open dropdown, click each item, verify
 // destination, verify focus restore, verify mobile sheet open/close".
 //

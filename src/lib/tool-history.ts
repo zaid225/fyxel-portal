@@ -3,7 +3,7 @@
 // Why client-side (localStorage), not server-side `tool_runs`
 // ────────────────────────────────────────────────────────────────────────
 // The backend `tool_runs` table exists but is NEVER written (writes were
-// deferred — `nexvert-backend/src/routes/runs.ts` is read-only, and there is
+// deferred — `fyxel-backend/src/routes/runs.ts` is read-only, and there is
 // no INSERT anywhere). So the server has no run history to show. Building the
 // server write path is a large, deferred effort with real privacy weight
 // (every tool input/output persisted server-side + R2 for big payloads +
@@ -23,7 +23,7 @@
 // STABLE array reference between mutations (required by useSyncExternalStore)
 // — we only swap a slug's array when it actually changes.
 
-const STORAGE_KEY = 'nexvert.tool-history.v1';
+const STORAGE_KEY = 'fyxel.tool-history.v1';
 
 /** Most-recent runs kept per tool. Older entries are dropped. */
 const MAX_ENTRIES_PER_TOOL = 15;

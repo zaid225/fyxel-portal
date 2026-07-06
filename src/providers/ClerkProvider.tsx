@@ -1,7 +1,7 @@
 // ClerkProvider (T-32, updated T-PROF-AUG-02).
 //
 // Adapted from sketch-portal/src/providers/ClerkProvider.tsx.
-// Nexvert changes:
+// Fyxel changes:
 //   - Swapped FontAwesome icons (fa-spinner / fa-triangle-exclamation) for
 //     lucide-react Loader2 / AlertTriangle.
 //   - Removed org-related signInFallbackRedirectUrl='/onboarding' →

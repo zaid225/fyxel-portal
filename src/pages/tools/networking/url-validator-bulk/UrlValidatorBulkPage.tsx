@@ -19,7 +19,7 @@ export default function UrlValidatorBulkPage({ category, tool }: UrlValidatorBul
 }
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [urls, setUrls] = useState('https://nexvert.app\nhttp://example.com\nnot-a-url\nftp://files.example.com');
+  const [urls, setUrls] = useState('https://app.fyxel.com\nhttp://example.com\nnot-a-url\nftp://files.example.com');
   const [results, setResults] = useState<Row[]>([]);
   const [counts, setCounts] = useState({ valid: 0, invalid: 0, https: 0 });
   async function run() {

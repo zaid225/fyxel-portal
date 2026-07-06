@@ -7,7 +7,7 @@
 // and maps the recorded input back onto its own controlled fields.
 //
 // This lives in a portal-only module (NOT the cross-repo-mirrored `eventBus.ts`)
-// so the shared bus stays byte-identical with nexvert-admin.
+// so the shared bus stays byte-identical with fyxel-admin.
 //
 // Heterogeneous shells: each shell knows its own input shape, so `apply` is
 // shell-specific (e.g. AiPromptShell pulls `input.text`; a transform shell pulls

@@ -1,7 +1,7 @@
 // Layout family (T-36; T-NAV-04 desktop collapse integration).
 //
 // Adapted from sketch-portal/src/components/layout/Layout.tsx.
-// Nexvert changes:
+// Fyxel changes:
 //   - Removed `ModerationWarningBanner` import + render (sketch product
 //     concern; reuse-map risk #3).
 //   - Desktop aside width animates between full (w-64) and icon-rail
@@ -118,7 +118,7 @@ export function Layout({ children, showSidebar = true }: LayoutProps) {
 
   // 2026-05-30 layout restructure (user-reported chrome bug):
   // Desktop layout used to have the global Header span the full top edge
-  // and the Sidebar below it. The Header carried the Nexvert logo on the
+  // and the Sidebar below it. The Header carried the Fyxel logo on the
   // left; the Sidebar's top edge was an empty toggle row. User feedback:
   // "cut this area of the header / use this sidebar area and display
   // logo and app name and shift on the cut headers". So on desktop the

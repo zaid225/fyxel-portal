@@ -34,7 +34,7 @@
   },
   "banner": {
     "title": "We value your privacy",
-    "body": "We use essential cookies to make Nexvert work. With your consent we also use cookies for analytics and marketing. You can accept all, reject non-essential, or choose what to allow.",
+    "body": "We use essential cookies to make Fyxel work. With your consent we also use cookies for analytics and marketing. You can accept all, reject non-essential, or choose what to allow.",
     "acceptAll": "Accept all",
     "rejectAll": "Reject non-essential",
     "customize": "Manage preferences",
@@ -43,7 +43,7 @@
   },
   "dialog": {
     "title": "Cookie preferences",
-    "description": "Choose which cookies Nexvert may use. Essential cookies are always on because the product cannot work without them. You can change these choices at any time.",
+    "description": "Choose which cookies Fyxel may use. Essential cookies are always on because the product cannot work without them. You can change these choices at any time.",
     "save": "Save preferences",
     "cancel": "Cancel",
     "savedToast": "Your cookie preferences have been saved."
@@ -56,7 +56,7 @@
     },
     "analytics": {
       "name": "Analytics",
-      "description": "Help us understand how Nexvert is used so we can improve the product. No data is collected until you allow this."
+      "description": "Help us understand how Fyxel is used so we can improve the product. No data is collected until you allow this."
     },
     "marketing": {
       "name": "Marketing",

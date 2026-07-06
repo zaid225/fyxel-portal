@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="currentColor" role="img" aria-label="Fyxel mark">
+  <path d="M24 24 C24 15.2 29.8 9.4 38.6 9.4 C38.6 18.2 32.8 24 24 24 Z"/>
+  <path d="M24 24 C24 15.2 29.8 9.4 38.6 9.4 C38.6 18.2 32.8 24 24 24 Z" transform="rotate(90 24 24)"/>
+  <path d="M24 24 C24 15.2 29.8 9.4 38.6 9.4 C38.6 18.2 32.8 24 24 24 Z" transform="rotate(180 24 24)"/>
+  <path d="M24 24 C24 15.2 29.8 9.4 38.6 9.4 C38.6 18.2 32.8 24 24 24 Z" transform="rotate(270 24 24)"/>
+</svg>

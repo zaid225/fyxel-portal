@@ -2,7 +2,7 @@
 //
 // The /api/users/initialize endpoint accepts an optional `organizationSlug`
 // constrained by `/^[a-z0-9-]+$/` (max 100 chars — see
-// nexvert-backend/src/routes/users/initialize.ts §40-§54). When the user
+// fyxel-backend/src/routes/users/initialize.ts §40-§54). When the user
 // supplies a free-form `organizationName` at /register we derive the slug
 // here in the FE so the worker can store it directly without a second
 // canonicalization pass.

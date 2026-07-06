@@ -36,7 +36,7 @@ const INITIAL: RunState = { status: 'idle', urls: null, errorCode: null, errorMe
 
 function Body({ toolFullSlug }: BodyProps) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('Check out https://nexvert.dev or http://example.com/api?q=1. Also www.test.com and mailto:user@x.com');
+  const [text, setText] = useState('Check out https://fyxel.com or http://example.com/api?q=1. Also www.test.com and mailto:user@x.com');
   const [unique, setUnique] = useState(true);
   const [state, setState] = useState<RunState>(INITIAL);
 

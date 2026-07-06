@@ -7,7 +7,7 @@
 // dispatches to a pure-JS handler in this module — no network calls, no
 // external library imports beyond what the runtime already provides
 // (`Intl.Segmenter`, `String.prototype.normalize`, etc.). Server-side
-// counterparts in `nexvert-backend` MUST stay byte-equivalent in behaviour
+// counterparts in `fyxel-backend` MUST stay byte-equivalent in behaviour
 // (case-converter on the client and server should produce identical
 // output) so a future hybrid-mode dispatcher (PRD-29 sketch) doesn't
 // surface user-visible drift.

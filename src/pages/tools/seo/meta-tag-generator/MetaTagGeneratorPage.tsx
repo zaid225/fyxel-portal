@@ -36,11 +36,11 @@ const INITIAL: RunState = { status: 'idle', html: null, errorCode: null, errorMe
 
 function Body({ toolFullSlug }: BodyProps) {
   const { t } = useTranslation('tools');
-  const [title, setTitle] = useState('Nexvert — Convert Anything');
+  const [title, setTitle] = useState('Fyxel — Convert Anything');
   const [description, setDescription] = useState('Free converter tools for files, text, code, and color.');
-  const [url, setUrl] = useState('https://nexvert.dev');
-  const [image, setImage] = useState('https://nexvert.dev/og.png');
-  const [twitterHandle, setTwitterHandle] = useState('@nexvert');
+  const [url, setUrl] = useState('https://fyxel.com');
+  const [image, setImage] = useState('https://fyxel.com/og.png');
+  const [twitterHandle, setTwitterHandle] = useState('@fyxel');
   const [keywords, setKeywords] = useState('');
   const [author, setAuthor] = useState('');
   const [state, setState] = useState<RunState>(INITIAL);

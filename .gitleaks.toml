@@ -1,5 +1,5 @@
-# gitleaks config — Nexvert secret hygiene (PRD-22 §3).
-# Extends gitleaks' built-in ruleset and adds Nexvert-specific provider rules.
+# gitleaks config — Fyxel secret hygiene (PRD-22 §3).
+# Extends gitleaks' built-in ruleset and adds Fyxel-specific provider rules.
 #
 # Run locally:  pnpm exec gitleaks protect --staged --redact --config .gitleaks.toml
 # CI runs `gitleaks detect` via .github/workflows/secret-scan.yml.
@@ -12,7 +12,7 @@
 # omitted; Cloudflare/Postmark leaks are still caught by the built-in ruleset
 # (`useDefault`) plus GitHub Push Protection (PRD-22 §4).
 
-title = "Nexvert gitleaks config"
+title = "Fyxel gitleaks config"
 
 [extend]
 useDefault = true

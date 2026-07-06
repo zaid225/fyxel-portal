@@ -34,8 +34,8 @@ import {
   DEFAULT_THEME_PRESET,
 } from '@/stores/preferencesStore';
 
-const LEGACY_THEME = 'nexvert-theme';
-const LEGACY_LANG = 'nexvert.lang';
+const LEGACY_THEME = 'fyxel-theme';
+const LEGACY_LANG = 'fyxel.lang';
 
 function writeUnified(state: Record<string, unknown>): void {
   window.localStorage.setItem(
@@ -105,12 +105,12 @@ describe('readPersistedPreferences', () => {
 });
 
 describe('readLegacyDefaults', () => {
-  it('extracts mode + themeId from legacy nexvert-theme envelope', () => {
+  it('extracts mode + themeId from legacy fyxel-theme envelope', () => {
     writeLegacyTheme({ mode: 'dark', themeId: 'vercel' });
     expect(readLegacyDefaults()).toEqual({ theme_mode: 'dark', theme_preset: 'vercel' });
   });
 
-  it('extracts language from legacy nexvert.lang plain string', () => {
+  it('extracts language from legacy fyxel.lang plain string', () => {
     window.localStorage.setItem(LEGACY_LANG, 'hi-IN');
     expect(readLegacyDefaults()).toEqual({ language: 'hi-IN' });
   });

@@ -40,7 +40,7 @@
 //     in PRD §7.2 without pulling `intl-messageformat` (which is hoisted
 //     in portal but not always in admin, per pnpm peer-dep policy).
 //
-// Usage (from `nexvert-portal/`):
+// Usage (from `fyxel-portal/`):
 //   pnpm lint:i18n:gdrive            # parity
 //   pnpm lint:i18n:gdrive:icu        # ICU integrity
 //   pnpm lint:i18n:gdrive:unused     # orphan-key scan (warn only)

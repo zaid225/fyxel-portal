@@ -1,4 +1,4 @@
-# Nexvert Portal — E2E Tests
+# Fyxel Portal — E2E Tests
 
 **Task:** T-HDR-15 (PRD-14 §14)
 **Scope:** Header `<UserMenu>` — open dropdown, click each item, verify destination, verify focus restore, verify mobile sheet open/close. See `planning/002-batch-02-core-platform/prds/prd-14-profile-dropdown-and-app-shell-auth.md#T-HDR-15` for the full spec.

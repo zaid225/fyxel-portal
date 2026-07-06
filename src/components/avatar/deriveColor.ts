@@ -1,6 +1,6 @@
 // src/components/avatar/deriveColor.ts
 //
-// CANONICAL. MUST be byte-identical between nexvert-portal/ and nexvert-admin/.
+// CANONICAL. MUST be byte-identical between fyxel-portal/ and fyxel-admin/.
 // Drift is caught at CI time by backend's lint:useravatar-sync script.
 //
 // See: planning/002-batch-02-core-platform/prds/prd-10-user-profile-and-avatar.md §6.1, §8.2, §8.3, §8.4

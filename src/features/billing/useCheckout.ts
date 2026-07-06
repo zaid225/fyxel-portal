@@ -209,7 +209,7 @@ export function useCreateSubscription(opts?: {
           const rzp = new Razorpay({
             key: checkout.keyId,
             subscription_id: checkout.razorpaySubscriptionId,
-            name: 'Nexvert',
+            name: 'Fyxel',
             handler: (resp) => {
               void onSuccess(resp);
             },

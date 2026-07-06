@@ -9,7 +9,7 @@
 // touches `window.localStorage` directly and tests can exercise the key
 // derivation + the swallow-on-failure contract in isolation.
 //
-// Key shape: `nexvert.comment-draft.<toolSlug>::<mode>::<threadKey>`
+// Key shape: `fyxel.comment-draft.<toolSlug>::<mode>::<threadKey>`
 //   - `toolSlug`  scopes the draft to one tool page.
 //   - `mode`      keeps a half-written reply from clobbering a half-written
 //                 top-level comment on the same page.
@@ -21,7 +21,7 @@
 // a stale restored draft more confusing than helpful. `draftKey` returns
 // null for edit mode and every operation no-ops on a null key.
 
-const PREFIX = 'nexvert.comment-draft';
+const PREFIX = 'fyxel.comment-draft';
 
 export type CommentDraftMode = 'create' | 'reply' | 'edit';
 

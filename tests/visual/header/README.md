@@ -52,7 +52,7 @@ For each of the 8 variants in `matrix.json`:
    - **light:** Click `<HeaderModeButton>` (sun/moon icon in the live Header) until the sun icon is showing. The dark class on `<html>` should be absent (`document.documentElement.classList` does NOT include `dark`).
    - **dark:** Same button, until the moon icon is showing. The `<html>` element should have `class="dark"`.
 
-4. **Set theme palette:** Use the default Nexvert seed palette (`__nexvert_seed__`). If you previously selected a tweakcn theme via `<HeaderThemeButton>`, switch back to Default. The baselines are NOT captured against alternative palettes — see `matrix.json` → `dimensions.themeId`.
+4. **Set theme palette:** Use the default Fyxel seed palette (`__fyxel_seed__`). If you previously selected a tweakcn theme via `<HeaderThemeButton>`, switch back to Default. The baselines are NOT captured against alternative palettes — see `matrix.json` → `dimensions.themeId`.
 
 5. **Capture the Header strip:**
    - DevTools → Cmd-Shift-P → "Capture screenshot" (full viewport) OR use the OS screenshot tool to capture the rectangle from `top: 0` to `top: var(--header-height)` (default 64 px) by full width.

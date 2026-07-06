@@ -1,7 +1,7 @@
 /**
- * Nexvert theme tokens (T-26).
+ * Fyxel theme tokens (T-26).
  *
- * Adapted from sketch-portal/src/index.css with these Nexvert changes:
+ * Adapted from sketch-portal/src/index.css with these Fyxel changes:
  *   - Reseeded palette: neutral slate base + cool blue accent (instead of
  *     sketch's pink). Designer-friendly OKLCH values; if the team chooses
  *     a different palette later, only this file needs updating.
@@ -10,7 +10,7 @@
  *     concerns. Kept the standard ones (accordion, fade, slide, spin, pulse).
  *   - Preserved `scrollbar-gutter: stable` and `overflow-x: clip` on html
  *     — these are load-bearing for Radix dialogs (reuse-map row on theme).
- *   - Removed Google Fonts / FontAwesome imports — Nexvert uses system fonts
+ *   - Removed Google Fonts / FontAwesome imports — Fyxel uses system fonts
  *     (no external font load on first paint).
  */
 

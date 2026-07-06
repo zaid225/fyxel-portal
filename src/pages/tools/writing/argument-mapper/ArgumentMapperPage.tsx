@@ -1,4 +1,4 @@
-// nexvert-portal/src/pages/tools/writing/argument-mapper/ArgumentMapperPage.tsx
+// fyxel-portal/src/pages/tools/writing/argument-mapper/ArgumentMapperPage.tsx
 //
 // Argument Mapper — LOCATE/EXPLAIN only, no rewrite affordance.
 // Renders the AI's structured ArgumentMapSchema output as a ReactFlow graph.

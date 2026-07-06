@@ -1,6 +1,6 @@
-// useAuth (T-32 — slim Nexvert).
+// useAuth (T-32 — slim Fyxel).
 //
-// Heavily slimmed vs sketch-portal/src/hooks/useAuth.ts. Nexvert MVP is
+// Heavily slimmed vs sketch-portal/src/hooks/useAuth.ts. Fyxel MVP is
 // single-user, no org / team / subscription. The Clerk webhook (T-22)
 // handles user provisioning server-side, so there's no syncUser POST to
 // the backend here. The /api/me fetch happens inside `usePermissions`

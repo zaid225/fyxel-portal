@@ -141,7 +141,7 @@ export function useInitializeUser() {
 
       if (response.success) {
         toast.success('Account ready', {
-          description: 'Welcome to Nexvert. Setting up your workspace…',
+          description: 'Welcome to Fyxel. Setting up your workspace…',
         });
       }
     },

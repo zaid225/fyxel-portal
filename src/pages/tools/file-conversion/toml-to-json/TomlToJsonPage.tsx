@@ -13,7 +13,7 @@ import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { fileConversionRunner } from '@/lib/runners/file-conversion-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
-const SAMPLE = `title = "Nexvert"\nversion = "1.0"\n\n[features]\nconverters = true\ngenerators = true`;
+const SAMPLE = `title = "Fyxel"\nversion = "1.0"\n\n[features]\nconverters = true\ngenerators = true`;
 
 export interface FcTomlToJsonPageProps { category: PublicCategory; tool: PublicTool; }
 export default function FcTomlToJsonPage({ category, tool }: FcTomlToJsonPageProps) {

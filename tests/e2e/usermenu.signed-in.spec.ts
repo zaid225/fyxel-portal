@@ -138,7 +138,7 @@ test.describe('UserMenu (signed-in, desktop)', () => {
   test('Sign out clears the session, toasts, and lands on /login', async ({ page }) => {
     // PRD-14 §15 criterion 6 — sign-out empties Zustand + clears Clerk session
     // + navigates to /login. We assert the navigation; downstream the Zustand
-    // persist key (`nexvert-auth`) should be reset.
+    // persist key (`fyxel-auth`) should be reset.
     await userMenuTrigger(page).click();
     await menuItem(dropdownContent(page), /^Sign out$/).click();
 
@@ -146,7 +146,7 @@ test.describe('UserMenu (signed-in, desktop)', () => {
 
     // The persisted store should no longer carry a user — `partialize` writes
     // `{ user: null }` after logout (see authStore.ts).
-    const persisted = await page.evaluate(() => window.localStorage.getItem('nexvert-auth'));
+    const persisted = await page.evaluate(() => window.localStorage.getItem('fyxel-auth'));
     if (persisted) {
       const parsed = JSON.parse(persisted) as { state?: { user?: unknown } };
       expect(parsed.state?.user).toBeNull();

@@ -2,7 +2,7 @@
 // (AUTH-INIT-06).
 //
 // Mirrors the request shape declared in
-// nexvert-backend/src/routes/users/initialize.ts §40-§72. Keeping these in
+// fyxel-backend/src/routes/users/initialize.ts §40-§72. Keeping these in
 // sync at the schema level (rather than only at the TS-type level) means
 // a future backend rename surfaces as a runtime validation error during
 // the OTP step instead of as a silent NULL in the worker's INSERT.
@@ -10,7 +10,7 @@
 import { z } from 'zod';
 
 // First-touch UTM attribution. Field names MUST match the worker's
-// `attribution` schema in nexvert-backend/src/routes/users/initialize.ts
+// `attribution` schema in fyxel-backend/src/routes/users/initialize.ts
 // (utm_source / utm_medium / utm_campaign / utm_content / utm_term plus
 // the explicitly-prefixed initial_landing_page / initial_referrer). The
 // `initial_` prefix is load-bearing — stripping it would silently NULL

@@ -10,7 +10,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { api, ApiError } from '@/lib/api';
 
-// Mirror of `ReportRecord` from nexvert-backend/src/services/reports/index.ts.
+// Mirror of `ReportRecord` from fyxel-backend/src/services/reports/index.ts.
 // Backend is canonical for the shape — adding a field there requires updating
 // this interface in the same PR.
 export type ReportKind =

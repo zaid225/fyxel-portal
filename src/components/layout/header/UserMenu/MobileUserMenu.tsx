@@ -162,7 +162,7 @@ export function MobileUserMenu({ user }: MobileUserMenuProps) {
     : WORKSPACE_NAME_MVP;
 
   const showBilling = hasPermission(PERMISSIONS.BILLING_VIEW);
-  // Admin console is a SEPARATE app (nexvert-admin), not an in-portal route.
+  // Admin console is a SEPARATE app (fyxel-admin), not an in-portal route.
   // External link, shown only to system-role users when VITE_ADMIN_URL is set;
   // otherwise hidden entirely (no admin UI leaks into the portal). Mirrors
   // UserMenuItems (desktop).

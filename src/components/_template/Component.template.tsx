@@ -1,7 +1,7 @@
 // Shared component template (T-284 / PRD-19 §22 acceptance #8 + §23).
 //
 // COPY-PASTE STARTING POINT for any new shared component in
-// `nexvert-portal/src/components/` that will be reused across pages.
+// `fyxel-portal/src/components/` that will be reused across pages.
 // Open this file, ⌘-C / ⌘-V into a new path, rename `TemplateCard` to your
 // component name, and trim the patterns you don't need.
 //
@@ -51,7 +51,7 @@
 //     analytics call inside the component, the event string MUST be
 //     a stable English-keyed constant — never a `t(...)` result.
 //
-// Cross-repo parity: when you copy this template into `nexvert-admin/`,
+// Cross-repo parity: when you copy this template into `fyxel-admin/`,
 // keep the file BYTE-IDENTICAL (CI diff in a future iteration will
 // enforce). The PRD-19 §23 implementation row scopes T-284 to
 // `{app,admin}/src/components/_template/*` — both repos receive the

@@ -8,7 +8,7 @@
 // `useCheckUser` sits on a narrow but security-relevant code path: the
 // post-SSO bounce. After Clerk redirects back to the SPA, the post-signup
 // screen polls this hook until the Clerk webhook has finished writing the
-// user row into the Nexvert DB; only THEN may the user proceed past the
+// user row into the Fyxel DB; only THEN may the user proceed past the
 // "creating your account…" splash to the main app shell. A regression in
 // any of:
 //   1. the enabled-gate (probe never fires → user stuck on splash forever),
@@ -470,14 +470,14 @@ describe('useCheckUser() — cache-key isolation across clerkUserId', () => {
     apiGetSpy
       .mockResolvedValueOnce({
         success: true,
-        user: { id: 'u_db_alice', email: 'alice@nexvert.test' },
+        user: { id: 'u_db_alice', email: 'alice@fyxel.test' },
         roles: [],
         permissions: [],
         isSuperAdmin: false,
       } satisfies MeResponse)
       .mockResolvedValueOnce({
         success: true,
-        user: { id: 'u_db_bob', email: 'bob@nexvert.test' },
+        user: { id: 'u_db_bob', email: 'bob@fyxel.test' },
         roles: [],
         permissions: [],
         isSuperAdmin: false,
@@ -496,8 +496,8 @@ describe('useCheckUser() — cache-key isolation across clerkUserId', () => {
 
     // Two distinct cache keys → two distinct fetches.
     expect(apiGetSpy).toHaveBeenCalledTimes(2);
-    expect(aliceHandle.result.current.data?.user?.email).toBe('alice@nexvert.test');
-    expect(bobHandle.result.current.data?.user?.email).toBe('bob@nexvert.test');
+    expect(aliceHandle.result.current.data?.user?.email).toBe('alice@fyxel.test');
+    expect(bobHandle.result.current.data?.user?.email).toBe('bob@fyxel.test');
   });
 
   it('two consumers with the SAME clerkUserId share the cache and issue ONE network call', async () => {
@@ -510,7 +510,7 @@ describe('useCheckUser() — cache-key isolation across clerkUserId', () => {
     );
     apiGetSpy.mockResolvedValueOnce({
       success: true,
-      user: { id: 'u_db_dedup', email: 'dedup@nexvert.test' },
+      user: { id: 'u_db_dedup', email: 'dedup@fyxel.test' },
       roles: [],
       permissions: [],
       isSuperAdmin: false,
@@ -532,7 +532,7 @@ describe('useCheckUser() — cache-key isolation across clerkUserId', () => {
 
     expect(apiGetSpy).toHaveBeenCalledTimes(1);
     expect(result.current.a.data).toEqual(result.current.b.data);
-    expect(result.current.a.data?.user?.email).toBe('dedup@nexvert.test');
+    expect(result.current.a.data?.user?.email).toBe('dedup@fyxel.test');
   });
 });
 
@@ -552,7 +552,7 @@ describe('useCheckUser() — freshness invariant (staleTime: 0, gcTime: 0)', () 
     );
     apiGetSpy.mockResolvedValue({
       success: true,
-      user: { id: 'u_db_fresh', email: 'fresh@nexvert.test' },
+      user: { id: 'u_db_fresh', email: 'fresh@fyxel.test' },
       roles: [],
       permissions: [],
       isSuperAdmin: false,

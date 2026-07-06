@@ -1,9 +1,9 @@
 // ProfileForm (PRD-10 §6.2 — RHF + Zod editable profile form).
 //
-// Edits the four Nexvert-owned profile fields via PATCH /api/me/profile:
+// Edits the four Fyxel-owned profile fields via PATCH /api/me/profile:
 //   firstName (required), lastName, bio, timezone.
 // firstName/lastName are synced to Clerk by the backend; bio/timezone persist
-// in the Nexvert DB. displayName + email are READ-ONLY here (displayName is
+// in the Fyxel DB. displayName + email are READ-ONLY here (displayName is
 // server-derived; email is Clerk-managed at /settings/account).
 //
 // Container/inner split mirrors PasswordChangeForm: the container owns the

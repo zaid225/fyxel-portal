@@ -68,14 +68,14 @@ describe('JsonRepairPage', () => {
     const runner = getRunner('json_data-runner');
     const result = await runner!.run({
       toolId: 'json_data.json_repair',
-      inputs: { broken_json: "{'name':'Nexvert',}" },
+      inputs: { broken_json: "{'name':'Fyxel',}" },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok=true');
     expect(result.outputs.repaired).toBe(true);
     const text = result.outputs.text as string;
     expect(text).toContain('"name"');
-    expect(text).toContain('"Nexvert"');
+    expect(text).toContain('"Fyxel"');
   });
   it('runner-direct: strict=true throws on unfixable input', async () => {
     const { getRunner } = await import('@/lib/runners');

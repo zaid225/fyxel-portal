@@ -1,12 +1,12 @@
-# Nexvert App — CLAUDE.md
+# Fyxel App — CLAUDE.md
 
 This file is the durable context any agent needs to work productively in this repo. **Read it before starting work.**
 
 ## What this repo is
 
-The Nexvert public product — a Vite + React 19 SPA that hosts the converter tool catalog and per-tool runners. Anonymous-friendly for free tools; signed-in for anything that needs RBAC / quotas.
+The Fyxel public product — a Vite + React 19 SPA that hosts the converter tool catalog and per-tool runners. Anonymous-friendly for free tools; signed-in for anything that needs RBAC / quotas.
 
-Sibling repos: `nexvert-admin` (operator console), `nexvert-backend` (Hono Worker exposing the HTTP API).
+Sibling repos: `fyxel-admin` (operator console), `fyxel-backend` (Hono Worker exposing the HTTP API).
 
 ## Stack (locked decisions)
 
@@ -20,7 +20,7 @@ Sibling repos: `nexvert-admin` (operator console), `nexvert-backend` (Hono Worke
 | Routing | React Router v7 | Same as sitewarming-user-portal. |
 | State | Zustand (with persist) | Same as sketch-portal. Persist configs include a `version`/`buster` (reuse-map risk #7). |
 | UI primitives | shadcn (Radix-based, lifted from sketch-portal in T-24) | Battle-tested set; copy as-is. |
-| Theme | TweakCN tokens, reseeded to Nexvert palette (T-26) | Multi-theme + light/dark; lifted from sketch-portal. |
+| Theme | TweakCN tokens, reseeded to Fyxel palette (T-26) | Multi-theme + light/dark; lifted from sketch-portal. |
 | Toasts | sonner | Same as both source repos. |
 | Forms | RHF + Zod (added when first form lands) | Same as both source repos. |
 | Package manager | pnpm | Locked in `package.json`'s `packageManager` field. |
@@ -29,7 +29,7 @@ Sibling repos: `nexvert-admin` (operator console), `nexvert-backend` (Hono Worke
 
 ## Repo boundaries
 
-- `app` is FE-only. Consume `nexvert-backend` over HTTP at `/api/*` (the vite proxy in dev forwards to `http://localhost:8787`).
+- `app` is FE-only. Consume `fyxel-backend` over HTTP at `/api/*` (the vite proxy in dev forwards to `http://localhost:8787`).
 - `app` and `admin` share zero source code at the package level. They each maintain their own copy of `lib/permissions.ts` (byte-identical to backend's; CI lint enforces).
 - `app` and `admin` deliberately duplicate UI primitive copies (shadcn, theme, hooks) rather than share via a workspace. Reuse-map §2.
 
@@ -69,7 +69,7 @@ Use `<PermissionGuard permission="...">` to gate UI. Use `useHasPermission(...)`
 
 ## Auth read order — Clerk vs DB
 
-User identity is split between Clerk (auth, names, email, image, MFA) and the Nexvert DB (bio, prefs, plan, roles, permissions). The FE read order is documented in [docs/auth/clerk-vs-db-read-order.md](./docs/auth/clerk-vs-db-read-order.md) — read it before touching any code that reads from `useUser()`, `usePermissions()`, or `/api/me*`. Short rule:
+User identity is split between Clerk (auth, names, email, image, MFA) and the Fyxel DB (bio, prefs, plan, roles, permissions). The FE read order is documented in [docs/auth/clerk-vs-db-read-order.md](./docs/auth/clerk-vs-db-read-order.md) — read it before touching any code that reads from `useUser()`, `usePermissions()`, or `/api/me*`. Short rule:
 
 - `useUser()` (Clerk) → instant chrome (header, avatar, "Hi $name").
 - `usePermissions()` → `/api/me` via TanStack Query → permissions, roles, plan. Authoritative.
@@ -77,7 +77,7 @@ User identity is split between Clerk (auth, names, email, image, MFA) and the Ne
 
 ## What is intentionally not here yet
 
-This scaffold renders a single "Nexvert" placeholder at `/`. Everything else is in later Batch 01 tasks:
+This scaffold renders a single "Fyxel" placeholder at `/`. Everything else is in later Batch 01 tasks:
 
 - shadcn UI primitives → T-24
 - Theme system + `index.css` token block → T-26 / T-27 / T-28
@@ -142,9 +142,9 @@ This repo implements the cross-repo i18n governance defined in [`planning/003-ba
 
 **CI guardrails** (PRD-19 §9 — backend-owned, frontend-consumed):
 
-- `pnpm lint:i18n` (T-281, lives in `nexvert-backend/scripts/lint-i18n.ts`) scans `src/**/*.tsx` for hardcoded English in display surfaces, JSX text, and known display-text props (`label`, `description`, `placeholder`, `title`, `tooltip`, `helperText`, `errorMessage`, `aria-label`, `aria-description`).
+- `pnpm lint:i18n` (T-281, lives in `fyxel-backend/scripts/lint-i18n.ts`) scans `src/**/*.tsx` for hardcoded English in display surfaces, JSX text, and known display-text props (`label`, `description`, `placeholder`, `title`, `tooltip`, `helperText`, `errorMessage`, `aria-label`, `aria-description`).
 - Inline allowlist comment: `// i18n-allow: <reason>` for unavoidable cases.
-- File-level allowlist lives in `nexvert-backend/scripts/lint-i18n.allow.json`. **No new entries** may be added after T-281 ships; existing entries shrink monotonically.
+- File-level allowlist lives in `fyxel-backend/scripts/lint-i18n.allow.json`. **No new entries** may be added after T-281 ships; existing entries shrink monotonically.
 
 **PR review checklist** (PRD-19 §7) — also embedded in [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md):
 

@@ -23,7 +23,7 @@ const I: S = { status: 'idle', output: '', count: null, uniqueCount: null, byDom
 
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('Contact us at hello@example.com or support@example.com. Sales: sales@nexvert.app.');
+  const [text, setText] = useState('Contact us at hello@example.com or support@example.com. Sales: sales@fyxel.com.');
   const [state, setState] = useState<S>(I);
   async function run() {
     setState({ ...I, status: 'running' });

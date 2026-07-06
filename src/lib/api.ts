@@ -1,6 +1,6 @@
-// Minimal fetch wrapper for the Nexvert backend (T-32 prep).
+// Minimal fetch wrapper for the Fyxel backend (T-32 prep).
 //
-// Envelope-aware: every successful Nexvert backend response is shaped
+// Envelope-aware: every successful Fyxel backend response is shaped
 //   { success: true, ... }            // (data inlined per route)
 // and every error is
 //   { success: false, error: { code, message }, requestId? }

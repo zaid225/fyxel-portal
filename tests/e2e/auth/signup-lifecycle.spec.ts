@@ -6,7 +6,7 @@
 // Three pieces already exist and are NOT duplicated here:
 //   * The BACKEND HTTP surface (initialize / idempotent re-init / /api/me
 //     defaults / 401 contracts) is asserted as an ordered sequence in
-//     `nexvert-backend/tests/smoke/auth-lifecycle.smoke.test.ts`.
+//     `fyxel-backend/tests/smoke/auth-lifecycle.smoke.test.ts`.
 //   * The browser LOGOUT → LOGIN-AGAIN round-trip is asserted in
 //     `session-lifecycle.spec.ts` (path 6).
 // What was MISSING — and what this file adds — is the browser FRONT half:
@@ -51,11 +51,11 @@ const RUN_VERIFY = process.env.SIGNUP_VERIFY === '1';
 // routes SIGNUP_EMAIL_DOMAIN (or the default) to a readable catch-all so the
 // code can be retrieved for Tier B. We tag the local-part with the run id so
 // repeated CI runs don't collide on an existing Clerk identity.
-const EMAIL_DOMAIN = process.env.SIGNUP_EMAIL_DOMAIN ?? 'nexvert.test';
+const EMAIL_DOMAIN = process.env.SIGNUP_EMAIL_DOMAIN ?? 'fyxel.test';
 const FRESH_EMAIL =
   process.env.SIGNUP_EMAIL ??
   `signup-e2e-${Date.now().toString(36)}@${EMAIL_DOMAIN}`;
-const SIGNUP_PASSWORD = process.env.SIGNUP_PASSWORD ?? 'Nexvert-E2E-Signup-1!';
+const SIGNUP_PASSWORD = process.env.SIGNUP_PASSWORD ?? 'Fyxel-E2E-Signup-1!';
 const SIGNUP_FIRST = process.env.SIGNUP_FIRST_NAME ?? 'Ada';
 const SIGNUP_LAST = process.env.SIGNUP_LAST_NAME ?? 'Lovelace';
 // The 6-digit verification code, read from a mailbox fixture (see README

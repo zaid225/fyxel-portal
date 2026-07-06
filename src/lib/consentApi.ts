@@ -10,7 +10,7 @@
 // BACKEND GAP (flagged in the task report): there is NO authenticated
 // per-category GRANT endpoint mounted under `/api/me/*`. PRD-19 §5.1 defines
 // a PUBLIC `POST /api/consent` that records grants (anonymous-friendly), but
-// that route is not yet wired in nexvert-backend (only `/api/me/consent` +
+// that route is not yet wired in fyxel-backend (only `/api/me/consent` +
 // `/withdraw` are). Consequences for the FE, encoded here:
 //   - Grants for signed-in users are persisted LOCALLY (consentStore) and the
 //     authoritative GET is treated as the read. Turning a category OFF calls

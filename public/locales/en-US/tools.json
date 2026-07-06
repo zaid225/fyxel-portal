@@ -992,7 +992,7 @@
     "title": "QR Code Generator",
     "description": "Generate a downloadable QR code PNG for any URL, plain text, vCard, or Wi-Fi config string — everything runs in your browser via the qrcode library (Reed–Solomon error correction + format-info masking), so the payload never leaves your machine. Tune the error-correction level for damage tolerance (L tolerates ~7% loss, H tolerates ~30% — useful for QR codes printed on packaging or merch), pick a pixel size from 128 up to 1024 for retina-ready exports, and swap the dark/light colors for brand-aligned palettes.",
     "text_label": "Text or URL",
-    "text_placeholder": "https://nexvert.dev",
+    "text_placeholder": "https://fyxel.com",
     "text_help": "Any UTF-8 payload works — URLs, vCard exports, Wi-Fi config strings (WIFI:T:WPA;S:NetworkName;P:pass;;), or plain text. Longer payloads automatically increase the QR version and module density.",
     "size_label": "Size",
     "size_help": "Pixel width of the output PNG. Larger sizes embed more detail per module and scan more reliably at distance.",
@@ -1350,7 +1350,7 @@
     "title": "JSON Sort Keys",
     "description": "Recursively sort every object's keys in a JSON document alphabetically. Array order is preserved; only object key ordering changes. Useful for diffing, canonicalisation, and deterministic config files.",
     "json_label": "JSON",
-    "json_placeholder": "{\"name\":\"Nexvert\",\"id\":1}",
+    "json_placeholder": "{\"name\":\"Fyxel\",\"id\":1}",
     "help": "The runner walks the tree, sorts each object's keys with String.prototype.sort (lexical order), and re-serializes with 2-space indent."
   },
   "json_flatten": {
@@ -1377,7 +1377,7 @@
     "title": "JSON Repair",
     "description": "Best-effort heuristic fix for broken JSON — single quotes, unquoted keys, trailing commas, missing brackets, JS-style comments. No LLM; pure pattern fixes. If the result still won't parse, you get the partially-repaired text plus a diagnostic message.",
     "broken_label": "Broken JSON",
-    "broken_placeholder": "{name: 'Nexvert', tools: [1, 2,],}",
+    "broken_placeholder": "{name: 'Fyxel', tools: [1, 2,],}",
     "help": "Heuristic only. Reads single-quoted strings, fixes trailing commas, quotes bare keys, strips //- and /* */-comments, and balances brackets where possible.",
     "status_repaired": "Successfully repaired",
     "status_partial": "Partially repaired"
@@ -1579,7 +1579,7 @@
     "title": "cURL Converter",
     "description": "Parse a cURL command and emit the equivalent code in JavaScript fetch / axios, Python requests, Go net/http, or PHP cURL. Supports -H, -d / --data, -X, -u, -F, and multi-line backslash-continued bash.",
     "curl_label": "cURL command",
-    "curl_placeholder": "curl -X POST https://api.example.com/v1/users \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Nexvert\"}'",
+    "curl_placeholder": "curl -X POST https://api.example.com/v1/users \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Fyxel\"}'",
     "target_label": "Target language",
     "target_options": {
       "fetch": "JavaScript (fetch)",
@@ -1852,7 +1852,7 @@
     "title": "Color Picker",
     "description": "Inspect any CSS color in every common notation — hex, rgb(), hsl(). Type a hex, rgb, hsl, or named CSS color and the picker shows the canonical form in every format with click-to-copy chips.",
     "color_label": "Color",
-    "help": "Accepts any CSS color string the runner can parse: hex (3/6/8 digit), rgb()/rgba(), hsl()/hsla(), or one of the named CSS colors (red, dodgerblue, etc.). Defaults to a Nexvert-blue if left empty."
+    "help": "Accepts any CSS color string the runner can parse: hex (3/6/8 digit), rgb()/rgba(), hsl()/hsla(), or one of the named CSS colors (red, dodgerblue, etc.). Defaults to a Fyxel-blue if left empty."
   },
   "tailwind_color_picker": {
     "title": "Tailwind Color Picker",
@@ -2211,7 +2211,7 @@
     "title": "UUID v5 Generator",
     "description": "Generate deterministic UUIDs from a (namespace, name) pair using HMAC-SHA1 — the v5 variant of RFC 4122. Same name + same namespace ALWAYS produces the same UUID, which makes v5 perfect for stable IDs derived from user emails, file URLs, or any string that should map to a consistent identifier across services. Standard namespaces (URL, DNS, OID, X500) are well-known UUIDs themselves.",
     "name_label": "Name",
-    "name_placeholder": "e.g. https://nexvert.dev or user@example.com",
+    "name_placeholder": "e.g. https://fyxel.com or user@example.com",
     "name_help": "Any string that should map to a stable UUID. Same input + same namespace → same UUID across all calls.",
     "namespace_label": "Namespace",
     "namespace_options": {
@@ -5177,7 +5177,7 @@
   },
   "speech_to_text": {
     "title": "Speech to Text",
-    "description": "Live transcription from your microphone using the browser's Web Speech Recognition API. No upload, no third-party SDK loaded by Nexvert — the audio goes through your OS / browser's built-in recognizer. Pick a language, toggle interim results, append or replace mode, then copy or download as .txt.",
+    "description": "Live transcription from your microphone using the browser's Web Speech Recognition API. No upload, no third-party SDK loaded by Fyxel — the audio goes through your OS / browser's built-in recognizer. Pick a language, toggle interim results, append or replace mode, then copy or download as .txt.",
     "input_heading": "Speech to text",
     "lang_label": "Language",
     "interim_label": "Show interim results",

@@ -40,7 +40,7 @@ export default function SharePage() {
   useEffect(() => {
     if (!ogTitle || !ogShortCode) return;
     const prevTitle = document.title;
-    document.title = `${ogTitle} · Nexvert`;
+    document.title = `${ogTitle} · Fyxel`;
     const cleanupOg = applyOgMeta({
       title: ogTitle,
       description: ogSummary,

@@ -5,7 +5,7 @@
     "task": "T-PROF-AUG-06"
   },
   "heading": "Profile",
-  "subheading": "Your public Nexvert identity — display name, bio, avatar, and timezone.",
+  "subheading": "Your public Fyxel identity — display name, bio, avatar, and timezone.",
   "avatar": {
     "heading": "Photo",
     "alt": "Your profile photo",
@@ -45,7 +45,7 @@
     },
     "timezone": {
       "label": "Timezone",
-      "description": "Used for date and time formatting across Nexvert.",
+      "description": "Used for date and time formatting across Fyxel.",
       "placeholder": "Select a timezone",
       "search_placeholder": "Search timezones…",
       "empty": "No timezone found."
@@ -104,7 +104,7 @@
   },
   "identity": {
     "heading": "Identity",
-    "subheading": "Your name, username, and primary email — used across Nexvert.",
+    "subheading": "Your name, username, and primary email — used across Fyxel.",
     "name_section": {
       "heading": "Name",
       "description": "Shown to others and used in greetings."

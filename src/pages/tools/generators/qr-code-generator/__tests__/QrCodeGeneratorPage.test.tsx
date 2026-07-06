@@ -141,7 +141,7 @@ describe('QrCodeGeneratorPage — happy path', () => {
     renderPage();
 
     const input = (await screen.findByTestId('qr-code-input')) as HTMLTextAreaElement;
-    fireEvent.change(input, { target: { value: 'https://nexvert.dev' } });
+    fireEvent.change(input, { target: { value: 'https://fyxel.com' } });
 
     await user.click(screen.getByTestId('qr-code-run'));
 

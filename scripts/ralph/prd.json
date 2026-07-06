@@ -13,7 +13,7 @@
   },
   "epics": [
     {
-      "_comment": "=== Nexvert portal \u2014 converted from master-prd.json @ 2026-05-28T03:24:28.384500+00:00 ==="
+      "_comment": "=== Fyxel portal \u2014 converted from master-prd.json @ 2026-05-28T03:24:28.384500+00:00 ==="
     },
     {
       "id": "T-18",
@@ -31,7 +31,7 @@
         "planning/001-batch-01-foundation/tasks.md#T-18"
       ],
       "targets": [
-        "{nexvert-portal,nexvert-admin}/src/lib/permissions.ts"
+        "{fyxel-portal,fyxel-admin}/src/lib/permissions.ts"
       ]
     },
     {
@@ -70,7 +70,7 @@
     },
     {
       "id": "T-26",
-      "title": "Adapt theme tokens (Nexvert palette)",
+      "title": "Adapt theme tokens (Fyxel palette)",
       "priority": 1,
       "phase": "phase-1",
       "type": "adapt",
@@ -381,9 +381,9 @@
         "sitewarming-user-portal/src/pages/register/index.tsx"
       ],
       "targets": [
-        "nexvert-portal/src/pages/register/index.tsx",
-        "nexvert-portal/src/pages/register/schema.ts (Zod register form)",
-        "nexvert-portal/src/utils/attribution.ts (UTM capture from URL \u2192 localStorage)"
+        "fyxel-portal/src/pages/register/index.tsx",
+        "fyxel-portal/src/pages/register/schema.ts (Zod register form)",
+        "fyxel-portal/src/utils/attribution.ts (UTM capture from URL \u2192 localStorage)"
       ],
       "acceptance": "Form fields: firstName, lastName, email, password, organizationName, terms-accept checkbox. RHF + Zod validation. handleEmailRegister calls signUp.create({ emailAddress, password, firstName, lastName }) \u2192 signUp.prepareEmailAddressVerification({ strategy: 'email_code' }) \u2192 navigate('/verify-email?email=...&firstName=...&lastName=...&organizationName=...&type=signup_verification'). 'Continue with Google' button calls signUp.authenticateWithRedirect({ strategy: 'oauth_google', redirectUrl: '/verify-user', redirectUrlComplete: '/verify-user' }) \u2014 Google OAuth auto-verifies email so /verify-user routes directly to initialize. handleSocialRegister stores oauth_initiated_from='register' in sessionStorage. captureAttributionFromUrl runs on mount. ErrorBoundary catches Clerk SDK errors with user-friendly messages from lib/clerk-errors.ts."
     },
@@ -405,9 +405,9 @@
         "sitewarming-user-portal/src/pages/verify-email/hooks/useInitializeUser.ts"
       ],
       "targets": [
-        "nexvert-portal/src/pages/verify-email/index.tsx",
-        "nexvert-portal/src/pages/verify-email/types/schema.ts",
-        "nexvert-portal/src/pages/verify-email/hooks/useInitializeUser.ts"
+        "fyxel-portal/src/pages/verify-email/index.tsx",
+        "fyxel-portal/src/pages/verify-email/types/schema.ts",
+        "fyxel-portal/src/pages/verify-email/hooks/useInitializeUser.ts"
       ],
       "acceptance": "Page reads URL params email/firstName/lastName/organizationName. 6-digit Input OTP (shadcn input-otp from app/src/components/ui/input-otp.tsx \u2014 already shipped in Batch 01). Submit calls signUp.attemptEmailAddressVerification({ code }). On status='complete': setActive({ session: createdSessionId }) \u2192 useInitializeUser.mutateAsync({ userId, email, firstName, lastName, name, timezone: getUserTimezone(), organizationName, organizationSlug: generateOrganizationSlug(orgName), attribution: getAttributionForMutation() }). Hook posts to /api/users/initialize. On success: queryClient.invalidate(['user']), clearStoredAttribution(), queryClient.clear(), toast success, navigate(`/app/${data.organization.id}/dashboard`). Resend-OTP button with 60s cooldown re-calls prepareEmailAddressVerification. Type='password_reset' branch routes to reset-password instead."
     },
@@ -426,11 +426,11 @@
       "status": "pending",
       "sources": [
         "sitewarming-user-portal/src/pages/login/index.tsx",
-        "nexvert-portal/src/pages/auth/Login.tsx (Batch 01 stub \u2014 refactor)"
+        "fyxel-portal/src/pages/auth/Login.tsx (Batch 01 stub \u2014 refactor)"
       ],
       "targets": [
-        "nexvert-portal/src/pages/login/index.tsx",
-        "nexvert-portal/src/pages/login/schema.ts"
+        "fyxel-portal/src/pages/login/index.tsx",
+        "fyxel-portal/src/pages/login/schema.ts"
       ],
       "acceptance": "Form fields: email, password. handleEmailLogin calls signIn.create({ identifier: email, password }) \u2192 setActive({ session }). On useEffect detecting isSignedIn: if user has externalAccounts (OAuth path), call useCheckUser to verify DB existence; if user does NOT have externalAccounts (email/password), trust Clerk session and navigate to returnUrl || /dashboard. Google sign-in: signIn.authenticateWithRedirect({ strategy: 'oauth_google', redirectUrl: '/auth-popup', redirectUrlComplete: '/dashboard' }). Forgot-password link \u2192 /forgot-password. Show register CTA at bottom. Error map via lib/clerk-errors.ts (e.g., form_password_incorrect \u2192 'Email or password is incorrect')."
     },
@@ -452,8 +452,8 @@
         "sitewarming-user-portal/src/pages/auth-popup/index.tsx"
       ],
       "targets": [
-        "nexvert-portal/src/pages/verify-user/index.tsx",
-        "nexvert-portal/src/pages/verify-user/hooks/useCheckUser.ts"
+        "fyxel-portal/src/pages/verify-user/index.tsx",
+        "fyxel-portal/src/pages/verify-user/hooks/useCheckUser.ts"
       ],
       "acceptance": "Landing page after Google OAuth completes. useEffect detects isSignedIn && externalAccounts.length > 0. Calls useCheckUser(user.id) \u2192 GET /api/users/check-user-status/:userId. If needs_initialization=true: build init payload from Clerk profile (firstName/lastName/email/avatar) + auto-generated org name `${firstName} ${lastName}'s Organization` \u2192 call useInitializeUser hook \u2192 redirect to /dashboard. If user exists + initialized: redirect to returnUrl || /dashboard. If oauth_initiated_from='register' in sessionStorage AND user exists: sign out + redirect to /register with 'emailAlreadyExists' error."
     },
@@ -474,8 +474,8 @@
         "sitewarming-user-portal/src/pages/verify-email/index.tsx (password_reset branch)"
       ],
       "targets": [
-        "nexvert-portal/src/pages/forgot-password/index.tsx",
-        "nexvert-portal/src/pages/reset-password/index.tsx"
+        "fyxel-portal/src/pages/forgot-password/index.tsx",
+        "fyxel-portal/src/pages/reset-password/index.tsx"
       ],
       "acceptance": "/forgot-password: email input \u2192 signIn.create({ strategy: 'reset_password_email_code', identifier: email }) \u2192 navigate('/verify-email?type=password_reset&email=...'). /verify-email type=password_reset branch: code input \u2192 signIn.attemptFirstFactor({ strategy: 'reset_password_email_code', code }). If status='needs_new_password': navigate('/reset-password?verified=true&email=...'). /reset-password: new password + confirm \u2192 signIn.resetPassword({ password }) \u2192 setActive \u2192 navigate('/dashboard'). 60s resend cooldown shared with signup OTP page.",
       "completed_at": "2026-05-28T07:30:00Z"
@@ -498,9 +498,9 @@
         "sitewarming-user-portal/src/pages/accept-invitation/index.tsx"
       ],
       "targets": [
-        "nexvert-backend/src/routes/invitations/accept.ts",
-        "nexvert-backend/src/routes/invitations/index.ts (mount)",
-        "nexvert-portal/src/pages/accept-invitation/index.tsx"
+        "fyxel-backend/src/routes/invitations/accept.ts",
+        "fyxel-backend/src/routes/invitations/index.ts (mount)",
+        "fyxel-portal/src/pages/accept-invitation/index.tsx"
       ],
       "acceptance": "Backend POST /api/invitations/accept body { invitation_code, email }: look up invitations WHERE code=:code AND email=:email AND status='pending' AND expires_at>now(). If found: if user has no Clerk account \u2192 portal redirects to /register?invite=<code>&email=<email> (signup completes init AND joins org); if user exists \u2192 portal redirects to /login?invite=<code> (login then claim invite). After auth: insert organization_membership { organization_id: invitation.organization_id, user_id, role: invitation.role, is_active_context: false (existing context wins) }; mark invitation.status='accepted', invitation.accepted_at=now(); writeAuditLog outcome='mutation' action='invitation.accept'. 410 if expired; 404 if not found; 409 if already accepted."
     },
@@ -527,8 +527,8 @@
       "status": "blocked",
       "sources": [],
       "targets": [
-        "nexvert-backend/tests/smoke/auth-init.test.ts",
-        "nexvert-portal/tests/e2e/signup-flow.spec.ts (Playwright when test framework lands per OQ-29)"
+        "fyxel-backend/tests/smoke/auth-init.test.ts",
+        "fyxel-portal/tests/e2e/signup-flow.spec.ts (Playwright when test framework lands per OQ-29)"
       ],
       "acceptance": "Backend smoke covers: (1) POST /api/users/initialize creates user+org+subscription+role+razorpay_customer rows transactionally; (2) re-call within 60s returns same data (idempotent lock); (3) /api/me returns user with subscription.plan_slug='free' and usage_limits.ai_runs_per_day_limit=20; (4) PATCH /api/users/:id updates timezone + writes audit row; (5) /api/invitations/accept inserts membership + marks invitation accepted; (6) auth-failure paths return 401 with standard envelope. Frontend smoke (manual or Playwright when ready): (A) email signup \u2192 OTP \u2192 dashboard, (B) Google signup \u2192 /verify-user \u2192 dashboard, (C) logout \u2192 login \u2192 dashboard, (D) forgot-password \u2192 email OTP \u2192 reset \u2192 login, (E) invitation link \u2192 register \u2192 join org. Live e2e blocks on T-06 secrets."
     },
@@ -569,7 +569,7 @@
         "planning/002-batch-02-core-platform/tasks.md#T-63"
       ],
       "targets": [
-        "{nexvert-backend,nexvert-portal,nexvert-admin}/src/lib/permissions.ts"
+        "{fyxel-backend,fyxel-portal,fyxel-admin}/src/lib/permissions.ts"
       ],
       "acceptance": "lint:permissions-sync passes; expected no-op since Batch 01 covers needed keys."
     },
@@ -1178,8 +1178,8 @@
         "planning/ralph-master-tool-execution-prompt.md (UserAvatar consistency rule)"
       ],
       "targets": [
-        "{nexvert-portal,nexvert-admin}/src/components/avatar/UserAvatar.tsx",
-        "nexvert-backend/scripts/lint-useravatar-sync.ts"
+        "{fyxel-portal,fyxel-admin}/src/components/avatar/UserAvatar.tsx",
+        "fyxel-backend/scripts/lint-useravatar-sync.ts"
       ],
       "acceptance": "Component byte-identical across app + admin; lint script enforces.",
       "validation": "Component exists at both `app/src/components/avatar/UserAvatar.tsx` and `admin/src/components/avatar/UserAvatar.tsx` \u2014 byte-identical (sha256: 651a640cde80\u2026). `backend/scripts/lint-useravatar-sync.ts` written + wired into `pnpm lint:auth` (per package.json update). 7 typecheck errors fixed inline (noUncheckedIndexedAccess guards on parts[]/split[]/palette[] access). Promoted alongside Batch 03 engagement-i18n T-230 plan.",
@@ -1215,10 +1215,10 @@
         "planning/ui-architecture-prd.md#5"
       ],
       "targets": [
-        "nexvert-portal/src/components/layout/Sidebar.tsx",
-        "nexvert-portal/src/hooks/useToolsCatalog.ts",
-        "nexvert-portal/src/components/CatalogPrefetcher.tsx",
-        "nexvert-portal/src/stores/sidebarStore.ts"
+        "fyxel-portal/src/components/layout/Sidebar.tsx",
+        "fyxel-portal/src/hooks/useToolsCatalog.ts",
+        "fyxel-portal/src/components/CatalogPrefetcher.tsx",
+        "fyxel-portal/src/stores/sidebarStore.ts"
       ],
       "acceptance": "Sidebar reads GET /api/tools via TanStack Query (key ['tools','public-catalog'], staleTime 60s); no hardcoded category list; persisted expand state with version buster.",
       "completed_at": "2026-05-27T19:35:00Z"
@@ -1241,9 +1241,9 @@
         "planning/ui-architecture-prd.md"
       ],
       "targets": [
-        "nexvert-portal/src/pages/tools/index.tsx",
-        "nexvert-portal/src/pages/tools/[category]/index.tsx",
-        "nexvert-portal/src/pages/tools/[category]/[slug]/index.tsx"
+        "fyxel-portal/src/pages/tools/index.tsx",
+        "fyxel-portal/src/pages/tools/[category]/index.tsx",
+        "fyxel-portal/src/pages/tools/[category]/[slug]/index.tsx"
       ],
       "acceptance": "/tools renders category grid; /tools/:category renders tool list; /tools/:category/:slug placeholder with Run CTA (no real runner yet).",
       "completed_at": "2026-05-27T19:50:00Z"
@@ -1332,9 +1332,9 @@
         "planning/000-foundation/implementation-order.md#batch-12"
       ],
       "targets": [
-        "nexvert-backend/src/services/converters/registry.ts",
-        "nexvert-backend/src/services/converters/{json-format,image-convert,base64,url-encode,markdown-html}.ts",
-        "nexvert-portal/src/components/tool-runner/{TextRunner,JsonRunner,FileDropRunner}.tsx"
+        "fyxel-backend/src/services/converters/registry.ts",
+        "fyxel-backend/src/services/converters/{json-format,image-convert,base64,url-encode,markdown-html}.ts",
+        "fyxel-portal/src/components/tool-runner/{TextRunner,JsonRunner,FileDropRunner}.tsx"
       ],
       "acceptance": "All five tools complete happy-path end-to-end. is_active=true on each in admin registry. Tests pass."
     },
@@ -1354,8 +1354,8 @@
         "planning/000-foundation/implementation-order.md#batch-13"
       ],
       "targets": [
-        "nexvert-backend/src/services/slack-alert.ts",
-        "nexvert-backend/tests/smoke/",
+        "fyxel-backend/src/services/slack-alert.ts",
+        "fyxel-backend/tests/smoke/",
         "{app,admin,backend}/RUNBOOK.md (update)"
       ],
       "acceptance": "Production deploy succeeds; smoke passes; DLQ writes trigger Slack; external user can run all 5 tools."
@@ -1969,7 +1969,7 @@
       "sources": [
         "planning/003-batch-03-launch-readiness/prds/prd-26-incident-response-and-status-page.md"
       ],
-      "acceptance": "status.nexvert.dev page (component health + incident timeline). Admin incident-create/update/resolve flow. Subscribe-to-incidents via email. Component check probes."
+      "acceptance": "status.fyxel.com page (component health + incident timeline). Admin incident-create/update/resolve flow. Subscribe-to-incidents via email. Component check probes."
     },
     {
       "id": "T-413",
@@ -2509,10 +2509,10 @@
         "planning/004-batch-04-platform-collaboration/tasks.md#T-101"
       ],
       "targets": [
-        "nexvert-backend/src/lib/permissions.ts",
-        "nexvert-portal/src/lib/permissions.ts",
-        "nexvert-admin/src/lib/permissions.ts",
-        "nexvert-backend/src/db/seeds/rbac.ts"
+        "fyxel-backend/src/lib/permissions.ts",
+        "fyxel-portal/src/lib/permissions.ts",
+        "fyxel-admin/src/lib/permissions.ts",
+        "fyxel-backend/src/db/seeds/rbac.ts"
       ],
       "acceptance": "pnpm lint:auth green; 3 files byte-identical via diff; super_admin + admin roles get all 3 new keys in seed.",
       "validation": "3 permission keys (FEEDBACK_VIEW, FEEDBACK_MANAGE, ANNOUNCEMENTS_MANAGE) present + byte-identical across 3 repos (lint:permissions-sync PASS). RBAC seed (rbac.ts) updated to include all 3 in ADMIN_KEYS (super_admin gets via ALL_PERMISSION_KEYS).",
@@ -2534,10 +2534,10 @@
         "planning/004-batch-04-platform-collaboration/prd-feedback-intake-and-admin-moderation.md \u00a77"
       ],
       "targets": [
-        "nexvert-portal/src/components/feedback/FeedbackWidget.tsx",
-        "nexvert-portal/src/components/feedback/FeedbackModal.tsx",
-        "nexvert-portal/src/components/layout/Header.tsx",
-        "nexvert-portal/src/hooks/useFeedback.ts"
+        "fyxel-portal/src/components/feedback/FeedbackWidget.tsx",
+        "fyxel-portal/src/components/feedback/FeedbackModal.tsx",
+        "fyxel-portal/src/components/layout/Header.tsx",
+        "fyxel-portal/src/hooks/useFeedback.ts"
       ],
       "acceptance": "(superseded)"
     },
@@ -2557,8 +2557,8 @@
         "planning/004-batch-04-platform-collaboration/prd-announcements-and-banner-delivery.md \u00a78"
       ],
       "targets": [
-        "nexvert-portal/src/components/layout/AnnouncementBanner.tsx",
-        "nexvert-portal/src/hooks/useAnnouncements.ts"
+        "fyxel-portal/src/components/layout/AnnouncementBanner.tsx",
+        "fyxel-portal/src/hooks/useAnnouncements.ts"
       ],
       "acceptance": "Renders top active announcement; dismiss button calls backend + localStorage; sticky cannot dismiss; type \u2192 color/icon mapping; ephemeral auto-dismiss.",
       "validation": "AnnouncementBanner.tsx replaced + useAnnouncements.ts rewritten. Auth-gated tracking (no anon view calls per OQ-40). Plain-text body render per Standards S26 (no marked/DOMPurify dep added). pnpm typecheck + pnpm build pass (after follow-up UserAvatar fix). Bundle delta <5 KiB gz.",
@@ -2591,9 +2591,9 @@
         "planning/004-batch-04-platform-collaboration/tasks.md#7"
       ],
       "targets": [
-        "nexvert-backend/",
-        "nexvert-portal/",
-        "nexvert-admin/"
+        "fyxel-backend/",
+        "fyxel-portal/",
+        "fyxel-admin/"
       ],
       "acceptance": "All 8 gates pass per tasks.md \u00a77."
     },
@@ -2613,8 +2613,8 @@
         "planning/004-batch-04-platform-collaboration/tasks.md#slot-2"
       ],
       "targets": [
-        "{nexvert-backend,nexvert-portal,nexvert-admin}/src/lib/permissions.ts",
-        "nexvert-backend/src/db/seeds/rbac.ts"
+        "{fyxel-backend,fyxel-portal,fyxel-admin}/src/lib/permissions.ts",
+        "fyxel-backend/src/db/seeds/rbac.ts"
       ],
       "acceptance": "pnpm lint:auth green; byte-identical across 3 repos."
     },
@@ -2635,10 +2635,10 @@
         "sketch-portal/src/hooks/useOrganizations.ts (Copy as-is)"
       ],
       "targets": [
-        "nexvert-portal/src/pages/invites/Accept.tsx",
-        "nexvert-portal/src/components/org/*",
-        "nexvert-portal/src/hooks/useOrganizations.ts",
-        "nexvert-portal/src/stores/authStore.ts"
+        "fyxel-portal/src/pages/invites/Accept.tsx",
+        "fyxel-portal/src/components/org/*",
+        "fyxel-portal/src/hooks/useOrganizations.ts",
+        "fyxel-portal/src/stores/authStore.ts"
       ],
       "acceptance": "Invite link works for unauthed visitor (forces signup with email match), org switcher persists, invite form gated by PermissionGuard."
     },
@@ -2659,8 +2659,8 @@
         "planning/002-batch-02-core-platform/prds/prd-08-tool-drafts-and-history.md"
       ],
       "targets": [
-        "nexvert-portal/src/pages/drafts/*",
-        "nexvert-portal/src/hooks/useDrafts.ts"
+        "fyxel-portal/src/pages/drafts/*",
+        "fyxel-portal/src/hooks/useDrafts.ts"
       ],
       "acceptance": "Drafts list with restore CTA, delete confirm, share-link generation + revoke + copy; respects per-plan retention notes.",
       "completed_at": "2026-05-27T20:10:00Z"
@@ -2682,8 +2682,8 @@
         "planning/002-batch-02-core-platform/prds/prd-08-tool-drafts-and-history.md \u00a76.2"
       ],
       "targets": [
-        "nexvert-portal/src/pages/history/*",
-        "nexvert-portal/src/hooks/useRuns.ts"
+        "fyxel-portal/src/pages/history/*",
+        "fyxel-portal/src/hooks/useRuns.ts"
       ],
       "acceptance": "Paginated; tool/status/date filters; output expired surfaces correctly; respects deleted_at on join.",
       "completed_at": "2026-05-27T20:30:00Z"
@@ -2705,8 +2705,8 @@
         "sketch-portal/src/components/settings/SecuritySettings.tsx"
       ],
       "targets": [
-        "nexvert-portal/src/pages/settings/Security.tsx",
-        "nexvert-portal/src/hooks/useSessions.ts"
+        "fyxel-portal/src/pages/settings/Security.tsx",
+        "fyxel-portal/src/hooks/useSessions.ts"
       ],
       "acceptance": "Sessions list shows current + others with device/IP/location; revoke individual + revoke-all-others; current session marked; Clerk change-password link."
     },
@@ -2726,8 +2726,8 @@
         "planning/004-batch-04-platform-collaboration/tasks.md#slot-4"
       ],
       "targets": [
-        "nexvert-portal/src/pages/billing/*",
-        "nexvert-portal/src/hooks/useBilling.ts"
+        "fyxel-portal/src/pages/billing/*",
+        "fyxel-portal/src/hooks/useBilling.ts"
       ],
       "acceptance": "Pricing page \u2192 checkout \u2192 success state; portal link on Settings; plan badges in profile."
     },
@@ -2747,9 +2747,9 @@
         "planning/004-batch-04-platform-collaboration/tasks.md#slot-5"
       ],
       "targets": [
-        "nexvert-portal/src/pages/chat/*",
-        "nexvert-portal/src/hooks/useChat.ts",
-        "nexvert-portal/src/components/chat/*"
+        "fyxel-portal/src/pages/chat/*",
+        "fyxel-portal/src/hooks/useChat.ts",
+        "fyxel-portal/src/components/chat/*"
       ],
       "acceptance": "Recent-chat sidebar renders previews per OQ-CHAT-01 choice; unread counts; reconnect/offline handling."
     },
@@ -2767,9 +2767,9 @@
         "planning/004-batch-04-platform-collaboration/tasks.md#slot-7"
       ],
       "targets": [
-        "nexvert-backend/RUNBOOK.md",
-        "nexvert-portal/RUNBOOK.md",
-        "nexvert-admin/RUNBOOK.md"
+        "fyxel-backend/RUNBOOK.md",
+        "fyxel-portal/RUNBOOK.md",
+        "fyxel-admin/RUNBOOK.md"
       ],
       "acceptance": "Each repo's RUNBOOK lists deploy command, last-known-good rollback, common 5xx patterns, who-to-page."
     },
@@ -2826,7 +2826,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/ai-router.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/ai-router.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -2850,7 +2850,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/code-formatter.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/code-formatter.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -2874,7 +2874,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/code-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/code-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -2898,7 +2898,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/color-converter-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/color-converter-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -2922,7 +2922,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/css-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/css-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -2946,7 +2946,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/encoding_security-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/encoding_security-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -2970,7 +2970,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/file_conversion-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/file_conversion-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -2994,7 +2994,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/generators-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/generators-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3018,7 +3018,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/hash-generator.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/hash-generator.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3042,7 +3042,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/image-photon-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/image-photon-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3066,7 +3066,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/india-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/india-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3090,7 +3090,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/json-to-code.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/json-to-code.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3114,7 +3114,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/json_data-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/json_data-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3138,7 +3138,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/math-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/math-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3162,7 +3162,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/media-ffmpeg-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/media-ffmpeg-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3186,7 +3186,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/networking-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/networking-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3210,7 +3210,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/pdf-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/pdf-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3234,7 +3234,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/random-data.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/random-data.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3258,7 +3258,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/seo-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/seo-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3282,7 +3282,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/social-media-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/social-media-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3306,7 +3306,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/string-escape.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/string-escape.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3330,7 +3330,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/svg-client-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/svg-client-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3354,7 +3354,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-portal/src/lib/runners/text-runner.ts",
+        "Runner module implemented at fyxel-portal/src/lib/runners/text-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3378,7 +3378,7 @@
         "planning/000-foundation/mvp-tools.md"
       ],
       "acceptance": [
-        "Runner module implemented at nexvert-backend/src/services/converters/time-date-runner.ts",
+        "Runner module implemented at fyxel-backend/src/services/converters/time-date-runner.ts",
         "Accepts inventory-spec inputs; returns inventory-spec outputs",
         "Smoke test exercises happy path + at least one error path",
         "Registered in tool-registry runner map (PRD-04)",
@@ -3399,9 +3399,9 @@
         "planning/001-batch-01-foundation/tasks.md#T-02"
       ],
       "targets": [
-        "nexvert-portal/vite.config.ts",
-        "nexvert-portal/tsconfig*.json",
-        "nexvert-portal/package.json"
+        "fyxel-portal/vite.config.ts",
+        "fyxel-portal/tsconfig*.json",
+        "fyxel-portal/package.json"
       ],
       "acceptance": "pnpm dev serves blank page; pnpm build produces dist/; typecheck + lint pass."
     },

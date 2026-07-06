@@ -3,7 +3,7 @@
 // terminal. Exposes a single reactive `state` for the page to render.
 //
 // Auth: every node-API call carries a fresh Clerk token (getAuthToken), which
-// the node API verifies with the SAME Clerk secret nexvert-backend uses.
+// the node API verifies with the SAME Clerk secret fyxel-backend uses.
 import { useCallback, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import {

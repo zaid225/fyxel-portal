@@ -21,7 +21,7 @@
 //      OTP succeeds (AUTH-INIT-06).
 //
 //   2. Google OAuth path:
-//        sessionStorage.setItem('nexvert.oauth_initiated_from', 'register')
+//        sessionStorage.setItem('fyxel.oauth_initiated_from', 'register')
 //        signUp.authenticateWithRedirect({
 //          strategy: 'oauth_google',
 //          redirectUrl: `${origin}/sso-callback`,
@@ -84,7 +84,7 @@ import { FeatureStrip } from '@/components/auth/FeatureStrip';
 // /verify-user page (AUTH-INIT-08) reads this back to know whether the
 // OAuth round-trip originated from /register (treat new-user) vs /login
 // (treat existing-user). Cleared by /verify-user once it has decided.
-const OAUTH_SOURCE_KEY = 'nexvert.oauth_initiated_from';
+const OAUTH_SOURCE_KEY = 'fyxel.oauth_initiated_from';
 
 export default function Register() {
   const navigate = useNavigate();

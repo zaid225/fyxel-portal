@@ -38,7 +38,7 @@
 // `FLAG_DEFAULTS` only. This is intentional: PRD-30 §6 reserves
 // `/api/me/flags` for signed-in users; anonymous flag-gating is served via
 // the per-key `/api/flags/:key` endpoint, which is not consumed here
-// (anonymous users in the Nexvert portal do not currently see flagged UI —
+// (anonymous users in the Fyxel portal do not currently see flagged UI —
 // every flagged surface is itself signed-in-only).
 //
 // When `/api/me/flags` returns 404 (e.g. before the PRD-30 backend lands)
@@ -154,7 +154,7 @@ export function useFlags(): {
 }
 
 /**
- * Reads the current value of a Nexvert feature flag.
+ * Reads the current value of a Fyxel feature flag.
  *
  * Sync return — safe to call inline in JSX without a Suspense boundary.
  *

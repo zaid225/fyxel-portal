@@ -1,4 +1,4 @@
-// Zod schemas for Nexvert auth forms.
+// Zod schemas for Fyxel auth forms.
 //
 // Shared across Login / Signup / ForgotPassword / ResetPassword.
 // Password rules live in lib/validation.ts so the schema and the live

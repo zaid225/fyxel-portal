@@ -52,7 +52,7 @@ function renderActions(props: Partial<React.ComponentProps<typeof SharingActions
   const defaults = {
     shortCode: 'abc12345',
     toolId: 'tool_json_formatter',
-    canonicalUrl: 'https://nexvert.app/s/abc12345',
+    canonicalUrl: 'https://app.fyxel.com/s/abc12345',
     ogTitle: 'My JSON, formatted',
   };
   return render(
@@ -139,7 +139,7 @@ describe('<SharingActions> — copy_link', () => {
     renderActions();
     await user.click(screen.getByTestId('sharing-actions-copy-link'));
     await waitFor(() =>
-      expect(writeTextSpy).toHaveBeenCalledWith('https://nexvert.app/s/abc12345'),
+      expect(writeTextSpy).toHaveBeenCalledWith('https://app.fyxel.com/s/abc12345'),
     );
   });
 
@@ -174,7 +174,7 @@ describe('<SharingActions> — channel click', () => {
     );
     const url = openSpy.mock.calls[0][0] as string;
     expect(url).toContain('text=My%20JSON%2C%20formatted');
-    expect(url).toContain('url=https%3A%2F%2Fnexvert.app%2Fs%2Fabc12345');
+    expect(url).toContain('url=https%3A%2F%2Fapp.fyxel.com%2Fs%2Fabc12345');
   });
 
   it('fires share.opened_on_channel with the channel name', async () => {

@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export const RECENT_TOOLS_LIMIT = 5;
-const STORAGE_KEY = 'nexvert-recent-tools-v1';
+const STORAGE_KEY = 'fyxel-recent-tools-v1';
 const PERSIST_VERSION = 1;
 
 interface RecentToolsState {

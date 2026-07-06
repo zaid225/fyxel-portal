@@ -23,10 +23,10 @@ const I: S = { status: 'idle', title: null, description: null, url: null, image:
 
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [title, setTitle] = useState('Nexvert — Convert anything');
+  const [title, setTitle] = useState('Fyxel — Convert anything');
   const [description, setDescription] = useState('Free converter tools for files, text, code, and color.');
-  const [url, setUrl] = useState('https://nexvert.dev');
-  const [image, setImage] = useState('https://nexvert.dev/og.png');
+  const [url, setUrl] = useState('https://fyxel.com');
+  const [image, setImage] = useState('https://fyxel.com/og.png');
   const [state, setState] = useState<S>(I);
   async function run() {
     setState({ ...I, status: 'running' });

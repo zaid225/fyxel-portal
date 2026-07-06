@@ -134,12 +134,12 @@ async function callBackend(spec: ProxyToolSpec, inputs: RunInputs): Promise<RunO
     });
   } catch (e) {
     throw new NotImplementedError(
-      `Backend at ${path} is not reachable. nexvert-backend must expose this route for ${spec.id} to work. (${e instanceof Error ? e.message : String(e)})`,
+      `Backend at ${path} is not reachable. fyxel-backend must expose this route for ${spec.id} to work. (${e instanceof Error ? e.message : String(e)})`,
     );
   }
   if (res.status === 404) {
     throw new NotImplementedError(
-      `Backend endpoint ${path} is not deployed yet. The Nexvert backend team needs to add the route for ${spec.id}.`,
+      `Backend endpoint ${path} is not deployed yet. The Fyxel backend team needs to add the route for ${spec.id}.`,
     );
   }
   const ct = res.headers.get('content-type') ?? '';

@@ -4,7 +4,7 @@
 // ==============================================
 // T-GDRIVE-93 spans two repos. The ADMIN slice (consent-gated moderation /
 // connections view + axe) ALREADY EXISTS in
-// `nexvert-admin/e2e/drive-admin-integration.spec.ts` — that file's header
+// `fyxel-admin/e2e/drive-admin-integration.spec.ts` — that file's header
 // explicitly delegates the picker / export / connect scenarios to the `app`
 // (portal) repo. THIS file is the portal slice the admin spec deferred.
 //
@@ -187,7 +187,7 @@ test.describe('Drive · portal flows (T-GDRIVE-93)', () => {
   // 8 — admin consent-gated moderation view is OWNED BY THE ADMIN REPO.
   test('8 · the portal does NOT expose the admin Drive moderation view', async ({ page }) => {
     // Consent-gated moderation lives at /admin/integrations/drive in the ADMIN
-    // app and is covered by nexvert-admin/e2e/drive-admin-integration.spec.ts.
+    // app and is covered by fyxel-admin/e2e/drive-admin-integration.spec.ts.
     // From the PORTAL, a non-admin user hitting an admin path must be bounced
     // (404 / redirect to /dashboard or /login) — never shown the operator UI.
     const resp = await page.goto('/admin/integrations/drive', { waitUntil: 'domcontentloaded' });

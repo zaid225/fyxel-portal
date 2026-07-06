@@ -1,6 +1,6 @@
 // chatApi — typed surface over the Team-plan chat backend (`/api/chat/*`).
 //
-// Backend lives in nexvert-backend/src/routes/chat/* and is **authed +
+// Backend lives in fyxel-backend/src/routes/chat/* and is **authed +
 // active-org + Team-plan gated**: every path returns HTTP 404 for non-Team
 // callers (existence-hiding, NOT 403). The FE therefore treats a 404 on
 // `GET /api/chat/rooms` as "hide chat entirely" (see useChatGate), never as an
@@ -25,7 +25,7 @@
 
 import { api } from './api';
 
-// ── DTOs (mirror nexvert-backend/src/durable-objects/chat-protocol.ts +
+// ── DTOs (mirror fyxel-backend/src/durable-objects/chat-protocol.ts +
 //    services/chat/repo.ts) ────────────────────────────────────────────────
 
 export interface ChatAttachmentDTO {

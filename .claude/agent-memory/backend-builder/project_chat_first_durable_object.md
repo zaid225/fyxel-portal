@@ -1,12 +1,12 @@
 ---
 name: chat-first-durable-object
-description: nexvert-backend chat (Batch-04) is the FIRST + only Durable Object in the repo; wrangler DO blocks + ChatRoom export live here
+description: fyxel-backend chat (Batch-04) is the FIRST + only Durable Object in the repo; wrangler DO blocks + ChatRoom export live here
 metadata:
   type: project
 ---
 
 Chat (Batch-04: T-151/152/153/156) introduced the FIRST Durable Object in
-nexvert-backend. Before it, the repo had NO `durable_objects` / `migrations`
+fyxel-backend. Before it, the repo had NO `durable_objects` / `migrations`
 blocks in any wrangler config and no DO class.
 
 What landed (so future DO work can copy the pattern):

@@ -7,7 +7,7 @@
 // the count a human would.
 //
 // This MUST stay byte-equivalent to the backend's `bioGraphemeLength`
-// (nexvert-backend/src/services/users/profile.ts) so the FE never accepts a
+// (fyxel-backend/src/services/users/profile.ts) so the FE never accepts a
 // bio the PATCH endpoint rejects, nor blocks one it would accept. The cap
 // constant is duplicated here on purpose (FE/BE share no package; see
 // CLAUDE.md "Repo boundaries").

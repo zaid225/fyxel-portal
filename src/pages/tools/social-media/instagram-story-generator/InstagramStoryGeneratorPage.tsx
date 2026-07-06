@@ -26,7 +26,7 @@ function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
   const [title, setTitle] = useState('New post live now');
   const [subtitle, setSubtitle] = useState('Tap the link in bio.');
-  const [footer, setFooter] = useState('@nexvert');
+  const [footer, setFooter] = useState('@fyxel');
   const [bg, setBg] = useState('#7c3aed');
   const [fg, setFg] = useState('#ffffff');
   const [state, setState] = useState<S>(I);

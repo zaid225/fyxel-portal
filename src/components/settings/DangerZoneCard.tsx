@@ -29,7 +29,7 @@ import {
 import { AccountDeleteDialog } from './AccountDeleteDialog';
 
 /** @deprecated MVP artifact — kept for test backwards-compat. */
-export const ACCOUNT_DELETE_SUPPORT_EMAIL = 'support@nexvert.dev' as const;
+export const ACCOUNT_DELETE_SUPPORT_EMAIL = 'support@fyxel.com' as const;
 /** @deprecated MVP artifact — kept for test backwards-compat. */
 export const ACCOUNT_DELETE_SUPPORT_SUBJECT = 'Delete my account' as const;
 
@@ -38,13 +38,13 @@ export function buildAccountDeleteMailto(userId: string | null): string {
   const params = new URLSearchParams();
   params.set('subject', ACCOUNT_DELETE_SUPPORT_SUBJECT);
   const bodyLines = [
-    'Hello Nexvert support,',
+    'Hello Fyxel support,',
     '',
-    'Please delete my Nexvert account and associated data.',
+    'Please delete my Fyxel account and associated data.',
     '',
     userId
       ? `My account id: ${userId}`
-      : 'My account id: (please paste your Nexvert account id here)',
+      : 'My account id: (please paste your Fyxel account id here)',
     '',
     'Thank you.',
   ];

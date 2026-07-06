@@ -1,7 +1,7 @@
 # `_template/` — shared component starting point
 
 > **T-284 / PRD-19 §22.8 + §23.** This folder ships canonical copy-paste
-> templates for new shared components in `nexvert-portal/src/components/`.
+> templates for new shared components in `fyxel-portal/src/components/`.
 > It is **deliberately not** wired into any route — none of these files
 > render in the running app. They exist as documentation-in-code that
 > the lint guardrails (`lint-i18n`, `lint-error-codes`, `lint-audit-values`)
@@ -29,7 +29,7 @@ You should **NOT** copy from this folder when:
   their own structural conventions — see `src/pages/tools/index.tsx`).
 - You're writing a shadcn primitive replacement (those live in
   `src/components/ui/` and follow shadcn's own conventions, not
-  Nexvert-specific ones).
+  Fyxel-specific ones).
 
 ## The five patterns
 
@@ -102,7 +102,7 @@ Correct patterns:
 Adding a key is a JSON-file edit, never a code edit:
 
 ```
-nexvert-portal/public/locales/<lng>/<namespace>.json
+fyxel-portal/public/locales/<lng>/<namespace>.json
                                 ^^^^^                  ^^^^^^^^^^^^^^
                                 en-US, es-ES, hi-IN    common, nav, errors, auth, …
 ```
@@ -115,7 +115,7 @@ without polluting real product copy. Treat them as fixture data.
 
 ## Cross-repo parity
 
-`nexvert-admin/src/components/_template/Component.template.tsx` is a
+`fyxel-admin/src/components/_template/Component.template.tsx` is a
 byte-identical sibling of this folder's template file. A future
 `lint:template-sync` CI gate will verify the two stay aligned. If you
 edit the portal template, mirror the change to the admin copy in the

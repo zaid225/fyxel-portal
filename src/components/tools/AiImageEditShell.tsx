@@ -95,7 +95,7 @@ export function AiImageEditShell({
   toolId, toolFullSlug, inputLabel, inputHelp,
   showInstruction = false, instructionLabel, instructionPlaceholder, instructionHelp, instructionRows = 3,
   extraInputs = {}, previewAspectClass = 'aspect-square',
-  downloadName = 'nexvert-image', maxBytes, testidPrefix,
+  downloadName = 'fyxel-image', maxBytes, testidPrefix,
 }: AiImageEditShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName } = usePlan();

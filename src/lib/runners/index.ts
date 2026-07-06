@@ -57,7 +57,7 @@ import { proxyRunner } from './proxy-runner';
  *
  * Server-side runners (the `app+backend` repo set in TOOLS_INVENTORY.json
  * `runner_key`s like `pdf-runner`, `image-photon-runner`, etc.) live in
- * `nexvert-backend/src/lib/runners/` and have a parallel registry there.
+ * `fyxel-backend/src/lib/runners/` and have a parallel registry there.
  * The Hono dispatcher mirrors this shape so a future hybrid-mode router
  * can fall back between client and server transparently.
  */

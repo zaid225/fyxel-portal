@@ -3,8 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" sizes="any" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#DB4A99" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Nexvert — all-in-one converter platform for files, images, text, JSON, code, SVG, and AI tools." />
+    <meta name="description" content="Fyxel — all-in-one converter platform for files, images, text, JSON, code, SVG, and AI tools." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fyxel" />
+    <meta property="og:title" content="Fyxel" />
+    <meta property="og:description" content="Fyxel — all-in-one converter platform for files, images, text, JSON, code, SVG, and AI tools." />
+    <meta property="og:url" content="https://app.fyxel.com/" />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Fyxel" />
+    <meta name="twitter:description" content="Fyxel — all-in-one converter platform for files, images, text, JSON, code, SVG, and AI tools." />
+    <meta name="twitter:image" content="/og.png" />
 
     <!--
       First-paint hydration (T-224 — PRD-15 §6.3 / §16.1).
@@ -24,7 +38,7 @@
         - Idempotent. Reloading runs the migration once; subsequent calls
           read the already-unified key and skip the legacy seed.
         - Does NOT delete legacy keys. `useThemeStore` / `useSidebarStore`
-          still depend on `nexvert-theme` / `nexvert-sidebar`. The follow-up
+          still depend on `fyxel-theme` / `fyxel-sidebar`. The follow-up
           pass that folds those stores into preferencesStore owns deletion.
     -->
     <script>
@@ -35,10 +49,10 @@
           var doc = document.documentElement;
           if (!doc) return;
 
-          var UNIFIED_KEY = 'nexvert.preferences';
-          var LEGACY_THEME = 'nexvert-theme';
-          var LEGACY_LANG = 'nexvert.lang';
-          var DEFAULT_PRESET = '__nexvert_seed__';
+          var UNIFIED_KEY = 'fyxel.preferences';
+          var LEGACY_THEME = 'fyxel-theme';
+          var LEGACY_LANG = 'fyxel.lang';
+          var DEFAULT_PRESET = '__fyxel_seed__';
           var VALID_MODES = ['light', 'dark', 'system'];
           var VALID_DENSITY = ['comfortable', 'compact'];
           var VALID_LANGS = ['en-US', 'es-ES', 'hi-IN'];
@@ -177,7 +191,7 @@
       rel="stylesheet"
     />
 
-    <title>Nexvert</title>
+    <title>Fyxel</title>
   </head>
   <body>
     <div id="root"></div>

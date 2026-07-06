@@ -2,7 +2,7 @@
 //
 // 2026-06-03: user clarified that workspaces are our *custom*
 // organization model (not Clerk's `<Organization>` SDK). The canonical
-// shape lives in the backend at `nexvert-backend/src/routes/me.ts`
+// shape lives in the backend at `fyxel-backend/src/routes/me.ts`
 // (`buildMeResponse`):
 //
 //   {

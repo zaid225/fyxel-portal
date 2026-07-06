@@ -6,7 +6,7 @@
 // the static host and returns index.html (text/html) via the SPA `_redirects`
 // fallback — which the runners then mis-read as "backend not deployed" and the
 // UI shows "AI runtime not ready". This helper prepends VITE_API_BASE_URL (the
-// absolute nexvert-backend origin) so the call reaches the real Worker, and
+// absolute fyxel-backend origin) so the call reaches the real Worker, and
 // attaches the Clerk session JWT when the user is signed in (so authenticated
 // runs are attributed to the user's plan/quota; anonymous still works for free
 // tools via the backend's optionalClerkAuth).
@@ -36,7 +36,7 @@ export interface BackendFetchInit {
 }
 
 /**
- * Fetch a nexvert-backend `/api/...` endpoint with the correct absolute origin
+ * Fetch a fyxel-backend `/api/...` endpoint with the correct absolute origin
  * and (when available) the Clerk bearer token. Returns the raw Response so
  * callers keep their own envelope/error handling.
  */

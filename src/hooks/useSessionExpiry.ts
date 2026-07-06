@@ -3,7 +3,7 @@
 // Adapted from sketch-portal/src/hooks/useSessionExpiry.ts. Stripped the
 // canvas-recovery call (`saveCanvasForRecovery`) — sketch-product specific.
 // Replaced `isSessionExpiredError` with a minimal inline check that matches
-// the Nexvert backend's 401 envelope (success:false + error.code === 'UNAUTHORIZED').
+// the Fyxel backend's 401 envelope (success:false + error.code === 'UNAUTHORIZED').
 //
 // T-AUTH-09 extension (PRD-13 §8 "Session recovery flow"):
 //   - Subscribes once to the `session.expired` event emitted by `lib/api.ts`
@@ -20,8 +20,8 @@
 //   - The legacy imperative `checkAndHandleExpiry(err)` API is preserved for
 //     call sites that catch the ApiError synchronously and want to forward it.
 //
-// This file is intentionally byte-identical between nexvert-portal and
-// nexvert-admin (RBAC mirror pattern; reuse-map §2). All per-repo
+// This file is intentionally byte-identical between fyxel-portal and
+// fyxel-admin (RBAC mirror pattern; reuse-map §2). All per-repo
 // configuration (login path, public-route list) is passed via options.
 
 import { useEffect, useCallback, useRef } from 'react';
@@ -49,7 +49,7 @@ export interface SessionExpiryOptions {
   onExpiry?: () => Promise<void> | void;
 }
 
-// Minimal session-expiry detector for the Nexvert API envelope.
+// Minimal session-expiry detector for the Fyxel API envelope.
 function isSessionExpiredError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   // Axios-style: err.response.data.error.code
@@ -82,7 +82,7 @@ function buildLoginUrl(loginPath: string, from: string): string {
   return `${loginPath}?from=${encodeURIComponent(from)}`;
 }
 
-const AUTH_STORAGE_KEY = 'nexvert-auth';
+const AUTH_STORAGE_KEY = 'fyxel-auth';
 
 export function useSessionExpiry(options: SessionExpiryOptions = {}) {
   const {

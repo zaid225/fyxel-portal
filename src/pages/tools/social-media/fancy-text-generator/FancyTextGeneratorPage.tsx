@@ -20,7 +20,7 @@ export default function FancyTextGeneratorPage({ category, tool }: FancyTextGene
 
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('Nexvert');
+  const [text, setText] = useState('Fyxel');
   const [variants, setVariants] = useState<Variant[]>([]);
 
   useEffect(() => {

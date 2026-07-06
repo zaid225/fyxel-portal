@@ -1,4 +1,4 @@
-# Nexvert App — RUNBOOK
+# Fyxel App — RUNBOOK
 
 Operational reference for the Vite + React 19 SPA (public product).
 
@@ -31,8 +31,8 @@ pnpm preview     # serve dist locally
 chosen target in T-06 follow-up. For Cloudflare Pages:
 
 ```bash
-# After provisioning a Pages project named nexvert-app-{dev,staging,prod}:
-wrangler pages deploy dist --project-name nexvert-app-dev --branch main
+# After provisioning a Pages project named fyxel-app-{dev,staging,prod}:
+wrangler pages deploy dist --project-name fyxel-app-dev --branch main
 ```
 
 ## Environment
@@ -40,7 +40,7 @@ wrangler pages deploy dist --project-name nexvert-app-dev --branch main
 | Var | Where | Notes |
 |---|---|---|
 | `VITE_CLERK_PUBLISHABLE_KEY` | `.env.local` (dev), Pages env (deployed) | Public; safe to ship to browser |
-| `VITE_API_BASE_URL` | `.env.local` | Leave blank in dev (vite proxy). Set to `https://api.nexvert.dev` for deployed builds. |
+| `VITE_API_BASE_URL` | `.env.local` | Leave blank in dev (vite proxy). Set to `https://api.fyxel.com` for deployed builds. |
 
 ## Routes
 
@@ -87,8 +87,8 @@ the Worker first.
 
 ```bash
 # 1. Pre-flight
-wrangler pages project list                    # confirm nexvert-app-prod
-wrangler pages project view nexvert-app-prod   # check VITE_* vars
+wrangler pages project list                    # confirm fyxel-app-prod
+wrangler pages project view fyxel-app-prod   # check VITE_* vars
 
 # 2. Build (pnpm build runs: i18n:keys → tsc -b → vite build)
 pnpm install --frozen-lockfile
@@ -97,7 +97,7 @@ pnpm build
 
 # 3. Deploy
 wrangler pages deploy dist \
-  --project-name nexvert-app-prod \
+  --project-name fyxel-app-prod \
   --branch main \
   --commit-dirty=false
 ```
@@ -107,17 +107,17 @@ wrangler pages deploy dist \
 | Var | Required | Notes |
 |---|---|---|
 | `VITE_CLERK_PUBLISHABLE_KEY` | yes | `pk_live_…` for prod, `pk_test_…` for dev/staging |
-| `VITE_API_BASE_URL` | yes (prod) | e.g. `https://api.nexvert.dev` — must be in the backend CORS allow-list (reuse-map risk #13) |
+| `VITE_API_BASE_URL` | yes (prod) | e.g. `https://api.fyxel.com` — must be in the backend CORS allow-list (reuse-map risk #13) |
 | `VITE_POSTHOG_KEY` | optional | Only if PostHog product telemetry is wired |
 | `VITE_SENTRY_DSN` | optional | Frontend error capture |
 
 ### Post-deploy smoke (app slice)
 
-The Worker owns the HTTP smoke suite — `nexvert-backend/tests/smoke/`
+The Worker owns the HTTP smoke suite — `fyxel-backend/tests/smoke/`
 (`/health`, `/api/me`, `POST /api/tools/:slug/run`). Once it passes,
 run the manual app smoke against the deployed URL:
 
-1. Open `https://app.nexvert.dev/` → landing renders, no console errors.
+1. Open `https://app.fyxel.com/` → landing renders, no console errors.
 2. Sign up as a fresh user → email verification → land on `/dashboard`.
 3. Navigate `/tools` → category list renders with ≥ 21 categories.
 4. Open `/tools/json-data/json-format` → run a sample formatter → output
@@ -131,16 +131,16 @@ dashboard or redeploy a known-good commit.
 ## Monitoring + alerts
 
 The backend owns alerting infrastructure; the app is a passive consumer.
-Reference: `nexvert-backend/RUNBOOK.md` § Alerts.
+Reference: `fyxel-backend/RUNBOOK.md` § Alerts.
 
-- **DLQ writes** → Slack `#nexvert-alerts` via
-  `nexvert-backend/src/services/slack-alert.ts` (T-76).
+- **DLQ writes** → Slack `#fyxel-alerts` via
+  `fyxel-backend/src/services/slack-alert.ts` (T-76).
 - **5xx error spikes** → same channel, threshold defined in
-  `nexvert-backend/src/index.ts`.
+  `fyxel-backend/src/index.ts`.
 - **Frontend errors** → if `VITE_SENTRY_DSN` is set, captured in
   Sentry. Otherwise, browser console + Pages tail logs:
   ```bash
-  wrangler pages deployment tail --project-name nexvert-app-prod
+  wrangler pages deployment tail --project-name fyxel-app-prod
   ```
 
 ## Launch-readiness checklist (T-76)
@@ -148,6 +148,6 @@ Reference: `nexvert-backend/RUNBOOK.md` § Alerts.
 - [ ] `pnpm typecheck` clean on the release commit.
 - [ ] `pnpm build` produces a `dist/` (no Vite warnings about unresolved imports).
 - [ ] All `VITE_*` env vars in the Pages **Production** scope match the table above.
-- [ ] Backend smoke suite (`nexvert-backend/tests/smoke/`) passes against the prod Worker.
+- [ ] Backend smoke suite (`fyxel-backend/tests/smoke/`) passes against the prod Worker.
 - [ ] Manual app smoke (above) passes against the new deployment URL.
 - [ ] Last-good deployment id recorded for rollback.

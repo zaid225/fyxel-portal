@@ -1,7 +1,7 @@
 # Global Tool Search (Header) — Design Spec
 
 **Date:** 2026-05-30
-**Repo:** `nexvert-portal`
+**Repo:** `fyxel-portal`
 **Status:** Approved (brainstorming) → ready for implementation plan
 **Source PRD:** `planning/ui-architecture-prd.md` §8 (Global search), §6.3 (sidebar-vs-header split), §22 (fuse.js), §31 (mobile)
 

@@ -1,6 +1,6 @@
 // Error boundaries (T-29).
 //
-// Adapted from sketch-portal/src/components/ErrorBoundary.tsx. Key Nexvert
+// Adapted from sketch-portal/src/components/ErrorBoundary.tsx. Key Fyxel
 // changes:
 //   - Removed dependency on shadcn Card/Button (lands in T-24 — can upgrade
 //     this file after T-24 to match the source UI).

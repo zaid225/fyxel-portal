@@ -1,4 +1,4 @@
-// nexvert-portal/src/components/tools/StructuredToolShell.tsx
+// fyxel-portal/src/components/tools/StructuredToolShell.tsx
 //
 // Shell for STRUCTURED AI tools (writing.*). Mirrors AiPromptShell's run
 // lifecycle (input → aiRunner.run → state) but, instead of a <pre>, hands the

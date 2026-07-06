@@ -827,7 +827,7 @@ function tailwindColorPicker(inputs: RunInputs): RunOutputs {
 }
 
 // `color.random_color` previously lived here. As of 2026-05-29 it was
-// relocated to `nexvert-portal/src/lib/runners/random-data.ts` because the
+// relocated to `fyxel-portal/src/lib/runners/random-data.ts` because the
 // inventory now declares `runner_key: random-data` on that entry. The
 // dispatcher resolves by `tools.runner_key`, so leaving a duplicate
 // definition here would create silent precedence drift between two

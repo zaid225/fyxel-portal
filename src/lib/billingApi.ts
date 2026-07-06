@@ -1,4 +1,4 @@
-// Billing API client (nexvert-backend). Talks to the Hono backend (NOT the node
+// Billing API client (fyxel-backend). Talks to the Hono backend (NOT the node
 // media app): the public plan catalog + the signed-in user's entitlements. Reuses
 // the shared `api` wrapper (relative /api/* paths → backend via VITE_API_BASE_URL
 // or the Vite dev proxy).

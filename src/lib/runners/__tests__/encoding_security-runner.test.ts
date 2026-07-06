@@ -271,7 +271,7 @@ describe('encoding_security-runner — error paths', () => {
   it('uuid_v5_generator emits a deterministic v5 UUID for URL namespace', async () => {
     const result = await run({
       toolId: 'encoding_security.uuid_v5_generator',
-      inputs: { namespace: 'URL', name: 'https://nexvert.dev' },
+      inputs: { namespace: 'URL', name: 'https://fyxel.com' },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected ok=true');

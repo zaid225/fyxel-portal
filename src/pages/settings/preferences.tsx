@@ -5,7 +5,7 @@
 // (T-223) via `usePreferences.set` on Save. The store's middleware fans the
 // patch out to:
 //
-//   - localStorage `nexvert.preferences` (persist middleware, synchronous);
+//   - localStorage `fyxel.preferences` (persist middleware, synchronous);
 //   - sibling tabs via the `storage` event listener (T-223 §5.6);
 //   - DOM apply via the `themeStore` facade subscriber (T-225 — runs
 //     applyTheme + html.dark when `theme_preset` / `theme_mode` change);
@@ -95,7 +95,7 @@ import { usePreferences, type Preferences } from '@/hooks/usePreferences';
 import { DEFAULT_THEME_PRESET } from '@/stores/preferencesStore';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/i18n';
 
-const DEFAULT_THEME_LABEL = 'Nexvert default';
+const DEFAULT_THEME_LABEL = 'Fyxel default';
 
 // Endonyms (PRD-17 §8.1) — render each language in its own script, NOT in
 // English. Mirrors `LanguagePicker.tsx` so the two pickers feel like the
@@ -362,7 +362,7 @@ export default function PreferencesSettings() {
           Preferences
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Personalize how Nexvert looks and behaves. Theme, mode, and language
+          Personalize how Fyxel looks and behaves. Theme, mode, and language
           choices propagate across browser tabs instantly; cross-device sync
           arrives in the next release.
         </p>
@@ -473,7 +473,7 @@ export default function PreferencesSettings() {
           <CardHeader>
             <CardTitle>Language</CardTitle>
             <CardDescription>
-              The language Nexvert renders its UI in. Per-tool output language
+              The language Fyxel renders its UI in. Per-tool output language
               is unaffected.
             </CardDescription>
           </CardHeader>

@@ -5,7 +5,7 @@
  * Adapted from sketch-portal/src/lib/accessibility.tsx. Generic primitives
  * (SkipLink, announcer, focus management, key helpers, loading/progress
  * announcements) are kept verbatim. The route-name map in
- * `getRouteDisplayName` was rewritten for Nexvert routes.
+ * `getRouteDisplayName` was rewritten for Fyxel routes.
  */
 
 import {
@@ -124,7 +124,7 @@ export function useAnnounce() {
 }
 
 // ============================================================================
-// Focus Management on Route Changes — Nexvert route map
+// Focus Management on Route Changes — Fyxel route map
 // ============================================================================
 
 function getRouteDisplayName(pathname: string): string {

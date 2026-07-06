@@ -92,12 +92,12 @@ test.describe('Auth · MFA/TOTP enrol (T-SEC-19 #3)', () => {
     if (!code) {
       const secret = (await page.getByTestId('mfa-enrol-secret').innerText()).replace(/\s+/g, '');
       code = await page.evaluate(
-        // @ts-expect-error — __nexvertTotp is injected by the README's init script.
-        (s: string) => (window.__nexvertTotp ? window.__nexvertTotp(s) : null),
+        // @ts-expect-error — __fyxelTotp is injected by the README's init script.
+        (s: string) => (window.__fyxelTotp ? window.__fyxelTotp(s) : null),
         secret,
       );
     }
-    test.skip(!code, 'No TOTP code available (set MFA_ENROLL_TOTP_CODE or inject __nexvertTotp).');
+    test.skip(!code, 'No TOTP code available (set MFA_ENROLL_TOTP_CODE or inject __fyxelTotp).');
 
     const otp = page.getByTestId('mfa-enrol-code').getByRole('textbox').first();
     await otp.click();

@@ -32,7 +32,7 @@ const PAGE_SIZE = 12;
 
 // Shared with /settings/preferences ThemePicker — the seed palette label
 // + neutral swatch when no specific tweakcn theme is selected.
-const DEFAULT_THEME_LABEL = 'Nexvert (default)';
+const DEFAULT_THEME_LABEL = 'Fyxel (default)';
 const DEFAULT_SWATCH: ThemeColors = {
   primary: '#6366f1', // indigo-500
   secondary: '#8b5cf6', // violet-500

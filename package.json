@@ -1,9 +1,9 @@
 {
-  "name": "nexvert-app",
+  "name": "fyxel-app",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Nexvert public product — converter tools for files / images / text / JSON / code / SVG / AI.",
+  "description": "Fyxel public product — converter tools for files / images / text / JSON / code / SVG / AI.",
   "engines": {
     "node": ">=20.0.0"
   },

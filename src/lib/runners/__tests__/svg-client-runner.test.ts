@@ -92,11 +92,11 @@ describe('svg-client-runner — happy paths (generators)', () => {
   it('svg_blob_generator produces a deterministic seeded path', async () => {
     const a = await run({
       toolId: 'svg.svg_blob_generator',
-      inputs: { seed: 'nexvert', points: 8, size: 200 },
+      inputs: { seed: 'fyxel', points: 8, size: 200 },
     });
     const b = await run({
       toolId: 'svg.svg_blob_generator',
-      inputs: { seed: 'nexvert', points: 8, size: 200 },
+      inputs: { seed: 'fyxel', points: 8, size: 200 },
     });
     expect(a.ok && b.ok).toBe(true);
     if (!a.ok || !b.ok) throw new Error('expected ok=true');

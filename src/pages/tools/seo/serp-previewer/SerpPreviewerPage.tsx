@@ -41,8 +41,8 @@ const INITIAL: RunState = { status: 'idle', title: null, url: null, description:
 
 function Body({ toolFullSlug }: BodyProps) {
   const { t } = useTranslation('tools');
-  const [title, setTitle] = useState('Nexvert — Convert anything in your browser');
-  const [url, setUrl] = useState('https://nexvert.dev');
+  const [title, setTitle] = useState('Fyxel — Convert anything in your browser');
+  const [url, setUrl] = useState('https://fyxel.com');
   const [description, setDescription] = useState('Free, fast, private converter tools that run entirely in your browser. No upload, no signup, no tracking.');
   const [state, setState] = useState<RunState>(INITIAL);
 

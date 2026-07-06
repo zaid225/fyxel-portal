@@ -4,7 +4,7 @@ import { DataTransformShell } from '@/components/tools/DataTransformShell';
 import { fileConversionRunner } from '@/lib/runners/file-conversion-runner';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
-const DEFAULT = `{"name":"Nexvert","tools":[{"id":"json_format","cat":"json"},{"id":"csv_to_json","cat":"json"}]}`;
+const DEFAULT = `{"name":"Fyxel","tools":[{"id":"json_format","cat":"json"},{"id":"csv_to_json","cat":"json"}]}`;
 
 export interface JsonToMarkdownPageProps { category: PublicCategory; tool: PublicTool; }
 export default function JsonToMarkdownPage({ category, tool }: JsonToMarkdownPageProps) {

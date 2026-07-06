@@ -833,7 +833,7 @@ const SIGNATURE_FONTS_DEFAULT_VISIBLE = 6;
 
 const GOOGLE_FONTS_HREF =
   'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Allura&family=Sacramento&family=Dancing+Script:wght@400;700&family=Caveat:wght@400;700&family=Homemade+Apple&family=Pacifico&family=Kaushan+Script&family=Satisfy&family=Yellowtail&display=swap';
-const GOOGLE_FONTS_LINK_ID = 'nexvert-signature-fonts';
+const GOOGLE_FONTS_LINK_ID = 'fyxel-signature-fonts';
 
 /** Inject the combined Google Fonts <link> exactly once, lazily on first
  *  signature-pad mount. Cheap idempotent: keyed off the `<link id>` so a
@@ -841,12 +841,12 @@ const GOOGLE_FONTS_LINK_ID = 'nexvert-signature-fonts';
 function ensureSignatureFonts(): void {
   if (typeof document === 'undefined') return;
   if (document.getElementById(GOOGLE_FONTS_LINK_ID)) return;
-  if (!document.querySelector('link[data-nexvert-fonts-preconnect]')) {
+  if (!document.querySelector('link[data-fyxel-fonts-preconnect]')) {
     const pc = document.createElement('link');
     pc.rel = 'preconnect';
     pc.href = 'https://fonts.gstatic.com';
     pc.crossOrigin = 'anonymous';
-    pc.dataset.nexvertFontsPreconnect = 'true';
+    pc.dataset.fyxelFontsPreconnect = 'true';
     document.head.appendChild(pc);
   }
   const link = document.createElement('link');

@@ -34,7 +34,7 @@ export default function ToolsCatalogPage() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'All Tools · Nexvert';
+    document.title = 'All Tools · Fyxel';
     return () => {
       document.title = prev;
     };
@@ -50,7 +50,7 @@ export default function ToolsCatalogPage() {
       <header className="mb-8 md:mb-10">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">All tools</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
-          Browse Nexvert&apos;s catalog of converters, formatters, and AI-powered utilities.
+          Browse Fyxel&apos;s catalog of converters, formatters, and AI-powered utilities.
           {query.data && totalTools > 0 ? ` ${totalTools} tools across ${query.data.length} categories.` : null}
         </p>
       </header>
@@ -207,7 +207,7 @@ function EmptyCatalog() {
     <div className="rounded-xl border bg-muted/30 p-10 text-center">
       <h2 className="text-base font-semibold">No tools available yet</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Nexvert is just getting started — check back soon as new tools are added.
+        Fyxel is just getting started — check back soon as new tools are added.
       </p>
     </div>
   );

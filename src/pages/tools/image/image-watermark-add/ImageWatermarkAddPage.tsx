@@ -29,7 +29,7 @@ const I: S = { status: 'idle', dataUrl: null, ec: null, em: null, ms: null };
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
   const [image, setImage] = useState('');
-  const [text, setText] = useState('© Nexvert');
+  const [text, setText] = useState('© Fyxel');
   const [position, setPosition] = useState<Pos>('bottom-right');
   const [opacity, setOpacity] = useState('0.5');
   const [color, setColor] = useState('#ffffff');

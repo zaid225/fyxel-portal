@@ -9,7 +9,7 @@
 // `docs/auth/clerk-vs-db-read-order.md` (every gated surface eventually
 // passes through one of them once T-122 invites and T-181 billing ship).
 // Crucially, the store is the bridge between Clerk (transient) and
-// `/api/me` (authoritative) per `nexvert-portal/CLAUDE.md` § "Auth read
+// `/api/me` (authoritative) per `fyxel-portal/CLAUDE.md` § "Auth read
 // order"; a regression in `setUser` / `updateUser` / `logout` would let
 // a stale identity outlive sign-out, and a regression in `partialize`
 // would persist permissions/firstName/lastName to localStorage —
@@ -34,7 +34,7 @@
 //     "done loading: no user". This is the contract App.tsx + ProtectedRoute
 //     rely on to decide whether to render the sign-in redirect vs the
 //     loading skeleton.
-//   - Persist contract: the localStorage key `nexvert-auth` carries
+//   - Persist contract: the localStorage key `fyxel-auth` carries
 //     ONLY `{ user: { id, email, status } }` plus the `version: 1` envelope.
 //     `firstName`, `lastName`, `isAuthenticated`, `isLoading`,
 //     `hasSyncAttempted`, and the action functions MUST NOT leak into
@@ -54,7 +54,7 @@
 // ────────────────────────────────────────────────────────────────────────
 // Zustand's `persist` middleware reads `localStorage` exactly once at
 // store-construction time. To exercise the hydration codepath we have
-// to seed `localStorage['nexvert-auth']` BEFORE the module loads
+// to seed `localStorage['fyxel-auth']` BEFORE the module loads
 // (vi.resetModules + dynamic import), mirroring the harness already
 // used by `sidebarStore.test.ts` and `themeStore.test.ts`.
 //
@@ -65,7 +65,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 
-const STORAGE_KEY = 'nexvert-auth';
+const STORAGE_KEY = 'fyxel-auth';
 
 beforeEach(() => {
   window.localStorage.clear();

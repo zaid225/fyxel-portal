@@ -1,7 +1,7 @@
 // useRuns (T-131; PRD-08 §6.2 + §6.5).
 //
 // TanStack Query wrapper around `GET /api/runs/mine` (backend route at
-// `nexvert-backend/src/routes/runs.ts`, mounted at `/api/runs` in
+// `fyxel-backend/src/routes/runs.ts`, mounted at `/api/runs` in
 // `index.ts:148`, owner-scoped via Clerk JWT).
 //
 // Surface today:
@@ -29,7 +29,7 @@ import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tan
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { api, ApiError } from '@/lib/api';
 
-/** Mirrors `tool_run_status` pgEnum in `nexvert-backend/src/db/schema.ts:184`. */
+/** Mirrors `tool_run_status` pgEnum in `fyxel-backend/src/db/schema.ts:184`. */
 export type RunStatus = 'pending' | 'running' | 'succeeded' | 'failed' | 'expired';
 
 export const RUN_STATUSES: ReadonlyArray<RunStatus> = [
@@ -42,7 +42,7 @@ export const RUN_STATUSES: ReadonlyArray<RunStatus> = [
 
 /**
  * Row shape returned by `GET /api/runs/mine`. Tracks the SELECT projection
- * in `nexvert-backend/src/routes/runs.ts:80-92` 1:1. Detail (`GET /:id`)
+ * in `fyxel-backend/src/routes/runs.ts:80-92` 1:1. Detail (`GET /:id`)
  * returns the full schema row; the list omits payloads to keep responses
  * small (the page never needs `input_payload` / `output_payload`).
  */

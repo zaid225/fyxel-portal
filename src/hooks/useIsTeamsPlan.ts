@@ -13,7 +13,7 @@
 // need the authoritative read.
 //
 // The authoritative shape lives in `/api/me.current_subscription`
-// (see `nexvert-backend/src/routes/me.ts` → `CurrentSubscription`).
+// (see `fyxel-backend/src/routes/me.ts` → `CurrentSubscription`).
 // `usePermissions` already fetches `/api/me` and caches the response
 // under `ME_QUERY_KEY`; this hook is a thin selector over that cache
 // — no extra network roundtrip.

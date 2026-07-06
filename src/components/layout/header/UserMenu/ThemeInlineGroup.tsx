@@ -71,7 +71,7 @@
 // transition is jarring.
 //
 // Admin repo deferral (same pattern as T-HDR-01..T-HDR-04): the
-// master-prd.json scope reads "app+admin", but nexvert-admin/src/components/
+// master-prd.json scope reads "app+admin", but fyxel-admin/src/components/
 // layout/ does not yet have a Header/UserMenu tree. When admin's app shell
 // lands (separate batch), `ThemeInlineGroup.tsx` can be lifted byte-
 // identical because both `<ThemeSwitcher>` and `<ModeToggle>` already exist

@@ -34,7 +34,7 @@ describe('ALL_SHARE_CHANNELS', () => {
 });
 
 describe('buildShareIntentUrl()', () => {
-  const args = { canonicalUrl: 'https://nexvert.app/s/abc12345', ogTitle: 'My JSON, formatted' };
+  const args = { canonicalUrl: 'https://app.fyxel.com/s/abc12345', ogTitle: 'My JSON, formatted' };
 
   it('returns null for copy_link (clipboard path, no intent)', () => {
     expect(buildShareIntentUrl('copy_link', args)).toBeNull();
@@ -46,43 +46,43 @@ describe('buildShareIntentUrl()', () => {
 
   it('builds the twitter intent URL with text + url params', () => {
     expect(buildShareIntentUrl('twitter', args)).toBe(
-      'https://twitter.com/intent/tweet?text=My%20JSON%2C%20formatted&url=https%3A%2F%2Fnexvert.app%2Fs%2Fabc12345',
+      'https://twitter.com/intent/tweet?text=My%20JSON%2C%20formatted&url=https%3A%2F%2Fapp.fyxel.com%2Fs%2Fabc12345',
     );
   });
 
   it('builds the linkedin intent URL with mini=true + url + title', () => {
     expect(buildShareIntentUrl('linkedin', args)).toBe(
-      'https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fnexvert.app%2Fs%2Fabc12345&title=My%20JSON%2C%20formatted',
+      'https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fapp.fyxel.com%2Fs%2Fabc12345&title=My%20JSON%2C%20formatted',
     );
   });
 
   it('builds the whatsapp intent URL with %20-separated title and url', () => {
     expect(buildShareIntentUrl('whatsapp', args)).toBe(
-      'https://api.whatsapp.com/send?text=My%20JSON%2C%20formatted%20https%3A%2F%2Fnexvert.app%2Fs%2Fabc12345',
+      'https://api.whatsapp.com/send?text=My%20JSON%2C%20formatted%20https%3A%2F%2Fapp.fyxel.com%2Fs%2Fabc12345',
     );
   });
 
   it('builds the facebook intent URL with u= param only', () => {
     expect(buildShareIntentUrl('facebook', args)).toBe(
-      'https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fnexvert.app%2Fs%2Fabc12345',
+      'https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fapp.fyxel.com%2Fs%2Fabc12345',
     );
   });
 
   it('builds the reddit intent URL with url + title', () => {
     expect(buildShareIntentUrl('reddit', args)).toBe(
-      'https://www.reddit.com/submit?url=https%3A%2F%2Fnexvert.app%2Fs%2Fabc12345&title=My%20JSON%2C%20formatted',
+      'https://www.reddit.com/submit?url=https%3A%2F%2Fapp.fyxel.com%2Fs%2Fabc12345&title=My%20JSON%2C%20formatted',
     );
   });
 
   it('builds the email mailto URL with subject + body', () => {
     expect(buildShareIntentUrl('email', args)).toBe(
-      'mailto:?subject=My%20JSON%2C%20formatted&body=https%3A%2F%2Fnexvert.app%2Fs%2Fabc12345',
+      'mailto:?subject=My%20JSON%2C%20formatted&body=https%3A%2F%2Fapp.fyxel.com%2Fs%2Fabc12345',
     );
   });
 
   it('URI-encodes titles containing &, ?, # so the intent URL never breaks', () => {
     const trickyArgs = {
-      canonicalUrl: 'https://nexvert.app/s/xy789012',
+      canonicalUrl: 'https://app.fyxel.com/s/xy789012',
       ogTitle: 'Tom & Jerry: who? where #1',
     };
     const url = buildShareIntentUrl('twitter', trickyArgs)!;
@@ -94,7 +94,7 @@ describe('buildShareIntentUrl()', () => {
 
   it('URI-encodes unicode (Spanish/Hindi) titles without losing characters', () => {
     const url = buildShareIntentUrl('twitter', {
-      canonicalUrl: 'https://nexvert.app/s/uni12345',
+      canonicalUrl: 'https://app.fyxel.com/s/uni12345',
       ogTitle: 'Resultado en español — परिणाम',
     })!;
     // Decoded round-trip preserves the original characters.
@@ -105,15 +105,15 @@ describe('buildShareIntentUrl()', () => {
 
 describe('buildEmbedSnippet()', () => {
   it('builds an iframe snippet with default 600x400 dimensions', () => {
-    const snippet = buildEmbedSnippet('abc12345', { origin: 'https://nexvert.app' });
+    const snippet = buildEmbedSnippet('abc12345', { origin: 'https://app.fyxel.com' });
     expect(snippet).toBe(
-      '<iframe src="https://nexvert.app/embed/s/abc12345" width="600" height="400" frameborder="0"></iframe>',
+      '<iframe src="https://app.fyxel.com/embed/s/abc12345" width="600" height="400" frameborder="0"></iframe>',
     );
   });
 
   it('honors custom width/height overrides', () => {
     const snippet = buildEmbedSnippet('abc12345', {
-      origin: 'https://nexvert.app',
+      origin: 'https://app.fyxel.com',
       width: 800,
       height: 500,
     });
@@ -130,8 +130,8 @@ describe('buildEmbedSnippet()', () => {
 
 describe('buildCanonicalShareUrl()', () => {
   it('builds /s/<shortCode> against the given origin', () => {
-    expect(buildCanonicalShareUrl('abc12345', { origin: 'https://nexvert.app' })).toBe(
-      'https://nexvert.app/s/abc12345',
+    expect(buildCanonicalShareUrl('abc12345', { origin: 'https://app.fyxel.com' })).toBe(
+      'https://app.fyxel.com/s/abc12345',
     );
   });
 
