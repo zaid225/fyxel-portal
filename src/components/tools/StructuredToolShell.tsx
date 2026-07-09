@@ -8,7 +8,7 @@
 
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, Rocket, RefreshCw } from 'lucide-react';
+import { Sparkles, Rocket, RefreshCw, AlertTriangle, ShieldAlert } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,6 +23,65 @@ import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
 
 const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
+
+// Content-moderation codes from the backend AI-run path (mirrors ai-runner's
+// MODERATION_CODES). INPUT_FLAGGED_PROFANITY is a soft warning (the run is
+// rejected but the account survives, with a countdown); ACCOUNT_SUSPENDED is a
+// hard block. Both render a dedicated notice instead of the generic error alert.
+const PROFANITY_WARNING_CODE = 'INPUT_FLAGGED_PROFANITY';
+const ACCOUNT_SUSPENDED_CODE = 'ACCOUNT_SUSPENDED';
+
+/**
+ * Dedicated notice for the profanity-moderation contract. Rendered in place of
+ * the generic error alert when the backend rejects a run for offensive input.
+ * Module-level (react-best-practices: rerender-no-inline-components). Error copy
+ * comes from the eager `errors` namespace by code; the warning countdown from the
+ * `tools` `shell.*` block via ICU plural.
+ */
+interface ModerationAlertProps {
+  code: typeof PROFANITY_WARNING_CODE | typeof ACCOUNT_SUSPENDED_CODE;
+  warningsRemaining: number | null;
+  testidPrefix: string;
+}
+
+function ModerationAlert({ code, warningsRemaining, testidPrefix }: ModerationAlertProps) {
+  const { t } = useTranslation('tools');
+  if (code === ACCOUNT_SUSPENDED_CODE) {
+    return (
+      <Alert variant="destructive" data-testid={`${testidPrefix}-suspended`}>
+        <ShieldAlert className="h-4 w-4" />
+        <AlertTitle>
+          {t('ACCOUNT_SUSPENDED', {
+            ns: 'errors',
+            defaultValue: 'Your account has been suspended for repeated policy violations. Contact support to appeal.',
+          })}
+        </AlertTitle>
+      </Alert>
+    );
+  }
+  return (
+    <Alert
+      data-testid={`${testidPrefix}-profanity`}
+      className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200 [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400"
+    >
+      <AlertTriangle className="h-4 w-4" />
+      <AlertTitle>
+        {t('INPUT_FLAGGED_PROFANITY', {
+          ns: 'errors',
+          defaultValue: 'Your text contains offensive language. This is a warning — repeated violations will suspend your account.',
+        })}
+      </AlertTitle>
+      {warningsRemaining !== null ? (
+        <AlertDescription className="font-medium">
+          {t('shell.profanity_warning', {
+            count: warningsRemaining,
+            defaultValue: 'Warning: offensive language detected. {count, plural, one {# warning} other {# warnings}} left before your account is suspended.',
+          })}
+        </AlertDescription>
+      ) : null}
+    </Alert>
+  );
+}
 
 export interface StructuredToolShellProps {
   toolId: string;
@@ -50,8 +109,9 @@ interface RunState {
   data: unknown;
   errorCode: string | null;
   errorMessage: string | null;
+  errorMeta: Record<string, unknown> | null;
 }
-const INITIAL: RunState = { status: 'idle', data: null, errorCode: null, errorMessage: null };
+const INITIAL: RunState = { status: 'idle', data: null, errorCode: null, errorMessage: null, errorMeta: null };
 
 export function StructuredToolShell({
   toolId, toolFullSlug, inputLabel, inputPlaceholder, inputHelp,
@@ -87,10 +147,16 @@ export function StructuredToolShell({
       const result = await aiRunner.run({ toolId, toolSlug: toolFullSlug, inputs: { text, ...extraInputs } });
       if (result.ok) {
         const o = result.outputs as Record<string, unknown>;
-        setState({ status: 'success', data: o.data ?? null, errorCode: null, errorMessage: null });
+        setState({ status: 'success', data: o.data ?? null, errorCode: null, errorMessage: null, errorMeta: null });
         recordToolRun(toolFullSlug, { inputSnapshot: { text, ...extraInputs }, outputSnapshot: o });
       } else {
-        setState({ status: 'error', data: null, errorCode: result.errorCode, errorMessage: result.errorMessage });
+        setState({
+          status: 'error',
+          data: null,
+          errorCode: result.errorCode,
+          errorMessage: result.errorMessage,
+          errorMeta: result.errorMeta ?? null,
+        });
       }
     } catch (e) {
       // Defense-in-depth: aiRunner.run() already catches AI failures and returns
@@ -102,11 +168,16 @@ export function StructuredToolShell({
         data: null,
         errorCode: 'UNKNOWN',
         errorMessage: e instanceof Error ? e.message : 'unexpected error',
+        errorMeta: null,
       });
     }
   }
 
   const isRunning = state.status === 'running';
+  const isModeration = state.errorCode === PROFANITY_WARNING_CODE || state.errorCode === ACCOUNT_SUSPENDED_CODE;
+  const warningsRemaining = typeof state.errorMeta?.warningsRemaining === 'number'
+    ? state.errorMeta.warningsRemaining
+    : null;
   const isPlanLimit = !!state.errorCode && PLAN_LIMIT_CODES.has(state.errorCode);
   const isRateLimit = state.errorCode === 'RATE_LIMIT_EXCEEDED';
   const errorBlurb = state.errorCode === 'VALIDATION_FAILED' ? t('shell.error_validation')
@@ -142,7 +213,13 @@ export function StructuredToolShell({
       </Card>
 
       {state.status === 'error' ? (
-        isPlanLimit ? (
+        isModeration ? (
+          <ModerationAlert
+            code={state.errorCode === ACCOUNT_SUSPENDED_CODE ? ACCOUNT_SUSPENDED_CODE : PROFANITY_WARNING_CODE}
+            warningsRemaining={warningsRemaining}
+            testidPrefix={testidPrefix}
+          />
+        ) : isPlanLimit ? (
           <Alert data-testid={`${testidPrefix}-limit`} className="border-primary/40 bg-primary/5 text-foreground [&>svg]:text-primary">
             <Rocket className="h-4 w-4" />
             <AlertTitle>{limitTitle}</AlertTitle>

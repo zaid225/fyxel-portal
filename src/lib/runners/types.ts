@@ -126,6 +126,15 @@ export interface RunFailure {
   errorCode: string;
   errorMessage: string;
   durationMs: number;
+  /**
+   * Optional structured metadata attached to specific error codes. Absent for
+   * ordinary failures — consumers MUST treat every field as optional and narrow
+   * before use. Currently carries the content-moderation warning countdown:
+   * `INPUT_FLAGGED_PROFANITY` → `{ warningsRemaining: number }` (how many
+   * warnings remain before the account is suspended). Kept as an open map rather
+   * than a per-code union so new codes can ride without a type churn cascade.
+   */
+  errorMeta?: Record<string, unknown>;
 }
 
 export type RunResult = RunSuccess | RunFailure;

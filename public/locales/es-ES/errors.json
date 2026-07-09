@@ -35,6 +35,8 @@
   "VALIDATION_FAILED": "Parte de la información que introdujiste no es válida. Revísala e inténtalo de nuevo.",
   "MODEL_UNAVAILABLE": "El modelo de IA no está disponible temporalmente. Inténtalo de nuevo en un momento.",
   "TOOL_RUN_FAILED": "Esa ejecución de la herramienta de IA no se completó. Inténtalo de nuevo.",
+  "INPUT_FLAGGED_PROFANITY": "Tu texto contiene lenguaje ofensivo. Esto es una advertencia: las infracciones reiteradas suspenderán tu cuenta.",
+  "ACCOUNT_SUSPENDED": "Tu cuenta ha sido suspendida por infracciones reiteradas de las normas. Contacta con soporte para presentar una apelación.",
   "NOT_IMPLEMENTED": "Esta función aún no está disponible. Vuelve pronto.",
   "AI_PROVIDER_ERROR": "El servicio de IA está teniendo problemas ahora mismo. Inténtalo de nuevo en un momento.",
   "AI_QUOTA_EXCEEDED": "Has usado tu cuota de IA para este periodo. Mejora tu plan para continuar.",

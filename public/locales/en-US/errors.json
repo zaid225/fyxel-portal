@@ -29,6 +29,8 @@
   "VALIDATION_FAILED": "Some of the information you entered isn't valid. Please review and try again.",
   "MODEL_UNAVAILABLE": "The AI model is temporarily unavailable. Please try again in a moment.",
   "TOOL_RUN_FAILED": "That AI tool run didn't complete. Please try again.",
+  "INPUT_FLAGGED_PROFANITY": "Your text contains offensive language. This is a warning — repeated violations will suspend your account.",
+  "ACCOUNT_SUSPENDED": "Your account has been suspended for repeated policy violations. Contact support to appeal.",
   "NOT_IMPLEMENTED": "This feature isn't available yet. Please check back soon.",
   "AI_PROVIDER_ERROR": "The AI service is having trouble right now. Please try again in a moment.",
   "AI_QUOTA_EXCEEDED": "You've used your AI quota for this period. Upgrade your plan to keep going.",

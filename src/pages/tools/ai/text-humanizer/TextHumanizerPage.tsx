@@ -40,6 +40,14 @@ import { DocumentPreservePanel } from './DocumentPreservePanel';
 type Register = 'auto' | 'academic' | 'web' | 'casual';
 const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
 
+// Edit mode. 'humanize' = the default full rewrite (aggressive). 'polish' = a
+// surgical minimal-edit that rewrites only the few most machine-typical sentences
+// and leaves the rest byte-identical — best when the text is already mostly the
+// user's own. The backend routes on an OPTIONAL `mode: 'polish'` input; when the
+// mode is 'humanize' we OMIT `mode` entirely so the default path is unchanged.
+type EditMode = 'humanize' | 'polish';
+const EDIT_MODES: EditMode[] = ['humanize', 'polish'];
+
 // English dialect for the grammar polish. 'auto' → the backend auto-detects from the
 // text's spellings. Dialect only affects deterministic grammar fixes (colour vs color);
 // it never changes the humanized meaning or the evasion result.
@@ -672,6 +680,8 @@ function InputModeTabs({ mode, onMode, onExtract }: InputModeTabsProps) {
 // --- Studio knobs: register + "match my voice" ---
 
 interface HumanizerKnobsProps {
+  editMode: EditMode;
+  onEditMode: (m: EditMode) => void;
   register: Register;
   onRegister: (r: Register) => void;
   dialect: Dialect;
@@ -683,11 +693,43 @@ interface HumanizerKnobsProps {
 }
 
 function HumanizerKnobs({
-  register, onRegister, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample,
+  editMode, onEditMode, register, onRegister, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample,
 }: HumanizerKnobsProps) {
   const { t } = useTranslation('tools');
   return (
     <div className="space-y-3">
+      <div className="space-y-1.5">
+        <Label className="text-xs text-muted-foreground">
+          {t('text_humanizer.editmode_label', { defaultValue: 'Mode' })}
+        </Label>
+        <div className="inline-flex flex-wrap gap-1">
+          {EDIT_MODES.map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => onEditMode(m)}
+              className={cn(
+                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                editMode === m
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+              data-testid={`hm-editmode-${m}`}
+            >
+              {t(`text_humanizer.editmode_${m}`, {
+                defaultValue: m === 'humanize' ? 'Full humanize' : 'Polish',
+              })}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.editmode_polish_help', {
+            defaultValue:
+              'Changes only the most machine-typical sentences and leaves the rest as-is — best for text that is already mostly your own.',
+          })}
+        </p>
+      </div>
+
       <div className="space-y-1.5">
         <Label className="text-xs text-muted-foreground">
           {t('text_humanizer.register_label', { defaultValue: 'Style register' })}
@@ -838,13 +880,17 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const [pageMode, setPageMode] = useState<PageMode>('text');
   const [text, setText] = useState('');
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
+  const [editMode, setEditMode] = useState<EditMode>('humanize');
   const [register, setRegister] = useState<Register>('auto');
   const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
   const [styleSample, setStyleSample] = useState('');
 
   // Only send set options; the backend defaults register + ignores empty style.
+  // For editMode, only send `mode: 'polish'` for the surgical minimal-edit path;
+  // omit `mode` entirely on 'humanize' so the default full-humanize is byte-identical.
   const extraInputs: Record<string, unknown> = {};
+  if (editMode === 'polish') extraInputs.mode = 'polish';
   if (register !== 'auto') extraInputs.register = register;
   if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
@@ -878,6 +924,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
         inputAccessory={<InputModeTabs mode={mode} onMode={setMode} onExtract={handleExtract} />}
         knobs={
           <HumanizerKnobs
+            editMode={editMode}
+            onEditMode={setEditMode}
             register={register}
             onRegister={setRegister}
             dialect={dialect}

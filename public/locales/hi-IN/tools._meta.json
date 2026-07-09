@@ -25,7 +25,8 @@
     "outline_builder.text_label",
     "outline_builder.text_placeholder",
     "outline_builder.text_help",
-    "outline_builder.gaps"
+    "outline_builder.gaps",
+    "shell.profanity_warning"
   ],
-  "pendingKeyCount": 17
+  "pendingKeyCount": 18
 }

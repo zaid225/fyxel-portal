@@ -54,6 +54,23 @@ class PlanLimitError extends Error {
 }
 const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
 
+/** Content-moderation rejections from the backend AI-run path. Carries the exact
+ *  backend code so the UI can render the policy warning (not a generic
+ *  "validation failed"), plus — for a warning — how many warnings remain before
+ *  the account is suspended, so the UI shows the countdown without re-reading the
+ *  response envelope. `ACCOUNT_SUSPENDED` is a hard block and carries no count. */
+class ModerationError extends Error {
+  readonly code: string;
+  readonly warningsRemaining?: number;
+  constructor(code: string, m: string, warningsRemaining?: number) {
+    super(m);
+    this.name = 'ModerationError';
+    this.code = code;
+    this.warningsRemaining = warningsRemaining;
+  }
+}
+const MODERATION_CODES = new Set(['INPUT_FLAGGED_PROFANITY', 'ACCOUNT_SUSPENDED']);
+
 function asString(v: unknown, dflt: string): string { return typeof v === 'string' ? v : dflt; }
 function requireString(inputs: RunInputs, key: string): string {
   const v = inputs[key];
@@ -282,7 +299,14 @@ function timezoneConvert(inputs: RunInputs): RunOutputs {
 // ──────────────────────────────────────────────────────────────────────
 
 interface BackendSuccessBody { success: true; outputs: Record<string, unknown>; }
-interface BackendFailureBody { success: false; error: string; message?: string; }
+interface BackendFailureBody {
+  success: false;
+  error: string;
+  message?: string;
+  /** Present on the profanity WARNING (422 INPUT_FLAGGED_PROFANITY): how many
+   *  warnings remain before the account is suspended. */
+  warnings_remaining?: number;
+}
 
 async function callBackend(toolId: string, inputs: RunInputs): Promise<RunOutputs> {
   let res: Response;
@@ -329,6 +353,14 @@ async function callBackend(toolId: string, inputs: RunInputs): Promise<RunOutput
 
     if (code === 'NOT_IMPLEMENTED') {
       throw new NotImplementedError(message ?? `Backend does not yet implement ${toolId}`);
+    }
+    // Content-moderation rejections — preserve the exact code (and, for the
+    // 422 warning, the remaining-warnings count) so the UI can render the policy
+    // warning with a countdown / the suspended notice instead of a generic
+    // "validation failed" error. `body` is narrowed to BackendFailureBody here.
+    if (MODERATION_CODES.has(code)) {
+      const remaining = typeof body.warnings_remaining === 'number' ? body.warnings_remaining : undefined;
+      throw new ModerationError(code, message ?? code, remaining);
     }
     // Plan-economics rejections — preserve the code so the shell shows the
     // "you're on the Free plan, upgrade" upsell instead of a scary error.
@@ -433,11 +465,19 @@ export async function run(opts: RunOptions): Promise<RunResult> {
     return result;
   } catch (err) {
     const durationMs = performance.now() - start;
-    const errorCode = err instanceof PlanLimitError ? err.code
+    const errorCode = err instanceof ModerationError ? err.code
+      : err instanceof PlanLimitError ? err.code
       : err instanceof ValidationError ? 'VALIDATION_FAILED'
       : err instanceof NotImplementedError ? 'NOT_IMPLEMENTED' : 'HANDLER_THREW';
     const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
-    const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };
+    // Carry the moderation warning countdown through to the UI (only when the
+    // backend supplied one — a suspend has no count).
+    const errorMeta = err instanceof ModerationError && typeof err.warningsRemaining === 'number'
+      ? { warningsRemaining: err.warningsRemaining }
+      : undefined;
+    const result: RunFailure = errorMeta
+      ? { ok: false, errorCode, errorMessage, durationMs, errorMeta }
+      : { ok: false, errorCode, errorMessage, durationMs };
     telemetry.toolRunFailed({ runId, toolId, toolSlug, userId, isAnonymous, durationMs, errorCode, errorMessage });
     return result;
   }

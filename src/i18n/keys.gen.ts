@@ -1294,6 +1294,7 @@ export type DashboardKey =
 export interface ErrorsResource {
   ACCOUNT_DISABLED: string;
   ACCOUNT_PAST_DUE: string;
+  ACCOUNT_SUSPENDED: string;
   AI_PROVIDER_ERROR: string;
   AI_QUOTA_EXCEEDED: string;
   ALREADY_COMPLETED: string;
@@ -1309,6 +1310,7 @@ export interface ErrorsResource {
   FIELD_TOO_LONG: string;
   FIELD_TOO_SHORT: string;
   FORBIDDEN: string;
+  INPUT_FLAGGED_PROFANITY: string;
   INSUFFICIENT_CREDITS: string;
   INTERNAL_ERROR: string;
   INVALID_EMAIL: string;
@@ -1357,6 +1359,7 @@ export interface ErrorsResource {
 export type ErrorsKey =
   | "ACCOUNT_DISABLED"
   | "ACCOUNT_PAST_DUE"
+  | "ACCOUNT_SUSPENDED"
   | "AI_PROVIDER_ERROR"
   | "AI_QUOTA_EXCEEDED"
   | "ALREADY_COMPLETED"
@@ -1372,6 +1375,7 @@ export type ErrorsKey =
   | "FIELD_TOO_LONG"
   | "FIELD_TOO_SHORT"
   | "FORBIDDEN"
+  | "INPUT_FLAGGED_PROFANITY"
   | "INSUFFICIENT_CREDITS"
   | "INTERNAL_ERROR"
   | "INVALID_EMAIL"
@@ -7488,6 +7492,7 @@ export interface ToolsResource {
     mode_text: string;
     output_heading: string;
     output_placeholder: string;
+    profanity_warning: string;
     regenerate: string;
     related_heading: string;
     reset: string;
@@ -7957,6 +7962,10 @@ export interface ToolsResource {
     copied: string;
     copy_aria: string;
     copy_cta: string;
+    editmode_humanize: string;
+    editmode_label: string;
+    editmode_polish: string;
+    editmode_polish_help: string;
     flagged_title: string;
     humanized_heading: string;
     humanized_status_note: string;
@@ -12284,6 +12293,7 @@ export type ToolsKey =
   | "shell.mode_text"
   | "shell.output_heading"
   | "shell.output_placeholder"
+  | "shell.profanity_warning"
   | "shell.regenerate"
   | "shell.related_heading"
   | "shell.reset"
@@ -12653,6 +12663,10 @@ export type ToolsKey =
   | "text_humanizer.copied"
   | "text_humanizer.copy_aria"
   | "text_humanizer.copy_cta"
+  | "text_humanizer.editmode_humanize"
+  | "text_humanizer.editmode_label"
+  | "text_humanizer.editmode_polish"
+  | "text_humanizer.editmode_polish_help"
   | "text_humanizer.flagged_title"
   | "text_humanizer.humanized_heading"
   | "text_humanizer.humanized_status_note"
