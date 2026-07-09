@@ -65,5 +65,6 @@
   "INVALID_TOKEN": "That cancellation link is invalid or has already been used.",
   "COUPON_SCOPE_MISMATCH": "This coupon cannot be used for credit packs",
   "COUPON_PACK_MISMATCH": "This coupon is not valid for this credit pack",
-  "COUPON_DISCOUNT_TOO_LARGE": "This coupon's discount leaves an amount below the minimum payable for this pack."
+  "COUPON_DISCOUNT_TOO_LARGE": "This coupon's discount leaves an amount below the minimum payable for this pack.",
+  "BILLING_CYCLE_UNAVAILABLE": "Monthly billing isn't available for this plan in USD — please choose annual billing."
 }
