@@ -25,6 +25,7 @@
 
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { isProxyStubComingSoon } from '@/lib/runners/proxy-stub-coming-soon';
 
 /** Optional enrichment metadata (Batch 1) carried in tools.metadata. Data only — no UI yet. */
 export interface ToolEnrichment {
@@ -120,6 +121,33 @@ export function normalizeToolSlug(rawSlug: string): string {
 }
 
 /**
+ * Force `metadata.comingSoon = true` for tools whose backend proxy route
+ * doesn't exist yet (see `PROXY_STUB_COMING_SOON`). This is the code-level
+ * mitigation for the audit-2026-07-04 §1 "dead stub" finding: without it
+ * these 17 tools render as ordinary clickable sidebar links + live Run
+ * buttons that 404 on every click. Flagging them coming-soon here — at the
+ * single catalog boundary — makes the sidebar, category listings, and
+ * global search all show the "Soon" badge / inert state via their existing
+ * `metadata.comingSoon` reads. The per-tool dispatcher applies the same
+ * guard so the tool page presents coming-soon instead of the broken runner.
+ *
+ * The live-API row carries the inventory id under `metadata.tool_id` (the
+ * `tools.id` column is a random UUID); test/fallback fixtures put it on
+ * `t.id` directly. We check both against the set so the injection fires in
+ * every shape. Preserves all other metadata (including `tool_id`) so the
+ * dispatcher's `resolveInventoryToolId` still works. Pure — does not mutate
+ * the input.
+ */
+function applyProxyStubComingSoon(t: PublicTool): PublicTool {
+  const metaToolId = (t.metadata as Record<string, unknown> | null)?.tool_id;
+  const isDeadStub =
+    isProxyStubComingSoon(t.id) ||
+    (typeof metaToolId === 'string' && isProxyStubComingSoon(metaToolId));
+  if (!isDeadStub) return t;
+  return { ...t, metadata: { ...(t.metadata ?? {}), comingSoon: true } };
+}
+
+/**
  * Apply slug normalization to a fresh catalog payload. Pure — does not
  * mutate the input.
  */
@@ -127,10 +155,12 @@ function normalizeCatalog(categories: PublicCategory[]): PublicCategory[] {
   return categories.map((c) => ({
     ...c,
     slug: normalizeCategorySlug(c.slug),
-    tools: c.tools.map((t) => ({
-      ...t,
-      slug: normalizeToolSlug(t.slug),
-    })),
+    tools: c.tools.map((t) =>
+      applyProxyStubComingSoon({
+        ...t,
+        slug: normalizeToolSlug(t.slug),
+      }),
+    ),
   }));
 }
 

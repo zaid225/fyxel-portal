@@ -48,6 +48,7 @@ import { resolveCategoryIcon } from '@/lib/category-icons';
 import { cn } from '@/lib/utils';
 import { getShippedToolPage } from '@/pages/tools/_shipped';
 import { findShippedToolFallback } from '@/pages/tools/_shipped/fallback-manifest';
+import { isProxyStubComingSoon } from '@/lib/runners/proxy-stub-coming-soon';
 import { ToolCommentsMount } from '@/components/tools/ToolCommentsMount';
 import { ToolReportMount } from '@/components/tools/ToolReportMount';
 import { ToolShareMount } from '@/components/tools/ToolShareMount';
@@ -170,6 +171,29 @@ function renderShipped(
   opts: { fromFallback: boolean },
 ) {
   const inventoryToolId = resolveInventoryToolId(tool);
+
+  // Coming-soon guard (audit 2026-07-04 §1). A tool flagged coming-soon —
+  // or a proxy-runner stub whose backend route doesn't exist yet
+  // (PROXY_STUB_COMING_SOON) — must NOT mount its live shipped runner: the
+  // Run button is a guaranteed 404 ("Backend service required"). Present the
+  // inert coming-soon placeholder (ToolDetailView: disabled Run CTA + "isn't
+  // available yet" copy) instead. The page stays reachable by direct URL; it
+  // just can't be run. The proxy-stub check is belt-and-suspenders: it also
+  // covers the catalog-unavailable fallback path, whose fixtures carry
+  // `metadata: null` and so wouldn't have the normalizer-injected flag.
+  // Reversible: the durable fix flips `metadata.comingSoon` in the tools
+  // table (planning/audits/2026-07-04-fixes/flip-17-tools-comingsoon.sql),
+  // after which the stub-set entry can be dropped.
+  const meta = tool.metadata as { comingSoon?: boolean } | null;
+  const isComingSoon =
+    !category.is_active ||
+    !tool.is_active ||
+    meta?.comingSoon === true ||
+    isProxyStubComingSoon(inventoryToolId);
+  if (isComingSoon) {
+    return <ToolDetailView category={category} tool={tool} />;
+  }
+
   const ShippedPage = getShippedToolPage(inventoryToolId);
   if (ShippedPage) {
     if (opts.fromFallback && import.meta.env.DEV) {
