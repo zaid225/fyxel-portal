@@ -139,10 +139,11 @@ describe('CheckoutModal — coupon preview', () => {
     );
     // Discount line is shown.
     expect(screen.getByText('checkout.discount')).toBeInTheDocument();
-    // Discounted total (₹6300.00) is shown, base subtotal (₹7000.00) still
-    // present — both sourced from the backend's minor-unit fields.
-    expect(screen.getByText(/₹6300\.00/)).toBeInTheDocument();
-    expect(screen.getByText(/₹7000\.00/)).toBeInTheDocument();
+    // Discounted total (₹6,300) is shown, base subtotal (₹7,000) still present —
+    // both sourced from the backend's minor-unit fields. Formatted via the shared
+    // formatMoney (grouped, whole-rupee INR).
+    expect(screen.getByText(/₹6,300/)).toBeInTheDocument();
+    expect(screen.getByText(/₹7,000/)).toBeInTheDocument();
 
     expect(mockValidateCoupon).toHaveBeenCalledWith('jwt-token', {
       code: 'SAVE10',
@@ -178,10 +179,10 @@ describe('CheckoutModal — coupon preview', () => {
     await waitFor(() =>
       expect(screen.getByText('checkout.coupon_applied')).toBeInTheDocument(),
     );
-    // Subtotal reflects the server base (₹6500.00), not the client ₹7000.00.
-    // (No discount → subtotal + total both read ₹6500.00, hence getAllByText.)
-    expect(screen.getAllByText(/₹6500\.00/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.queryByText(/₹7000\.00/)).not.toBeInTheDocument();
+    // Subtotal reflects the server base (₹6,500), not the client ₹7,000.
+    // (No discount → subtotal + total both read ₹6,500, hence getAllByText.)
+    expect(screen.getAllByText(/₹6,500/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/₹7,000/)).not.toBeInTheDocument();
   });
 
   it('shows an error and no discount when the coupon is invalid', async () => {
@@ -315,8 +316,8 @@ describe('CheckoutModal — subscribe (delegates to useCreateSubscription)', () 
         onClose={vi.fn()}
       />,
     );
-    // Per-seat: base ₹7000 × 3 seats = ₹21000.00, shown on both subtotal + total.
-    expect(screen.getAllByText(/₹21000\.00/).length).toBeGreaterThanOrEqual(1);
+    // Per-seat: base ₹7000 × 3 seats = ₹21,000, shown on both subtotal + total.
+    expect(screen.getAllByText(/₹21,000/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('checkout.seats')).toBeInTheDocument();
   });
 });

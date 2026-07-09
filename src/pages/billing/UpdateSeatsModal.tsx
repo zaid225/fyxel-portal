@@ -9,17 +9,19 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Loader2, Users } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { ApiError } from '@/lib/api';
+import { formatMoney } from '@/lib/format-money';
 import { useUpdateSeats } from '@/features/billing/useSeats';
 import type { Currency } from '@/lib/billingApi';
-
-function money(minor: number, currency: Currency): string {
-  const sym = currency === 'INR' ? '₹' : '$';
-  return `${sym}${(minor / 100).toFixed(currency === 'INR' ? 0 : 2)}`;
-}
 
 export function UpdateSeatsModal({
   subscriptionId,
@@ -79,28 +81,27 @@ export function UpdateSeatsModal({
   return (
     <Dialog open onOpenChange={(o) => (!o ? onClose() : undefined)}>
       <DialogContent className="max-w-md">
-        <div className="flex items-center gap-2">
-          <Users className="text-muted-foreground h-5 w-5" aria-hidden="true" />
-          <h2 className="text-lg font-semibold">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Users className="text-muted-foreground h-5 w-5" aria-hidden="true" />
             {t('seats.confirm.title', { defaultValue: 'Confirm seat change' })}
-          </h2>
-        </div>
-
-        <p className="text-muted-foreground text-sm">
-          {isIncrease
-            ? t('seats.confirm.body_add', {
-                defaultValue:
-                  'You’re adding {{count}} seat(s), for a total of {{total}}. The change applies right away and the difference is prorated against your current billing period.',
-                count: delta,
-                total: nextSeats,
-              })
-            : t('seats.confirm.body_remove', {
-                defaultValue:
-                  'You’re removing {{count}} seat(s), for a total of {{total}}. Removed seats are credited as proration on your next invoice.',
-                count: -delta,
-                total: nextSeats,
-              })}
-        </p>
+          </DialogTitle>
+          <DialogDescription>
+            {isIncrease
+              ? t('seats.confirm.body_add', {
+                  defaultValue:
+                    'You’re adding {count} seat(s), for a total of {total}. The change applies right away and the difference is prorated against your current billing period.',
+                  count: delta,
+                  total: nextSeats,
+                })
+              : t('seats.confirm.body_remove', {
+                  defaultValue:
+                    'You’re removing {count} seat(s), for a total of {total}. Removed seats are credited as proration on your next invoice.',
+                  count: -delta,
+                  total: nextSeats,
+                })}
+          </DialogDescription>
+        </DialogHeader>
 
         <Separator />
 
@@ -118,7 +119,7 @@ export function UpdateSeatsModal({
           <div className="flex justify-between text-base font-semibold">
             <span>{t('seats.confirm.new_total', { defaultValue: 'New total' })}</span>
             <span className="tabular-nums">
-              {money(newTotalMinor, currency)}
+              {formatMoney(newTotalMinor, currency)}
               <span className="text-muted-foreground ml-1 text-xs font-normal">{perPeriod}</span>
             </span>
           </div>

@@ -5,7 +5,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Loader2, CalendarClock } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
@@ -49,19 +55,20 @@ export function DowngradeModal({
   return (
     <Dialog open onOpenChange={(o) => (!o ? onClose() : undefined)}>
       <DialogContent className="max-w-md">
-        <div className="flex items-center gap-2">
-          <CalendarClock className="text-muted-foreground h-5 w-5" aria-hidden="true" />
-          <h2 className="text-lg font-semibold">{t('downgrade.title', { defaultValue: 'Schedule downgrade' })}</h2>
-        </div>
-
-        <p className="text-muted-foreground text-sm">
-          {t('downgrade.body', {
-            defaultValue:
-              'Your plan will change to {{plan}} on {{date}}. You keep your current plan and pricing until then — no charge today.',
-            plan: t(`plans.${plan.slug}.name`, { defaultValue: plan.name }),
-            date: dateLabel,
-          })}
-        </p>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <CalendarClock className="text-muted-foreground h-5 w-5" aria-hidden="true" />
+            {t('downgrade.title', { defaultValue: 'Schedule downgrade' })}
+          </DialogTitle>
+          <DialogDescription>
+            {t('downgrade.body', {
+              defaultValue:
+                'Your plan will change to {plan} on {date}. You keep your current plan and pricing until then — no charge today.',
+              plan: t(`plans.${plan.slug}.name`, { defaultValue: plan.name }),
+              date: dateLabel,
+            })}
+          </DialogDescription>
+        </DialogHeader>
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outline" onClick={onClose} disabled={pending}>

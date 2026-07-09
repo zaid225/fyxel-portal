@@ -2340,6 +2340,7 @@ export interface PricingResource {
     coupon_placeholder: string;
     discount: string;
     seats: string;
+    subtitle: string;
     subtotal: string;
     title: string;
     total: string;
@@ -2354,11 +2355,13 @@ export interface PricingResource {
     usd_unsupported: string;
   };
   currency: {
+    group_aria: string;
     inr: string;
     usd: string;
   };
   cycle: {
     annual: string;
+    group_aria: string;
     monthly: string;
     save: string;
   };
@@ -2432,6 +2435,7 @@ export type PricingKey =
   | "checkout.coupon_placeholder"
   | "checkout.discount"
   | "checkout.seats"
+  | "checkout.subtitle"
   | "checkout.subtotal"
   | "checkout.title"
   | "checkout.total"
@@ -2442,9 +2446,11 @@ export type PricingKey =
   | "cta.start_free"
   | "cta.upgrade"
   | "cta.usd_unsupported"
+  | "currency.group_aria"
   | "currency.inr"
   | "currency.usd"
   | "cycle.annual"
+  | "cycle.group_aria"
   | "cycle.monthly"
   | "cycle.save"
   | "downgrade.body"
@@ -7491,6 +7497,7 @@ export interface ToolsResource {
     mode_image: string;
     mode_text: string;
     output_heading: string;
+    output_image_alt: string;
     output_placeholder: string;
     profanity_warning: string;
     regenerate: string;
@@ -12292,6 +12299,7 @@ export type ToolsKey =
   | "shell.mode_image"
   | "shell.mode_text"
   | "shell.output_heading"
+  | "shell.output_image_alt"
   | "shell.output_placeholder"
   | "shell.profanity_warning"
   | "shell.regenerate"

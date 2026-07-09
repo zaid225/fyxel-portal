@@ -13,12 +13,14 @@
   "free_label": "Free",
   "currency": {
     "inr": "₹ INR",
-    "usd": "$ USD"
+    "usd": "$ USD",
+    "group_aria": "Currency"
   },
   "cycle": {
     "monthly": "Monthly",
     "annual": "Annual",
-    "save": "Save up to 33%"
+    "save": "Save up to 33%",
+    "group_aria": "Billing cycle"
   },
   "per_month": "/mo",
   "per_year": "/yr",
@@ -74,6 +76,7 @@
   },
   "checkout": {
     "title": "Confirm your plan",
+    "subtitle": "Review your plan and total before you pay.",
     "seats": "{n} seats",
     "coupon_placeholder": "Coupon code",
     "apply": "Apply",

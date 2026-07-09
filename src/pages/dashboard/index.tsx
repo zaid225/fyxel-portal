@@ -346,7 +346,7 @@ function EmptyBlock({ text, ctaHref, ctaLabel, testId }: { text: string; ctaHref
 
 function ErrorBlock({ text }: { text: string }) {
   return (
-    <div className="rounded-md border border-rose-500/30 bg-rose-500/5 px-3 py-2.5 text-xs text-rose-700 dark:text-rose-300" role="alert" data-testid="dashboard-error">
+    <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-xs text-destructive" role="alert" data-testid="dashboard-error">
       {text}
     </div>
   );

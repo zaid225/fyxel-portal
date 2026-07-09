@@ -44,6 +44,7 @@ import {
   type Currency,
 } from '@/lib/billingApi';
 import { useCredits, useBuyCredits } from '@/features/billing/useCredits';
+import { formatMoney } from '@/lib/format-money';
 
 /**
  * Display-only fallback price per pack, in the currency's MINOR unit. The locked
@@ -53,11 +54,6 @@ import { useCredits, useBuyCredits } from '@/features/billing/useCredits';
 const PACK_PRICE_MINOR: Record<Currency, number> = { INR: 14_900, USD: 200 };
 
 const PACK_OPTIONS = [1, 5, 10] as const;
-
-function money(minor: number, currency: Currency): string {
-  const sym = currency === 'INR' ? '₹' : '$';
-  return `${sym}${(minor / 100).toFixed(currency === 'INR' ? 0 : 2)}`;
-}
 
 export function CreditsCard() {
   const { t } = useTranslation('billing');
@@ -260,15 +256,15 @@ export function CreditsCard() {
               {couponDiscount ? (
                 <p className="text-xs">
                   <span className="text-muted-foreground line-through mr-1">
-                    {money(couponDiscount.originalAmountMinor, currency)}
+                    {formatMoney(couponDiscount.originalAmountMinor, currency)}
                   </span>
                   <span className="font-medium text-green-600 dark:text-green-500">
-                    {money(couponDiscount.originalAmountMinor - couponDiscount.discountMinor, currency)}
+                    {formatMoney(couponDiscount.originalAmountMinor - couponDiscount.discountMinor, currency)}
                   </span>
                   <span className="text-muted-foreground ml-1">
                     {t('credits.buy.coupon_applied_badge', {
                       code: couponDiscount.code,
-                      discount: money(couponDiscount.discountMinor, currency),
+                      discount: formatMoney(couponDiscount.discountMinor, currency),
                       defaultValue: '· Coupon {code} applied −{discount}',
                     })}
                   </span>
@@ -277,7 +273,7 @@ export function CreditsCard() {
                 <p className="text-xs text-muted-foreground">
                   {t('credits.buy.price_preview', {
                     defaultValue: '≈ {price} for {credits} credits',
-                    price: money(previewMinor, currency),
+                    price: formatMoney(previewMinor, currency),
                     credits: creditsForPacks.toLocaleString(),
                   })}
                 </p>

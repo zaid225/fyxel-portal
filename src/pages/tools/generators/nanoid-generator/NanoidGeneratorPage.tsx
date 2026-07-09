@@ -63,7 +63,7 @@ function Body({ slug }: { slug: string }) {
         <CardContent className="space-y-3">
           {state.ids.length > 0 ? (<>
             <ul className="space-y-1 rounded-md border bg-muted/20 p-3" data-testid="ni-ids">
-              {state.ids.map((id, i) => (<li key={i} className="flex items-center justify-between gap-2 font-mono text-sm"><span className="break-all">{id}</span><button type="button" onClick={() => copy(id)} className="shrink-0 text-muted-foreground hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button></li>))}
+              {state.ids.map((id, i) => (<li key={i} className="flex items-center justify-between gap-2 font-mono text-sm"><span className="break-all">{id}</span><Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground" aria-label={t('shell.copy_output')} onClick={() => copy(id)}><Copy className="h-3.5 w-3.5" aria-hidden="true" /></Button></li>))}
             </ul>
             <Button variant="outline" size="sm" onClick={copyAll} className="gap-2"><Copy className="h-4 w-4" />{t('shell.copy_output')}</Button>
           </>) : <p className="text-sm text-muted-foreground">{t('shell.output_placeholder')}</p>}

@@ -43,6 +43,7 @@ import {
 } from '@/components/ui/table';
 import { Download } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { formatMoney } from '@/lib/format-money';
 import {
   getEntitlements,
   getPayments,
@@ -368,12 +369,6 @@ function paymentVariant(status: string): 'default' | 'secondary' | 'destructive'
   if (status === 'captured') return 'default';
   if (status === 'failed') return 'destructive';
   return 'secondary';
-}
-
-/** Format a minor-unit amount (paise/cents) with its currency symbol. */
-function formatMoney(amountMinor: number, currency: string): string {
-  const sym = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : `${currency} `;
-  return `${sym}${(amountMinor / 100).toFixed(2)}`;
 }
 
 function formatDate(iso: string): string {

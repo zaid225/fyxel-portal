@@ -16,6 +16,7 @@ import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   getPlans,
   getEntitlements,
@@ -108,6 +109,7 @@ export default function PricingPage() {
         <Segmented
           value={currency}
           onChange={(v) => setCurrency(v as Currency)}
+          ariaLabel={t('currency.group_aria', { defaultValue: 'Currency' })}
           options={[
             { value: 'INR', label: t('currency.inr') },
             { value: 'USD', label: t('currency.usd') },
@@ -116,6 +118,7 @@ export default function PricingPage() {
         <Segmented
           value={cycle}
           onChange={(v) => setCycle(v as Cycle)}
+          ariaLabel={t('cycle.group_aria', { defaultValue: 'Billing cycle' })}
           options={[
             { value: 'monthly', label: t('cycle.monthly') },
             { value: 'annual', label: `${t('cycle.annual')} · ${t('cycle.save')}` },
@@ -124,7 +127,14 @@ export default function PricingPage() {
       </div>
 
       {isLoading ? (
-        <p className="mt-12 text-center text-muted-foreground">{t('loading')}</p>
+        <div className="mt-10" role="status" aria-live="polite">
+          <span className="sr-only">{t('loading')}</span>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-96 rounded-xl" aria-hidden="true" />
+            ))}
+          </div>
+        </div>
       ) : isError ? (
         <p className="mt-12 text-center text-destructive">{t('error')}</p>
       ) : (
@@ -243,19 +253,23 @@ function Segmented({
   value,
   onChange,
   options,
+  ariaLabel,
 }: {
   value: string;
   onChange: (v: string) => void;
   options: Array<{ value: string; label: string }>;
+  ariaLabel: string;
 }) {
   return (
-    <div className="bg-muted inline-flex rounded-lg p-1">
+    <div className="bg-muted inline-flex rounded-lg p-1" role="radiogroup" aria-label={ariaLabel}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
+          role="radio"
+          aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
             value === o.value ? 'bg-background shadow-sm' : 'text-muted-foreground'
           }`}
         >

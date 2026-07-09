@@ -7,11 +7,18 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Tag, Loader2 } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { ApiError } from '@/lib/api';
+import { formatMoney } from '@/lib/format-money';
 import { useAuth } from '@/hooks/useAuth';
 import { useCreateSubscription } from '@/features/billing/useCheckout';
 import {
@@ -24,11 +31,6 @@ import {
 
 type Cycle = 'monthly' | 'annual';
 type CheckoutSlug = 'starter' | 'pro' | 'team';
-
-function money(minor: number, currency: string): string {
-  const sym = currency === 'INR' ? '₹' : '$';
-  return `${sym}${(minor / 100).toFixed(2)}`;
-}
 
 export function CheckoutModal({
   plan,
@@ -130,7 +132,12 @@ export function CheckoutModal({
   return (
     <Dialog open onOpenChange={(o) => (!o ? onClose() : undefined)}>
       <DialogContent className="max-w-md">
-        <h2 className="text-lg font-semibold">{t('checkout.title', { defaultValue: 'Confirm your plan' })}</h2>
+        <DialogHeader>
+          <DialogTitle>{t('checkout.title', { defaultValue: 'Confirm your plan' })}</DialogTitle>
+          <DialogDescription>
+            {t('checkout.subtitle', { defaultValue: 'Review your plan and total before you pay.' })}
+          </DialogDescription>
+        </DialogHeader>
 
         {/* Plan summary */}
         <div className="bg-muted/40 space-y-1 rounded-lg p-4">
@@ -178,18 +185,18 @@ export function CheckoutModal({
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">{t('checkout.subtotal', { defaultValue: 'Subtotal' })}</span>
-            <span>{money(subtotalMinor, currency)}</span>
+            <span>{formatMoney(subtotalMinor, currency)}</span>
           </div>
           {discountMinor > 0 ? (
             <div className="flex justify-between text-green-600 dark:text-green-500">
               <span>{t('checkout.discount', { defaultValue: 'Discount' })}</span>
-              <span>−{money(discountMinor, currency)}</span>
+              <span>−{formatMoney(discountMinor, currency)}</span>
             </div>
           ) : null}
           <div className="flex justify-between text-base font-semibold">
             <span>{t('checkout.total', { defaultValue: 'Total' })}</span>
             <span>
-              {money(totalMinor, currency)}
+              {formatMoney(totalMinor, currency)}
               <span className="text-muted-foreground ml-1 text-xs font-normal">
                 {effCycle === 'monthly' ? t('per_month') : t('per_year')}
               </span>

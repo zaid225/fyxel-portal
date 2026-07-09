@@ -56,7 +56,7 @@ function Body({ slug }: { slug: string }) {
         <CardContent>
           {state.ips.length > 0 ? (
             <ul className="space-y-1 rounded-md border bg-muted/20 p-3" data-testid="fip-list">
-              {state.ips.map((ip, i) => (<li key={i} className="flex items-center justify-between gap-2 font-mono text-sm"><span>{ip}</span><button type="button" onClick={() => copy(ip)} className="text-muted-foreground hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button></li>))}
+              {state.ips.map((ip, i) => (<li key={i} className="flex items-center justify-between gap-2 font-mono text-sm"><span>{ip}</span><Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground" aria-label={t('shell.copy_output')} onClick={() => copy(ip)}><Copy className="h-3.5 w-3.5" aria-hidden="true" /></Button></li>))}
             </ul>
           ) : <p className="text-sm text-muted-foreground">{t('shell.output_placeholder')}</p>}
         </CardContent></Card>

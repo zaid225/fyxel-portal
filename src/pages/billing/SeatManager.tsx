@@ -30,6 +30,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useCurrentSubscription } from '@/hooks/useCurrentSubscription';
+import { formatMoney } from '@/lib/format-money';
 import {
   getPlans,
   type CatalogPlan,
@@ -40,11 +41,6 @@ import { UpdateSeatsModal } from './UpdateSeatsModal';
 
 /** Hard cap on the stepper so a fat-finger can't request 10,000 seats. */
 const MAX_SEATS = 999;
-
-function money(minor: number, currency: Currency): string {
-  const sym = currency === 'INR' ? '₹' : '$';
-  return `${sym}${(minor / 100).toFixed(currency === 'INR' ? 0 : 2)}`;
-}
 
 /** Per-seat price for a plan + currency + cycle, in the currency's MINOR unit. */
 function perSeatMinor(plan: CatalogPlan, currency: Currency, cycle: 'monthly' | 'annual'): number {
@@ -222,11 +218,11 @@ function SeatManagerCard({
               {t('seats.price_preview_label', {
                 defaultValue: '{seats} × {unit}',
                 seats: draft,
-                unit: money(unitMinor, currency),
+                unit: formatMoney(unitMinor, currency),
               })}
             </p>
             <p className="text-xl font-semibold tabular-nums" data-testid="seat-price-preview">
-              {money(previewMinor, currency)}
+              {formatMoney(previewMinor, currency)}
               <span className="text-muted-foreground ml-1 text-xs font-normal">{perPeriod}</span>
             </p>
           </div>

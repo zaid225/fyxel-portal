@@ -65,11 +65,12 @@ function Body({ slug }: { slug: string }) {
 }
 
 function PersonRow({ label, value, onCopy }: { label: string; value: string; onCopy: (v: string) => void }) {
+  const { t } = useTranslation('tools');
   return (
     <div className="flex items-center gap-3 border-b pb-2 last:border-0">
       <dt className="w-24 shrink-0 text-xs uppercase text-muted-foreground">{label}</dt>
       <dd className="flex-1 font-mono text-sm">{value}</dd>
-      <button type="button" onClick={() => onCopy(value)} className="text-muted-foreground hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
+      <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground" aria-label={t('shell.copy_output')} onClick={() => onCopy(value)}><Copy className="h-3.5 w-3.5" aria-hidden="true" /></Button>
     </div>
   );
 }

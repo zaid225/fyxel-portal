@@ -156,7 +156,7 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
               ) : state.dataUrl.startsWith('data:audio/') ? (
                 <audio src={state.dataUrl} controls className="w-full" data-testid={`${testidPrefix}-preview`} />
               ) : state.dataUrl.startsWith('data:image/') ? (
-                <img src={state.dataUrl} alt="" className="mx-auto max-w-full rounded-md border" data-testid={`${testidPrefix}-preview`} />
+                <img src={state.dataUrl} alt={t('shell.output_image_alt', { defaultValue: 'Converted image result' })} className="mx-auto max-w-full rounded-md border" data-testid={`${testidPrefix}-preview`} />
               ) : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button asChild variant="outline" size="sm" className="gap-2" data-testid={`${testidPrefix}-download`}>
