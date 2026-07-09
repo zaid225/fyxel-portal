@@ -67,6 +67,7 @@
 //   `preferences-save-button`, `preferences-discard-button`.
 
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Loader2, Palette, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -180,6 +181,7 @@ function ThemePicker({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const { t } = useTranslation('settings');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -271,10 +273,18 @@ function ThemePicker({
           )}
         </div>
         <div className="px-3 py-2 text-[10px] text-muted-foreground border-t flex items-center justify-between">
-          <span>{themes.length + 1} themes</span>
+          <span>
+            {t('preferences.theme_picker.theme_count', {
+              count: themes.length + 1,
+              defaultValue: '{count, plural, one {# theme} other {# themes}}',
+            })}
+          </span>
           {query && (
             <span aria-live="polite">
-              {filtered.length} match{filtered.length === 1 ? '' : 'es'}
+              {t('preferences.theme_picker.match_count', {
+                count: filtered.length,
+                defaultValue: '{count, plural, one {# match} other {# matches}}',
+              })}
             </span>
           )}
         </div>
@@ -284,6 +294,7 @@ function ThemePicker({
 }
 
 export default function PreferencesSettings() {
+  const { t } = useTranslation('settings');
   const stored = usePreferences();
   const [form, setForm] = useState<Preferences>(stored);
   const [isSaving, setIsSaving] = useState(false);
@@ -327,12 +338,16 @@ export default function PreferencesSettings() {
     setIsSaving(true);
     try {
       usePreferences.set(form);
-      toast.success('Preferences saved.');
+      toast.success(t('preferences.toast.saved', { defaultValue: 'Preferences saved.' }));
     } catch {
       // localStorage write is synchronous & exceptional only when storage
       // is unavailable (incognito with strict mode). Surface a friendly
       // toast and keep the form state — user can retry.
-      toast.error("Couldn't save preferences. Try again.");
+      toast.error(
+        t('preferences.toast.save_failed', {
+          defaultValue: "Couldn't save preferences. Try again.",
+        }),
+      );
     } finally {
       setIsSaving(false);
     }

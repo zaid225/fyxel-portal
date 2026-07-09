@@ -13,9 +13,16 @@ import { ErrorBoundary, RootErrorBoundary } from '@/components/ErrorBoundary';
 import { NetworkStatusBanner } from '@/components/NetworkStatusBanner';
 import { ConsentManager } from '@/components/consent/ConsentManager';
 import { useThemeStore } from '@/stores/themeStore';
+import { consumeCurrencyParam } from '@/hooks/useCurrency';
 
 // Apply persisted theme mode before first paint (avoids flash).
 useThemeStore.getState().initializeMode();
+
+// Honour a cross-subdomain currency handoff (?currency=inr|usd) from the
+// landing site (fyxel.com → app.fyxel.com) before any pricing surface reads
+// the persisted choice. Persists the explicit choice to `fyxel.currency` (so
+// it wins over the geo suggestion) and strips the param from the URL.
+consumeCurrencyParam();
 
 const queryClient = new QueryClient({
   defaultOptions: {

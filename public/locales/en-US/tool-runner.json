@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "namespace": "tool-runner",
+    "description": "Chrome copy for the shared per-tool runner shell (ToolPageShell) that wraps ~150 tool pages — breadcrumb, header badges, I/O labels, related-tools heading, and the back-to-category link. PRD-19 §25 (tool-safety contract).",
+    "task": "UIUX-PORTAL-83"
+  },
+  "breadcrumb": {
+    "tools": "Tools"
+  },
+  "badge": {
+    "new": "New",
+    "beta": "Beta",
+    "pro": "Pro",
+    "coming_soon": "Coming soon"
+  },
+  "io": {
+    "input": "Input:",
+    "output": "Output:"
+  },
+  "related": {
+    "heading": "More in {category}"
+  },
+  "back": "Back to {category}"
+}

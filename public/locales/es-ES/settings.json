@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "namespace": "settings",
+    "locale": "es-ES",
+    "description": "Traducción al español (es-ES) del espacio de nombres settings. Cadenas cortas de UI — traducción autorizada bajo PRD-19 §6.1.",
+    "task": "UIUX-PORTAL-83"
+  },
+  "preferences": {
+    "toast": {
+      "saved": "Preferencias guardadas.",
+      "save_failed": "No se pudieron guardar las preferencias. Inténtalo de nuevo."
+    },
+    "theme_picker": {
+      "theme_count": "{count, plural, one {# tema} other {# temas}}",
+      "match_count": "{count, plural, one {# coincidencia} other {# coincidencias}}"
+    }
+  }
+}

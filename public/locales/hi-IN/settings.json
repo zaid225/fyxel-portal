@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "namespace": "settings",
+    "locale": "hi-IN",
+    "description": "settings नेमस्पेस का हिन्दी (hi-IN) अनुवाद। छोटी UI स्ट्रिंग्स — PRD-19 §6.1 के तहत अधिकृत अनुवाद।",
+    "task": "UIUX-PORTAL-83"
+  },
+  "preferences": {
+    "toast": {
+      "saved": "प्राथमिकताएँ सहेजी गईं।",
+      "save_failed": "प्राथमिकताएँ सहेजी नहीं जा सकीं। फिर से प्रयास करें।"
+    },
+    "theme_picker": {
+      "theme_count": "{count, plural, one {# थीम} other {# थीम}}",
+      "match_count": "{count, plural, one {# मिलान} other {# मिलान}}"
+    }
+  }
+}

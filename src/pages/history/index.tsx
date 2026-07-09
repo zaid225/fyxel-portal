@@ -28,6 +28,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ExternalLink, RefreshCw, RotateCcw } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -66,6 +67,17 @@ const PAGE_SIZE = 20;
 const ALL_TOOLS_VALUE = '__all__';
 const ALL_STATUSES_VALUE = '__all__';
 
+// English fallbacks for the run-lifecycle status pills. Used as i18n
+// `defaultValue`s so the labels resolve even before the `history` namespace
+// loads (e.g. in tests that mount the page without the namespace).
+const STATUS_LABEL_FALLBACK: Record<RunStatus, string> = {
+  pending: 'Pending',
+  running: 'Running',
+  succeeded: 'Succeeded',
+  failed: 'Failed',
+  expired: 'Expired',
+};
+
 interface ToolRef {
   category: PublicCategory;
   tool: PublicTool;
@@ -86,6 +98,7 @@ const EMPTY_FILTERS: FilterState = {
 };
 
 export default function HistoryPage() {
+  const { t } = useTranslation('history');
   const [offset, setOffset] = useState(0);
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
 
@@ -94,11 +107,11 @@ export default function HistoryPage() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'Run history · Fyxel';
+    document.title = t('document_title', { defaultValue: 'Run history · Fyxel' });
     return () => {
       document.title = prev;
     };
-  }, []);
+  }, [t]);
 
   // tool_id → { category, tool } so each row can deep-link without a
   // second API roundtrip. tool_slug → tool is also needed for the filter
@@ -144,10 +157,14 @@ export default function HistoryPage() {
     <TooltipProvider delayDuration={150}>
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-12">
         <header className="mb-6 md:mb-8">
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Run history</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+            {t('header.title', { defaultValue: 'Run history' })}
+          </h1>
           <p className="mt-2 text-muted-foreground max-w-2xl">
-            Every conversion you&apos;ve run on Fyxel. Filter by tool, status, or date range to
-            zero in on a past run.
+            {t('header.subtitle', {
+              defaultValue:
+                "Every conversion you've run on Fyxel. Filter by tool, status, or date range to zero in on a past run.",
+            })}
           </p>
         </header>
 
@@ -170,26 +187,28 @@ export default function HistoryPage() {
           <>
             <div className="mt-6 overflow-hidden rounded-lg border bg-card">
               <table className="w-full text-sm" data-testid="history-table">
-                <caption className="sr-only">Your tool run history</caption>
+                <caption className="sr-only">
+                  {t('table.caption', { defaultValue: 'Your tool run history' })}
+                </caption>
                 <thead className="bg-muted/50 text-muted-foreground">
                   <tr className="text-left">
                     <th scope="col" className="px-4 py-3 font-medium">
-                      When
+                      {t('table.when', { defaultValue: 'When' })}
                     </th>
                     <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">
-                      Tool
+                      {t('table.tool', { defaultValue: 'Tool' })}
                     </th>
                     <th scope="col" className="px-4 py-3 font-medium">
-                      Status
+                      {t('table.status', { defaultValue: 'Status' })}
                     </th>
                     <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
-                      Duration
+                      {t('table.duration', { defaultValue: 'Duration' })}
                     </th>
                     <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
-                      Size
+                      {t('table.size', { defaultValue: 'Size' })}
                     </th>
                     <th scope="col" className="px-4 py-3 text-right font-medium">
-                      Actions
+                      {t('table.actions', { defaultValue: 'Actions' })}
                     </th>
                   </tr>
                 </thead>
@@ -243,23 +262,32 @@ interface FilterBarProps {
 }
 
 function FilterBar({ filters, tools, catalogLoading, hasActiveFilter, onChange, onReset }: FilterBarProps) {
+  const { t } = useTranslation('history');
   return (
     <section
-      aria-label="Filter runs"
+      aria-label={t('filters.aria_label', { defaultValue: 'Filter runs' })}
       className="mt-4 grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-2 lg:grid-cols-5"
     >
       <div className="flex flex-col gap-1.5 lg:col-span-2">
-        <Label htmlFor="history-tool-filter">Tool</Label>
+        <Label htmlFor="history-tool-filter">{t('filters.tool_label', { defaultValue: 'Tool' })}</Label>
         <Select
           value={filters.toolSlug ?? ALL_TOOLS_VALUE}
           onValueChange={(value) => onChange('toolSlug', value === ALL_TOOLS_VALUE ? undefined : value)}
           disabled={catalogLoading && tools.length === 0}
         >
           <SelectTrigger id="history-tool-filter" data-testid="history-filter-tool">
-            <SelectValue placeholder={catalogLoading ? 'Loading tools…' : 'All tools'} />
+            <SelectValue
+              placeholder={
+                catalogLoading
+                  ? t('filters.tool_loading', { defaultValue: 'Loading tools…' })
+                  : t('filters.all_tools', { defaultValue: 'All tools' })
+              }
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_TOOLS_VALUE}>All tools</SelectItem>
+            <SelectItem value={ALL_TOOLS_VALUE}>
+              {t('filters.all_tools', { defaultValue: 'All tools' })}
+            </SelectItem>
             {tools.map((ref) => (
               <SelectItem key={ref.tool.id} value={ref.tool.slug}>
                 {ref.tool.name}
@@ -270,7 +298,7 @@ function FilterBar({ filters, tools, catalogLoading, hasActiveFilter, onChange, 
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="history-status-filter">Status</Label>
+        <Label htmlFor="history-status-filter">{t('filters.status_label', { defaultValue: 'Status' })}</Label>
         <Select
           value={filters.status ?? ALL_STATUSES_VALUE}
           onValueChange={(value) =>
@@ -278,13 +306,15 @@ function FilterBar({ filters, tools, catalogLoading, hasActiveFilter, onChange, 
           }
         >
           <SelectTrigger id="history-status-filter" data-testid="history-filter-status">
-            <SelectValue placeholder="All statuses" />
+            <SelectValue placeholder={t('filters.all_statuses', { defaultValue: 'All statuses' })} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_STATUSES_VALUE}>All statuses</SelectItem>
+            <SelectItem value={ALL_STATUSES_VALUE}>
+              {t('filters.all_statuses', { defaultValue: 'All statuses' })}
+            </SelectItem>
             {RUN_STATUSES.map((s) => (
               <SelectItem key={s} value={s}>
-                {statusLabel(s)}
+                {t(`status.${s}`, { defaultValue: STATUS_LABEL_FALLBACK[s] })}
               </SelectItem>
             ))}
           </SelectContent>
@@ -292,7 +322,7 @@ function FilterBar({ filters, tools, catalogLoading, hasActiveFilter, onChange, 
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="history-since-filter">From</Label>
+        <Label htmlFor="history-since-filter">{t('filters.from_label', { defaultValue: 'From' })}</Label>
         <Input
           id="history-since-filter"
           type="date"
@@ -304,7 +334,7 @@ function FilterBar({ filters, tools, catalogLoading, hasActiveFilter, onChange, 
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="history-until-filter">To</Label>
+        <Label htmlFor="history-until-filter">{t('filters.to_label', { defaultValue: 'To' })}</Label>
         <Input
           id="history-until-filter"
           type="date"
@@ -325,7 +355,7 @@ function FilterBar({ filters, tools, catalogLoading, hasActiveFilter, onChange, 
           data-testid="history-reset-filters"
           className="ml-auto"
         >
-          Reset filters
+          {t('filters.reset', { defaultValue: 'Reset filters' })}
         </Button>
       </div>
     </section>
@@ -343,15 +373,18 @@ interface RunRowItemProps {
 }
 
 function RunRowItem({ run, toolRef, catalogReady }: RunRowItemProps) {
+  const { t } = useTranslation('history');
   const expired = isOutputExpired(run);
   const rerunHref = toolRef ? `/tools/${toolRef.category.slug}/${toolRef.tool.slug}?fromRun=${run.id}` : null;
+  const toolUnavailable = t('table.tool_unavailable', { defaultValue: 'Tool unavailable' });
+  const rerunLabel = t('row.rerun', { defaultValue: 'Re-run' });
 
   return (
     <tr className="hover:bg-muted/40">
       <td className="px-4 py-3 align-top">
         <div className="font-medium text-foreground">{formatRelativeTime(run.created_at)}</div>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
-          {toolRef ? <span>{toolRef.tool.name}</span> : <span>Tool unavailable</span>}
+          {toolRef ? <span>{toolRef.tool.name}</span> : <span>{toolUnavailable}</span>}
           <span aria-hidden="true">·</span>
           <span>{formatDuration(run.duration_ms)}</span>
           <span aria-hidden="true">·</span>
@@ -375,7 +408,7 @@ function RunRowItem({ run, toolRef, catalogReady }: RunRowItemProps) {
           </Link>
         ) : (
           <span className="text-muted-foreground" title={`tool_id ${run.tool_id}`}>
-            Tool unavailable
+            {toolUnavailable}
           </span>
         )}
       </td>
@@ -386,9 +419,11 @@ function RunRowItem({ run, toolRef, catalogReady }: RunRowItemProps) {
             <Badge
               variant="secondary"
               className="text-[10px]"
-              title="The output for this run is past its retention window."
+              title={t('row.output_expired_title', {
+                defaultValue: 'The output for this run is past its retention window.',
+              })}
             >
-              Output expired
+              {t('row.output_expired', { defaultValue: 'Output expired' })}
             </Badge>
           ) : null}
         </div>
@@ -403,9 +438,15 @@ function RunRowItem({ run, toolRef, catalogReady }: RunRowItemProps) {
         <div className="flex justify-end gap-2">
           {rerunHref ? (
             <Button asChild size="sm" variant="outline" data-testid="history-rerun-cta">
-              <Link to={rerunHref} aria-label={`Re-run ${toolRef?.tool.name ?? 'tool'}`}>
+              <Link
+                to={rerunHref}
+                aria-label={t('row.rerun_aria', {
+                  tool: toolRef?.tool.name ?? t('row.rerun_tool_fallback', { defaultValue: 'tool' }),
+                  defaultValue: 'Re-run {tool}',
+                })}
+              >
                 <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                Re-run
+                {rerunLabel}
               </Link>
             </Button>
           ) : (
@@ -414,14 +455,19 @@ function RunRowItem({ run, toolRef, catalogReady }: RunRowItemProps) {
                 <span>
                   <Button size="sm" variant="outline" disabled>
                     <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                    Re-run
+                    {rerunLabel}
                   </Button>
                 </span>
               </TooltipTrigger>
               <TooltipContent>
                 {catalogReady
-                  ? 'This tool is no longer available in the catalog.'
-                  : 'Tool catalog is loading — re-run unlocks once we resolve this run’s tool.'}
+                  ? t('row.rerun_unavailable', {
+                      defaultValue: 'This tool is no longer available in the catalog.',
+                    })
+                  : t('row.rerun_loading', {
+                      defaultValue:
+                        "Tool catalog is loading — re-run unlocks once we resolve this run's tool.",
+                    })}
               </TooltipContent>
             </Tooltip>
           )}
@@ -435,22 +481,8 @@ function RunRowItem({ run, toolRef, catalogReady }: RunRowItemProps) {
 // Status pill
 // ---------------------------------------------------------------------------
 
-function statusLabel(status: RunStatus): string {
-  switch (status) {
-    case 'pending':
-      return 'Pending';
-    case 'running':
-      return 'Running';
-    case 'succeeded':
-      return 'Succeeded';
-    case 'failed':
-      return 'Failed';
-    case 'expired':
-      return 'Expired';
-  }
-}
-
 function StatusBadge({ status }: { status: RunStatus }) {
+  const { t } = useTranslation('history');
   // Tailwind tokens only — never raw hex (CLAUDE.md theme rule).
   // Dark-mode-safe via `dark:` variants on the muted/destructive palette.
   const styles: Record<RunStatus, string> = {
@@ -465,7 +497,7 @@ function StatusBadge({ status }: { status: RunStatus }) {
       className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${styles[status]}`}
       data-testid={`history-status-${status}`}
     >
-      {statusLabel(status)}
+      {t(`status.${status}`, { defaultValue: STATUS_LABEL_FALLBACK[status] })}
     </span>
   );
 }
@@ -476,17 +508,20 @@ function StatusBadge({ status }: { status: RunStatus }) {
 // ---------------------------------------------------------------------------
 
 function RetentionNotice() {
+  const { t } = useTranslation('history');
   return (
     <aside
       className="mt-8 rounded-lg border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground"
-      aria-label="Run-history retention notice"
+      aria-label={t('retention.aria_label', { defaultValue: 'Run-history retention notice' })}
     >
-      <p className="font-medium text-foreground">Retention</p>
+      <p className="font-medium text-foreground">
+        {t('retention.title', { defaultValue: 'Retention' })}
+      </p>
       <p className="mt-1">
-        Run records are kept for your entire account history, but stored output payloads expire on
-        a plan-driven window — Free 1 day, Pro 7 days, Pro+ and Team 30 days. Once the output is
-        past its window the row stays visible here with an &quot;Output expired&quot; badge. Exact
-        entitlements load from your account once the plan integration ships.
+        {t('retention.body', {
+          defaultValue:
+            'Run records are kept for your entire account history, but stored output payloads expire on a plan-driven window — Free 1 day, Pro 7 days, Pro+ and Team 30 days. Once the output is past its window the row stays visible here with an “Output expired” badge. Exact entitlements load from your account once the plan integration ships.',
+        })}
       </p>
     </aside>
   );
@@ -519,6 +554,7 @@ function RunsTableSkeleton() {
 }
 
 function RunsError({ onRetry, error }: { onRetry: () => void; error: ApiError | null }) {
+  const { t } = useTranslation('history');
   const isUnauthorized = error instanceof ApiError && (error.status === 401 || error.status === 403);
   return (
     <div
@@ -526,15 +562,22 @@ function RunsError({ onRetry, error }: { onRetry: () => void; error: ApiError | 
       className="mt-6 flex flex-col items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-8 text-center"
     >
       <AlertTriangle className="h-8 w-8 text-destructive" aria-hidden="true" />
-      <h2 className="text-lg font-semibold">Couldn&apos;t load run history</h2>
+      <h2 className="text-lg font-semibold">
+        {t('error.title', { defaultValue: "Couldn't load run history" })}
+      </h2>
       <p className="max-w-md text-sm text-muted-foreground">
         {isUnauthorized
-          ? 'Your session may have expired. Please sign in again.'
-          : (error?.message ?? 'Something went wrong loading your runs. Try again in a moment.')}
+          ? t('error.unauthorized', {
+              defaultValue: 'Your session may have expired. Please sign in again.',
+            })
+          : (error?.message ??
+            t('error.generic', {
+              defaultValue: 'Something went wrong loading your runs. Try again in a moment.',
+            }))}
       </p>
       <Button variant="outline" onClick={onRetry}>
         <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-        Retry
+        {t('error.retry', { defaultValue: 'Retry' })}
       </Button>
     </div>
   );
@@ -547,28 +590,36 @@ function EmptyState({
   hasActiveFilter: boolean;
   onResetFilters: () => void;
 }) {
+  const { t } = useTranslation('history');
   if (hasActiveFilter) {
     return (
       <div className="mt-6 flex flex-col items-center gap-3 rounded-lg border border-dashed bg-card p-10 text-center">
-        <h2 className="text-lg font-semibold">No runs match those filters</h2>
+        <h2 className="text-lg font-semibold">
+          {t('empty.filtered_title', { defaultValue: 'No runs match those filters' })}
+        </h2>
         <p className="max-w-md text-sm text-muted-foreground">
-          Try widening the date range, clearing the status filter, or picking a different tool.
+          {t('empty.filtered_body', {
+            defaultValue:
+              'Try widening the date range, clearing the status filter, or picking a different tool.',
+          })}
         </p>
         <Button variant="outline" onClick={onResetFilters}>
-          Reset filters
+          {t('empty.filtered_reset', { defaultValue: 'Reset filters' })}
         </Button>
       </div>
     );
   }
   return (
     <div className="mt-6 flex flex-col items-center gap-3 rounded-lg border border-dashed bg-card p-10 text-center">
-      <h2 className="text-lg font-semibold">No runs yet</h2>
+      <h2 className="text-lg font-semibold">{t('empty.title', { defaultValue: 'No runs yet' })}</h2>
       <p className="max-w-md text-sm text-muted-foreground">
-        Once you run a tool, the result lands here automatically. Outputs stay downloadable for a
-        plan-driven retention window — see below.
+        {t('empty.body', {
+          defaultValue:
+            'Once you run a tool, the result lands here automatically. Outputs stay downloadable for a plan-driven retention window — see below.',
+        })}
       </p>
       <Button asChild>
-        <Link to="/tools">Browse tools</Link>
+        <Link to="/tools">{t('empty.cta', { defaultValue: 'Browse tools' })}</Link>
       </Button>
     </div>
   );
@@ -585,21 +636,27 @@ interface PaginationProps {
 }
 
 function Pagination({ showingFrom, showingTo, total, hasPrev, hasNext, onPrev, onNext }: PaginationProps) {
+  const { t } = useTranslation('history');
   if (total === 0) return null;
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t('pagination.aria_label', { defaultValue: 'Pagination' })}
       className="mt-4 flex items-center justify-between gap-3 text-sm text-muted-foreground"
     >
       <span>
-        Showing {showingFrom}–{showingTo} of {total}
+        {t('pagination.showing', {
+          from: showingFrom,
+          to: showingTo,
+          total,
+          defaultValue: 'Showing {from}–{to} of {total}',
+        })}
       </span>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={onPrev} disabled={!hasPrev}>
-          Previous
+          {t('pagination.previous', { defaultValue: 'Previous' })}
         </Button>
         <Button variant="outline" size="sm" onClick={onNext} disabled={!hasNext}>
-          Next
+          {t('pagination.next', { defaultValue: 'Next' })}
         </Button>
       </div>
     </nav>

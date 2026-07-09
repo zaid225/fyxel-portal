@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "namespace": "tool-runner",
+    "locale": "hi-IN",
+    "description": "tool-runner नेमस्पेस का हिन्दी (hi-IN) अनुवाद। छोटी UI स्ट्रिंग्स — PRD-19 §6.1 के तहत अधिकृत अनुवाद। देवनागरी रेंडरिंग src/index.css के :lang(hi) फ़ॉन्ट स्टैक पर निर्भर करती है।",
+    "task": "UIUX-PORTAL-83"
+  },
+  "breadcrumb": {
+    "tools": "टूल"
+  },
+  "badge": {
+    "new": "नया",
+    "beta": "बीटा",
+    "pro": "प्रो",
+    "coming_soon": "जल्द आ रहा है"
+  },
+  "io": {
+    "input": "इनपुट:",
+    "output": "आउटपुट:"
+  },
+  "related": {
+    "heading": "{category} में और"
+  },
+  "back": "{category} पर वापस जाएँ"
+}

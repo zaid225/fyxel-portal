@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "namespace": "history",
+    "locale": "es-ES",
+    "description": "Traducción al español (es-ES) del espacio de nombres history (página /history). Traducción autorizada bajo PRD-19 §6.1; la prosa larga (subtitle, retention.body, empty.body) puede afinarse en una revisión de traductor — ver history._meta.json.",
+    "task": "UIUX-PORTAL-83"
+  },
+  "document_title": "Historial de ejecuciones · Fyxel",
+  "header": {
+    "title": "Historial de ejecuciones",
+    "subtitle": "Todas las conversiones que has realizado en Fyxel. Filtra por herramienta, estado o rango de fechas para localizar una ejecución anterior."
+  },
+  "filters": {
+    "aria_label": "Filtrar ejecuciones",
+    "tool_label": "Herramienta",
+    "tool_loading": "Cargando herramientas…",
+    "all_tools": "Todas las herramientas",
+    "status_label": "Estado",
+    "all_statuses": "Todos los estados",
+    "from_label": "Desde",
+    "to_label": "Hasta",
+    "reset": "Restablecer filtros"
+  },
+  "status": {
+    "pending": "Pendiente",
+    "running": "En curso",
+    "succeeded": "Completada",
+    "failed": "Fallida",
+    "expired": "Caducada"
+  },
+  "table": {
+    "caption": "Tu historial de ejecuciones de herramientas",
+    "when": "Cuándo",
+    "tool": "Herramienta",
+    "status": "Estado",
+    "duration": "Duración",
+    "size": "Tamaño",
+    "actions": "Acciones",
+    "tool_unavailable": "Herramienta no disponible"
+  },
+  "row": {
+    "output_expired": "Salida caducada",
+    "output_expired_title": "La salida de esta ejecución ha superado su periodo de retención.",
+    "rerun": "Reejecutar",
+    "rerun_aria": "Reejecutar {tool}",
+    "rerun_tool_fallback": "herramienta",
+    "rerun_unavailable": "Esta herramienta ya no está disponible en el catálogo.",
+    "rerun_loading": "El catálogo de herramientas se está cargando; reejecutar se habilitará cuando resolvamos la herramienta de esta ejecución."
+  },
+  "retention": {
+    "aria_label": "Aviso de retención del historial de ejecuciones",
+    "title": "Retención",
+    "body": "Los registros de ejecución se conservan durante todo el historial de tu cuenta, pero las salidas almacenadas caducan según un periodo definido por el plan: Free 1 día, Pro 7 días, Pro+ y Team 30 días. Una vez superado ese periodo, la fila sigue visible aquí con la etiqueta «Salida caducada». Los derechos exactos se cargarán desde tu cuenta cuando se active la integración de planes."
+  },
+  "error": {
+    "title": "No se pudo cargar el historial de ejecuciones",
+    "unauthorized": "Es posible que tu sesión haya caducado. Inicia sesión de nuevo.",
+    "generic": "Algo ha salido mal al cargar tus ejecuciones. Inténtalo de nuevo en un momento.",
+    "retry": "Reintentar"
+  },
+  "empty": {
+    "filtered_title": "Ninguna ejecución coincide con esos filtros",
+    "filtered_body": "Prueba a ampliar el rango de fechas, quitar el filtro de estado o elegir otra herramienta.",
+    "filtered_reset": "Restablecer filtros",
+    "title": "Aún no hay ejecuciones",
+    "body": "En cuanto ejecutes una herramienta, el resultado aparecerá aquí automáticamente. Las salidas se pueden descargar durante un periodo de retención definido por el plan (ver más abajo).",
+    "cta": "Explorar herramientas"
+  },
+  "pagination": {
+    "aria_label": "Paginación",
+    "showing": "Mostrando {from}–{to} de {total}",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  }
+}

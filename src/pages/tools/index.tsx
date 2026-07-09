@@ -19,6 +19,7 @@
 
 import { Suspense, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,17 +32,18 @@ import { cn } from '@/lib/utils';
 import { SuitesNav } from '@/components/suites/SuitesNav';
 
 export default function ToolsCatalogPage() {
+  const { t } = useTranslation('catalog');
   const query = useToolsCatalog();
   // Region rides the same catalog query. Off by default ⇒ identity filter.
   const region = useRegion();
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'All Tools · Fyxel';
+    document.title = t('header.document_title', { defaultValue: 'All Tools · Fyxel' });
     return () => {
       document.title = prev;
     };
-  }, []);
+  }, [t]);
 
   // Region-gated visibility (fail-open; flag OFF ⇒ every category shown).
   const visibleCategories = useMemo(
@@ -57,10 +59,25 @@ export default function ToolsCatalogPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
       <header className="mb-8 md:mb-10">
-        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">All tools</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+          {t('header.title', { defaultValue: 'All tools' })}
+        </h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
-          Browse Fyxel&apos;s catalog of converters, formatters, and AI-powered utilities.
-          {totalTools > 0 ? ` ${totalTools} tools across ${visibleCategories.length} categories.` : null}
+          {t('header.intro', {
+            defaultValue:
+              "Browse Fyxel's catalog of converters, formatters, and AI-powered utilities.",
+          })}
+          {totalTools > 0 ? (
+            <>
+              {' '}
+              {t('header.tools_across', {
+                count: totalTools,
+                categories: visibleCategories.length,
+                defaultValue:
+                  '{count, plural, one {# tool} other {# tools}} across {categories, plural, one {# category} other {# categories}}.',
+              })}
+            </>
+          ) : null}
         </p>
       </header>
 

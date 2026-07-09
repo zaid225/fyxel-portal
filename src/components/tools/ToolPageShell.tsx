@@ -42,6 +42,7 @@
 
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -90,6 +91,7 @@ export function ToolPageShell({
   seoDescriptionOverride,
   actionBar,
 }: ToolPageShellProps) {
+  const { t } = useTranslation('tool-runner');
   const CategoryIcon = resolveCategoryIcon(category.icon);
   const meta = tool.metadata as
     | { comingSoon?: boolean; beta?: boolean; new?: boolean }
@@ -163,7 +165,7 @@ export function ToolPageShell({
         <ol className="flex items-center gap-1 text-sm text-muted-foreground">
           <li>
             <Link to="/tools" className="hover:text-foreground transition-colors">
-              Tools
+              {t('breadcrumb.tools', { defaultValue: 'Tools' })}
             </Link>
           </li>
           <li aria-hidden="true">
@@ -197,10 +199,12 @@ export function ToolPageShell({
           <h1 className="flex flex-wrap items-center gap-2 text-2xl md:text-3xl font-semibold tracking-tight">
             <span>{tool.name}</span>
             {isAiTool(tool) ? <AiBadge /> : null}
-            {isNew ? <Badge className="text-xs">New</Badge> : null}
+            {isNew ? (
+              <Badge className="text-xs">{t('badge.new', { defaultValue: 'New' })}</Badge>
+            ) : null}
             {isBeta ? (
               <Badge variant="secondary" className="text-xs">
-                Beta
+                {t('badge.beta', { defaultValue: 'Beta' })}
               </Badge>
             ) : null}
             {isPro && !isComingSoon ? (
@@ -208,12 +212,12 @@ export function ToolPageShell({
                 variant="outline"
                 className="text-xs border-amber-500/40 text-amber-700 dark:text-amber-300"
               >
-                Pro
+                {t('badge.pro', { defaultValue: 'Pro' })}
               </Badge>
             ) : null}
             {isComingSoon ? (
               <Badge variant="secondary" className="text-xs">
-                Coming soon
+                {t('badge.coming_soon', { defaultValue: 'Coming soon' })}
               </Badge>
             ) : null}
           </h1>
@@ -221,7 +225,9 @@ export function ToolPageShell({
             <p className="mt-1 text-muted-foreground">{tool.description_md}</p>
           ) : null}
           <p className="mt-2 text-xs text-muted-foreground">
-            Input: <span className="font-medium text-foreground">{tool.input_type}</span> · Output:{' '}
+            {t('io.input', { defaultValue: 'Input:' })}{' '}
+            <span className="font-medium text-foreground">{tool.input_type}</span> ·{' '}
+            {t('io.output', { defaultValue: 'Output:' })}{' '}
             <span className="font-medium text-foreground">{tool.output_type}</span>
           </p>
         </div>
@@ -239,7 +245,7 @@ export function ToolPageShell({
       {related.length > 0 ? (
         <section aria-labelledby="related-heading">
           <h2 id="related-heading" className="mb-3 text-sm font-semibold text-muted-foreground">
-            More in {category.name}
+            {t('related.heading', { category: category.name, defaultValue: 'More in {category}' })}
           </h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {related.map((r) => (
@@ -265,7 +271,7 @@ export function ToolPageShell({
         <Button asChild variant="ghost" size="sm">
           <Link to={`/tools/${category.slug}`} className="inline-flex items-center gap-1.5">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to {category.name}
+            {t('back', { category: category.name, defaultValue: 'Back to {category}' })}
           </Link>
         </Button>
       </div>

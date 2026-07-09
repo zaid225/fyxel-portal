@@ -11,5 +11,11 @@
     "explore": "Explore",
     "card_aria": "Explore the {suite} suite",
     "tool_count": "{count, plural, one {# tool} other {# tools}}"
+  },
+  "header": {
+    "document_title": "सभी टूल · Fyxel",
+    "title": "सभी टूल",
+    "intro": "Fyxel के कन्वर्टर, फ़ॉर्मैटर और AI-संचालित उपयोगिताओं का कैटलॉग ब्राउज़ करें।",
+    "tools_across": "{categories, plural, one {# श्रेणी} other {# श्रेणियों}} में {count, plural, one {# टूल} other {# टूल}}।"
   }
 }

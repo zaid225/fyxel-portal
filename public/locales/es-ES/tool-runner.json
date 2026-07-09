@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "namespace": "tool-runner",
+    "locale": "es-ES",
+    "description": "Traducción al español (es-ES) del espacio de nombres tool-runner. Cadenas de UI cortas — traducción autorizada bajo PRD-19 §6.1.",
+    "task": "UIUX-PORTAL-83"
+  },
+  "breadcrumb": {
+    "tools": "Herramientas"
+  },
+  "badge": {
+    "new": "Nuevo",
+    "beta": "Beta",
+    "pro": "Pro",
+    "coming_soon": "Próximamente"
+  },
+  "io": {
+    "input": "Entrada:",
+    "output": "Salida:"
+  },
+  "related": {
+    "heading": "Más en {category}"
+  },
+  "back": "Volver a {category}"
+}

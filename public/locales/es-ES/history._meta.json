@@ -1,0 +1,16 @@
+{
+  "__pending_translation": false,
+  "namespace": "history",
+  "locale": "es-ES",
+  "task": "UIUX-PORTAL-83",
+  "nextOwner": "HISTORY-TRANSLATE-01",
+  "prd": "PRD-19 §6.1 mirror rule",
+  "description": "Translator-pass tracker for the history namespace in es-ES. Short UI strings (labels, buttons, statuses, headers) are fully translated. The keys in reviewKeys are longer prose that were authored in this PR and would benefit from a native-translator polish pass.",
+  "lastTranslatorPass": null,
+  "reviewKeys": [
+    "header.subtitle",
+    "retention.body",
+    "empty.body",
+    "row.rerun_loading"
+  ]
+}

@@ -11,5 +11,11 @@
     "explore": "Explore",
     "card_aria": "Explore the {suite} suite",
     "tool_count": "{count, plural, one {# tool} other {# tools}}"
+  },
+  "header": {
+    "document_title": "Todas las herramientas · Fyxel",
+    "title": "Todas las herramientas",
+    "intro": "Explora el catálogo de conversores, formateadores y utilidades con IA de Fyxel.",
+    "tools_across": "{count, plural, one {# herramienta} other {# herramientas}} en {categories, plural, one {# categoría} other {# categorías}}."
   }
 }

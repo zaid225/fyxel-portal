@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "namespace": "history",
+    "description": "The authenticated /history run-history page (T-131) — header, filter bar, run table, status pills, retention notice, loading/error/empty states, and pagination. Previously hardcoded English; i18n'd under UIUX-PORTAL-83.",
+    "task": "UIUX-PORTAL-83"
+  },
+  "document_title": "Run history · Fyxel",
+  "header": {
+    "title": "Run history",
+    "subtitle": "Every conversion you've run on Fyxel. Filter by tool, status, or date range to zero in on a past run."
+  },
+  "filters": {
+    "aria_label": "Filter runs",
+    "tool_label": "Tool",
+    "tool_loading": "Loading tools…",
+    "all_tools": "All tools",
+    "status_label": "Status",
+    "all_statuses": "All statuses",
+    "from_label": "From",
+    "to_label": "To",
+    "reset": "Reset filters"
+  },
+  "status": {
+    "pending": "Pending",
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "expired": "Expired"
+  },
+  "table": {
+    "caption": "Your tool run history",
+    "when": "When",
+    "tool": "Tool",
+    "status": "Status",
+    "duration": "Duration",
+    "size": "Size",
+    "actions": "Actions",
+    "tool_unavailable": "Tool unavailable"
+  },
+  "row": {
+    "output_expired": "Output expired",
+    "output_expired_title": "The output for this run is past its retention window.",
+    "rerun": "Re-run",
+    "rerun_aria": "Re-run {tool}",
+    "rerun_tool_fallback": "tool",
+    "rerun_unavailable": "This tool is no longer available in the catalog.",
+    "rerun_loading": "Tool catalog is loading — re-run unlocks once we resolve this run's tool."
+  },
+  "retention": {
+    "aria_label": "Run-history retention notice",
+    "title": "Retention",
+    "body": "Run records are kept for your entire account history, but stored output payloads expire on a plan-driven window — Free 1 day, Pro 7 days, Pro+ and Team 30 days. Once the output is past its window the row stays visible here with an “Output expired” badge. Exact entitlements load from your account once the plan integration ships."
+  },
+  "error": {
+    "title": "Couldn't load run history",
+    "unauthorized": "Your session may have expired. Please sign in again.",
+    "generic": "Something went wrong loading your runs. Try again in a moment.",
+    "retry": "Retry"
+  },
+  "empty": {
+    "filtered_title": "No runs match those filters",
+    "filtered_body": "Try widening the date range, clearing the status filter, or picking a different tool.",
+    "filtered_reset": "Reset filters",
+    "title": "No runs yet",
+    "body": "Once you run a tool, the result lands here automatically. Outputs stay downloadable for a plan-driven retention window — see below.",
+    "cta": "Browse tools"
+  },
+  "pagination": {
+    "aria_label": "Pagination",
+    "showing": "Showing {from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next"
+  }
+}

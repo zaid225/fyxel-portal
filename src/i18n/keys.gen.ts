@@ -408,6 +408,12 @@ export type BillingKey =
   | "usage.video_month";
 
 export interface CatalogResource {
+  header: {
+    document_title: string;
+    intro: string;
+    title: string;
+    tools_across: string;
+  };
   suites: {
     card_aria: string;
     explore: string;
@@ -418,6 +424,10 @@ export interface CatalogResource {
 }
 
 export type CatalogKey =
+  | "header.document_title"
+  | "header.intro"
+  | "header.title"
+  | "header.tools_across"
   | "suites.card_aria"
   | "suites.explore"
   | "suites.heading"
@@ -1298,6 +1308,7 @@ export interface ErrorsResource {
   AI_PROVIDER_ERROR: string;
   AI_QUOTA_EXCEEDED: string;
   ALREADY_COMPLETED: string;
+  BILLING_CYCLE_UNAVAILABLE: string;
   CONFLICT: string;
   CONVERSION_FAILED: string;
   COUPON_DISCOUNT_TOO_LARGE: string;
@@ -1363,6 +1374,7 @@ export type ErrorsKey =
   | "AI_PROVIDER_ERROR"
   | "AI_QUOTA_EXCEEDED"
   | "ALREADY_COMPLETED"
+  | "BILLING_CYCLE_UNAVAILABLE"
   | "CONFLICT"
   | "CONVERSION_FAILED"
   | "COUPON_DISCOUNT_TOO_LARGE"
@@ -1452,6 +1464,127 @@ export type FavoritesKey =
   | "page.count"
   | "page.subtitle"
   | "page.title";
+
+export interface HistoryResource {
+  document_title: string;
+  empty: {
+    body: string;
+    cta: string;
+    filtered_body: string;
+    filtered_reset: string;
+    filtered_title: string;
+    title: string;
+  };
+  error: {
+    generic: string;
+    retry: string;
+    title: string;
+    unauthorized: string;
+  };
+  filters: {
+    all_statuses: string;
+    all_tools: string;
+    aria_label: string;
+    from_label: string;
+    reset: string;
+    status_label: string;
+    to_label: string;
+    tool_label: string;
+    tool_loading: string;
+  };
+  header: {
+    subtitle: string;
+    title: string;
+  };
+  pagination: {
+    aria_label: string;
+    next: string;
+    previous: string;
+    showing: string;
+  };
+  retention: {
+    aria_label: string;
+    body: string;
+    title: string;
+  };
+  row: {
+    output_expired: string;
+    output_expired_title: string;
+    rerun: string;
+    rerun_aria: string;
+    rerun_loading: string;
+    rerun_tool_fallback: string;
+    rerun_unavailable: string;
+  };
+  status: {
+    expired: string;
+    failed: string;
+    pending: string;
+    running: string;
+    succeeded: string;
+  };
+  table: {
+    actions: string;
+    caption: string;
+    duration: string;
+    size: string;
+    status: string;
+    tool: string;
+    tool_unavailable: string;
+    when: string;
+  };
+}
+
+export type HistoryKey =
+  | "document_title"
+  | "empty.body"
+  | "empty.cta"
+  | "empty.filtered_body"
+  | "empty.filtered_reset"
+  | "empty.filtered_title"
+  | "empty.title"
+  | "error.generic"
+  | "error.retry"
+  | "error.title"
+  | "error.unauthorized"
+  | "filters.all_statuses"
+  | "filters.all_tools"
+  | "filters.aria_label"
+  | "filters.from_label"
+  | "filters.reset"
+  | "filters.status_label"
+  | "filters.to_label"
+  | "filters.tool_label"
+  | "filters.tool_loading"
+  | "header.subtitle"
+  | "header.title"
+  | "pagination.aria_label"
+  | "pagination.next"
+  | "pagination.previous"
+  | "pagination.showing"
+  | "retention.aria_label"
+  | "retention.body"
+  | "retention.title"
+  | "row.output_expired"
+  | "row.output_expired_title"
+  | "row.rerun"
+  | "row.rerun_aria"
+  | "row.rerun_loading"
+  | "row.rerun_tool_fallback"
+  | "row.rerun_unavailable"
+  | "status.expired"
+  | "status.failed"
+  | "status.pending"
+  | "status.running"
+  | "status.succeeded"
+  | "table.actions"
+  | "table.caption"
+  | "table.duration"
+  | "table.size"
+  | "table.status"
+  | "table.tool"
+  | "table.tool_unavailable"
+  | "table.when";
 
 export interface IntegrationsDriveResource {
   common: {
@@ -2912,6 +3045,25 @@ export type ReportsKey =
   | "status.open"
   | "status.resolved";
 
+export interface SettingsResource {
+  preferences: {
+    theme_picker: {
+      match_count: string;
+      theme_count: string;
+    };
+    toast: {
+      save_failed: string;
+      saved: string;
+    };
+  };
+}
+
+export type SettingsKey =
+  | "preferences.theme_picker.match_count"
+  | "preferences.theme_picker.theme_count"
+  | "preferences.toast.save_failed"
+  | "preferences.toast.saved";
+
 export interface SettingsConnectionsResource {
   drive: {
     connect: string;
@@ -3165,6 +3317,37 @@ export type SharingKey =
   | "viewer.revoked_body"
   | "viewer.revoked_title"
   | "viewer.shared_result_chip";
+
+export interface ToolRunnerResource {
+  back: string;
+  badge: {
+    beta: string;
+    coming_soon: string;
+    new: string;
+    pro: string;
+  };
+  breadcrumb: {
+    tools: string;
+  };
+  io: {
+    input: string;
+    output: string;
+  };
+  related: {
+    heading: string;
+  };
+}
+
+export type ToolRunnerKey =
+  | "back"
+  | "badge.beta"
+  | "badge.coming_soon"
+  | "badge.new"
+  | "badge.pro"
+  | "breadcrumb.tools"
+  | "io.input"
+  | "io.output"
+  | "related.heading";
 
 export interface ToolsResource {
   aadhaar_format_validator: {
@@ -7962,6 +8145,7 @@ export interface ToolsResource {
   text_humanizer: {
     already_human_message: string;
     caveats_heading: string;
+    char_counter: string;
     classification_full_ai: string;
     classification_full_human: string;
     classification_inconclusive: string;
@@ -7978,6 +8162,10 @@ export interface ToolsResource {
     humanized_status_note: string;
     inconclusive_message: string;
     invalid_response: string;
+    md_detected_desc: string;
+    md_detected_title: string;
+    md_preview_hide: string;
+    md_preview_show: string;
     metric_avg_sentence_length: string;
     metric_burstiness: string;
     metric_col_after: string;
@@ -7994,9 +8182,15 @@ export interface ToolsResource {
     original_heading: string;
     reverted_note: string;
     reverted_title: string;
+    short_hint: string;
     text_help: string;
     text_label: string;
     text_placeholder: string;
+    validation_no_letters: string;
+    validation_required: string;
+    validation_style_too_long: string;
+    validation_text_too_long: string;
+    word_counter: string;
   };
   text_repeater: {
     count_help: string;
@@ -12664,6 +12858,7 @@ export type ToolsKey =
   | "text_diff.title"
   | "text_humanizer.already_human_message"
   | "text_humanizer.caveats_heading"
+  | "text_humanizer.char_counter"
   | "text_humanizer.classification_full_ai"
   | "text_humanizer.classification_full_human"
   | "text_humanizer.classification_inconclusive"
@@ -12680,6 +12875,10 @@ export type ToolsKey =
   | "text_humanizer.humanized_status_note"
   | "text_humanizer.inconclusive_message"
   | "text_humanizer.invalid_response"
+  | "text_humanizer.md_detected_desc"
+  | "text_humanizer.md_detected_title"
+  | "text_humanizer.md_preview_hide"
+  | "text_humanizer.md_preview_show"
   | "text_humanizer.metric_avg_sentence_length"
   | "text_humanizer.metric_burstiness"
   | "text_humanizer.metric_col_after"
@@ -12696,9 +12895,15 @@ export type ToolsKey =
   | "text_humanizer.original_heading"
   | "text_humanizer.reverted_note"
   | "text_humanizer.reverted_title"
+  | "text_humanizer.short_hint"
   | "text_humanizer.text_help"
   | "text_humanizer.text_label"
   | "text_humanizer.text_placeholder"
+  | "text_humanizer.validation_no_letters"
+  | "text_humanizer.validation_required"
+  | "text_humanizer.validation_style_too_long"
+  | "text_humanizer.validation_text_too_long"
+  | "text_humanizer.word_counter"
   | "text_repeater.count_help"
   | "text_repeater.count_label"
   | "text_repeater.description"
@@ -13382,6 +13587,7 @@ export type Namespace =
   | "dashboard"
   | "errors"
   | "favorites"
+  | "history"
   | "integrations.drive"
   | "invitations"
   | "legal"
@@ -13391,8 +13597,10 @@ export type Namespace =
   | "pricing"
   | "profile"
   | "reports"
+  | "settings"
   | "settings.connections"
   | "sharing"
+  | "tool-runner"
   | "tools";
 
 export type TranslationKeyOf<Ns extends Namespace> =
@@ -13406,6 +13614,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "dashboard" ? DashboardKey :
   Ns extends "errors" ? ErrorsKey :
   Ns extends "favorites" ? FavoritesKey :
+  Ns extends "history" ? HistoryKey :
   Ns extends "integrations.drive" ? IntegrationsDriveKey :
   Ns extends "invitations" ? InvitationsKey :
   Ns extends "legal" ? LegalKey :
@@ -13415,8 +13624,10 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "pricing" ? PricingKey :
   Ns extends "profile" ? ProfileKey :
   Ns extends "reports" ? ReportsKey :
+  Ns extends "settings" ? SettingsKey :
   Ns extends "settings.connections" ? SettingsConnectionsKey :
   Ns extends "sharing" ? SharingKey :
+  Ns extends "tool-runner" ? ToolRunnerKey :
   Ns extends "tools" ? ToolsKey :
   never;
 
@@ -13440,6 +13651,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     dashboard: DashboardResource;
  *     errors: ErrorsResource;
  *     favorites: FavoritesResource;
+ *     history: HistoryResource;
  *     integrations.drive: IntegrationsDriveResource;
  *     invitations: InvitationsResource;
  *     legal: LegalResource;
@@ -13449,8 +13661,10 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     pricing: PricingResource;
  *     profile: ProfileResource;
  *     reports: ReportsResource;
+ *     settings: SettingsResource;
  *     settings.connections: SettingsConnectionsResource;
  *     sharing: SharingResource;
+ *     tool-runner: ToolRunnerResource;
  *     tools: ToolsResource;
  *     };
  *   }

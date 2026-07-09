@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "namespace": "settings",
+    "description": "Settings surfaces copy. Currently the /settings/preferences page save toasts and the theme-picker count chips (ICU plurals replacing a forbidden ternary). Scoped extraction under UIUX-PORTAL-83; the rest of the preferences page remains hardcoded pending the T-200 chained-UI pass.",
+    "task": "UIUX-PORTAL-83"
+  },
+  "preferences": {
+    "toast": {
+      "saved": "Preferences saved.",
+      "save_failed": "Couldn't save preferences. Try again."
+    },
+    "theme_picker": {
+      "theme_count": "{count, plural, one {# theme} other {# themes}}",
+      "match_count": "{count, plural, one {# match} other {# matches}}"
+    }
+  }
+}
