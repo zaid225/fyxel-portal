@@ -23,6 +23,14 @@ vi.mock('@/hooks/useToolsCatalog', async (orig) => {
   return { ...actual, useToolsCatalog: vi.fn(() => ({ data: catalog, isLoading: false, isError: false, refetch: vi.fn() })) };
 });
 
+// `useToolSearchIndex` (used by `useGlobalSearch`) now reads region via
+// `useRegion` (a useQuery). This spec renders provider-less, so stub the
+// module: region unknown ⇒ fail-open, identity filter.
+vi.mock('@/hooks/useRegion', () => ({
+  useRegion: (): string | null => null,
+  filterRegionGatedCategories: (categories: PublicCategory[]): PublicCategory[] => categories,
+}));
+
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import { useRecentToolsStore } from '@/stores/recentToolsStore';
 

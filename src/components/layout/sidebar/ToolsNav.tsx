@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/tooltip';
 import { resolveCategoryIcon } from '@/lib/category-icons';
 import { useToolsCatalog, type PublicCategory } from '@/hooks/useToolsCatalog';
+import { useRegion, filterRegionGatedCategories } from '@/hooks/useRegion';
 import { useSidebarSearch } from '@/hooks/useSidebarSearch';
 import { useSidebarStore } from '@/stores/sidebarStore';
 import { SECTION_HEADER } from './styles';
@@ -51,6 +52,9 @@ interface ToolsNavProps {
 export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: ToolsNavProps) {
   const { t } = useTranslation(['nav', 'common']);
   const query = useToolsCatalog();
+  // Region rides the same catalog query (no extra request). Off by default,
+  // so `visibleCategories === categories` until the flag is flipped.
+  const region = useRegion();
 
   const categories = query.data;
   // The in-sidebar search box was removed (the header GlobalSearch is the
@@ -76,14 +80,19 @@ export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: Too
     }
   }, [query.isError, t]);
 
-  const visibleCategories: PublicCategory[] = categories ?? [];
+  // Region-gated visibility (fail-open; flag OFF ⇒ identity). This is the
+  // single filtered list every render path below reads from.
+  const visibleCategories: PublicCategory[] = useMemo(
+    () => filterRegionGatedCategories(categories ?? [], region),
+    [categories, region],
+  );
 
   // Open accordion values mirror the persisted store, intersected with what's
-  // currently available so stale slugs don't linger.
+  // currently VISIBLE so stale (or region-hidden) slugs don't linger.
   const openValues = useMemo(() => {
-    const available = new Set((categories ?? []).map((c) => c.slug));
+    const available = new Set(visibleCategories.map((c) => c.slug));
     return expandedFromStore.filter((slug) => available.has(slug));
-  }, [categories, expandedFromStore]);
+  }, [visibleCategories, expandedFromStore]);
 
   if (collapsed) {
     // Compact icon-only rendering for desktop icon-rail mode (T-NAV-05).
@@ -92,7 +101,7 @@ export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: Too
     // sidebar AND open that category's accordion in one motion.
     return (
       <CollapsedToolsNav
-        categories={categories ?? []}
+        categories={visibleCategories}
         isPending={query.isPending}
         isError={query.isError}
         activeCategorySlug={activeCategorySlug}
@@ -110,7 +119,7 @@ export function ToolsNav({ onNavigate, collapsed = false, onRequestExpand }: Too
         <ToolsSkeleton />
       ) : query.isError ? (
         <ToolsError onRetry={() => void query.refetch()} />
-      ) : (categories?.length ?? 0) === 0 ? (
+      ) : visibleCategories.length === 0 ? (
         <p className="px-2 py-1.5 text-xs text-sidebar-foreground/60">
           {t('nav:tools.empty_global', {
             defaultValue: 'No tools available right now. Please check back soon.',

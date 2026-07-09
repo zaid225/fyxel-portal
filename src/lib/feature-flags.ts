@@ -40,10 +40,14 @@
 //
 // Anonymous users (signed-out visitors) NEVER hit the network — the bulk
 // query is gated on `isAuthenticated`. Their flag values are answered
-// exclusively from this map. Per PRD-30 §6, anonymous-targeted rules
-// (`country` + `percentage`) are served via the per-key
-// `/api/flags/:key` endpoint, which is not consumed by the FE SDK
-// (every flagged surface in Fyxel is itself signed-in-only today).
+// exclusively from this map. Note: PRD-30 §6 *reserves* a per-key
+// `/api/flags/:key` endpoint for anonymous-targeted rules (`country` +
+// `percentage`), but that endpoint is NOT built — no such route exists in
+// the backend today (glob + grep = 0), and the FE SDK does not consume it.
+// Anonymous flag-gating therefore resolves from this static map alone. The
+// `region_gated_tools` flag below follows this exact model: region gating
+// is decided FE-side from the catalog `geo` stamp, not by any backend
+// country-targeting evaluator.
 
 export const FEATURE_FLAGS = {
   // --- product pillars (cross-cutting gates) ----------------------------
@@ -102,6 +106,33 @@ export const FEATURE_FLAGS = {
    * operators want to canary-roll independently.
    */
   NX_TEAMS_MANAGEMENT_ENABLED: 'nx.teams_management.enabled',
+
+  // --- per-feature rollouts ---------------------------------------------
+  /**
+   * Region-gated tool visibility (localization blueprint §4.5).
+   *
+   * Default: `false` → zero visual change; every visitor sees all
+   * categories including `india.*`. When `true`, the sidebar (`ToolsNav`),
+   * the public catalog page (`/tools`), and the header global-search index
+   * hide the `india` category for visitors whose resolved region is KNOWN
+   * and ≠ `IN`. Fail-open: an unknown region hides nothing.
+   *
+   * Region comes from the `/api/tools` catalog `geo` stamp (read via
+   * `hooks/useRegion.ts`), NOT from the PRD-30 country-targeting evaluator
+   * (unbuilt). This is a plain on/off gate read from `FLAG_DEFAULTS` — it is
+   * deliberately not wired through the `useFlag` SDK, because the gated
+   * surfaces render for signed-out visitors (where `useFlag` never consults
+   * the network) and in provider-less unit tests.
+   *
+   * NOT gated by this flag (always present, so direct access is preserved):
+   *   - The 18 `india.*` entries in `SHIPPED_TOOL_PAGES` — direct URLs like
+   *     `/tools/india/pan-validator` always resolve (escape hatch).
+   *
+   * Product gate before a prod flip: hiding the `india` category preempts an
+   * open Product decision (ui-architecture-prd §28.1) — see blueprint §4.5
+   * rollout step 7.
+   */
+  REGION_GATED_TOOLS: 'region_gated_tools',
 } as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[keyof typeof FEATURE_FLAGS];
@@ -129,4 +160,7 @@ export const ALL_FEATURE_FLAG_KEYS: readonly FeatureFlagKey[] = Object.values(FE
 export const FLAG_DEFAULTS = {
   [FEATURE_FLAGS.NX_ORGS_ENABLED]: false,
   [FEATURE_FLAGS.NX_TEAMS_MANAGEMENT_ENABLED]: false,
+  // OFF by default → region gating is inert; the UI is identical to today
+  // until this is flipped (blueprint §4.5 rollout step 6).
+  [FEATURE_FLAGS.REGION_GATED_TOOLS]: false,
 } as const satisfies Record<FeatureFlagKey, boolean>;

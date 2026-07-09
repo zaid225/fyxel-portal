@@ -74,7 +74,28 @@ export interface PublicCategory {
 
 export interface PublicCategoriesResponse {
   success: true;
+  /**
+   * Region stamp added by the backend geo middleware (localization
+   * blueprint §4 Step 2). `country` is an ISO-3166 alpha-2 code or `null`
+   * when the Worker couldn't resolve it. Optional so older backends (and
+   * test fixtures) that don't stamp it still typecheck — a missing `geo`
+   * resolves to region "unknown" (fail-open) downstream.
+   */
+  geo?: { country: string | null };
   categories: PublicCategory[];
+}
+
+/**
+ * The normalized catalog payload the shared query resolves to. Splitting the
+ * region out of the categories array lets two thin `select`s ride the SAME
+ * TanStack query: `useToolsCatalog` selects `.categories` (its historical
+ * `PublicCategory[]` contract, unchanged for every consumer) and `useRegion`
+ * selects `.country` — so region is readable app-wide without a second
+ * request. See `hooks/useRegion.ts`.
+ */
+export interface ToolsCatalog {
+  categories: PublicCategory[];
+  country: string | null;
 }
 
 export const TOOLS_CATALOG_QUERY_KEY = ['tools', 'public-catalog'] as const;
@@ -176,15 +197,32 @@ function normalizeCatalog(categories: PublicCategory[]): PublicCategory[] {
  */
 export async function fetchToolsCatalog({
   signal,
-}: { signal?: AbortSignal } = {}): Promise<PublicCategory[]> {
+}: { signal?: AbortSignal } = {}): Promise<ToolsCatalog> {
   const res = await api.get<PublicCategoriesResponse>(TOOLS_CATALOG_PATH, { signal });
-  return normalizeCatalog(res.categories);
+  return {
+    categories: normalizeCatalog(res.categories),
+    // Missing/absent `geo` ⇒ region unknown ⇒ fail-open downstream.
+    country: res.geo?.country ?? null,
+  };
 }
+
+/**
+ * `select` projecting the shared query down to just the categories array —
+ * the historical `useToolsCatalog` contract. Module-scoped (stable
+ * reference) so TanStack memoizes it and consumers don't re-render on an
+ * inline-closure identity change.
+ */
+const selectCategories = (data: ToolsCatalog): PublicCategory[] => data.categories;
 
 export function useToolsCatalog(): UseQueryResult<PublicCategory[], Error> {
   return useQuery({
     queryKey: TOOLS_CATALOG_QUERY_KEY,
     queryFn: ({ signal }) => fetchToolsCatalog({ signal }),
+    // The query now caches `{ categories, country }`; this select preserves
+    // the `PublicCategory[]` public API so every existing consumer (sidebar,
+    // catalog page, history, favorites, drafts, onboarding, search index, …)
+    // is untouched. `useRegion` rides the same query with `select: .country`.
+    select: selectCategories,
     staleTime: TOOLS_CATALOG_STALE_TIME,
     gcTime: TOOLS_CATALOG_GC_TIME,
     refetchOnWindowFocus: false,

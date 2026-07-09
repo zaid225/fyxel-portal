@@ -78,7 +78,10 @@ function renderWithCatalog(
   categories: PublicCategory[],
 ): { client: QueryClient } {
   const client = makeQueryClient();
-  client.setQueryData(TOOLS_CATALOG_QUERY_KEY, categories);
+  // The shared catalog query now caches `{ categories, country }` (the
+  // `useToolsCatalog` select projects back to `categories`), so seed that
+  // shape rather than a bare array.
+  client.setQueryData(TOOLS_CATALOG_QUERY_KEY, { categories, country: null });
   const i18n = makeI18n();
 
   render(

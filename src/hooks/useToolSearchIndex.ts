@@ -6,6 +6,7 @@
 
 import { useMemo } from 'react';
 import { useToolsCatalog } from '@/hooks/useToolsCatalog';
+import { useRegion, filterRegionGatedCategories } from '@/hooks/useRegion';
 import { flattenCatalog, createToolFuse, type SearchableTool } from '@/lib/global-search-fuse';
 import type Fuse from 'fuse.js';
 
@@ -20,7 +21,15 @@ export interface ToolSearchIndex {
 
 export function useToolSearchIndex(): ToolSearchIndex {
   const query = useToolsCatalog();
-  const categories = query.data;
+  const region = useRegion();
+
+  // Keep search discovery consistent with the sidebar + catalog page: hide
+  // region-gated `india.*` tools when gating applies. Fail-open + flag OFF by
+  // default ⇒ the index is byte-identical to before until the flag is flipped.
+  const categories = useMemo(
+    () => filterRegionGatedCategories(query.data ?? [], region),
+    [query.data, region],
+  );
 
   const { tools, fuse, byId } = useMemo(() => {
     const flat = flattenCatalog(categories);

@@ -26,6 +26,14 @@ vi.mock('@/hooks/useToolsCatalog', async (orig) => {
   return { ...actual, useToolsCatalog: () => ({ data: catalog, isLoading: false, isError: false, refetch: vi.fn() }) };
 });
 
+// The search index reads region via `useRegion` (a useQuery). This component
+// test renders without a QueryClientProvider, so stub the module: region
+// unknown ⇒ fail-open, identity filter (search results are unchanged).
+vi.mock('@/hooks/useRegion', () => ({
+  useRegion: (): string | null => null,
+  filterRegionGatedCategories: (categories: PublicCategory[]): PublicCategory[] => categories,
+}));
+
 // i18n mock (PRD-19 governance): t(key, opts) → opts.defaultValue ?? key
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

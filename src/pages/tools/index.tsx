@@ -25,12 +25,15 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToolsCatalog, type PublicCategory } from '@/hooks/useToolsCatalog';
+import { useRegion, filterRegionGatedCategories } from '@/hooks/useRegion';
 import { resolveCategoryIcon } from '@/lib/category-icons';
 import { cn } from '@/lib/utils';
 import { SuitesNav } from '@/components/suites/SuitesNav';
 
 export default function ToolsCatalogPage() {
   const query = useToolsCatalog();
+  // Region rides the same catalog query. Off by default ⇒ identity filter.
+  const region = useRegion();
 
   useEffect(() => {
     const prev = document.title;
@@ -40,10 +43,16 @@ export default function ToolsCatalogPage() {
     };
   }, []);
 
-  const totalTools = useMemo(() => {
-    if (!query.data) return 0;
-    return query.data.reduce((sum, c) => sum + c.tools.length, 0);
-  }, [query.data]);
+  // Region-gated visibility (fail-open; flag OFF ⇒ every category shown).
+  const visibleCategories = useMemo(
+    () => filterRegionGatedCategories(query.data ?? [], region),
+    [query.data, region],
+  );
+
+  const totalTools = useMemo(
+    () => visibleCategories.reduce((sum, c) => sum + c.tools.length, 0),
+    [visibleCategories],
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
@@ -51,7 +60,7 @@ export default function ToolsCatalogPage() {
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">All tools</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
           Browse Fyxel&apos;s catalog of converters, formatters, and AI-powered utilities.
-          {query.data && totalTools > 0 ? ` ${totalTools} tools across ${query.data.length} categories.` : null}
+          {totalTools > 0 ? ` ${totalTools} tools across ${visibleCategories.length} categories.` : null}
         </p>
       </header>
 
@@ -66,9 +75,9 @@ export default function ToolsCatalogPage() {
         <CatalogSkeleton />
       ) : query.isError ? (
         <CatalogError onRetry={() => void query.refetch()} />
-      ) : query.data && query.data.length > 0 ? (
+      ) : visibleCategories.length > 0 ? (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {query.data.map((category) => (
+          {visibleCategories.map((category) => (
             <li key={category.id}>
               <CategoryCard category={category} />
             </li>
