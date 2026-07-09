@@ -99,6 +99,10 @@ export interface StructuredToolShellProps {
   onValueChange?: (next: string) => void;
   /** Optional content rendered ABOVE the textarea (e.g. an input-mode tab row). */
   inputAccessory?: ReactNode;
+  /** Optional content rendered BELOW the textarea + help (e.g. a formatting preview). */
+  inputFooter?: ReactNode;
+  /** Optional gate: when explicitly `false`, the Run button is disabled (e.g. failing input validation). */
+  canSubmit?: boolean;
   testidPrefix: string;
   /** Render the validated outputs.data. Receives `unknown`; narrow inside. */
   children: (data: unknown) => ReactNode;
@@ -116,7 +120,7 @@ const INITIAL: RunState = { status: 'idle', data: null, errorCode: null, errorMe
 export function StructuredToolShell({
   toolId, toolFullSlug, inputLabel, inputPlaceholder, inputHelp,
   inputRows = 10, defaultInput = '', extraInputs = {}, knobs,
-  value, onValueChange, inputAccessory, testidPrefix, children,
+  value, onValueChange, inputAccessory, inputFooter, canSubmit, testidPrefix, children,
 }: StructuredToolShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName } = usePlan();
@@ -204,9 +208,10 @@ export function StructuredToolShell({
               value={text} onChange={(e) => setText(e.target.value)} placeholder={inputPlaceholder}
               className="resize-y" spellCheck={false} />
             {inputHelp ? <p className="text-xs text-muted-foreground">{inputHelp}</p> : null}
+            {inputFooter}
           </div>
           {knobs}
-          <Button onClick={run} disabled={!text || isRunning} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
+          <Button onClick={run} disabled={!text || isRunning || canSubmit === false} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
             <Sparkles className="h-4 w-4" />{isRunning ? t('shell.running_cta') : t('shell.run_cta')}
           </Button>
         </CardContent>

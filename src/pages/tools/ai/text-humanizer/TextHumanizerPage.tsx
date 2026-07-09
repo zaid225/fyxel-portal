@@ -15,7 +15,9 @@
 
 import { useTranslation } from 'react-i18next';
 import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers } from 'lucide-react';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { StructuredToolShell } from '@/components/tools/StructuredToolShell';
@@ -35,7 +37,16 @@ import {
 import { downloadBlob, textToHtml, textToPdfBlob } from '@/lib/tools/export-text';
 import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
+import {
+  humanizerFormSchema,
+  wordCount,
+  HUMANIZER_TEXT_MAX,
+  HUMANIZER_STYLE_MAX,
+  HUMANIZER_MIN_WORDS,
+  type HumanizerFormData,
+} from '@/lib/schemas/humanizer';
 import { DocumentPreservePanel } from './DocumentPreservePanel';
+import { MarkdownInputPreview } from './MarkdownInputPreview';
 
 type Register = 'auto' | 'academic' | 'web' | 'casual';
 const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
@@ -677,6 +688,67 @@ function InputModeTabs({ mode, onMode, onExtract }: InputModeTabsProps) {
   );
 }
 
+// --- Input validation footer: live word/char counters + inline error/hint ---
+
+// English fallbacks so a missing translation still shows a real message (the keys live in
+// tools.json for all three locales; `{max}`/`{min}` are interpolated by i18next).
+const VALIDATION_DEFAULTS: Record<string, string> = {
+  required: 'Enter some text to humanize.',
+  text_too_long: 'Text is too long — keep it under {max} characters.',
+  no_letters: 'Add some words — there is nothing to humanize here.',
+};
+
+interface HumanizerInputFooterProps {
+  text: string;
+  /** The zod message KEY from RHF (e.g. 'required' | 'text_too_long' | 'no_letters'), or undefined. */
+  errorKey?: string;
+}
+
+function HumanizerInputFooter({ text, errorKey }: HumanizerInputFooterProps) {
+  const { t } = useTranslation('tools');
+  const chars = text.length;
+  const words = useMemo(() => wordCount(text), [text]);
+  const over = chars > HUMANIZER_TEXT_MAX;
+  // Non-blocking "too short" nudge — only when the input is otherwise valid.
+  const short = !errorKey && words > 0 && words < HUMANIZER_MIN_WORDS;
+
+  return (
+    <div className="flex flex-col gap-1.5" data-testid="hm-input-footer">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+        <span className="tabular-nums text-muted-foreground" data-testid="hm-word-count">
+          {t('text_humanizer.word_counter', { defaultValue: '{count} words', count: words })}
+        </span>
+        <span
+          className={cn('tabular-nums', over ? 'font-medium text-destructive' : 'text-muted-foreground')}
+          data-testid="hm-char-count"
+        >
+          {t('text_humanizer.char_counter', {
+            defaultValue: '{count} / {max} characters',
+            count: chars,
+            max: HUMANIZER_TEXT_MAX,
+          })}
+        </span>
+      </div>
+      {errorKey ? (
+        <p className="text-xs font-medium text-destructive" role="alert" data-testid="hm-input-error">
+          {t(`text_humanizer.validation_${errorKey}`, {
+            defaultValue: VALIDATION_DEFAULTS[errorKey] ?? 'Invalid input.',
+            max: HUMANIZER_TEXT_MAX,
+          })}
+        </p>
+      ) : short ? (
+        <p className="text-xs text-muted-foreground" data-testid="hm-input-hint">
+          {t('text_humanizer.short_hint', {
+            defaultValue:
+              'Around {min}+ words gives the most reliable rewrite — shorter text may come back inconclusive.',
+            min: HUMANIZER_MIN_WORDS,
+          })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 // --- Studio knobs: register + "match my voice" ---
 
 interface HumanizerKnobsProps {
@@ -690,10 +762,12 @@ interface HumanizerKnobsProps {
   onToggleStyle: () => void;
   styleSample: string;
   onStyleSample: (v: string) => void;
+  /** zod message KEY for the style sample (e.g. 'style_too_long'), or undefined when valid. */
+  styleError?: string;
 }
 
 function HumanizerKnobs({
-  editMode, onEditMode, register, onRegister, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample,
+  editMode, onEditMode, register, onRegister, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
 }: HumanizerKnobsProps) {
   const { t } = useTranslation('tools');
   return (
@@ -798,17 +872,28 @@ function HumanizerKnobs({
             : t('text_humanizer.style_show', { defaultValue: 'Match my writing voice (optional)' })}
         </Button>
         {styleOpen ? (
-          <Textarea
-            rows={4}
-            value={styleSample}
-            onChange={(e) => onStyleSample(e.target.value)}
-            placeholder={t('text_humanizer.style_placeholder', {
-              defaultValue: 'Paste 1–3 paragraphs of your own writing. We mirror its rhythm and tone — never its content.',
-            })}
-            className="resize-y text-sm"
-            spellCheck={false}
-            data-testid="hm-style-sample"
-          />
+          <>
+            <Textarea
+              rows={4}
+              value={styleSample}
+              onChange={(e) => onStyleSample(e.target.value)}
+              placeholder={t('text_humanizer.style_placeholder', {
+                defaultValue: 'Paste 1–3 paragraphs of your own writing. We mirror its rhythm and tone — never its content.',
+              })}
+              className="resize-y text-sm"
+              spellCheck={false}
+              aria-invalid={styleError ? true : undefined}
+              data-testid="hm-style-sample"
+            />
+            {styleError ? (
+              <p className="text-xs font-medium text-destructive" role="alert" data-testid="hm-style-error">
+                {t(`text_humanizer.validation_${styleError}`, {
+                  defaultValue: 'Style sample is too long — keep it under {max} characters.',
+                  max: HUMANIZER_STYLE_MAX,
+                })}
+              </p>
+            ) : null}
+          </>
         ) : null}
       </div>
     </div>
@@ -878,13 +963,42 @@ export interface TextHumanizerPageProps {
 export default function TextHumanizerPage({ category, tool }: TextHumanizerPageProps) {
   const { t } = useTranslation('tools');
   const [pageMode, setPageMode] = useState<PageMode>('text');
-  const [text, setText] = useState('');
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
   const [editMode, setEditMode] = useState<EditMode>('humanize');
   const [register, setRegister] = useState<Register>('auto');
   const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
-  const [styleSample, setStyleSample] = useState('');
+
+  // RHF + Zod own the two FREE-TEXT fields (text + styleSample) — the fields that carry
+  // "unwanted things" and need validating. The primary textarea is rendered/owned by
+  // StructuredToolShell, so both fields are driven in RHF's controlled-input mode
+  // (register once → setValue/watch) rather than a native `{...register}` spread.
+  // `mode: 'onChange'` gives live validation for the counters + the Run gate.
+  const form = useForm<HumanizerFormData>({
+    resolver: zodResolver(humanizerFormSchema),
+    mode: 'onChange',
+    defaultValues: { text: '', styleSample: '' },
+  });
+  // Aliased: the page already binds `register` to the STYLE register knob above.
+  const { register: registerField, setValue, watch, formState } = form;
+  const { errors, isValid } = formState; // read at top level so the proxy subscribes (RHF docs)
+
+  useEffect(() => {
+    registerField('text');
+    registerField('styleSample');
+  }, [registerField]);
+
+  const text = watch('text');
+  const styleSample = watch('styleSample');
+
+  const setText = useCallback(
+    (v: string) => setValue('text', v, { shouldValidate: true, shouldDirty: true }),
+    [setValue],
+  );
+  const setStyleSample = useCallback(
+    (v: string) => setValue('styleSample', v, { shouldValidate: true, shouldDirty: true }),
+    [setValue],
+  );
 
   // Only send set options; the backend defaults register + ignores empty style.
   // For editMode, only send `mode: 'polish'` for the surgical minimal-edit path;
@@ -898,7 +1012,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const handleExtract = useCallback((extracted: string) => {
     setText(extracted);
     if (extracted) setMode('paste'); // drop back to the editable textarea with the text filled
-  }, []);
+  }, [setText]);
 
   const toolFullSlug = `/tools/${category.slug}/${tool.slug}`;
 
@@ -920,8 +1034,15 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
         inputRows={10}
         value={text}
         onValueChange={setText}
+        canSubmit={isValid}
         extraInputs={extraInputs}
         inputAccessory={<InputModeTabs mode={mode} onMode={setMode} onExtract={handleExtract} />}
+        inputFooter={
+          <>
+            <HumanizerInputFooter text={text} errorKey={errors.text?.message} />
+            <MarkdownInputPreview text={text} />
+          </>
+        }
         knobs={
           <HumanizerKnobs
             editMode={editMode}
@@ -934,6 +1055,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
             onToggleStyle={() => setStyleOpen((o) => !o)}
             styleSample={styleSample}
             onStyleSample={setStyleSample}
+            styleError={errors.styleSample?.message}
           />
         }
       >
