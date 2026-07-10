@@ -57,6 +57,7 @@
 
 import { create } from 'zustand';
 import { applyTheme, getTheme, type Theme } from '@/lib/themes';
+import { applyThemedFavicon } from '@/lib/favicon';
 import {
   usePreferencesStore,
   DEFAULT_THEME_PRESET,
@@ -142,6 +143,9 @@ function applyState(themeId: string, mode: ThemeMode): void {
   const theme = themeId === DEFAULT_THEME_ID ? undefined : getTheme(themeId);
   applyThemeToDOM(theme, mode);
   applyModeToDOM(mode);
+  // Re-tint the tab favicon to the active theme's primary (tile) +
+  // primary-foreground (mark) now that both vars + the dark class are applied.
+  applyThemedFavicon();
 }
 
 // ---------------------------------------------------------------------------
