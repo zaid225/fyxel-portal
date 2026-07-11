@@ -1,11 +1,14 @@
 // HTTP Header Viewer (seo.http_header_viewer) — server-bound (CORS).
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { ProxyToolShell } from '@/components/tools/ProxyToolShell';
+import { UrlInputField } from '@/components/tools/UrlInputField';
+import { useToolTextForm } from '@/hooks/useToolTextForm';
+import { toolUrlSchema } from '@/lib/schemas/tool-input';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 export interface HttpHeaderViewerPageProps { category: PublicCategory; tool: PublicTool; }
@@ -13,44 +16,83 @@ export default function HttpHeaderViewerPage({ category, tool }: HttpHeaderViewe
   return (<ToolPageShell category={category} tool={tool}><Body slug={`/tools/${category.slug}/${tool.slug}`} /></ToolPageShell>);
 }
 
+function statusVariant(status: number): 'default' | 'secondary' | 'destructive' {
+  if (status >= 200 && status < 300) return 'default';
+  if (status >= 300 && status < 400) return 'secondary';
+  return 'destructive';
+}
+
+type FormValues = { url: string };
+const httpHeaderViewerSchema = z.object({ url: toolUrlSchema });
+
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [url, setUrl] = useState('');
+  const { values, setField, errors, isValid, getSubmitValues } = useToolTextForm<FormValues>({
+    schema: httpHeaderViewerSchema,
+    defaultValues: { url: '' },
+  });
   return (
     <ProxyToolShell
       toolId="seo.http_header_viewer"
       toolFullSlug={slug}
       testidPrefix="hhv"
-      canRun={url.trim().length > 0}
-      buildInputs={() => ({ url: url.trim() })}
+      canRun={isValid}
+      buildInputs={() => ({ url: getSubmitValues().url })}
       inputs={
         <div className="space-y-2">
-          <Label htmlFor="hhv-url">{t('http_header_viewer.url_label')}</Label>
-          <Input id="hhv-url" data-testid="hhv-url" type="url" value={url} onChange={(e) => setUrl(e.target.value)}
-            placeholder={t('http_header_viewer.url_placeholder')} />
+          <UrlInputField
+            id="hhv-url"
+            labelKey="http_header_viewer.url_label"
+            value={values.url}
+            onChange={(v) => setField('url', v)}
+            errorKey={errors.url}
+            testid="hhv-url"
+            placeholder={t('http_header_viewer.url_placeholder')}
+          />
           <p className="text-xs text-muted-foreground">{t('http_header_viewer.url_help')}</p>
         </div>
       }
       renderOutputs={(outputs) => {
         const status = outputs.status as number | undefined;
         const statusText = outputs.status_text as string | undefined;
+        const finalUrl = outputs.final_url as string | undefined;
+        const requestedUrl = outputs.url as string | undefined;
         const headers = (outputs.headers as Record<string, string> | undefined) ?? {};
         return (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {status !== undefined ? (
-              <div className="text-sm" data-testid="hhv-status">
-                <span className="font-mono font-semibold">{status}</span>
-                {statusText ? <span className="ml-2 text-muted-foreground">{statusText}</span> : null}
+              <div className="flex flex-wrap items-center gap-3" data-testid="hhv-summary">
+                <Badge variant={statusVariant(status)} className="text-base" data-testid="hhv-status">
+                  {status}{statusText ? ` ${statusText}` : ''}
+                </Badge>
               </div>
             ) : null}
-            <dl className="grid grid-cols-1 gap-2 rounded-md border bg-muted/20 p-3 text-sm font-mono">
-              {Object.entries(headers).map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[160px_1fr] gap-2">
-                  <dt className="truncate text-muted-foreground">{k}</dt>
-                  <dd className="break-all">{v}</dd>
-                </div>
-              ))}
-            </dl>
+            {finalUrl && finalUrl !== requestedUrl ? (
+              <p className="break-all text-xs text-muted-foreground" data-testid="hhv-final-url">
+                {t('http_header_viewer.final_url_label')}: {finalUrl}
+              </p>
+            ) : null}
+            <div>
+              <h3 className="mb-2 text-sm font-medium">{t('http_header_viewer.headers_heading')}</h3>
+              <div className="overflow-x-auto rounded-md border">
+                <Table data-testid="hhv-headers">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('http_header_viewer.col_header')}</TableHead>
+                      <TableHead>{t('http_header_viewer.col_value')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {Object.entries(headers).map(([k, v]) => (
+                      <TableRow key={k}>
+                        <TableCell className="font-mono text-xs">{k}</TableCell>
+                        <TableCell className="break-all text-xs text-muted-foreground">{v}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
           </div>
         );
       }}
