@@ -24,7 +24,8 @@ export type MediaTool =
   | 'gif_to_video'
   | 'extract_audio'
   | 'video_trim'
-  | 'audio_cut_merge';
+  | 'audio_cut_merge'
+  | 'video_detect';
 
 export type JobStatus =
   | 'queued'
@@ -74,6 +75,10 @@ export interface JobView {
   error: string | null;
   params: Record<string, unknown>;
   outputs: JobOutput[];
+  /** Tool-specific analysis payload for non-file results (e.g. `video_detect`
+   *  emits a VideoDetectorResult here instead of an output asset). Absent for
+   *  the transcode tools. */
+  result?: unknown;
   createdAt: string;
   updatedAt: string;
 }

@@ -1374,6 +1374,17 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'writing.clarity_pass': lazy(
     () => import('@/pages/tools/writing/clarity-pass/ClarityPassPage'),
   ),
+  // AI detection + blog writer — stub pages (route/i18n/registry surface).
+  // Batches I / V / B replace the page bodies with the real runners.
+  'ai.image_detection': lazy(
+    () => import('@/pages/tools/ai/ai-image-detector/AiImageDetectorPage'),
+  ),
+  'ai.video_detection': lazy(
+    () => import('@/pages/tools/ai/ai-video-detector/AiVideoDetectorPage'),
+  ),
+  'ai.blog_writer': lazy(
+    () => import('@/pages/tools/ai/blog-writer/BlogWriterPage'),
+  ),
 });
 
 /**

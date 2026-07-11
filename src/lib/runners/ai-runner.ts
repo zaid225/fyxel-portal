@@ -225,6 +225,11 @@ export const MODEL_ROUTING: Record<string, ModelRoute> = {
   // Writing Coach (Tier 3) — structured JSON output tools.
   'writing.argument_mapper': { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
   'writing.clarity_pass':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'google/gemini-3.5-flash' },
+  // Blog Writer — DEDICATED backend endpoint (prompts are backend-owned, so
+  // no SYSTEM_PROMPTS mirror entry and no BACKEND_TOOLS registration; see
+  // DEDICATED_ENDPOINT_TOOLS below). Routing mirrored here for backend
+  // lockstep: free primary, GPT-4o fallback for long-form drafting fidelity.
+  'ai.blog_writer':   { primary: 'meta-llama/llama-3.3-70b-instruct:free', fallback: 'openai/gpt-4o' },
 };
 
 // ──────────────────────────────────────────────────────────────────────
@@ -416,9 +421,22 @@ const BACKEND_TOOLS = new Set<string>([
   ...BACKEND_AUDIO_TOOLS,
 ]);
 
+// AI tools served by DEDICATED backend endpoints (image/video detection →
+// /api/ai/detect-image + the media-job video pipeline; blog writer → its own
+// multi-phase route). They NEVER go through the generic /api/ai/run/:tool_id
+// proxy, so they are deliberately NOT in BACKEND_TOOLS — aiRunner.run() must
+// keep rejecting them with UNKNOWN_TOOL. They're merged into
+// AI_RUNNER_TOOL_IDS only so isAiTool() (and the AI badge) recognises them.
+const DEDICATED_ENDPOINT_TOOLS = [
+  'ai.image_detection',
+  'ai.video_detection',
+  'ai.blog_writer',
+] as const;
+
 export const AI_RUNNER_TOOL_IDS: readonly string[] = Object.freeze([
   ...Object.keys(LOCAL_HANDLERS),
   ...BACKEND_TOOLS,
+  ...DEDICATED_ENDPOINT_TOOLS,
 ]);
 
 function utf8ByteLength(value: unknown): number {

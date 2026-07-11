@@ -280,11 +280,26 @@ const CATEGORY_META: Readonly<
 });
 
 /**
- * Reverse-derive the inventory `tool_id` from URL slug pair. Pure
- * string transform — does not validate that the resulting id exists in
- * any registry.
+ * DB-slug → inventory tool_id overrides. Most seeded slugs follow the
+ * hyphen ↔ underscore convention documented above; these deviate (e.g.
+ * slug `ai-image-detector` ↔ inventory id `ai.image_detection`), so the
+ * pure transform can't recover the id. Keyed `${categorySlug}/${toolSlug}`.
+ */
+const SLUG_TO_TOOL_ID_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
+  'ai/ai-image-detector': 'ai.image_detection',
+  'ai/ai-video-detector': 'ai.video_detection',
+  'ai/ai-blog-writer': 'ai.blog_writer',
+});
+
+/**
+ * Reverse-derive the inventory `tool_id` from URL slug pair. Checks the
+ * explicit override map first, then falls back to the pure string
+ * transform — does not validate that the resulting id exists in any
+ * registry.
  */
 export function inferToolIdFromSlugs(categorySlug: string, toolSlug: string): string {
+  const override = SLUG_TO_TOOL_ID_OVERRIDES[`${categorySlug}/${toolSlug}`];
+  if (override) return override;
   return `${categorySlug.replace(/-/g, '_')}.${toolSlug.replace(/-/g, '_')}`;
 }
 

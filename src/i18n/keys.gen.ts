@@ -3757,6 +3757,94 @@ export interface ToolsResource {
     op_label: string;
     title: string;
   };
+  blog_writer: {
+    add_section: string;
+    audience_label: string;
+    audience_placeholder: string;
+    audit_caveat: string;
+    audit_heading: string;
+    auditing: string;
+    back_to_draft: string;
+    back_to_outline: string;
+    back_to_research: string;
+    back_to_topic: string;
+    cancel_writing: string;
+    coming_soon: string;
+    coming_soon_title: string;
+    continue_to_outline: string;
+    copied: string;
+    copy: string;
+    coverage_heading: string;
+    coverage_none: string;
+    coverage_summary: string;
+    description: string;
+    detector_heading: string;
+    detector_unavailable: string;
+    dismiss_error: string;
+    error_moderation: string;
+    error_suspended: string;
+    error_unavailable: string;
+    export: string;
+    export_html: string;
+    export_md: string;
+    export_pdf: string;
+    export_txt: string;
+    faq_heading: string;
+    findings_heading: string;
+    generate_outline: string;
+    meta_description_label: string;
+    move_down: string;
+    move_up: string;
+    new_section_heading: string;
+    outline_help: string;
+    outline_title_label: string;
+    outlining: string;
+    phase_brief: string;
+    phase_draft: string;
+    phase_outline: string;
+    phase_polish: string;
+    preview_markdown: string;
+    preview_show: string;
+    queries_heading: string;
+    remove_section: string;
+    researching: string;
+    results_heading: string;
+    run_audit: string;
+    section_bullets_label: string;
+    section_heading_label: string;
+    section_label: string;
+    section_words_label: string;
+    severity_info: string;
+    severity_warn: string;
+    sources_empty: string;
+    sources_heading: string;
+    sources_linked: string;
+    start_research: string;
+    stats_heading: string;
+    step_audit: string;
+    step_outline: string;
+    step_research: string;
+    step_write: string;
+    stylometrics_heading: string;
+    suggestions_heading: string;
+    target_words_help: string;
+    target_words_label: string;
+    title: string;
+    tone_label: string;
+    tone_placeholder: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+    uncited_heading: string;
+    validation_audience_too_long: string;
+    validation_required: string;
+    validation_tone_too_long: string;
+    validation_topic_too_long: string;
+    validation_words_out_of_range: string;
+    words_planned: string;
+    write_post: string;
+    writing_progress: string;
+  };
   bmi_calculator: {
     description: string;
     height_cm_label: string;
@@ -5514,6 +5602,47 @@ export interface ToolsResource {
     width_label: string;
     x_label: string;
     y_label: string;
+  };
+  image_detection: {
+    analyze: string;
+    analyzing: string;
+    caveat: string;
+    coming_soon: string;
+    coming_soon_title: string;
+    confidence_label: string;
+    description: string;
+    donut_aria: string;
+    engine_onnx_clip: string;
+    engine_provenance: string;
+    engine_vision_llm: string;
+    error_unavailable: string;
+    image_upload_help: string;
+    image_upload_label: string;
+    limit_payload_title: string;
+    provenance_c2pa: string;
+    provenance_camera: string;
+    provenance_generator: string;
+    provenance_heading: string;
+    provenance_software: string;
+    results_heading: string;
+    signal_exif_camera_prior: string;
+    signal_onnx_clip: string;
+    signal_provenance_ai_manifest: string;
+    signal_vision_llm: string;
+    signals_heading: string;
+    tier_latency: string;
+    tier_score: string;
+    tier_status_error: string;
+    tier_status_ran: string;
+    tier_status_skipped: string;
+    tier_status_unavailable: string;
+    tiers_heading: string;
+    title: string;
+    value_absent: string;
+    value_present: string;
+    verdict_likely_ai: string;
+    verdict_likely_real: string;
+    verdict_uncertain: string;
   };
   image_dominant_color: {
     description: string;
@@ -8168,6 +8297,8 @@ export interface ToolsResource {
     copied: string;
     copy_aria: string;
     copy_cta: string;
+    editmode_auto: string;
+    editmode_auto_help: string;
     editmode_humanize: string;
     editmode_humanize_help: string;
     editmode_label: string;
@@ -8705,6 +8836,45 @@ export interface ToolsResource {
     format_label: string;
     title: string;
     upload_hint: string;
+  };
+  video_detection: {
+    analyze: string;
+    analyzing: string;
+    caveat: string;
+    caveats_heading: string;
+    coming_soon: string;
+    coming_soon_title: string;
+    description: string;
+    donut_aria: string;
+    export_cta: string;
+    failed_title: string;
+    file_meta: string;
+    frames_heading: string;
+    legend_flagged: string;
+    legend_frame: string;
+    legend_llm: string;
+    meta_frames: string;
+    meta_llm_frames: string;
+    no_result_body: string;
+    no_result_title: string;
+    no_segments: string;
+    pro_required_body: string;
+    pro_required_title: string;
+    reset_cta: string;
+    results_heading: string;
+    segment_meta: string;
+    segments_heading: string;
+    status_processing: string;
+    status_queued: string;
+    status_uploading: string;
+    timeline_aria: string;
+    title: string;
+    verdict_likely_ai: string;
+    verdict_likely_real: string;
+    verdict_uncertain: string;
+    video_upload_help: string;
+    video_upload_label: string;
+    what_this_means: string;
   };
   video_extract_audio: {
     description: string;
@@ -9403,6 +9573,92 @@ export type ToolsKey =
   | "bitwise_calculator.octal_label"
   | "bitwise_calculator.op_label"
   | "bitwise_calculator.title"
+  | "blog_writer.add_section"
+  | "blog_writer.audience_label"
+  | "blog_writer.audience_placeholder"
+  | "blog_writer.audit_caveat"
+  | "blog_writer.audit_heading"
+  | "blog_writer.auditing"
+  | "blog_writer.back_to_draft"
+  | "blog_writer.back_to_outline"
+  | "blog_writer.back_to_research"
+  | "blog_writer.back_to_topic"
+  | "blog_writer.cancel_writing"
+  | "blog_writer.coming_soon"
+  | "blog_writer.coming_soon_title"
+  | "blog_writer.continue_to_outline"
+  | "blog_writer.copied"
+  | "blog_writer.copy"
+  | "blog_writer.coverage_heading"
+  | "blog_writer.coverage_none"
+  | "blog_writer.coverage_summary"
+  | "blog_writer.description"
+  | "blog_writer.detector_heading"
+  | "blog_writer.detector_unavailable"
+  | "blog_writer.dismiss_error"
+  | "blog_writer.error_moderation"
+  | "blog_writer.error_suspended"
+  | "blog_writer.error_unavailable"
+  | "blog_writer.export"
+  | "blog_writer.export_html"
+  | "blog_writer.export_md"
+  | "blog_writer.export_pdf"
+  | "blog_writer.export_txt"
+  | "blog_writer.faq_heading"
+  | "blog_writer.findings_heading"
+  | "blog_writer.generate_outline"
+  | "blog_writer.meta_description_label"
+  | "blog_writer.move_down"
+  | "blog_writer.move_up"
+  | "blog_writer.new_section_heading"
+  | "blog_writer.outline_help"
+  | "blog_writer.outline_title_label"
+  | "blog_writer.outlining"
+  | "blog_writer.phase_brief"
+  | "blog_writer.phase_draft"
+  | "blog_writer.phase_outline"
+  | "blog_writer.phase_polish"
+  | "blog_writer.preview_markdown"
+  | "blog_writer.preview_show"
+  | "blog_writer.queries_heading"
+  | "blog_writer.remove_section"
+  | "blog_writer.researching"
+  | "blog_writer.results_heading"
+  | "blog_writer.run_audit"
+  | "blog_writer.section_bullets_label"
+  | "blog_writer.section_heading_label"
+  | "blog_writer.section_label"
+  | "blog_writer.section_words_label"
+  | "blog_writer.severity_info"
+  | "blog_writer.severity_warn"
+  | "blog_writer.sources_empty"
+  | "blog_writer.sources_heading"
+  | "blog_writer.sources_linked"
+  | "blog_writer.start_research"
+  | "blog_writer.stats_heading"
+  | "blog_writer.step_audit"
+  | "blog_writer.step_outline"
+  | "blog_writer.step_research"
+  | "blog_writer.step_write"
+  | "blog_writer.stylometrics_heading"
+  | "blog_writer.suggestions_heading"
+  | "blog_writer.target_words_help"
+  | "blog_writer.target_words_label"
+  | "blog_writer.title"
+  | "blog_writer.tone_label"
+  | "blog_writer.tone_placeholder"
+  | "blog_writer.topic_help"
+  | "blog_writer.topic_label"
+  | "blog_writer.topic_placeholder"
+  | "blog_writer.uncited_heading"
+  | "blog_writer.validation_audience_too_long"
+  | "blog_writer.validation_required"
+  | "blog_writer.validation_tone_too_long"
+  | "blog_writer.validation_topic_too_long"
+  | "blog_writer.validation_words_out_of_range"
+  | "blog_writer.words_planned"
+  | "blog_writer.write_post"
+  | "blog_writer.writing_progress"
   | "bmi_calculator.description"
   | "bmi_calculator.height_cm_label"
   | "bmi_calculator.height_in_label"
@@ -10797,6 +11053,45 @@ export type ToolsKey =
   | "image_crop.width_label"
   | "image_crop.x_label"
   | "image_crop.y_label"
+  | "image_detection.analyze"
+  | "image_detection.analyzing"
+  | "image_detection.caveat"
+  | "image_detection.coming_soon"
+  | "image_detection.coming_soon_title"
+  | "image_detection.confidence_label"
+  | "image_detection.description"
+  | "image_detection.donut_aria"
+  | "image_detection.engine_onnx_clip"
+  | "image_detection.engine_provenance"
+  | "image_detection.engine_vision_llm"
+  | "image_detection.error_unavailable"
+  | "image_detection.image_upload_help"
+  | "image_detection.image_upload_label"
+  | "image_detection.limit_payload_title"
+  | "image_detection.provenance_c2pa"
+  | "image_detection.provenance_camera"
+  | "image_detection.provenance_generator"
+  | "image_detection.provenance_heading"
+  | "image_detection.provenance_software"
+  | "image_detection.results_heading"
+  | "image_detection.signal_exif_camera_prior"
+  | "image_detection.signal_onnx_clip"
+  | "image_detection.signal_provenance_ai_manifest"
+  | "image_detection.signal_vision_llm"
+  | "image_detection.signals_heading"
+  | "image_detection.tier_latency"
+  | "image_detection.tier_score"
+  | "image_detection.tier_status_error"
+  | "image_detection.tier_status_ran"
+  | "image_detection.tier_status_skipped"
+  | "image_detection.tier_status_unavailable"
+  | "image_detection.tiers_heading"
+  | "image_detection.title"
+  | "image_detection.value_absent"
+  | "image_detection.value_present"
+  | "image_detection.verdict_likely_ai"
+  | "image_detection.verdict_likely_real"
+  | "image_detection.verdict_uncertain"
   | "image_dominant_color.description"
   | "image_dominant_color.image_label"
   | "image_dominant_color.title"
@@ -12893,6 +13188,8 @@ export type ToolsKey =
   | "text_humanizer.copied"
   | "text_humanizer.copy_aria"
   | "text_humanizer.copy_cta"
+  | "text_humanizer.editmode_auto"
+  | "text_humanizer.editmode_auto_help"
   | "text_humanizer.editmode_humanize"
   | "text_humanizer.editmode_humanize_help"
   | "text_humanizer.editmode_label"
@@ -13314,6 +13611,43 @@ export type ToolsKey =
   | "video_convert.format_label"
   | "video_convert.title"
   | "video_convert.upload_hint"
+  | "video_detection.analyze"
+  | "video_detection.analyzing"
+  | "video_detection.caveat"
+  | "video_detection.caveats_heading"
+  | "video_detection.coming_soon"
+  | "video_detection.coming_soon_title"
+  | "video_detection.description"
+  | "video_detection.donut_aria"
+  | "video_detection.export_cta"
+  | "video_detection.failed_title"
+  | "video_detection.file_meta"
+  | "video_detection.frames_heading"
+  | "video_detection.legend_flagged"
+  | "video_detection.legend_frame"
+  | "video_detection.legend_llm"
+  | "video_detection.meta_frames"
+  | "video_detection.meta_llm_frames"
+  | "video_detection.no_result_body"
+  | "video_detection.no_result_title"
+  | "video_detection.no_segments"
+  | "video_detection.pro_required_body"
+  | "video_detection.pro_required_title"
+  | "video_detection.reset_cta"
+  | "video_detection.results_heading"
+  | "video_detection.segment_meta"
+  | "video_detection.segments_heading"
+  | "video_detection.status_processing"
+  | "video_detection.status_queued"
+  | "video_detection.status_uploading"
+  | "video_detection.timeline_aria"
+  | "video_detection.title"
+  | "video_detection.verdict_likely_ai"
+  | "video_detection.verdict_likely_real"
+  | "video_detection.verdict_uncertain"
+  | "video_detection.video_upload_help"
+  | "video_detection.video_upload_label"
+  | "video_detection.what_this_means"
   | "video_extract_audio.description"
   | "video_extract_audio.file_label"
   | "video_extract_audio.title"
