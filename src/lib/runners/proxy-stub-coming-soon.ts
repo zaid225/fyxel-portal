@@ -2,15 +2,15 @@
 // route does not exist, so every Run is a guaranteed 404.
 //
 // Why this exists (audit 2026-07-04 §1 — "17 catalog-active tools are dead
-// stubs")
+// stubs"; updated 2026-07-11 — Task E unstub batch)
 // ─────────────────────────────────────────────────────────────────────────
 // `proxy-runner.ts` composes `POST /api/tools/{category}/{tool}/run` for
-// every entry in `PROXY_TOOLS`. The Fyxel backend exposes no such route
-// family, so these calls 404 and the ProxyToolShell renders a "Backend
-// service required" alert. The 17 ids below are the subset that ship
-// catalog-active (is_active=true), plan_gate=free, with NO coming-soon
-// flag — i.e. they render as ordinary clickable sidebar links + live Run
-// buttons that fail 100% of the time.
+// every entry in `PROXY_TOOLS`. When the Fyxel backend exposes no such
+// route, calls 404 and the ProxyToolShell renders a "Backend service
+// required" alert. The ids below are the subset that ship catalog-active
+// (is_active=true), plan_gate=free, with NO coming-soon flag — i.e. they'd
+// otherwise render as ordinary clickable sidebar links + live Run buttons
+// that fail 100% of the time.
 //
 // This module is the code-level, reversible mitigation: the catalog
 // normalizer (`useToolsCatalog#normalizeCatalog`) force-flags these tools
@@ -20,8 +20,22 @@
 // from this ONE set so there's a single source of truth.
 //
 // The durable fix flips `metadata.comingSoon` in the live `tools` table
-// (see planning/audits/2026-07-04-fixes/flip-17-tools-comingsoon.sql). This
-// guard ships with the frontend and does NOT depend on that DB change.
+// (see planning/audits/2026-07-04-fixes/flip-17-tools-comingsoon.sql for
+// the original 17, and planning/audits/2026-07-11-fixes/
+// activate-13-proxy-tools.sql for this batch's flip). This guard ships
+// with the frontend and does NOT depend on that DB change.
+//
+// 2026-07-11 (Task E): 8 of the original 17 now have live backend routes
+// (`/api/tools/<cat>/<tool>/run`) + validated FE pages, so they were
+// REMOVED from this set: seo.http_header_viewer, seo.redirect_checker,
+// seo.page_size_checker, seo.lighthouse_lite, networking.port_checker,
+// networking.traceroute_simulator, india.hsn_code_search,
+// india.inr_currency_converter. Two tools have no free data source and
+// can never get a real backend route, so they were ADDED as honest
+// coming-soon: seo.serp_rank, seo.backlink_checker (see the SEO block
+// below). The remaining 9 (6 file_conversion.*, image.image_blur_faces,
+// media.video_subtitles, pdf.url_to_pdf) stay stubbed — out of scope /
+// not built.
 //
 // Maintenance: the moment a backend route for one of these tools ships,
 // REMOVE its id from this set (and drop the row from the SQL rollback).
@@ -42,21 +56,13 @@ export const PROXY_STUB_COMING_SOON: ReadonlySet<string> = Object.freeze(
     'file_conversion.rtf_to_docx',
     // Image ML — heavy server-side model.
     'image.image_blur_faces',
-    // India — database / rate lookup.
-    'india.hsn_code_search',
-    'india.inr_currency_converter',
     // Media — Whisper-driven subtitles.
     'media.video_subtitles',
-    // Networking — real network probes (server-only).
-    'networking.port_checker',
-    'networking.traceroute_simulator',
     // PDF — headless Chrome render.
     'pdf.url_to_pdf',
-    // SEO — server-side URL fetch (CORS-blocked for browsers).
-    'seo.http_header_viewer',
-    'seo.lighthouse_lite',
-    'seo.page_size_checker',
-    'seo.redirect_checker',
+    // SEO — no free data source; can't be honestly built (2026-07-11).
+    'seo.serp_rank',
+    'seo.backlink_checker',
   ]),
 );
 

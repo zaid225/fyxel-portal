@@ -11,12 +11,10 @@
 // NOT_IMPLEMENTED code), the runner throws NotImplementedError so the FE
 // renders a clear "Backend service required" UI instead of a generic 5xx.
 //
-// Tools handled here (currently — backend-required):
-//   - seo.http_header_viewer
-//   - seo.page_size_checker
-//   - seo.redirect_checker
-//   - seo.website_analyzer
-//   - networking.port_checker
+// 2026-07-11 (Task E): removed `networking.security_headers_analyzer` and
+// `networking.http_request_inspector` — their pages call
+// `/api/tools/url/*` directly (live), so these PROXY_TOOLS entries were
+// dead code (never dispatched to by any page).
 
 import { telemetry } from '@/lib/telemetry';
 import { backendFetch } from './backend-fetch';
@@ -26,6 +24,22 @@ import type {
 
 class ValidationError extends Error { constructor(m: string) { super(m); this.name = 'ValidationError'; } }
 class NotImplementedError extends Error { constructor(m: string) { super(m); this.name = 'NotImplementedError'; } }
+/**
+ * Carries a real backend error code through to `run()`'s `errorCode` instead
+ * of collapsing into `VALIDATION_FAILED`/`HANDLER_THREW`. Used for backend
+ * codes the FE should be able to distinguish (e.g. `UPSTREAM_UNAVAILABLE`,
+ * `TRANSCRIPT_UNAVAILABLE` — see `PRESERVED_BACKEND_CODES` below). The raw
+ * `message` still flows through unchanged (renders as the shell's
+ * AlertDescription).
+ */
+class BackendCodedError extends Error {
+  readonly code: string;
+  constructor(code: string, m: string) { super(m); this.name = 'BackendCodedError'; this.code = code; }
+}
+/** Backend `error` codes that should surface verbatim as `errorCode` rather
+ *  than collapsing into `VALIDATION_FAILED`. Extend as new distinguishable
+ *  backend codes ship (media-social finding, 2026-07-11). */
+const PRESERVED_BACKEND_CODES = new Set(['UPSTREAM_UNAVAILABLE', 'TRANSCRIPT_UNAVAILABLE']);
 
 // ──────────────────────────────────────────────────────────────────────
 // Tool registry — every entry must have a matching backend route.
@@ -57,8 +71,6 @@ export const PROXY_TOOLS: ProxyToolSpec[] = [
   // Networking — real network probes (server-only)
   { id: 'networking.port_checker', requiredInputs: ['host', 'port'] },
   { id: 'networking.http2_checker', requiredInputs: ['url'] },
-  { id: 'networking.http_request_inspector', requiredInputs: ['url'] },
-  { id: 'networking.security_headers_analyzer', requiredInputs: ['url'] },
   { id: 'networking.traceroute_simulator', requiredInputs: ['host'] },
 
   // PDF heavy — qpdf / pandoc / headless Chrome
@@ -159,6 +171,9 @@ async function callBackend(spec: ProxyToolSpec, inputs: RunInputs): Promise<RunO
     if (code === 'VALIDATION_FAILED') {
       throw new ValidationError(body.message ?? `Validation failed`);
     }
+    if (PRESERVED_BACKEND_CODES.has(code)) {
+      throw new BackendCodedError(code, body.message ?? `Backend error: ${code}`);
+    }
     throw new ValidationError(body.message ?? `Backend error: ${code}`);
   }
   return body.outputs;
@@ -213,7 +228,8 @@ export async function run(opts: RunOptions): Promise<RunResult> {
   } catch (err) {
     const durationMs = performance.now() - start;
     const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED'
-      : err instanceof NotImplementedError ? 'NOT_IMPLEMENTED' : 'HANDLER_THREW';
+      : err instanceof NotImplementedError ? 'NOT_IMPLEMENTED'
+        : err instanceof BackendCodedError ? err.code : 'HANDLER_THREW';
     const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
     const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };
     telemetry.toolRunFailed({ runId, toolId, toolSlug, userId, isAnonymous, durationMs, errorCode, errorMessage });
