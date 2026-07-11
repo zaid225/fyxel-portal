@@ -6,9 +6,10 @@
 // Reuses the quota-upsell + history wiring. Per the platform invariant the
 // result is read-only diagnosis — no "apply fix" affordance.
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, Rocket, RefreshCw, AlertTriangle, ShieldAlert } from 'lucide-react';
+import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,8 +20,11 @@ import { aiRunner } from '@/lib/runners/ai-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
+import { useToolTextForm } from '@/hooks/useToolTextForm';
+import { makeTextSchema, TEXT_TOOL_MAX } from '@/lib/schemas/tool-input';
 import { cn } from '@/lib/utils';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
+import { ToolInputFooter } from './ToolInputFooter';
 
 const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
 
@@ -101,7 +105,14 @@ export interface StructuredToolShellProps {
   inputAccessory?: ReactNode;
   /** Optional content rendered BELOW the textarea + help (e.g. a formatting preview). */
   inputFooter?: ReactNode;
-  /** Optional gate: when explicitly `false`, the Run button is disabled (e.g. failing input validation). */
+  /**
+   * Optional gate: when explicitly `true`/`false`, the shell TRUSTS this value
+   * unchanged (e.g. the humanizer supplies its own RHF-validated `isValid` and
+   * renders its own footer) — the shell does not re-validate `text` itself.
+   * When `canSubmit` is NOT passed (`undefined`), the shell applies its own
+   * internal `makeTextSchema` validation, renders {@link ToolInputFooter}, and
+   * gates Run on that internal `isValid` instead.
+   */
   canSubmit?: boolean;
   testidPrefix: string;
   /** Render the validated outputs.data. Receives `unknown`; narrow inside. */
@@ -124,11 +135,35 @@ export function StructuredToolShell({
 }: StructuredToolShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName } = usePlan();
+
+  // Two gating modes (see the `canSubmit` doc above):
+  //  - `canSubmit` provided (humanizer) → trust it; this shell's own schema
+  //    plays no part, and no internal ToolInputFooter is rendered (the
+  //    humanizer renders its own via `inputFooter`).
+  //  - `canSubmit` omitted (the other structured tools) → this shell owns
+  //    validation via `makeTextSchema` + `useToolTextForm`.
+  // The hook is called unconditionally (Rules of Hooks) even in `canSubmit`
+  // mode; its state is simply unused there.
+  const usesInternalValidation = canSubmit === undefined;
+  const internalSchema = useMemo(() => z.object({ text: makeTextSchema() }), []);
+  const internalForm = useToolTextForm<{ text: string }>({
+    schema: internalSchema,
+    defaultValues: { text: defaultInput },
+  });
+
   const [internalText, setInternalText] = useState(defaultInput);
-  // Controlled when the parent passes `value`; otherwise the shell owns the text.
+  // Controlled when the parent passes `value` (humanizer); otherwise, in
+  // internal-validation mode, the RHF-backed `internalForm` owns the text so
+  // its `errors`/`isValid` track the SAME string rendered in the textarea.
+  // (No current consumer combines an uncontrolled `value` with internal
+  // validation — `internalText` remains as the fallback for that unused combo.)
   const controlled = value !== undefined;
-  const text = controlled ? value : internalText;
-  const setText = (next: string) => (controlled ? onValueChange?.(next) : setInternalText(next));
+  const text = controlled ? value : usesInternalValidation ? internalForm.values.text : internalText;
+  const setText = (next: string) => {
+    if (controlled) onValueChange?.(next);
+    else if (usesInternalValidation) internalForm.setField('text', next);
+    else setInternalText(next);
+  };
   const [state, setState] = useState<RunState>(INITIAL);
 
   // History "Restore": keep the subscription handler STABLE while never
@@ -145,14 +180,23 @@ export function StructuredToolShell({
   );
 
   async function run() {
-    if (!text) return;
+    // Whitespace-leak fix (was `if (!text) return`): a whitespace-only string
+    // is truthy, so the old guard let it through to the backend. In internal-
+    // validation mode `isValid` already encodes trim+min(1); in `canSubmit`
+    // mode the trim check is the only thing this shell adds — `canSubmit`
+    // itself (the humanizer's own schema) already covers the rest, unchanged.
+    if (usesInternalValidation ? !internalForm.isValid : !text.trim()) return;
+    // Submit the schema-trimmed value in internal-validation mode (mirrors
+    // AiPromptShell); `canSubmit` mode sends `text` AS-IS — byte-identical to
+    // the pre-migration shell for the humanizer, which owns its own trimming.
+    const submitText = usesInternalValidation ? internalForm.getSubmitValues().text : text;
     setState({ ...INITIAL, status: 'running' });
     try {
-      const result = await aiRunner.run({ toolId, toolSlug: toolFullSlug, inputs: { text, ...extraInputs } });
+      const result = await aiRunner.run({ toolId, toolSlug: toolFullSlug, inputs: { text: submitText, ...extraInputs } });
       if (result.ok) {
         const o = result.outputs as Record<string, unknown>;
         setState({ status: 'success', data: o.data ?? null, errorCode: null, errorMessage: null, errorMeta: null });
-        recordToolRun(toolFullSlug, { inputSnapshot: { text, ...extraInputs }, outputSnapshot: o });
+        recordToolRun(toolFullSlug, { inputSnapshot: { text: submitText, ...extraInputs }, outputSnapshot: o });
       } else {
         setState({
           status: 'error',
@@ -178,6 +222,20 @@ export function StructuredToolShell({
   }
 
   const isRunning = state.status === 'running';
+  // Run gates on the internal schema's `isValid` in internal-validation mode;
+  // in `canSubmit` mode it gates on the trim check + the caller's `canSubmit`
+  // (unchanged from the pre-migration shell — the humanizer's own `isValid`).
+  const runDisabled = usesInternalValidation
+    ? !internalForm.isValid || isRunning
+    : !text.trim() || isRunning || canSubmit === false;
+  // Regenerate intentionally does NOT re-check `canSubmit` in that mode — this
+  // mirrors the pre-migration shell exactly (byte-identical for the humanizer,
+  // whose Regenerate has never depended on `canSubmit`). In internal-validation
+  // mode it DOES gate on `isValid` (a genuine improvement — those tools had no
+  // validation at all before).
+  const regenerateDisabled = usesInternalValidation
+    ? !internalForm.isValid || isRunning
+    : !text.trim() || isRunning;
   const isModeration = state.errorCode === PROFANITY_WARNING_CODE || state.errorCode === ACCOUNT_SUSPENDED_CODE;
   const warningsRemaining = typeof state.errorMeta?.warningsRemaining === 'number'
     ? state.errorMeta.warningsRemaining
@@ -208,10 +266,18 @@ export function StructuredToolShell({
               value={text} onChange={(e) => setText(e.target.value)} placeholder={inputPlaceholder}
               className="resize-y" spellCheck={false} />
             {inputHelp ? <p className="text-xs text-muted-foreground">{inputHelp}</p> : null}
+            {usesInternalValidation ? (
+              <ToolInputFooter
+                value={text}
+                max={TEXT_TOOL_MAX}
+                errorKey={internalForm.errors.text}
+                testidPrefix={testidPrefix}
+              />
+            ) : null}
             {inputFooter}
           </div>
           {knobs}
-          <Button onClick={run} disabled={!text || isRunning || canSubmit === false} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
+          <Button onClick={run} disabled={runDisabled} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
             <Sparkles className="h-4 w-4" />{isRunning ? t('shell.running_cta') : t('shell.run_cta')}
           </Button>
         </CardContent>
@@ -245,7 +311,7 @@ export function StructuredToolShell({
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="text-lg">{t('shell.output_heading')}</CardTitle>
           {state.status === 'success' ? (
-            <Button variant="outline" size="sm" onClick={run} disabled={!text || isRunning}
+            <Button variant="outline" size="sm" onClick={run} disabled={regenerateDisabled}
               data-testid={`${testidPrefix}-regenerate`} className="gap-2">
               <RefreshCw className={cn('h-4 w-4', isRunning && 'animate-spin')} />
               {t('shell.regenerate', { defaultValue: 'Regenerate' })}

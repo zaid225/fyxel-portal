@@ -2,10 +2,11 @@
 // validators). Single text input → runner → structured result list
 // with a prominent valid/invalid badge.
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Play, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,6 +16,15 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
+import { useToolTextForm } from '@/hooks/useToolTextForm';
+import { ToolInputFooter } from './ToolInputFooter';
+
+// Empty-guard ONLY (trim → required). Deliberately does NOT validate the ID's
+// FORMAT (PAN regex, Aadhaar length, GSTIN shape, …) — a wrong-format verdict
+// is this tool's PRODUCT output: the runner returns a rich invalid/valid panel
+// (icon + reason + parsed fields) that the user came here to see. Blocking a
+// malformed-but-non-empty value client-side would hide that panel entirely.
+const DEFAULT_SCHEMA = z.string().trim().min(1, 'required');
 
 export interface ValidatorShellProps {
   toolId: string;
@@ -26,6 +36,12 @@ export interface ValidatorShellProps {
   testidPrefix: string;            // e.g. 'pv'
   resultKeys: readonly string[];   // ordered keys to display from outputs
   hideKeys?: readonly string[];    // keys to skip
+  /** Optional override for the client-side empty-guard schema (default:
+   *  `z.string().trim().min(1, 'required')`). Keep this to shape/required
+   *  checks only — format validation belongs in the runner, not here (see
+   *  {@link DEFAULT_SCHEMA}'s doc comment). Input=Output=string so it composes
+   *  into `useToolTextForm`'s `z.ZodType<T, T>` field-shape constraint. */
+  schema?: z.ZodType<string, string>;
 }
 
 interface RunState {
@@ -39,27 +55,39 @@ const INITIAL: RunState = { status: 'idle', outputs: null, errorCode: null, erro
 
 export function ValidatorShell({
   toolId, toolFullSlug, runner, inputKey, defaultValue,
-  i18nNamespace, testidPrefix, resultKeys, hideKeys = [],
+  i18nNamespace, testidPrefix, resultKeys, hideKeys = [], schema = DEFAULT_SCHEMA,
 }: ValidatorShellProps) {
   const { t } = useTranslation('tools');
-  const [value, setValue] = useState(defaultValue);
+
+  // Single-field RHF form (internal field name 'value', independent of the
+  // domain-specific `inputKey` the runner expects) so empty/whitespace-only
+  // input can no longer reach the runner (was: no guard at all — an empty
+  // submit wasted a run for nothing).
+  const formSchema = useMemo(() => z.object({ value: schema }), [schema]);
+  const { values, setField, errors, isValid: canRun, getSubmitValues } = useToolTextForm<{ value: string }>({
+    schema: formSchema,
+    defaultValues: { value: defaultValue },
+  });
+  const value = values.value;
   const [state, setState] = useState<RunState>(INITIAL);
 
   // History "Restore": the recorded snapshot keys the value under this
   // shell's own `inputKey` (e.g. 'pan'), so the reverse mapping reads it
-  // back. setValue is a stable useState setter — safe to close over.
+  // back. Routed through `setField` so a restored draft re-validates.
   useToolRestore(
     toolFullSlug,
     useCallback((input: Record<string, unknown>) => {
       const v = input[inputKey];
-      if (typeof v === 'string') setValue(v);
-    }, [inputKey]),
+      if (typeof v === 'string') setField('value', v);
+    }, [inputKey, setField]),
   );
 
   async function handleRun() {
+    if (!canRun) return;
+    const submitValue = getSubmitValues().value;
     setState({ ...INITIAL, status: 'running' });
     const inputs: Record<string, unknown> = {};
-    inputs[inputKey] = value;
+    inputs[inputKey] = submitValue;
     const result = await runner.run({ toolId, toolSlug: toolFullSlug, inputs });
     if (result.ok) {
       setState({ status: 'success', outputs: result.outputs, errorCode: null, errorMessage: null, durationMs: result.durationMs });
@@ -89,11 +117,12 @@ export function ValidatorShell({
           <div className="space-y-2">
             <Label htmlFor={`${testidPrefix}-input`}>{t(`${i18nNamespace}.input_label`)}</Label>
             <Input id={`${testidPrefix}-input`} data-testid={`${testidPrefix}-input`} type="text"
-              value={value} onChange={(e) => setValue(e.target.value)} className="font-mono uppercase tracking-wider" />
+              value={value} onChange={(e) => setField('value', e.target.value)} className="font-mono uppercase tracking-wider" />
             <p className="text-xs text-muted-foreground">{t(`${i18nNamespace}.input_help`)}</p>
+            <ToolInputFooter value={value} showWords={false} errorKey={errors.value} testidPrefix={testidPrefix} />
           </div>
           <div>
-            <Button data-testid={`${testidPrefix}-run`} size="lg" onClick={handleRun} disabled={isRunning} className="gap-2">
+            <Button data-testid={`${testidPrefix}-run`} size="lg" onClick={handleRun} disabled={isRunning || !canRun} className="gap-2">
               <Play className="h-4 w-4" aria-hidden="true" />{isRunning ? t('shell.running_cta') : t('shell.run_cta')}
             </Button>
           </div>

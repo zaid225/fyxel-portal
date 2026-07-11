@@ -11,10 +11,11 @@
 //   - Copy-all and per-card copy buttons.
 //   - Export dropdown: JSON / Markdown / HTML / FAQPage JSON-LD.
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Braces, Copy, Download, FileText, Play, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,8 +33,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ToolInputFooter } from '@/components/tools/ToolInputFooter';
 import { aiRunner } from '@/lib/runners/ai-runner';
 import { generatorsRunner } from '@/lib/runners/generators-runner';
+import { useToolTextForm } from '@/hooks/useToolTextForm';
+import { makeTextSchema, TEXT_TOOL_MAX } from '@/lib/schemas/tool-input';
 import { toJson, toMarkdown, toHtml, toFaqPageJsonLd } from '@/lib/faq/faq-export';
 import type { FAQItem } from '@/lib/faq/faq-export';
 import { parseFaqText, toPlainText } from '@/lib/faq/faq-parse';
@@ -57,8 +61,9 @@ export default function FaqGeneratorPage({ category, tool }: FaqGeneratorPagePro
 
 // ─── AI tab state ─────────────────────────────────────────────────────────────
 
+// `text` is owned by RHF + Zod (useToolTextForm) so empty/whitespace-only
+// input is blocked client-side; the remaining knobs stay in local state.
 interface AiInputs {
-  text: string;
   count: string;
   tone: string;
   answer_length: string;
@@ -66,7 +71,6 @@ interface AiInputs {
 }
 
 const AI_DEFAULTS: AiInputs = {
-  text: '',
   count: '5',
   tone: 'neutral',
   answer_length: 'medium',
@@ -117,7 +121,13 @@ function Body({ toolFullSlug }: BodyProps) {
   const [runState, setRunState] = useState<RunState>(INITIAL_RUN);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // AI tab inputs
+  // AI tab inputs — `text` via RHF + Zod; knobs in local state.
+  const aiTextSchema = useMemo(() => z.object({ text: makeTextSchema() }), []);
+  const {
+    values: aiTextValues, setField: setAiTextField, errors: aiTextErrors,
+    isValid: aiTextValid, getSubmitValues: getAiSubmitValues,
+  } = useToolTextForm<{ text: string }>({ schema: aiTextSchema, defaultValues: { text: '' } });
+  const aiText = aiTextValues.text;
   const [aiInputs, setAiInputs] = useState<AiInputs>(AI_DEFAULTS);
 
   // Random tab inputs
@@ -128,10 +138,9 @@ function Body({ toolFullSlug }: BodyProps) {
   // ─── AI tab handler ────────────────────────────────────────────────────────
 
   async function handleAiRun() {
-    if (!aiInputs.text.trim()) {
-      toast.error(t('faq_generator.ai_text_required'));
-      return;
-    }
+    // Run is gated on `aiTextValid`, but guard defensively (mirrors the shells).
+    if (!aiTextValid) return;
+    const submitText = getAiSubmitValues().text;
     setRunState({ status: 'running', errorCode: null, errorMessage: null });
     setNotice(null);
     setItems([]);
@@ -140,7 +149,7 @@ function Body({ toolFullSlug }: BodyProps) {
       toolId: 'generators.faq_generator',
       toolSlug: toolFullSlug,
       inputs: {
-        text: aiInputs.text,
+        text: submitText,
         count: Number(aiInputs.count),
         tone: aiInputs.tone,
         answer_length: aiInputs.answer_length,
@@ -280,12 +289,18 @@ function Body({ toolFullSlug }: BodyProps) {
                   id="faq-ai-text"
                   data-testid="faq-ai-text"
                   rows={8}
-                  value={aiInputs.text}
-                  onChange={(e) => setAiInputs((p) => ({ ...p, text: e.target.value }))}
+                  value={aiText}
+                  onChange={(e) => setAiTextField('text', e.target.value)}
                   placeholder={t('faq_generator.ai_text_placeholder')}
                   className="resize-y font-mono text-sm"
                 />
                 <p className="text-xs text-muted-foreground">{t('faq_generator.ai_text_help')}</p>
+                <ToolInputFooter
+                  value={aiText}
+                  max={TEXT_TOOL_MAX}
+                  errorKey={aiTextErrors.text}
+                  testidPrefix="faq-ai"
+                />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
@@ -369,7 +384,7 @@ function Body({ toolFullSlug }: BodyProps) {
                   data-testid="faq-ai-run"
                   size="lg"
                   onClick={handleAiRun}
-                  disabled={isRunning || !aiInputs.text.trim()}
+                  disabled={isRunning || !aiTextValid}
                   className="gap-2"
                 >
                   <Play className="h-4 w-4" aria-hidden="true" />

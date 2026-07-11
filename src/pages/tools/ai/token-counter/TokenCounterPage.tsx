@@ -1,7 +1,8 @@
 // Token Counter (ai.token_counter) — LOCAL (no AI call, uses gpt-tokenizer).
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play } from 'lucide-react';
+import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { ToolInputFooter } from '@/components/tools/ToolInputFooter';
 import { aiRunner } from '@/lib/runners/ai-runner';
+import { useToolTextForm } from '@/hooks/useToolTextForm';
+import { makeTextSchema, TEXT_TOOL_MAX } from '@/lib/schemas/tool-input';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 const MODELS = ['gpt-4', 'gpt-3.5-turbo', 'claude-3', 'gemini-2.0-flash', 'llama-3.3'] as const;
@@ -25,13 +29,19 @@ const I: S = { status: 'idle', tokens: null, chars: null, words: null, cpt: null
 
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [text, setText] = useState('');
+  const schema = useMemo(() => z.object({ text: makeTextSchema() }), []);
+  const { values, setField, errors, isValid, getSubmitValues } = useToolTextForm<{ text: string }>({
+    schema,
+    defaultValues: { text: '' },
+  });
+  const text = values.text;
   const [model, setModel] = useState('gpt-4');
   const [state, setState] = useState<S>(I);
   async function run() {
-    if (!text) return;
+    if (!isValid) return;
+    const submitText = getSubmitValues().text;
     setState({ ...I, status: 'running' });
-    const r = await aiRunner.run({ toolId: 'ai.token_counter', toolSlug: slug, inputs: { text, model } });
+    const r = await aiRunner.run({ toolId: 'ai.token_counter', toolSlug: slug, inputs: { text: submitText, model } });
     if (r.ok) {
       const o = r.outputs as Record<string, unknown>;
       setState({ status: 'success',
@@ -48,7 +58,8 @@ function Body({ slug }: { slug: string }) {
       <Card><CardHeader><CardTitle className="text-lg">{t('shell.input_heading')}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2"><Label htmlFor="tc-text">{t('token_counter.text_label')}</Label>
-            <Textarea id="tc-text" data-testid="tc-text" rows={10} value={text} onChange={(e) => setText(e.target.value)} className="resize-y" />
+            <Textarea id="tc-text" data-testid="tc-text" rows={10} value={text} onChange={(e) => setField('text', e.target.value)} className="resize-y" />
+            <ToolInputFooter value={text} max={TEXT_TOOL_MAX} errorKey={errors.text} testidPrefix="tc" />
           </div>
           <div className="space-y-2 sm:w-1/2"><Label htmlFor="tc-model">{t('token_counter.model_label')}</Label>
             <Select value={model} onValueChange={setModel}>
@@ -57,7 +68,7 @@ function Body({ slug }: { slug: string }) {
             </Select>
             <p className="text-xs text-muted-foreground">{t('token_counter.model_help')}</p>
           </div>
-          <Button onClick={run} disabled={!text || state.status === 'running'} size="lg" className="gap-2" data-testid="tc-run"><Play className="h-4 w-4" />{state.status === 'running' ? t('shell.running_cta') : t('shell.run_cta')}</Button>
+          <Button onClick={run} disabled={!isValid || state.status === 'running'} size="lg" className="gap-2" data-testid="tc-run"><Play className="h-4 w-4" />{state.status === 'running' ? t('shell.running_cta') : t('shell.run_cta')}</Button>
         </CardContent></Card>
       {state.status === 'error' ? <Alert variant="destructive" data-testid="tc-error"><AlertTitle>{errorBlurb}</AlertTitle>{state.em ? <AlertDescription className="break-words">{state.em}</AlertDescription> : null}</Alert> : null}
       <Card><CardHeader><CardTitle className="text-lg">{t('shell.output_heading')}</CardTitle></CardHeader>

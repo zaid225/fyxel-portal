@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { RunnerModule } from '@/lib/runners/types';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
+import { ToolInputFooter } from './ToolInputFooter';
 
 export interface DataTransformShellProps {
   toolId: string;
@@ -29,17 +30,22 @@ export interface DataTransformShellProps {
   extraInputs?: Record<string, unknown>;
   inputRows?: number;
   outputRows?: number;
+  /** Optional advisory char cap surfaced by the input footer's counter (no
+   *  hard client-side block — these are deterministic format transforms, not
+   *  AI calls, so there's no cost reason to reject a long input up front). */
+  maxChars?: number;
 }
 
 export function DataTransformShell({
   toolId, toolFullSlug, runner, inputKey, outputKey,
   defaultValue, i18nNamespace, testidPrefix,
-  inputLanguage = 'code', knobs, extraInputs, inputRows = 10,
+  inputLanguage = 'code', knobs, extraInputs, inputRows = 10, maxChars,
 }: DataTransformShellProps) {
   const { t } = useTranslation('tools');
   const [input, setInput] = useState(defaultValue);
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
 
   // History "Restore": the recorded snapshot keys the text under this
@@ -55,6 +61,7 @@ export function DataTransformShell({
   async function run() {
     setRunning(true);
     setError(null);
+    setErrorCode(null);
     try {
       const inputs: Record<string, unknown> = { [inputKey]: input };
       if (extraInputs) Object.assign(inputs, extraInputs);
@@ -72,6 +79,7 @@ export function DataTransformShell({
       } else {
         setOutput('');
         setError(r.errorMessage);
+        setErrorCode(r.errorCode);
       }
     } finally {
       setRunning(false);
@@ -99,6 +107,7 @@ export function DataTransformShell({
               className={inputLanguage === 'code' ? 'resize-y font-mono text-sm' : 'resize-y'}
               spellCheck={false}
             />
+            <ToolInputFooter value={input} max={maxChars} testidPrefix={testidPrefix} />
           </div>
           {knobs}
           <Button onClick={run} disabled={!input.trim() || running} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
@@ -107,9 +116,11 @@ export function DataTransformShell({
         </CardContent>
       </Card>
       {error ? (
-        <Alert variant="destructive">
-          <AlertTitle>{t('shell.error_validation')}</AlertTitle>
-          <AlertDescription className="break-words">{error}</AlertDescription>
+        <Alert variant="destructive" data-testid={`${testidPrefix}-error`}>
+          <AlertTitle>
+            {t(errorCode ?? 'UNKNOWN', { ns: 'errors', defaultValue: t('shell.error_validation') })}
+          </AlertTitle>
+          <AlertDescription className="break-words font-mono text-xs">{error}</AlertDescription>
         </Alert>
       ) : null}
       <Card>
