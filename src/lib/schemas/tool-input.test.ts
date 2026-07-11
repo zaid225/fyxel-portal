@@ -81,8 +81,28 @@ describe('toolUrlSchema', () => {
     expect(toolUrlSchema.safeParse('https://example.com').success).toBe(true);
   });
 
-  it('rejects a javascript: URL with "invalid_url"', () => {
-    expect(errKey(toolUrlSchema, 'javascript:alert(1)')).toBe('invalid_url');
+  it('accepts a schemeless URL with a path + query', () => {
+    expect(toolUrlSchema.safeParse('sub.example.co.uk/path?q=1').success).toBe(true);
+  });
+
+  it('accepts an explicit http URL', () => {
+    expect(toolUrlSchema.safeParse('http://example.com').success).toBe(true);
+  });
+
+  // SECURITY: scheme-smuggling must NOT be blindly re-prefixed with https://.
+  // Every non-http(s) scheme (including the double-slash `javascript://` form
+  // that new URL() would otherwise happily parse) must reject.
+  it.each([
+    'javascript://alert(1)',
+    'JavaScript://alert(1)',
+    'javascript:alert(1)',
+    'ftp://example.com',
+    'mailto:foo@bar.com',
+    'file:///etc/passwd',
+    'vbscript://x',
+    'ws://x',
+  ])('rejects the non-http(s) scheme %s with "invalid_url"', (bad) => {
+    expect(errKey(toolUrlSchema, bad)).toBe('invalid_url');
   });
 
   it('rejects unparseable text with "invalid_url"', () => {
@@ -128,6 +148,17 @@ describe('portSchema', () => {
   it('accepts 443', () => {
     expect(portSchema.safeParse(443).success).toBe(true);
   });
+
+  // Native <input type="number"> values arrive as strings — coercion must apply.
+  it('coerces the string "443" to a valid 443', () => {
+    const r = portSchema.safeParse('443');
+    expect(r.success).toBe(true);
+    expect(r.success && r.data).toBe(443);
+  });
+
+  it.each(['0', '70000', '', 'abc'])('rejects the string %o with "invalid_port"', (bad) => {
+    expect(errKey(portSchema, bad)).toBe('invalid_port');
+  });
 });
 
 describe('handleSchema', () => {
@@ -144,6 +175,15 @@ describe('handleSchema', () => {
   it('accepts a valid handle', () => {
     expect(handleSchema.safeParse('fyxel_ai-01').success).toBe(true);
   });
+
+  // Empty (post-strip) input yields 'required' like the other schemas.
+  it('rejects empty input with "required"', () => {
+    expect(errKey(handleSchema, '')).toBe('required');
+  });
+
+  it('rejects a bare "@" (empty after strip) with "required"', () => {
+    expect(errKey(handleSchema, '@')).toBe('required');
+  });
 });
 
 describe('amountSchema', () => {
@@ -157,5 +197,16 @@ describe('amountSchema', () => {
 
   it('accepts a positive amount', () => {
     expect(amountSchema.safeParse(9.99).success).toBe(true);
+  });
+
+  // Native number inputs arrive as strings — coercion must apply.
+  it('coerces the string "12.5" to a valid amount', () => {
+    const r = amountSchema.safeParse('12.5');
+    expect(r.success).toBe(true);
+    expect(r.success && r.data).toBe(12.5);
+  });
+
+  it.each(['0', '-5', '', 'abc'])('rejects the string %o with "invalid_amount"', (bad) => {
+    expect(errKey(amountSchema, bad)).toBe('invalid_amount');
   });
 });

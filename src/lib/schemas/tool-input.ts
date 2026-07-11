@@ -37,11 +37,28 @@ export function normalizeUrl(s: string): string {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
+// Matches any leading URI scheme (`scheme:` per RFC 3986 — letter, then
+// letters/digits/+/-/.). Used to detect a scheme BEFORE normalizeUrl runs, so
+// we never blindly prepend `https://` to `javascript:...` / `ftp:...` etc.
+const URI_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+
+/** True when `s` carries a URI scheme that is NOT http/https (e.g. javascript:, ftp:, mailto:). */
+function hasDisallowedScheme(s: string): boolean {
+  return URI_SCHEME_RE.test(s) && !/^https?:\/\//i.test(s);
+}
+
 /**
  * Single URL field for the proxy tools (header viewer, redirect checker, page
  * size checker, website analyzer, …). Accepts a schemeless URL (normalized to
  * https before validating) but rejects anything that doesn't resolve to a real
- * http(s) URL — including scheme-smuggling attempts like `javascript:alert(1)`.
+ * http(s) URL — including scheme-smuggling attempts like `javascript://alert(1)`,
+ * `ftp://…`, `mailto:…`, `file:///…`, `vbscript:…`, `ws://…`.
+ *
+ * SECURITY: any raw input that already carries a non-http(s) scheme is rejected
+ * up front — it is NEVER passed through `normalizeUrl` (which would otherwise
+ * prepend `https://` and let `new URL()` parse it as a valid https URL). Only
+ * schemeless inputs or explicit http/https reach `normalizeUrl` + `new URL()`,
+ * and we re-check the parsed protocol as belt-and-suspenders.
  */
 export const toolUrlSchema = z
   .string()
@@ -49,6 +66,8 @@ export const toolUrlSchema = z
   .min(1, 'required')
   .max(URL_MAX, 'url_too_long')
   .refine((s) => {
+    // Reject a smuggled scheme before it can be normalized into an https URL.
+    if (hasDisallowedScheme(s)) return false;
     try {
       const u = new URL(normalizeUrl(s));
       return u.protocol === 'http:' || u.protocol === 'https:';
@@ -93,12 +112,17 @@ export const portSchema = z.coerce
 // stricter rules.
 const HANDLE_RE = /^[A-Za-z0-9._-]{1,30}$/;
 
-/** Handle field. Strips an optional leading '@' before validating. */
+/** Handle field. Strips an optional leading '@' before validating. Empty (or
+ *  '@'-only) input yields 'required' for consistency with the other schemas;
+ *  a present-but-malformed handle yields 'invalid_handle'. */
 export const handleSchema = z
   .string()
   .trim()
   .transform((s) => s.replace(/^@/, ''))
-  .refine((s) => HANDLE_RE.test(s), 'invalid_handle');
+  // Order matters: the empty-check runs first, so its issue is issues[0] for
+  // blank input; a non-empty malformed handle only trips the regex refine.
+  .refine((s) => s.length > 0, 'required')
+  .refine((s) => s.length === 0 || HANDLE_RE.test(s), 'invalid_handle');
 
 /** Positive, finite monetary/quantity amount field. */
 export const amountSchema = z.coerce

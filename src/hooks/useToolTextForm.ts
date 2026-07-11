@@ -14,7 +14,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 
 export interface UseToolTextFormOptions<T extends Record<string, string>> {
-  schema: z.ZodType<T>;
+  // Input=Output=T (not the default `z.ZodType<T>` = `z.ZodType<T, unknown>`),
+  // so zodResolver's `Input extends FieldValues` constraint is satisfied
+  // without any cast — and a consumer's schema output is really type-checked
+  // against the `useForm<T>` field shape.
+  schema: z.ZodType<T, T>;
   defaultValues: T;
 }
 
@@ -34,11 +38,7 @@ export function useToolTextForm<T extends Record<string, string>>({
   defaultValues,
 }: UseToolTextFormOptions<T>): UseToolTextFormResult<T> {
   const form = useForm<T>({
-    // Generic `T extends Record<string, string>` is always structurally a
-    // valid RHF `FieldValues`, but the zodResolver overloads can't see that
-    // through the generic — same shape as the TS-generics gap RHF's own
-    // docs call out for reusable form hooks.
-    resolver: zodResolver(schema as never) as never,
+    resolver: zodResolver(schema),
     mode: 'onChange',
     defaultValues: defaultValues as DefaultValues<T>,
   });
