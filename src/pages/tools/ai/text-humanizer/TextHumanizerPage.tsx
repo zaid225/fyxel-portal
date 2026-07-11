@@ -51,15 +51,14 @@ import { MarkdownInputPreview } from './MarkdownInputPreview';
 type Register = 'auto' | 'academic' | 'web' | 'casual';
 const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
 
-// Edit mode. 'humanize' (Full Rewrite) is the DEFAULT: the aggressive whole-doc rewrite (CENTO /
-// best-of-N) that transforms the WHOLE text — what users pasting AI text expect ("fully humanized
-// output"). 'polish' (Precision Polish) is the surgical minimal-edit that rewrites only the most
-// machine-typical sentences and leaves the rest — best for polishing text that is already mostly
-// your OWN writing, NOT for transforming a pure-AI paste (it barely changes it, so the output still
-// reads as AI). Reverted to Full-Rewrite default after the Precision-Polish default under-transformed
-// pure-AI inputs. The backend routes on an OPTIONAL `mode: 'polish'` input; 'humanize' OMITS `mode`.
-type EditMode = 'humanize' | 'polish';
-const EDIT_MODES: EditMode[] = ['humanize', 'polish'];
+// Edit mode. 'auto' (Smart) is the DEFAULT: the backend detects how AI the input reads and routes it —
+// a pure-AI paste → Full Rewrite (max transformation), your-own-writing → Precision Polish (surgical).
+// 'humanize' (Full Rewrite) = the aggressive whole-doc rewrite (CENTO / best-of-N); 'polish' (Precision
+// Polish) = the surgical minimal-edit that keeps most of your text (best for polishing your OWN writing,
+// NOT for transforming a pure-AI paste). The backend routes on the OPTIONAL `mode` input: 'auto' and
+// 'polish' are sent explicitly; 'humanize' OMITS `mode` (its default whole-doc path).
+type EditMode = 'auto' | 'humanize' | 'polish';
+const EDIT_MODES: EditMode[] = ['auto', 'humanize', 'polish'];
 
 // English dialect for the grammar polish. 'auto' → the backend auto-detects from the
 // text's spellings. Dialect only affects deterministic grammar fixes (colour vs color);
@@ -793,21 +792,26 @@ function HumanizerKnobs({
               data-testid={`hm-editmode-${m}`}
             >
               {t(`text_humanizer.editmode_${m}`, {
-                defaultValue: m === 'humanize' ? 'Full rewrite' : 'Precision Polish',
+                defaultValue: m === 'humanize' ? 'Full rewrite' : m === 'polish' ? 'Precision Polish' : 'Auto',
               })}
             </button>
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          {editMode === 'polish'
-            ? t('text_humanizer.editmode_polish_help', {
+          {editMode === 'auto'
+            ? t('text_humanizer.editmode_auto_help', {
                 defaultValue:
-                  'Rewrites only the most AI-typical sentences and keeps the rest — best for polishing writing that is already mostly your own (it barely changes a pure-AI paste).',
+                  'Default. Detects how AI your text reads and picks the engine for you — a pasted AI draft gets a full rewrite, your own writing gets a light polish.',
               })
-            : t('text_humanizer.editmode_humanize_help', {
-                defaultValue:
-                  'Default. Rewrites the whole text into a fully transformed version — best for turning AI-written text into something that reads differently.',
-              })}
+            : editMode === 'polish'
+              ? t('text_humanizer.editmode_polish_help', {
+                  defaultValue:
+                    'Rewrites only the most AI-typical sentences and keeps the rest — best for polishing writing that is already mostly your own (it barely changes a pure-AI paste).',
+                })
+              : t('text_humanizer.editmode_humanize_help', {
+                  defaultValue:
+                    'Rewrites the whole text into a fully transformed version — best for turning AI-written text into something that reads differently.',
+                })}
         </p>
       </div>
 
@@ -971,7 +975,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const { t } = useTranslation('tools');
   const [pageMode, setPageMode] = useState<PageMode>('text');
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
-  const [editMode, setEditMode] = useState<EditMode>('humanize');
+  const [editMode, setEditMode] = useState<EditMode>('auto');
   const [register, setRegister] = useState<Register>('auto');
   const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
@@ -1011,7 +1015,9 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   // For editMode, only send `mode: 'polish'` for the surgical minimal-edit path;
   // omit `mode` entirely on 'humanize' so the default full-humanize is byte-identical.
   const extraInputs: Record<string, unknown> = {};
+  // 'auto' + 'polish' are sent explicitly; 'humanize' omits `mode` (backend's default whole-doc path).
   if (editMode === 'polish') extraInputs.mode = 'polish';
+  else if (editMode === 'auto') extraInputs.mode = 'auto';
   if (register !== 'auto') extraInputs.register = register;
   if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
