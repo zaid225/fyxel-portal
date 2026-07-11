@@ -1358,10 +1358,12 @@ export interface ErrorsResource {
   TARGET_USER_NOT_FOUND: string;
   TOKEN_EXPIRED: string;
   TOOL_RUN_FAILED: string;
+  TRANSCRIPT_UNAVAILABLE: string;
   UNAUTHORIZED: string;
   UNKNOWN: string;
   UNSUPPORTED_FORMAT: string;
   UPLOAD_FAILED: string;
+  UPSTREAM_UNAVAILABLE: string;
   VALIDATION_ERROR: string;
   VALIDATION_FAILED: string;
   WEBHOOK_INVALID: string;
@@ -1424,10 +1426,12 @@ export type ErrorsKey =
   | "TARGET_USER_NOT_FOUND"
   | "TOKEN_EXPIRED"
   | "TOOL_RUN_FAILED"
+  | "TRANSCRIPT_UNAVAILABLE"
   | "UNAUTHORIZED"
   | "UNKNOWN"
   | "UNSUPPORTED_FORMAT"
   | "UPLOAD_FAILED"
+  | "UPSTREAM_UNAVAILABLE"
   | "VALIDATION_ERROR"
   | "VALIDATION_FAILED"
   | "WEBHOOK_INVALID";
@@ -7630,6 +7634,7 @@ export interface ToolsResource {
     back_to_category: string;
     before_label: string;
     buy_credits: string;
+    char_counter: string;
     controls_heading: string;
     copied: string;
     copy_failed: string;
@@ -7698,6 +7703,16 @@ export interface ToolsResource {
     truncated_body: string;
     truncated_title: string;
     truncated_upgrade: string;
+    validation_invalid_amount: string;
+    validation_invalid_handle: string;
+    validation_invalid_host: string;
+    validation_invalid_port: string;
+    validation_invalid_url: string;
+    validation_no_letters: string;
+    validation_required: string;
+    validation_text_too_long: string;
+    validation_url_too_long: string;
+    word_counter: string;
   };
   sitemap_generator: {
     count_chip: string;
@@ -8154,6 +8169,7 @@ export interface ToolsResource {
     copy_aria: string;
     copy_cta: string;
     editmode_humanize: string;
+    editmode_humanize_help: string;
     editmode_label: string;
     editmode_polish: string;
     editmode_polish_help: string;
@@ -12445,6 +12461,7 @@ export type ToolsKey =
   | "shell.back_to_category"
   | "shell.before_label"
   | "shell.buy_credits"
+  | "shell.char_counter"
   | "shell.controls_heading"
   | "shell.copied"
   | "shell.copy_failed"
@@ -12511,6 +12528,16 @@ export type ToolsKey =
   | "shell.truncated_body"
   | "shell.truncated_title"
   | "shell.truncated_upgrade"
+  | "shell.validation_invalid_amount"
+  | "shell.validation_invalid_handle"
+  | "shell.validation_invalid_host"
+  | "shell.validation_invalid_port"
+  | "shell.validation_invalid_url"
+  | "shell.validation_no_letters"
+  | "shell.validation_required"
+  | "shell.validation_text_too_long"
+  | "shell.validation_url_too_long"
+  | "shell.word_counter"
   | "sitemap_generator.count_chip"
   | "sitemap_generator.description"
   | "sitemap_generator.download_cta"
@@ -12867,6 +12894,7 @@ export type ToolsKey =
   | "text_humanizer.copy_aria"
   | "text_humanizer.copy_cta"
   | "text_humanizer.editmode_humanize"
+  | "text_humanizer.editmode_humanize_help"
   | "text_humanizer.editmode_label"
   | "text_humanizer.editmode_polish"
   | "text_humanizer.editmode_polish_help"

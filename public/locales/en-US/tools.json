@@ -130,7 +130,18 @@
     "incomplete": {
       "OUTPUT_TRUNCATED": "This output was cut off. Try again, or upgrade for longer output.",
       "OUTPUT_INCOMPLETE": "This output may be incomplete. Try running it again."
-    }
+    },
+    "validation_required": "Enter something to run this tool.",
+    "validation_text_too_long": "Too long — keep it under {max} characters.",
+    "validation_no_letters": "Add some words — there is no text to process.",
+    "validation_invalid_url": "That doesn't look like a valid URL.",
+    "validation_url_too_long": "URL is too long — keep it under {max} characters.",
+    "validation_invalid_host": "Enter a valid hostname or IP address.",
+    "validation_invalid_port": "Port must be a whole number between 1 and 65535.",
+    "validation_invalid_handle": "Handles can use letters, numbers, dots, dashes and underscores (max 30).",
+    "validation_invalid_amount": "Enter an amount greater than zero.",
+    "char_counter": "{count} / {max} characters",
+    "word_counter": "{count} words"
   },
   "case_converter": {
     "title": "Case Converter",
