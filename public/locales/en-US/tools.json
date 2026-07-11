@@ -4133,7 +4133,9 @@
     "status_invalid": "Invalid for platform",
     "status_unknown": "Unknown",
     "view_profile": "View profile",
-    "summary": "{available} of {total} platforms available"
+    "summary": "{available} of {total} platforms available",
+    "confidence_high": "High confidence",
+    "confidence_medium": "Medium confidence"
   },
   "title_tag_checker": {
     "title": "Title Tag Checker",
@@ -4911,7 +4913,10 @@
     "description": "Server-bound YouTube transcript extractor. Requires backend route.",
     "input_label": "YouTube URL",
     "input_placeholder": "https://youtube.com/watch?v=…",
-    "input_help": "Backend fetches captions when available."
+    "input_help": "Backend fetches captions when available.",
+    "language_badge": "Language: {language}",
+    "transcript_heading": "Transcript",
+    "empty_transcript": "No transcript text was found for this video."
   },
   "video_mute": {
     "title": "Video Mute",
@@ -5082,10 +5087,17 @@
   },
   "reddit_video_downloader": {
     "title": "Reddit Video Downloader",
-    "description": "Server-bound Reddit video downloader — merges video + audio tracks Reddit serves separately. Requires backend route.",
+    "description": "Server-bound Reddit video downloader. Reddit serves video and audio as separate files (no muxed stream) — this tool resolves both plus the available resolutions.",
     "input_label": "Reddit post URL",
     "input_placeholder": "https://www.reddit.com/r/…",
-    "input_help": "Backend resolves the dash video + audio streams."
+    "input_help": "Backend resolves the dash video + audio streams.",
+    "subreddit_badge": "r/{subreddit}",
+    "duration_badge": "{seconds}s",
+    "gif_badge": "GIF",
+    "video_link": "Video file",
+    "audio_link": "Audio file",
+    "resolutions_heading": "Resolutions",
+    "download_link": "Download"
   },
   "gpa_calculator": {
     "title": "GPA Calculator",
