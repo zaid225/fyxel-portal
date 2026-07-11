@@ -225,7 +225,7 @@
     "truncated_title": "Response shortened to fit the {plan} plan",
     "truncated_body": "This answer hit your plan's output limit and was cut off. Upgrade to Pro for longer, complete responses.",
     "truncated_upgrade": "Upgrade for longer output",
-    "input_chars": "{count} characters",
+    "input_chars": "{count} अक्षर",
     "input_long_hint": "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
     "error_ffmpeg_blocked": "ffmpeg.wasm unavailable in this environment",
     "download_cta": "Download",
@@ -265,7 +265,21 @@
     "incomplete": {
       "OUTPUT_TRUNCATED": "This output was cut off. Try again, or upgrade for longer output.",
       "OUTPUT_INCOMPLETE": "This output may be incomplete. Try running it again."
-    }
+    },
+    "validation_required": "इस टूल को चलाने के लिए कुछ दर्ज करें।",
+    "validation_text_too_long": "बहुत लंबा है — इसे {max} अक्षरों से कम रखें।",
+    "validation_no_letters": "कुछ शब्द जोड़ें — प्रोसेस करने के लिए कोई टेक्स्ट नहीं है।",
+    "validation_invalid_url": "यह मान्य URL जैसा नहीं लगता।",
+    "validation_url_too_long": "URL बहुत लंबा है — इसे {max} अक्षरों से कम रखें।",
+    "validation_invalid_host": "मान्य होस्टनेम या IP पता दर्ज करें।",
+    "validation_invalid_port": "पोर्ट 1 से 65535 के बीच एक पूर्ण संख्या होनी चाहिए।",
+    "validation_invalid_handle": "हैंडल में केवल अक्षर, संख्याएँ, बिंदु, डैश और अंडरस्कोर हो सकते हैं (अधिकतम 30)।",
+    "validation_invalid_amount": "शून्य से अधिक राशि दर्ज करें।",
+    "char_counter": "{count} / {max} अक्षर",
+    "word_counter": "{count} शब्द"
+  },
+  "lighthouse_lite": {
+    "score_suffix": "/ 100"
   },
   "image_detection": {
     "title": "AI Image Detector",

@@ -78,7 +78,7 @@ function Body({ slug }: { slug: string }) {
                   <p className={`font-mono text-5xl font-bold tabular-nums ${scoreColorClass(score)}`} data-testid="lighthouse_lite-score">
                     {score}
                   </p>
-                  <p className="text-xs text-muted-foreground">/ 100</p>
+                  <p className="text-xs text-muted-foreground">{t('lighthouse_lite.score_suffix')}</p>
                 </div>
               </div>
             ) : null}

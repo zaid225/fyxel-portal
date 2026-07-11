@@ -6,9 +6,7 @@
     "pendingKeys": [
       "LEGAL_VERSION_GONE",
       "COUPON_SCOPE_MISMATCH",
-      "COUPON_PACK_MISMATCH",
-      "UPSTREAM_UNAVAILABLE",
-      "TRANSCRIPT_UNAVAILABLE"
+      "COUPON_PACK_MISMATCH"
     ],
     "nextOwner": "translator"
   },
@@ -75,6 +73,6 @@
   "COUPON_PACK_MISMATCH": "This coupon is not valid for this credit pack",
   "COUPON_DISCOUNT_TOO_LARGE": "This coupon's discount leaves an amount below the minimum payable for this pack.",
   "BILLING_CYCLE_UNAVAILABLE": "La facturación mensual no está disponible para este plan en USD. Elige la facturación anual.",
-  "UPSTREAM_UNAVAILABLE": "The upstream service is unavailable right now. Please try again later.",
-  "TRANSCRIPT_UNAVAILABLE": "No transcript is available for this content."
+  "UPSTREAM_UNAVAILABLE": "El servicio externo no está disponible en este momento. Inténtalo de nuevo más tarde.",
+  "TRANSCRIPT_UNAVAILABLE": "No hay ninguna transcripción disponible para este contenido."
 }

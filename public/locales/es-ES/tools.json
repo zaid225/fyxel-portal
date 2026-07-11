@@ -225,7 +225,7 @@
     "truncated_title": "Response shortened to fit the {plan} plan",
     "truncated_body": "This answer hit your plan's output limit and was cut off. Upgrade to Pro for longer, complete responses.",
     "truncated_upgrade": "Upgrade for longer output",
-    "input_chars": "{count} characters",
+    "input_chars": "{count} caracteres",
     "input_long_hint": "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
     "error_ffmpeg_blocked": "ffmpeg.wasm unavailable in this environment",
     "download_cta": "Download",
@@ -265,7 +265,21 @@
     "incomplete": {
       "OUTPUT_TRUNCATED": "This output was cut off. Try again, or upgrade for longer output.",
       "OUTPUT_INCOMPLETE": "This output may be incomplete. Try running it again."
-    }
+    },
+    "validation_required": "Introduce algo para ejecutar esta herramienta.",
+    "validation_text_too_long": "Demasiado largo — no debe superar los {max} caracteres.",
+    "validation_no_letters": "Añade algunas palabras — no hay texto que procesar.",
+    "validation_invalid_url": "Eso no parece una URL válida.",
+    "validation_url_too_long": "La URL es demasiado larga — no debe superar los {max} caracteres.",
+    "validation_invalid_host": "Introduce un nombre de host o una dirección IP válidos.",
+    "validation_invalid_port": "El puerto debe ser un número entero entre 1 y 65535.",
+    "validation_invalid_handle": "Los identificadores solo pueden usar letras, números, puntos, guiones y guiones bajos (máx. 30).",
+    "validation_invalid_amount": "Introduce una cantidad mayor que cero.",
+    "char_counter": "{count} / {max} caracteres",
+    "word_counter": "{count} palabras"
+  },
+  "lighthouse_lite": {
+    "score_suffix": "/ 100"
   },
   "image_detection": {
     "title": "AI Image Detector",

@@ -6,9 +6,7 @@
     "pendingKeys": [
       "LEGAL_VERSION_GONE",
       "COUPON_SCOPE_MISMATCH",
-      "COUPON_PACK_MISMATCH",
-      "UPSTREAM_UNAVAILABLE",
-      "TRANSCRIPT_UNAVAILABLE"
+      "COUPON_PACK_MISMATCH"
     ],
     "nextOwner": "translator"
   },
@@ -75,6 +73,6 @@
   "COUPON_PACK_MISMATCH": "This coupon is not valid for this credit pack",
   "COUPON_DISCOUNT_TOO_LARGE": "This coupon's discount leaves an amount below the minimum payable for this pack.",
   "BILLING_CYCLE_UNAVAILABLE": "इस प्लान के लिए USD में मासिक बिलिंग उपलब्ध नहीं है। कृपया वार्षिक बिलिंग चुनें।",
-  "UPSTREAM_UNAVAILABLE": "The upstream service is unavailable right now. Please try again later.",
-  "TRANSCRIPT_UNAVAILABLE": "No transcript is available for this content."
+  "UPSTREAM_UNAVAILABLE": "अपस्ट्रीम सेवा अभी उपलब्ध नहीं है। कृपया बाद में पुनः प्रयास करें।",
+  "TRANSCRIPT_UNAVAILABLE": "इस सामग्री के लिए कोई ट्रांसक्रिप्ट उपलब्ध नहीं है।"
 }

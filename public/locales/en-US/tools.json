@@ -4772,7 +4772,8 @@
     "col_detail": "Detail",
     "status_pass": "Pass",
     "status_warn": "Warn",
-    "status_fail": "Fail"
+    "status_fail": "Fail",
+    "score_suffix": "/ 100"
   },
   "serp_rank": {
     "title": "SERP Rank",
@@ -5506,7 +5507,6 @@
     "ai_text_label": "Topic / content to base FAQs on",
     "ai_text_placeholder": "Paste your page content, product description, or describe the topic you want FAQs for…",
     "ai_text_help": "The AI will read this text and generate relevant Q&A pairs.",
-    "ai_text_required": "Please enter some text or topic before running.",
     "count_label": "Number of FAQs",
     "count_options": "{count} questions",
     "tone_label": "Tone",
@@ -5841,6 +5841,8 @@
     "coming_soon": "The image detector isn't available yet — we're wiring up the analysis pipeline. Check back soon.",
     "image_upload_label": "Upload an image",
     "image_upload_help": "JPEG, PNG, or WebP up to 4.5 MB. The image is analysed once and never used for training.",
+    "caveats_heading": "How to read this result",
+    "what_this_means": "This is a probabilistic signal, not a verdict. Accuracy drops on compressed, resized, or re-encoded images and on brand-new generators — never treat this as proof that an image is or is not AI-generated.",
     "analyze": "Analyze image",
     "analyzing": "Analyzing…",
     "results_heading": "Detection result",

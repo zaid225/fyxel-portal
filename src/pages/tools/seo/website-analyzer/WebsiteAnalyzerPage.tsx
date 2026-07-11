@@ -66,7 +66,7 @@ function Body({ slug }: { slug: string }) {
               <div className="flex items-center gap-4 rounded-md border bg-muted/20 p-4">
                 <div>
                   <p className="font-mono text-5xl font-bold tabular-nums" data-testid="wa-score">{score}</p>
-                  <p className="text-xs text-muted-foreground">/ 100</p>
+                  <p className="text-xs text-muted-foreground">{t('lighthouse_lite.score_suffix')}</p>
                 </div>
                 <div className="flex-1 text-sm">
                   <p><span className="text-emerald-600 font-semibold">{String(state.o.pass_count ?? 0)}</span> pass · <span className="text-amber-600 font-semibold">{String(state.o.warn_count ?? 0)}</span> warn · <span className="text-destructive font-semibold">{String(state.o.fail_count ?? 0)}</span> fail</p>

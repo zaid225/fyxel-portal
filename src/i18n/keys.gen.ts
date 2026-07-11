@@ -4843,7 +4843,6 @@ export interface ToolsResource {
     ai_text_help: string;
     ai_text_label: string;
     ai_text_placeholder: string;
-    ai_text_required: string;
     answer_length_label: string;
     answer_length_options: {
       long: string;
@@ -5186,6 +5185,8 @@ export interface ToolsResource {
     title: string;
   };
   handle_availability_checker: {
+    confidence_high: string;
+    confidence_medium: string;
     description: string;
     handle_help: string;
     handle_label: string;
@@ -5319,10 +5320,15 @@ export interface ToolsResource {
     title: string;
   };
   hsn_code_search: {
+    col_code: string;
+    col_description: string;
+    col_gst_rate: string;
     description: string;
     input_help: string;
     input_label: string;
     input_placeholder: string;
+    no_matches: string;
+    result_summary: string;
     title: string;
   };
   html_beautify: {
@@ -5455,14 +5461,23 @@ export interface ToolsResource {
     valid_title: string;
   };
   http2_checker: {
+    col_meaning: string;
+    col_signal: string;
+    col_value: string;
     description: string;
     input_help: string;
     input_label: string;
     input_placeholder: string;
     title: string;
+    verdict_likely: string;
+    verdict_unknown: string;
   };
   http_header_viewer: {
+    col_header: string;
+    col_value: string;
     description: string;
+    final_url_label: string;
+    headers_heading: string;
     title: string;
     url_help: string;
     url_label: string;
@@ -5607,6 +5622,7 @@ export interface ToolsResource {
     analyze: string;
     analyzing: string;
     caveat: string;
+    caveats_heading: string;
     coming_soon: string;
     coming_soon_title: string;
     confidence_label: string;
@@ -5643,6 +5659,7 @@ export interface ToolsResource {
     verdict_likely_ai: string;
     verdict_likely_real: string;
     verdict_uncertain: string;
+    what_this_means: string;
   };
   image_dominant_color: {
     description: string;
@@ -6394,10 +6411,16 @@ export interface ToolsResource {
     word_header: string;
   };
   keyword_research: {
+    col_keyword: string;
+    col_source: string;
     description: string;
     input_help: string;
     input_label: string;
     input_placeholder: string;
+    result_summary: string;
+    source_both: string;
+    source_duckduckgo: string;
+    source_google: string;
     title: string;
   };
   length_converter: {
@@ -6421,10 +6444,21 @@ export interface ToolsResource {
     value_label: string;
   };
   lighthouse_lite: {
+    category_accessibility: string;
+    category_best_practices: string;
+    category_performance: string;
+    category_seo: string;
+    col_check: string;
+    col_detail: string;
+    col_status: string;
     description: string;
     input_help: string;
     input_label: string;
     input_placeholder: string;
+    score_suffix: string;
+    status_fail: string;
+    status_pass: string;
+    status_warn: string;
     title: string;
   };
   linkedin_bio_generator: {
@@ -6854,11 +6888,20 @@ export interface ToolsResource {
   };
   page_size_checker: {
     assets_label: string;
+    breakdown_heading: string;
+    breakdown_iframes: string;
+    breakdown_images: string;
+    breakdown_media: string;
+    breakdown_scripts: string;
+    breakdown_stylesheets: string;
+    col_count: string;
+    col_type: string;
     description: string;
     html_label: string;
     requests_label: string;
     title: string;
     total_label: string;
+    truncated_note: string;
     url_help: string;
     url_label: string;
     url_placeholder: string;
@@ -7223,6 +7266,8 @@ export interface ToolsResource {
     port_label: string;
     result_closed: string;
     result_open: string;
+    status_closed: string;
+    status_open: string;
     title: string;
   };
   power_unit_converter: {
@@ -7448,17 +7493,25 @@ export interface ToolsResource {
     title: string;
   };
   reddit_video_downloader: {
+    audio_link: string;
     description: string;
+    download_link: string;
+    duration_badge: string;
+    gif_badge: string;
     input_help: string;
     input_label: string;
     input_placeholder: string;
+    resolutions_heading: string;
+    subreddit_badge: string;
     title: string;
+    video_link: string;
   };
   redirect_checker: {
     description: string;
     final_label: string;
     summary: string;
     title: string;
+    truncated_note: string;
     url_help: string;
     url_label: string;
     url_placeholder: string;
@@ -8551,10 +8604,20 @@ export interface ToolsResource {
     toml_label: string;
   };
   traceroute_simulator: {
+    col_hop: string;
+    col_ip: string;
+    col_label: string;
+    col_latency: string;
     description: string;
+    destination_city: string;
+    destination_country: string;
     input_help: string;
     input_label: string;
     input_placeholder: string;
+    latency_ms: string;
+    resolved_ip_label: string;
+    simulated_body: string;
+    simulated_title: string;
     title: string;
   };
   transcribe: {
@@ -9256,10 +9319,13 @@ export interface ToolsResource {
   };
   youtube_transcript: {
     description: string;
+    empty_transcript: string;
     input_help: string;
     input_label: string;
     input_placeholder: string;
+    language_badge: string;
     title: string;
+    transcript_heading: string;
   };
 }
 
@@ -10452,7 +10518,6 @@ export type ToolsKey =
   | "faq_generator.ai_text_help"
   | "faq_generator.ai_text_label"
   | "faq_generator.ai_text_placeholder"
-  | "faq_generator.ai_text_required"
   | "faq_generator.answer_length_label"
   | "faq_generator.answer_length_options.long"
   | "faq_generator.answer_length_options.medium"
@@ -10723,6 +10788,8 @@ export type ToolsKey =
   | "h1_tag_checker.status.multiple"
   | "h1_tag_checker.status.ok"
   | "h1_tag_checker.title"
+  | "handle_availability_checker.confidence_high"
+  | "handle_availability_checker.confidence_medium"
   | "handle_availability_checker.description"
   | "handle_availability_checker.handle_help"
   | "handle_availability_checker.handle_label"
@@ -10832,10 +10899,15 @@ export type ToolsKey =
   | "hsl_to_hex.hsl_label"
   | "hsl_to_hex.hsl_placeholder"
   | "hsl_to_hex.title"
+  | "hsn_code_search.col_code"
+  | "hsn_code_search.col_description"
+  | "hsn_code_search.col_gst_rate"
   | "hsn_code_search.description"
   | "hsn_code_search.input_help"
   | "hsn_code_search.input_label"
   | "hsn_code_search.input_placeholder"
+  | "hsn_code_search.no_matches"
+  | "hsn_code_search.result_summary"
   | "hsn_code_search.title"
   | "html_beautify.bytes"
   | "html_beautify.description"
@@ -10934,12 +11006,21 @@ export type ToolsKey =
   | "html_validate.title"
   | "html_validate.valid_blurb"
   | "html_validate.valid_title"
+  | "http2_checker.col_meaning"
+  | "http2_checker.col_signal"
+  | "http2_checker.col_value"
   | "http2_checker.description"
   | "http2_checker.input_help"
   | "http2_checker.input_label"
   | "http2_checker.input_placeholder"
   | "http2_checker.title"
+  | "http2_checker.verdict_likely"
+  | "http2_checker.verdict_unknown"
+  | "http_header_viewer.col_header"
+  | "http_header_viewer.col_value"
   | "http_header_viewer.description"
+  | "http_header_viewer.final_url_label"
+  | "http_header_viewer.headers_heading"
   | "http_header_viewer.title"
   | "http_header_viewer.url_help"
   | "http_header_viewer.url_label"
@@ -11056,6 +11137,7 @@ export type ToolsKey =
   | "image_detection.analyze"
   | "image_detection.analyzing"
   | "image_detection.caveat"
+  | "image_detection.caveats_heading"
   | "image_detection.coming_soon"
   | "image_detection.coming_soon_title"
   | "image_detection.confidence_label"
@@ -11092,6 +11174,7 @@ export type ToolsKey =
   | "image_detection.verdict_likely_ai"
   | "image_detection.verdict_likely_real"
   | "image_detection.verdict_uncertain"
+  | "image_detection.what_this_means"
   | "image_dominant_color.description"
   | "image_dominant_color.image_label"
   | "image_dominant_color.title"
@@ -11677,10 +11760,16 @@ export type ToolsKey =
   | "keyword_density.total_chip"
   | "keyword_density.unique_chip"
   | "keyword_density.word_header"
+  | "keyword_research.col_keyword"
+  | "keyword_research.col_source"
   | "keyword_research.description"
   | "keyword_research.input_help"
   | "keyword_research.input_label"
   | "keyword_research.input_placeholder"
+  | "keyword_research.result_summary"
+  | "keyword_research.source_both"
+  | "keyword_research.source_duckduckgo"
+  | "keyword_research.source_google"
   | "keyword_research.title"
   | "length_converter.description"
   | "length_converter.from_label"
@@ -11698,10 +11787,21 @@ export type ToolsKey =
   | "length_converter.unit_options.um"
   | "length_converter.unit_options.yd"
   | "length_converter.value_label"
+  | "lighthouse_lite.category_accessibility"
+  | "lighthouse_lite.category_best_practices"
+  | "lighthouse_lite.category_performance"
+  | "lighthouse_lite.category_seo"
+  | "lighthouse_lite.col_check"
+  | "lighthouse_lite.col_detail"
+  | "lighthouse_lite.col_status"
   | "lighthouse_lite.description"
   | "lighthouse_lite.input_help"
   | "lighthouse_lite.input_label"
   | "lighthouse_lite.input_placeholder"
+  | "lighthouse_lite.score_suffix"
+  | "lighthouse_lite.status_fail"
+  | "lighthouse_lite.status_pass"
+  | "lighthouse_lite.status_warn"
   | "lighthouse_lite.title"
   | "linkedin_bio_generator.about_help"
   | "linkedin_bio_generator.about_label"
@@ -12037,11 +12137,20 @@ export type ToolsKey =
   | "outline_builder.text_label"
   | "outline_builder.text_placeholder"
   | "page_size_checker.assets_label"
+  | "page_size_checker.breakdown_heading"
+  | "page_size_checker.breakdown_iframes"
+  | "page_size_checker.breakdown_images"
+  | "page_size_checker.breakdown_media"
+  | "page_size_checker.breakdown_scripts"
+  | "page_size_checker.breakdown_stylesheets"
+  | "page_size_checker.col_count"
+  | "page_size_checker.col_type"
   | "page_size_checker.description"
   | "page_size_checker.html_label"
   | "page_size_checker.requests_label"
   | "page_size_checker.title"
   | "page_size_checker.total_label"
+  | "page_size_checker.truncated_note"
   | "page_size_checker.url_help"
   | "page_size_checker.url_label"
   | "page_size_checker.url_placeholder"
@@ -12340,6 +12449,8 @@ export type ToolsKey =
   | "port_checker.port_label"
   | "port_checker.result_closed"
   | "port_checker.result_open"
+  | "port_checker.status_closed"
+  | "port_checker.status_open"
   | "port_checker.title"
   | "power_unit_converter.description"
   | "power_unit_converter.title"
@@ -12507,15 +12618,23 @@ export type ToolsKey =
   | "readme_generator.project_label"
   | "readme_generator.project_placeholder"
   | "readme_generator.title"
+  | "reddit_video_downloader.audio_link"
   | "reddit_video_downloader.description"
+  | "reddit_video_downloader.download_link"
+  | "reddit_video_downloader.duration_badge"
+  | "reddit_video_downloader.gif_badge"
   | "reddit_video_downloader.input_help"
   | "reddit_video_downloader.input_label"
   | "reddit_video_downloader.input_placeholder"
+  | "reddit_video_downloader.resolutions_heading"
+  | "reddit_video_downloader.subreddit_badge"
   | "reddit_video_downloader.title"
+  | "reddit_video_downloader.video_link"
   | "redirect_checker.description"
   | "redirect_checker.final_label"
   | "redirect_checker.summary"
   | "redirect_checker.title"
+  | "redirect_checker.truncated_note"
   | "redirect_checker.url_help"
   | "redirect_checker.url_label"
   | "redirect_checker.url_placeholder"
@@ -13396,10 +13515,20 @@ export type ToolsKey =
   | "toml_to_json.description"
   | "toml_to_json.title"
   | "toml_to_json.toml_label"
+  | "traceroute_simulator.col_hop"
+  | "traceroute_simulator.col_ip"
+  | "traceroute_simulator.col_label"
+  | "traceroute_simulator.col_latency"
   | "traceroute_simulator.description"
+  | "traceroute_simulator.destination_city"
+  | "traceroute_simulator.destination_country"
   | "traceroute_simulator.input_help"
   | "traceroute_simulator.input_label"
   | "traceroute_simulator.input_placeholder"
+  | "traceroute_simulator.latency_ms"
+  | "traceroute_simulator.resolved_ip_label"
+  | "traceroute_simulator.simulated_body"
+  | "traceroute_simulator.simulated_title"
   | "traceroute_simulator.title"
   | "transcribe.description"
   | "transcribe.file_label"
@@ -13933,10 +14062,13 @@ export type ToolsKey =
   | "youtube_title_generator.topic_label"
   | "youtube_title_generator.topic_placeholder"
   | "youtube_transcript.description"
+  | "youtube_transcript.empty_transcript"
   | "youtube_transcript.input_help"
   | "youtube_transcript.input_label"
   | "youtube_transcript.input_placeholder"
-  | "youtube_transcript.title";
+  | "youtube_transcript.language_badge"
+  | "youtube_transcript.title"
+  | "youtube_transcript.transcript_heading";
 
 export type Namespace =
   | "auth"
