@@ -27,10 +27,13 @@
 //   └──────────────────────────────────────────────────────────┘
 //   ┌─ AiRunOutput (error + output cards) ─────────────────────┐
 
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,9 +48,14 @@ import { aiRunner } from '@/lib/runners/ai-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
-import { cn } from '@/lib/utils';
+import { makeTextSchema, TEXT_TOOL_MAX } from '@/lib/schemas/tool-input';
+import { ToolInputFooter } from './ToolInputFooter';
 
 type InputMode = 'text' | 'image';
+
+interface TextFormData {
+  text: string;
+}
 
 export interface AiTextOrImageShellProps {
   toolId: string;
@@ -81,15 +89,40 @@ export function AiTextOrImageShell({
   const { t } = useTranslation('tools');
   const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
   const [mode, setMode] = useState<InputMode>('text');
-  const [text, setText] = useState(defaultText);
+
+  // RHF + Zod own the free-text `text` field so empty/whitespace-only input
+  // is blocked client-side in text mode (mirrors AiPromptShell / the
+  // humanizer's controlled-RHF wiring). The textarea is rendered here (not
+  // via `{...register()}`), so the field is driven in controlled-input mode:
+  // register once on mount, then read/write via `watch()` / `setValue()`.
+  const schema = useMemo(() => z.object({ text: makeTextSchema({ max: TEXT_TOOL_MAX }) }), []);
+  const form = useForm<TextFormData>({
+    resolver: zodResolver(schema),
+    mode: 'onChange',
+    defaultValues: { text: defaultText },
+  });
+  const { register, setValue, watch, formState, getValues } = form;
+  const { errors, isValid } = formState; // read at top level so the proxy subscribes (RHF docs)
+
+  useEffect(() => {
+    register('text');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [register]);
+
+  const text = watch('text');
+  const setText = useCallback(
+    (v: string) => setValue('text', v, { shouldValidate: true, shouldDirty: true }),
+    [setValue],
+  );
+
   // `image` is a base64 data URL once a file is picked, or '' when empty.
   const [image, setImage] = useState('');
   const [state, setState] = useState<AiRunState>(INITIAL_RUN_STATE);
 
   // History "Restore": only the TEXT side is restorable (an image input is
   // stored as an omitted-field descriptor, never fabricated back). Restoring
-  // also flips the mode toggle so the repopulated textarea is visible. Both
-  // setters are stable useState setters, so the handler can be dep-free.
+  // also flips the mode toggle so the repopulated textarea is visible, and
+  // routes through `setText` so the restored draft re-validates immediately.
   useToolRestore(
     toolFullSlug,
     useCallback((input: Record<string, unknown>) => {
@@ -97,16 +130,16 @@ export function AiTextOrImageShell({
         setText(input.text);
         setMode('text');
       }
-    }, []),
+    }, [setText]),
   );
 
-  const canRun = mode === 'text' ? text.length > 0 : image.length > 0;
+  const canRun = mode === 'text' ? isValid : image.length > 0;
 
   async function run() {
     if (!canRun) return;
     setState({ ...INITIAL_RUN_STATE, status: 'running' });
     const inputs = mode === 'text'
-      ? { text, ...extraInputs }
+      ? { text: schema.parse(getValues()).text, ...extraInputs }
       : { image, ...extraInputs };
     const result = await aiRunner.run({ toolId, toolSlug: toolFullSlug, inputs });
     if (result.ok) {
@@ -129,7 +162,8 @@ export function AiTextOrImageShell({
   // resolves to 'Free'.
   // Keyed by plan SLUG; unknown/not-loaded → most generous cap (paid-safe).
   const INPUT_SOFT_CHARS: Record<string, number> = { free: 9000, starter: 16000, pro: 24000, pro_plus: 32000, team: 32000 };
-  const inputLong = planLoaded && text.length > (INPUT_SOFT_CHARS[planKey] ?? 32000);
+  const softLimit = INPUT_SOFT_CHARS[planKey] ?? 32000;
+  const inputLong = planLoaded && text.length > softLimit;
 
   // PAYLOAD_TOO_LARGE upsell phrasing differs by what was actually too big.
   const payloadTooLargeTitle = mode === 'image'
@@ -164,25 +198,24 @@ export function AiTextOrImageShell({
                 value={text} onChange={(e) => setText(e.target.value)} placeholder={textPlaceholder}
                 className="resize-y" spellCheck={false} />
               {textHelp ? <p className="text-xs text-muted-foreground">{textHelp}</p> : null}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                <span
-                  data-testid={`${testidPrefix}-input-count`}
-                  className={cn('tabular-nums', inputLong ? 'text-amber-600 dark:text-amber-500' : 'text-muted-foreground')}
-                >
-                  {t('shell.input_chars', { count: text.length.toLocaleString(), defaultValue: '{count} characters' })}
-                </span>
-                {inputLong ? (
-                  <span className="text-amber-600 dark:text-amber-500">
-                    {t('shell.input_long_hint', {
-                      plan: planName,
-                      defaultValue: "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
-                    })}{' '}
-                    <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
-                      {t('shell.limit_upgrade_cta', { defaultValue: 'Upgrade plan' })}
-                    </Link>
-                  </span>
-                ) : null}
-              </div>
+              <ToolInputFooter
+                value={text}
+                max={TEXT_TOOL_MAX}
+                errorKey={errors.text?.message}
+                softLimit={planLoaded ? softLimit : undefined}
+                testidPrefix={testidPrefix}
+              />
+              {inputLong ? (
+                <p className="text-xs text-amber-600 dark:text-amber-500">
+                  {t('shell.input_long_hint', {
+                    plan: planName,
+                    defaultValue: "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
+                  })}{' '}
+                  <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
+                    {t('shell.limit_upgrade_cta', { defaultValue: 'Upgrade plan' })}
+                  </Link>
+                </p>
+              ) : null}
             </div>
           ) : (
             <>

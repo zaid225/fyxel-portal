@@ -4,17 +4,20 @@
 //   ┌─ Input card ─────────────────────────────────────────────┐
 //   │ Textarea (`text` input)                                  │
 //   │ [optional knobs slot — page-specific Select/Input]       │
-//   │ Run button                                               │
+//   │ Run button                                                │
 //   └──────────────────────────────────────────────────────────┘
 //   ┌─ Output card ────────────────────────────────────────────┐
 //   │ pre + Copy + model_used chip + tokens chip + duration    │
 //   └──────────────────────────────────────────────────────────┘
 
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Copy, Sparkles, Rocket, RefreshCw, Wand2, Shuffle, HelpCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,6 +29,8 @@ import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
+import { makeTextSchema, TEXT_TOOL_MAX } from '@/lib/schemas/tool-input';
+import { ToolInputFooter } from './ToolInputFooter';
 import { QuotaUpsellActions } from './QuotaUpsellActions';
 
 /** Backend plan-economics rejection codes that should render the upsell. */
@@ -46,6 +51,14 @@ export interface AiPromptShellProps {
   /** key under outputs that holds the generated text (default 'text'). */
   outputKey?: string;
   testidPrefix: string;
+  /** Optional validation overrides for the input text field. `max` defaults
+   *  to `TEXT_TOOL_MAX` (20000); `requireLetters` defaults to false — many
+   *  prompts are legitimately symbol/number-heavy (regex, SQL, …). */
+  validation?: { max?: number; requireLetters?: boolean };
+}
+
+interface PromptFormData {
+  text: string;
 }
 
 interface RunState {
@@ -73,31 +86,63 @@ const INITIAL: RunState = {
 export function AiPromptShell({
   toolId, toolFullSlug, inputLabel, inputPlaceholder, inputHelp,
   inputRows = 8, defaultInput = '', extraInputs = {},
-  knobs, outputKey = 'text', testidPrefix,
+  knobs, outputKey = 'text', testidPrefix, validation,
 }: AiPromptShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
-  const [text, setText] = useState(defaultInput);
+
+  // RHF + Zod own the free-text `text` field so empty/whitespace-only input
+  // is blocked client-side (mirrors the humanizer's controlled-RHF wiring).
+  // The textarea is a native uncontrolled-by-RHF element (rendered here, not
+  // via `{...register()}`), so the field is driven in controlled-input mode:
+  // register once on mount, then read/write via `watch()` / `setValue()`.
+  const maxLen = validation?.max ?? TEXT_TOOL_MAX;
+  const requireLetters = validation?.requireLetters ?? false;
+  const schema = useMemo(
+    () => z.object({ text: makeTextSchema({ max: maxLen, requireLetters }) }),
+    [maxLen, requireLetters],
+  );
+  const form = useForm<PromptFormData>({
+    resolver: zodResolver(schema),
+    mode: 'onChange',
+    defaultValues: { text: defaultInput },
+  });
+  const { register, setValue, watch, formState, getValues } = form;
+  const { errors, isValid } = formState; // read at top level so the proxy subscribes (RHF docs)
+
+  useEffect(() => {
+    register('text');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [register]);
+
+  const text = watch('text');
+  const setText = useCallback(
+    (v: string) => setValue('text', v, { shouldValidate: true, shouldDirty: true }),
+    [setValue],
+  );
+
   const [state, setState] = useState<RunState>(INITIAL);
   const [explanation, setExplanation] = useState<string | null>(null);
 
   // History "Restore": the per-tool history panel (a sibling) broadcasts a past
   // run's inputs; we re-populate the textarea from `input.text`. Stable handler
-  // so the subscription doesn't churn each render.
+  // so the subscription doesn't churn each render. Routes through `setText` so
+  // a restored draft re-validates immediately.
   useToolRestore(
     toolFullSlug,
     useCallback((input: Record<string, unknown>) => {
       if (typeof input.text === 'string') setText(input.text);
-    }, []),
+    }, [setText]),
   );
 
   async function run() {
-    if (!text) return;
+    if (!isValid) return;
+    const submitText = schema.parse(getValues()).text;
     setExplanation(null);
     setState({ ...INITIAL, status: 'running' });
     const result = await aiRunner.run({
       toolId, toolSlug: toolFullSlug,
-      inputs: { text, ...extraInputs },
+      inputs: { text: submitText, ...extraInputs },
     });
     if (result.ok) {
       const o = result.outputs as Record<string, unknown>;
@@ -113,7 +158,7 @@ export function AiPromptShell({
         errorCode: null, errorMessage: null, durationMs: result.durationMs,
       });
       // Capture the run so "Share this tool" mints a non-blank share.
-      recordToolRun(toolFullSlug, { inputSnapshot: { text, ...extraInputs }, outputSnapshot: o });
+      recordToolRun(toolFullSlug, { inputSnapshot: { text: submitText, ...extraInputs }, outputSnapshot: o });
     } else {
       setState({ ...INITIAL, status: 'error', errorCode: result.errorCode, errorMessage: result.errorMessage, durationMs: result.durationMs });
     }
@@ -206,7 +251,8 @@ export function AiPromptShell({
   // Keyed by plan SLUG (not display name). Unknown slug / not-yet-loaded →
   // most generous cap so a paid tier never sees a false free-tier nudge.
   const INPUT_SOFT_CHARS: Record<string, number> = { free: 9000, starter: 16000, pro: 24000, pro_plus: 32000, team: 32000 };
-  const inputLong = planLoaded && text.length > (INPUT_SOFT_CHARS[planKey] ?? 32000);
+  const softLimit = INPUT_SOFT_CHARS[planKey] ?? 32000;
+  const inputLong = planLoaded && text.length > softLimit;
 
   return (
     <div className="space-y-6">
@@ -219,28 +265,27 @@ export function AiPromptShell({
               value={text} onChange={(e) => setText(e.target.value)} placeholder={inputPlaceholder}
               className="resize-y" spellCheck={false} />
             {inputHelp ? <p className="text-xs text-muted-foreground">{inputHelp}</p> : null}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              <span
-                data-testid={`${testidPrefix}-input-count`}
-                className={cn('tabular-nums', inputLong ? 'text-amber-600 dark:text-amber-500' : 'text-muted-foreground')}
-              >
-                {t('shell.input_chars', { count: text.length.toLocaleString(), defaultValue: '{count} characters' })}
-              </span>
-              {inputLong ? (
-                <span className="text-amber-600 dark:text-amber-500">
-                  {t('shell.input_long_hint', {
-                    plan: planName,
-                    defaultValue: "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
-                  })}{' '}
-                  <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
-                    {t('shell.limit_upgrade_cta', { defaultValue: 'Upgrade plan' })}
-                  </Link>
-                </span>
-              ) : null}
-            </div>
+            <ToolInputFooter
+              value={text}
+              max={maxLen}
+              errorKey={errors.text?.message}
+              softLimit={planLoaded ? softLimit : undefined}
+              testidPrefix={testidPrefix}
+            />
+            {inputLong ? (
+              <p className="text-xs text-amber-600 dark:text-amber-500">
+                {t('shell.input_long_hint', {
+                  plan: planName,
+                  defaultValue: "That's a long input — on the {plan} plan it may be shortened. Upgrade for larger inputs.",
+                })}{' '}
+                <Link to="/pricing" className="font-medium text-primary underline-offset-4 hover:underline">
+                  {t('shell.limit_upgrade_cta', { defaultValue: 'Upgrade plan' })}
+                </Link>
+              </p>
+            ) : null}
           </div>
           {knobs}
-          <Button onClick={run} disabled={!text || isRunning} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
+          <Button onClick={run} disabled={!isValid || isRunning} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
             <Sparkles className="h-4 w-4" />{isRunning ? t('shell.running_cta') : t('shell.run_cta')}
           </Button>
         </CardContent>
@@ -340,7 +385,7 @@ export function AiPromptShell({
                     variant="outline"
                     size="sm"
                     onClick={run}
-                    disabled={!text || isRunning || actionRunning}
+                    disabled={!isValid || isRunning || actionRunning}
                     data-testid={`${testidPrefix}-regenerate`}
                     className="gap-2"
                   >
