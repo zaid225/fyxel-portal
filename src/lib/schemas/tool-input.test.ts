@@ -73,36 +73,52 @@ describe('normalizeUrl', () => {
 });
 
 describe('toolUrlSchema', () => {
-  it('accepts a schemeless URL', () => {
-    expect(toolUrlSchema.safeParse('example.com').success).toBe(true);
-  });
-
-  it('accepts a full https URL', () => {
-    expect(toolUrlSchema.safeParse('https://example.com').success).toBe(true);
-  });
-
-  it('accepts a schemeless URL with a path + query', () => {
-    expect(toolUrlSchema.safeParse('sub.example.co.uk/path?q=1').success).toBe(true);
-  });
-
-  it('accepts an explicit http URL', () => {
-    expect(toolUrlSchema.safeParse('http://example.com').success).toBe(true);
-  });
-
-  // SECURITY: scheme-smuggling must NOT be blindly re-prefixed with https://.
-  // Every non-http(s) scheme (including the double-slash `javascript://` form
-  // that new URL() would otherwise happily parse) must reject.
+  // SECURITY battery: every non-http(s) scheme must reject — including the
+  // tab/CR/LF-smuggled forms (`java\tscript:…`) that the WHATWG URL parser
+  // strips-then-honours, and the double-slash `javascript://` form.
   it.each([
+    'javascript:alert(1)',
     'javascript://alert(1)',
     'JavaScript://alert(1)',
-    'javascript:alert(1)',
+    'java\tscript:/**/alert(1)',
+    'java\nscript://alert(1)',
+    'ja\rvascript://x',
     'ftp://example.com',
-    'mailto:foo@bar.com',
-    'file:///etc/passwd',
-    'vbscript://x',
     'ws://x',
-  ])('rejects the non-http(s) scheme %s with "invalid_url"', (bad) => {
+    'wss://x',
+    'mailto:foo@bar.com',
+    'data:text/html,<script>',
+    'vbscript://msgbox(1)',
+    'file:///etc/passwd',
+    'tel:+123',
+  ])('rejects the non-http(s) scheme %j with "invalid_url"', (bad) => {
     expect(errKey(toolUrlSchema, bad)).toBe('invalid_url');
+  });
+
+  // Acceptable shapes — must PASS, and the parsed OUTPUT must always be an
+  // http(s):// URL (the .transform() security guarantee).
+  it.each([
+    'example.com',
+    'sub.example.co.uk/path?q=1#frag',
+    'http://example.com',
+    'https://example.com',
+    'HTTPS://Example.com',
+    'example.com:8080/path',
+    'localhost:3000/health',
+    '192.168.1.1:8080', // shape-valid; backend SSRF-guards the actual host
+    'example.com/a?b=c:d', // a colon in the query is fine
+  ])('accepts %j and its OUTPUT starts with http(s)://', (good) => {
+    const r = toolUrlSchema.safeParse(good);
+    expect(r.success).toBe(true);
+    expect(r.success && /^https?:\/\//i.test(r.data)).toBe(true);
+  });
+
+  it('forces https:// on a schemeless input (OUTPUT is normalized)', () => {
+    expect(toolUrlSchema.parse('example.com')).toBe('https://example.com');
+  });
+
+  it('preserves an explicit scheme in the OUTPUT', () => {
+    expect(toolUrlSchema.parse('http://x.com')).toBe('http://x.com');
   });
 
   it('rejects unparseable text with "invalid_url"', () => {

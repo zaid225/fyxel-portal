@@ -31,50 +31,78 @@ export function makeTextSchema(opts?: { max?: number; requireLetters?: boolean }
   return opts?.requireLetters ? base.refine((s) => /\p{L}/u.test(s), 'no_letters') : base;
 }
 
-/** Trims and, when the string has no http(s) scheme, prepends `https://`. */
-export function normalizeUrl(s: string): string {
-  const trimmed = s.trim();
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+// ASCII tab / LF / CR — the WHATWG URL parser strips these from ANYWHERE in a
+// URL before parsing, so `java\tscript:...` resolves to a `javascript:` URL.
+// We must strip them the same way BEFORE any scheme analysis, or a smuggled
+// scheme slips past a naive regex while `new URL()` still honours it.
+const URL_CONTROL_CHARS_RE = /[\t\n\r]/g;
+
+/** Canonical pre-parse cleaning: trim, then strip the tab/CR/LF chars WHATWG removes. */
+function cleanUrlInput(raw: string): string {
+  return raw.trim().replace(URL_CONTROL_CHARS_RE, '');
 }
 
-// Matches any leading URI scheme (`scheme:` per RFC 3986 — letter, then
-// letters/digits/+/-/.). Used to detect a scheme BEFORE normalizeUrl runs, so
-// we never blindly prepend `https://` to `javascript:...` / `ftp:...` etc.
-const URI_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+/**
+ * Cleans the input (trim + strip WHATWG control chars) and, when it carries no
+ * explicit http(s) scheme, forces an `https://` prefix. The OUTPUT is therefore
+ * ALWAYS an http(s) URL string — this is the load-bearing security guarantee
+ * for `toolUrlSchema` (a returned value can never be `javascript:`/`data:`/…).
+ */
+export function normalizeUrl(raw: string): string {
+  const cleaned = cleanUrlInput(raw);
+  return /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+}
 
-/** True when `s` carries a URI scheme that is NOT http/https (e.g. javascript:, ftp:, mailto:). */
-function hasDisallowedScheme(s: string): boolean {
-  return URI_SCHEME_RE.test(s) && !/^https?:\/\//i.test(s);
+function tryUrl(s: string): URL | null {
+  try {
+    return new URL(s);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when `cleaned` (already trim+control-stripped) is an acceptable URL
+ * SHAPE — explicit http(s), or schemeless / bare `host:port`. Anything with a
+ * non-http(s) scheme (authority form `ftp://` `ws://` `javascript://`, or opaque
+ * form `mailto:` `data:` `tel:` `javascript:`) is rejected. The one exception to
+ * the opaque-scheme rule is a real `host:port` (e.g. `example.com:8080/path`),
+ * which the RFC scheme grammar also matches — we allow it only when it's shaped
+ * like `<host>:<digits>` followed by a path/query/fragment boundary or end.
+ */
+function isAcceptableUrl(cleaned: string): boolean {
+  if (!cleaned) return false;
+  // Explicit http(s): accept iff it actually parses.
+  if (/^https?:\/\//i.test(cleaned)) return tryUrl(cleaned) !== null;
+  // Explicit non-http(s) scheme WITH an authority (`scheme://…`): reject.
+  if (/^[a-z][a-z0-9+.\-]*:\/\//i.test(cleaned)) return false;
+  // Opaque scheme (`scheme:` no `//`) — reject UNLESS it's really `host:port`.
+  if (/^[a-z][a-z0-9+.\-]*:/i.test(cleaned) && !/^[^\s:/?#@]+:\d+(?:[/?#]|$)/.test(cleaned)) {
+    return false;
+  }
+  // Schemeless / host:port → force https and confirm it parses.
+  return tryUrl(normalizeUrl(cleaned)) !== null;
 }
 
 /**
  * Single URL field for the proxy tools (header viewer, redirect checker, page
- * size checker, website analyzer, …). Accepts a schemeless URL (normalized to
- * https before validating) but rejects anything that doesn't resolve to a real
- * http(s) URL — including scheme-smuggling attempts like `javascript://alert(1)`,
- * `ftp://…`, `mailto:…`, `file:///…`, `vbscript:…`, `ws://…`.
+ * size checker, website analyzer, …). Accepts a schemeless URL or a bare
+ * `host:port`, but rejects every non-http(s) scheme — including tab/CR/LF
+ * smuggling (`java\tscript:…`) that `new URL()` would otherwise honour.
  *
- * SECURITY: any raw input that already carries a non-http(s) scheme is rejected
- * up front — it is NEVER passed through `normalizeUrl` (which would otherwise
- * prepend `https://` and let `new URL()` parse it as a valid https URL). Only
- * schemeless inputs or explicit http/https reach `normalizeUrl` + `new URL()`,
- * and we re-check the parsed protocol as belt-and-suspenders.
+ * SECURITY: validation runs on the WHATWG-cleaned value, and the schema's
+ * `.transform()` makes the OUTPUT the forced-`https://` normalized string. So
+ * even if a pathological input slipped past the refine, the value this schema
+ * RETURNS can never be a `javascript:`/`data:`/`file:` URL — a consumer using
+ * it as an `href` is safe by construction.
  */
 export const toolUrlSchema = z
   .string()
   .trim()
   .min(1, 'required')
   .max(URL_MAX, 'url_too_long')
-  .refine((s) => {
-    // Reject a smuggled scheme before it can be normalized into an https URL.
-    if (hasDisallowedScheme(s)) return false;
-    try {
-      const u = new URL(normalizeUrl(s));
-      return u.protocol === 'http:' || u.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  }, 'invalid_url');
+  .refine((v) => isAcceptableUrl(cleanUrlInput(v)), 'invalid_url')
+  .transform((v) => normalizeUrl(v));
 
 // Conservative hostname/IPv4/IPv6 matcher for the networking tools (port
 // checker, …). Deliberately permissive on IPv6 (accepts a bare or
