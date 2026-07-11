@@ -14,11 +14,12 @@
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Info } from 'lucide-react';
+
 import { Badge } from '@/components/ui/badge';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { ScoreDonut } from './ScoreDonut';
 import { SignalBars } from './SignalBars';
-import { CaveatsPanel } from './CaveatsPanel';
 import { TierTimeline } from './TierTimeline';
 import type { ImageDetectionVerdict, ImageDetectorResult } from './image-types';
 
@@ -188,8 +189,42 @@ function ImageDetectionResultImpl({ result }: ImageDetectionResultProps) {
 
       <TierTimeline entries={result.tierBreakdown} />
 
-      <CaveatsPanel caveat={result.caveat} />
+      <ImageCaveatsPanel caveat={result.caveat} />
     </div>
+  );
+}
+
+// ── Always-visible caveat panel (image-specific wording) ─────────────────────
+// The shared CaveatsPanel's "what this means" copy is text-detector-flavored
+// ("…did or did not write this text"), so the image result carries its own
+// panel — same structure as the video page's VideoCaveatsPanel.
+
+interface ImageCaveatsPanelProps {
+  caveat: string;
+}
+
+function ImageCaveatsPanel({ caveat }: ImageCaveatsPanelProps) {
+  const { t } = useTranslation('tools');
+  return (
+    <section
+      className="space-y-2 rounded-md border border-border bg-muted/40 p-4"
+      aria-labelledby="imgdet-caveats-heading"
+      data-testid="imgdet-caveats"
+    >
+      <div className="flex items-center gap-2">
+        <Info className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <h3 id="imgdet-caveats-heading" className="text-sm font-semibold text-foreground">
+          {t('image_detection.caveats_heading', { defaultValue: 'How to read this result' })}
+        </h3>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {t('image_detection.what_this_means', {
+          defaultValue:
+            'This is a probabilistic signal, not a verdict. Accuracy drops on compressed, resized, or re-encoded images and on brand-new generators — never treat this as proof that an image is or is not AI-generated.',
+        })}
+      </p>
+      {caveat ? <p className="text-sm text-muted-foreground">{caveat}</p> : null}
+    </section>
   );
 }
 

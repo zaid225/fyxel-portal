@@ -188,7 +188,9 @@
     "blog_writer.error_unavailable",
     "blog_writer.error_moderation",
     "blog_writer.error_suspended",
-    "blog_writer.dismiss_error"
+    "blog_writer.dismiss_error",
+    "image_detection.caveats_heading",
+    "image_detection.what_this_means"
   ],
-  "pendingKeyCount": 180
+  "pendingKeyCount": 182
 }
