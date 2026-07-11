@@ -1,12 +1,17 @@
 // Port Checker (networking.port_checker) — server-bound (raw TCP).
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, XCircle } from 'lucide-react';
+import { z } from 'zod';
 
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { ProxyToolShell } from '@/components/tools/ProxyToolShell';
+import { useToolTextForm } from '@/hooks/useToolTextForm';
+import { hostSchema, portSchema } from '@/lib/schemas/tool-input';
+import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 const COMMON_PORTS = [
@@ -21,30 +26,66 @@ export default function PortCheckerPage({ category, tool }: PortCheckerPageProps
   return (<ToolPageShell category={category} tool={tool}><Body slug={`/tools/${category.slug}/${tool.slug}`} /></ToolPageShell>);
 }
 
+// `port` is a coerced number (portSchema outputs `number`), which doesn't fit
+// useToolTextForm's `T extends Record<string, string>` constraint — so only
+// `host` (string in, string out) goes through the RHF+Zod form; `port` is
+// validated separately via a plain `portSchema.safeParse` on local state.
+type HostFormValues = { host: string };
+const hostFieldSchema = z.object({ host: hostSchema });
+
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
-  const [host, setHost] = useState('');
+  const { values, setField, errors, isValid: hostValid, getSubmitValues } = useToolTextForm<HostFormValues>({
+    schema: hostFieldSchema,
+    defaultValues: { host: '' },
+  });
   const [port, setPort] = useState('80');
-  const portNum = Number(port);
-  const portValid = Number.isFinite(portNum) && portNum > 0 && portNum < 65536;
+  const portResult = useMemo(() => portSchema.safeParse(port), [port]);
+  const portErrorKey = portResult.success ? undefined : (portResult.error.issues[0]?.message as string | undefined);
+  const canRun = hostValid && portResult.success;
 
   return (
     <ProxyToolShell
       toolId="networking.port_checker"
       toolFullSlug={slug}
       testidPrefix="pc"
-      canRun={host.trim().length > 0 && portValid}
-      buildInputs={() => ({ host: host.trim(), port: portNum })}
+      canRun={canRun}
+      buildInputs={() => ({ host: getSubmitValues().host, port: portResult.success ? portResult.data : Number(port) })}
       inputs={
         <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
           <div className="space-y-2">
-            <Label htmlFor="pc-host">{t('port_checker.host_label')}</Label>
-            <Input id="pc-host" data-testid="pc-host" value={host} onChange={(e) => setHost(e.target.value)}
-              placeholder={t('port_checker.host_placeholder')} />
+            <Label htmlFor="pc-host" className={cn(errors.host && 'text-destructive')}>{t('port_checker.host_label')}</Label>
+            <Input
+              id="pc-host"
+              data-testid="pc-host"
+              value={values.host}
+              onChange={(e) => setField('host', e.target.value)}
+              placeholder={t('port_checker.host_placeholder')}
+              aria-invalid={Boolean(errors.host) || undefined}
+            />
+            {errors.host ? (
+              <p className="text-[0.8rem] font-medium text-destructive" role="alert" data-testid="pc-host-error">
+                {t(`shell.validation_${errors.host}`)}
+              </p>
+            ) : null}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="pc-port">{t('port_checker.port_label')}</Label>
-            <Input id="pc-port" data-testid="pc-port" type="number" min={1} max={65535} value={port} onChange={(e) => setPort(e.target.value)} />
+            <Label htmlFor="pc-port" className={cn(portErrorKey && 'text-destructive')}>{t('port_checker.port_label')}</Label>
+            <Input
+              id="pc-port"
+              data-testid="pc-port"
+              type="number"
+              min={1}
+              max={65535}
+              value={port}
+              onChange={(e) => setPort(e.target.value)}
+              aria-invalid={Boolean(portErrorKey) || undefined}
+            />
+            {portErrorKey ? (
+              <p className="text-[0.8rem] font-medium text-destructive" role="alert" data-testid="pc-port-error">
+                {t(`shell.validation_${portErrorKey}`)}
+              </p>
+            ) : null}
           </div>
           <div className="sm:col-span-2 space-y-1">
             <p className="text-xs text-muted-foreground">{t('port_checker.common_label')}</p>
@@ -64,22 +105,29 @@ function Body({ slug }: { slug: string }) {
         const open = outputs.open as boolean | undefined;
         const checkedHost = outputs.host as string | undefined;
         const checkedPort = outputs.port as number | undefined;
-        const latencyMs = outputs.latency_ms as number | undefined;
+        const latencyMs = outputs.latency_ms as number | null | undefined;
+        const error = outputs.error as string | undefined;
         return (
           <div className="flex items-start gap-3">
             {open
               ? <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" aria-hidden="true" />
               : <XCircle className="mt-0.5 h-6 w-6 shrink-0 text-destructive" aria-hidden="true" />}
-            <div className="flex-1">
+            <div className="flex-1 space-y-1.5">
+              <Badge variant={open ? 'default' : 'destructive'} data-testid="pc-status-badge">
+                {open ? t('port_checker.status_open') : t('port_checker.status_closed')}
+              </Badge>
               <p className="text-lg font-semibold" data-testid="pc-result">
                 {open
                   ? t('port_checker.result_open', { host: checkedHost, port: checkedPort })
                   : t('port_checker.result_closed', { host: checkedHost, port: checkedPort })}
               </p>
-              {latencyMs !== undefined ? (
-                <p className="text-sm text-muted-foreground">
+              {latencyMs !== undefined && latencyMs !== null ? (
+                <p className="text-sm text-muted-foreground" data-testid="pc-latency">
                   {t('port_checker.latency_label', { ms: Math.round(latencyMs) })}
                 </p>
+              ) : null}
+              {error ? (
+                <p className="text-xs text-muted-foreground" data-testid="pc-error-reason">{error}</p>
               ) : null}
             </div>
           </div>

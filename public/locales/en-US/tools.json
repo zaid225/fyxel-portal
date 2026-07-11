@@ -3701,7 +3701,9 @@
     "common_label": "Common ports:",
     "result_open": "Port {port} is open on {host}",
     "result_closed": "Port {port} is closed or filtered on {host}",
-    "latency_label": "Latency: {ms} ms"
+    "latency_label": "Latency: {ms} ms",
+    "status_open": "Open",
+    "status_closed": "Closed / filtered"
   },
   "commit_message": {
     "title": "AI Commit Message Generator",
@@ -4782,7 +4784,12 @@
     "description": "Server-bound HTTP/2 protocol checker — requires backend route. Until then, the form ships but the Run button surfaces NOT_IMPLEMENTED.",
     "input_label": "URL",
     "input_placeholder": "https://example.com",
-    "input_help": "Backend probes the URL server-side and reports HTTP/2 support, ALPN, and stream parameters."
+    "input_help": "Backend probes the URL server-side and reports HTTP/2 support, ALPN, and stream parameters.",
+    "verdict_likely": "Likely HTTP/2 or HTTP/3",
+    "verdict_unknown": "Inconclusive",
+    "col_signal": "Signal",
+    "col_value": "Value",
+    "col_meaning": "Meaning"
   },
   "http_request_inspector": {
     "title": "HTTP Request Inspector",
@@ -4836,7 +4843,17 @@
     "description": "Server-bound traceroute — runs from a backend node and returns each hop's IP/RTT. Requires backend route.",
     "input_label": "Host or IP",
     "input_placeholder": "example.com",
-    "input_help": "Backend runs traceroute from a server node."
+    "input_help": "Backend runs traceroute from a server node.",
+    "simulated_title": "Simulated — not a real measurement",
+    "simulated_body": "Hops and latencies are synthesized from DNS + geo-IP data for educational purposes — this is not an actual traceroute.",
+    "resolved_ip_label": "Resolved to {ip}",
+    "col_hop": "Hop",
+    "col_label": "Label",
+    "col_ip": "IP",
+    "col_latency": "Latency",
+    "latency_ms": "{ms} ms",
+    "destination_city": "Destination: {city}, {country}",
+    "destination_country": "Destination: {country}"
   },
   "password_add": {
     "title": "PDF Password Add",
@@ -5056,7 +5073,12 @@
     "description": "Search Indian GST HSN/SAC codes by product or service description. Requires backend route + the HSN database.",
     "input_label": "Product or service",
     "input_placeholder": "e.g. laptop, consulting services",
-    "input_help": "Backend matches against the GST HSN/SAC database."
+    "input_help": "Backend matches against the GST HSN/SAC database.",
+    "no_matches": "No HSN/SAC codes matched that search — try a different product or service description.",
+    "result_summary": "{count, plural, one {# result} other {# results}}",
+    "col_code": "Code",
+    "col_description": "Description",
+    "col_gst_rate": "GST rate"
   },
   "reddit_video_downloader": {
     "title": "Reddit Video Downloader",
