@@ -7893,6 +7893,7 @@ export interface ToolsResource {
     validation_no_letters: string;
     validation_required: string;
     validation_text_too_long: string;
+    validation_too_short: string;
     validation_url_too_long: string;
     word_counter: string;
   };
@@ -12950,6 +12951,7 @@ export type ToolsKey =
   | "shell.validation_no_letters"
   | "shell.validation_required"
   | "shell.validation_text_too_long"
+  | "shell.validation_too_short"
   | "shell.validation_url_too_long"
   | "shell.word_counter"
   | "sitemap_generator.count_chip"
