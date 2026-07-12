@@ -33,11 +33,14 @@ import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 /**
- * The Worker's validateImageInput caps the *base64 payload* at 6 MB chars, which a
- * ~4.5 MB file already reaches after the 4/3 base64 inflation — a bigger file cap
- * here would pass the picker only to 413 at the API.
+ * The Worker's detect-image route caps the *base64 payload* at 14 MB chars,
+ * which a 10 MB file reaches after the 4/3 base64 inflation — a bigger file
+ * cap here would pass the picker only to 413 at the API. The cap is
+ * deliberately generous: originals must be sent un-re-encoded (downscaling
+ * strips the EXIF/C2PA provenance the detector inspects) and AI-generated
+ * images routinely run 5–15 MB.
  */
-const MAX_IMAGE_BYTES = 4_500_000;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 // Backend plan-economics rejections — surface the plan-aware upsell instead of a
 // scary error (mirrors AiTextDetectorPage / ai-runner).
@@ -250,7 +253,7 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
             />
             <p className="text-xs text-muted-foreground">
               {t('image_detection.image_upload_help', {
-                defaultValue: 'JPEG, PNG, or WebP up to 4.5 MB. The image is analysed once and never used for training.',
+                defaultValue: 'JPEG, PNG, or WebP up to 10 MB. The image is analysed once and never used for training.',
               })}
             </p>
           </div>
