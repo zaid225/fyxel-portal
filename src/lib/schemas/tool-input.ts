@@ -18,17 +18,28 @@ export const URL_MAX = 2_048;
 /**
  * Factory for a trimmed, required, capped text field.
  *   trim → min(1,'required') → max(opts.max ?? TEXT_TOOL_MAX,'text_too_long')
+ *   → if opts.min > 1: refine(length>=min,'too_short')
  *   → if requireLetters: refine(has-a-letter,'no_letters')
+ *
+ * `opts.min` is a SECOND, stricter floor above the base "must not be empty"
+ * check (e.g. a backend that rejects a 1-char seed with its own min-length
+ * rule — seo.keyword_research requires 2). Kept as a distinct `.refine()`
+ * rather than folded into `.min()` so the empty-string case still reports
+ * `'required'` (matches every other schema's UX) instead of `'too_short'`.
  */
-export function makeTextSchema(opts?: { max?: number; requireLetters?: boolean }) {
+export function makeTextSchema(opts?: { max?: number; min?: number; requireLetters?: boolean }) {
   const base = z
     .string()
     .trim()
     .min(1, 'required')
     .max(opts?.max ?? TEXT_TOOL_MAX, 'text_too_long');
+  const withMin =
+    opts?.min !== undefined && opts.min > 1
+      ? base.refine((s) => s.length >= opts.min!, 'too_short')
+      : base;
   // Reject input that is only numbers / symbols / whitespace — there is no prose
   // to run the tool on (mirrors humanizerFormSchema's `no_letters` refine).
-  return opts?.requireLetters ? base.refine((s) => /\p{L}/u.test(s), 'no_letters') : base;
+  return opts?.requireLetters ? withMin.refine((s) => /\p{L}/u.test(s), 'no_letters') : withMin;
 }
 
 // ASCII tab / LF / CR — the WHATWG URL parser strips these from ANYWHERE in a
@@ -152,8 +163,11 @@ export const handleSchema = z
   .refine((s) => s.length > 0, 'required')
   .refine((s) => s.length === 0 || HANDLE_RE.test(s), 'invalid_handle');
 
-/** Positive, finite monetary/quantity amount field. */
+/** Positive, finite monetary/quantity amount field. Upper bound mirrors the
+ *  backend's india.ts `inrInputSchema` cap (1e12) so a value the FE would
+ *  let through never round-trips into a guaranteed VALIDATION_FAILED. */
 export const amountSchema = z.coerce
   .number({ error: 'invalid_amount' })
   .positive('invalid_amount')
-  .finite('invalid_amount');
+  .finite('invalid_amount')
+  .max(1_000_000_000_000, 'invalid_amount');

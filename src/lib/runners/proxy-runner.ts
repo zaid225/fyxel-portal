@@ -230,7 +230,16 @@ export async function run(opts: RunOptions): Promise<RunResult> {
     const errorCode = err instanceof ValidationError ? 'VALIDATION_FAILED'
       : err instanceof NotImplementedError ? 'NOT_IMPLEMENTED'
         : err instanceof BackendCodedError ? err.code : 'HANDLER_THREW';
-    const errorMessage = err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
+    // Our own typed errors (ValidationError / NotImplementedError /
+    // BackendCodedError) already carry a clean, user-facing `message` — no
+    // `err.name` prefix needed (and it used to leak `BackendCodedError:` /
+    // `ValidationError:` straight into the shell's AlertDescription). Only a
+    // truly unexpected thrown value keeps the `Name: message` shape, where
+    // the name is genuinely useful debug context.
+    const errorMessage =
+      err instanceof ValidationError || err instanceof NotImplementedError || err instanceof BackendCodedError
+        ? err.message
+        : err instanceof Error ? `${err.name}: ${err.message}` : 'Unknown handler error';
     const result: RunFailure = { ok: false, errorCode, errorMessage, durationMs };
     telemetry.toolRunFailed({ runId, toolId, toolSlug, userId, isAnonymous, durationMs, errorCode, errorMessage });
     return result;

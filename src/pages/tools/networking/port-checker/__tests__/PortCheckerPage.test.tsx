@@ -98,6 +98,15 @@ describe('PortCheckerPage — validation', () => {
     expect(screen.getByTestId('pc-port')).toHaveValue(443);
     expect(screen.getByTestId('pc-run')).toBeEnabled();
   });
+
+  // Task F fix 2c: port 25 (SMTP) is always VALIDATION_FAILED on the backend
+  // (Cloudflare Workers can't open outbound SMTP) — don't advertise it as a
+  // one-click "common port" shortcut.
+  it('does not offer a common-port chip for port 25 (guaranteed backend rejection)', async () => {
+    renderPage();
+    await screen.findByTestId('pc-host');
+    expect(screen.queryByTestId('pc-common-25')).not.toBeInTheDocument();
+  });
 });
 
 describe('PortCheckerPage — structured output', () => {

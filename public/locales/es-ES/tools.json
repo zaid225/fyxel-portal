@@ -267,6 +267,7 @@
       "OUTPUT_INCOMPLETE": "This output may be incomplete. Try running it again."
     },
     "validation_required": "Introduce algo para ejecutar esta herramienta.",
+    "validation_too_short": "Introduce al menos {min} caracteres.",
     "validation_text_too_long": "Demasiado largo — no debe superar los {max} caracteres.",
     "validation_no_letters": "Añade algunas palabras — no hay texto que procesar.",
     "validation_invalid_url": "Eso no parece una URL válida.",
@@ -287,7 +288,7 @@
     "coming_soon_title": "Próximamente",
     "coming_soon": "El detector de imágenes aún no está disponible — estamos conectando el pipeline de análisis. Vuelve pronto.",
     "image_upload_label": "Sube una imagen",
-    "image_upload_help": "JPEG, PNG o WebP de hasta 4.5 MB. La imagen se analiza una sola vez y nunca se usa para entrenamiento.",
+    "image_upload_help": "JPEG, PNG o WebP de hasta 10 MB. La imagen se analiza una sola vez y nunca se usa para entrenamiento.",
     "caveats_heading": "Cómo interpretar este resultado",
     "what_this_means": "Es una señal probabilística, no un veredicto. La precisión baja con imágenes comprimidas, redimensionadas o recodificadas y con generadores muy nuevos — nunca lo trates como prueba de que una imagen es o no es generada por IA.",
     "analyze": "Analizar imagen",

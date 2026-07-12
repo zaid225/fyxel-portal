@@ -55,6 +55,28 @@ describe('makeTextSchema', () => {
     const schema = makeTextSchema();
     expect(schema.safeParse('12345').success).toBe(true);
   });
+
+  // `min` — a stricter floor above the base "not empty" check (e.g.
+  // seo.keyword_research's seed, which the backend rejects under 2 chars).
+  it('rejects text under a custom min with "too_short"', () => {
+    const schema = makeTextSchema({ min: 2, max: 80 });
+    expect(errKey(schema, 'a')).toBe('too_short');
+  });
+
+  it('accepts text at exactly the min length', () => {
+    const schema = makeTextSchema({ min: 2, max: 80 });
+    expect(schema.safeParse('ab').success).toBe(true);
+  });
+
+  it('still reports "required" (not "too_short") for empty input when min is set', () => {
+    const schema = makeTextSchema({ min: 2 });
+    expect(errKey(schema, '')).toBe('required');
+  });
+
+  it('omits the too_short check when min is not set', () => {
+    const schema = makeTextSchema();
+    expect(schema.safeParse('a').success).toBe(true);
+  });
 });
 
 describe('normalizeUrl', () => {
@@ -224,5 +246,15 @@ describe('amountSchema', () => {
 
   it.each(['0', '-5', '', 'abc'])('rejects the string %o with "invalid_amount"', (bad) => {
     expect(errKey(amountSchema, bad)).toBe('invalid_amount');
+  });
+
+  // Upper bound mirrors the backend's india.ts inrInputSchema cap (1e12) —
+  // Task F fix 2b.
+  it('accepts exactly the 1e12 upper bound', () => {
+    expect(amountSchema.safeParse(1_000_000_000_000).success).toBe(true);
+  });
+
+  it('rejects an amount over 1e12 with "invalid_amount"', () => {
+    expect(errKey(amountSchema, 1_000_000_000_001)).toBe('invalid_amount');
   });
 });

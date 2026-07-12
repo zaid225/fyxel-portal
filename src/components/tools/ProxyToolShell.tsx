@@ -91,11 +91,17 @@ export function ProxyToolShell({
 
   // Decode the error code into a clear blurb. NOT_IMPLEMENTED gets its own
   // copy (this isn't a user mistake — the backend route just isn't up yet).
+  // Any other backend-preserved code (UPSTREAM_UNAVAILABLE,
+  // TRANSCRIPT_UNAVAILABLE, and future PRESERVED_BACKEND_CODES entries —
+  // proxy-runner.ts) renders via the shared `errors` namespace per PRD-19
+  // §8.1 (`t('errors.<CODE>')`), same convention as DataTransformShell /
+  // StructuredToolShell. Falls back to `shell.error_unknown` when the code
+  // has no dedicated errors.json entry (e.g. HANDLER_THREW, UNKNOWN_TOOL).
   const errorBlurb = state.ec === 'NOT_IMPLEMENTED'
     ? t('shell.error_backend_required', { defaultValue: 'Backend service required' })
     : state.ec === 'VALIDATION_FAILED'
       ? t('shell.error_validation')
-      : t('shell.error_unknown');
+      : t(state.ec ?? 'UNKNOWN', { ns: 'errors', defaultValue: t('shell.error_unknown') });
 
   return (
     <div className="space-y-6">

@@ -72,6 +72,20 @@ describe('KeywordResearchPage — validation', () => {
     expect(screen.getByTestId('keyword_research-run')).toBeDisabled();
   });
 
+  // BE seedInputSchema (seo.ts) rejects a seed under 2 chars — Task F fix 2a
+  // aligns the FE floor so a 1-char seed never round-trips into a guaranteed
+  // VALIDATION_FAILED.
+  it('disables Run and shows an inline error for a 1-char seed (below the min)', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const input = await screen.findByTestId('keyword_research-in');
+    await user.type(input, 'a');
+    await waitFor(() => {
+      expect(screen.getByTestId('keyword_research-input-error')).toHaveTextContent('at least 2');
+    });
+    expect(screen.getByTestId('keyword_research-run')).toBeDisabled();
+  });
+
   it('enables Run for a valid seed', async () => {
     const user = userEvent.setup();
     renderPage();

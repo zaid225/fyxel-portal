@@ -14,8 +14,13 @@ import { hostSchema, portSchema } from '@/lib/schemas/tool-input';
 import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
+// No 25/SMTP chip: the backend (networking.ts) always rejects port 25 —
+// Cloudflare Workers can't open outbound SMTP connections — so it's a
+// guaranteed VALIDATION_FAILED. The field still accepts 25 if typed in
+// manually (the backend returns a clear error), we just don't advertise it
+// as a one-click "common port".
 const COMMON_PORTS = [
-  { port: 21, name: 'FTP' }, { port: 22, name: 'SSH' }, { port: 25, name: 'SMTP' },
+  { port: 21, name: 'FTP' }, { port: 22, name: 'SSH' },
   { port: 53, name: 'DNS' }, { port: 80, name: 'HTTP' }, { port: 110, name: 'POP3' },
   { port: 143, name: 'IMAP' }, { port: 443, name: 'HTTPS' }, { port: 3306, name: 'MySQL' },
   { port: 5432, name: 'PostgreSQL' }, { port: 6379, name: 'Redis' }, { port: 27017, name: 'MongoDB' },

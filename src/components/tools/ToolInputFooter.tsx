@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 // interpolated by i18next where relevant).
 const VALIDATION_DEFAULTS: Record<string, string> = {
   required: 'Enter something to run this tool.',
+  too_short: 'Enter at least {min} characters.',
   text_too_long: 'Too long — keep it under {max} characters.',
   no_letters: 'Add some words — there is no text to process.',
   invalid_url: "That doesn't look like a valid URL.",
@@ -28,6 +29,9 @@ export interface ToolInputFooterProps {
   value: string;
   /** Char cap. Set → renders `{count} / {max} characters`. Unset → renders `{count} characters`. */
   max?: number;
+  /** Char floor, for interpolating `shell.validation_too_short`'s `{min}` when a
+   *  schema built with `makeTextSchema({ min })` rejects a too-short value. */
+  min?: number;
   /** Also render a live word counter (`{count} words`) alongside the char counter. */
   showWords?: boolean;
   /** zod message KEY SUFFIX from RHF (e.g. 'required' | 'text_too_long' | 'no_letters'), or undefined when valid. */
@@ -38,7 +42,7 @@ export interface ToolInputFooterProps {
   testidPrefix: string;
 }
 
-export function ToolInputFooter({ value, max, showWords, errorKey, softLimit, testidPrefix }: ToolInputFooterProps) {
+export function ToolInputFooter({ value, max, min, showWords, errorKey, softLimit, testidPrefix }: ToolInputFooterProps) {
   const { t } = useTranslation('tools');
   const chars = value.length;
   const words = useMemo(() => wordCount(value), [value]);
@@ -75,6 +79,7 @@ export function ToolInputFooter({ value, max, showWords, errorKey, softLimit, te
           {t(`shell.validation_${errorKey}`, {
             defaultValue: VALIDATION_DEFAULTS[errorKey] ?? 'Invalid input.',
             max,
+            min,
           })}
         </p>
       ) : null}

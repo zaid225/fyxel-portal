@@ -24,6 +24,7 @@ const SOURCE_VARIANT: Record<KeywordSource, 'default' | 'secondary' | 'outline'>
   duckduckgo: 'outline',
 };
 
+const SEED_MIN = 2;
 const SEED_MAX = 80;
 
 export interface KeywordResearchPageProps { category: PublicCategory; tool: PublicTool; }
@@ -32,7 +33,9 @@ export default function KeywordResearchPage({ category, tool }: KeywordResearchP
 }
 
 type FormValues = { seed: string };
-const keywordResearchSchema = z.object({ seed: makeTextSchema({ max: SEED_MAX }) });
+// BE `seedInputSchema` (seo.ts) rejects a seed under 2 chars — align the FE
+// floor so Run is disabled (rather than a guaranteed VALIDATION_FAILED round-trip).
+const keywordResearchSchema = z.object({ seed: makeTextSchema({ min: SEED_MIN, max: SEED_MAX }) });
 
 function Body({ slug }: { slug: string }) {
   const { t } = useTranslation('tools');
@@ -58,7 +61,7 @@ function Body({ slug }: { slug: string }) {
             placeholder={t('keyword_research.input_placeholder')}
             aria-invalid={Boolean(errors.seed) || undefined}
           />
-          <ToolInputFooter value={values.seed} max={SEED_MAX} errorKey={errors.seed} testidPrefix="keyword_research" />
+          <ToolInputFooter value={values.seed} max={SEED_MAX} min={SEED_MIN} errorKey={errors.seed} testidPrefix="keyword_research" />
           <p className="text-xs text-muted-foreground">{t('keyword_research.input_help')}</p>
         </div>
       }
