@@ -68,5 +68,10 @@
   "COUPON_DISCOUNT_TOO_LARGE": "This coupon's discount leaves an amount below the minimum payable for this pack.",
   "BILLING_CYCLE_UNAVAILABLE": "Monthly billing isn't available for this plan in USD — please choose annual billing.",
   "UPSTREAM_UNAVAILABLE": "The upstream service is unavailable right now. Please try again later.",
-  "TRANSCRIPT_UNAVAILABLE": "No transcript is available for this content."
+  "TRANSCRIPT_UNAVAILABLE": "No transcript is available for this content.",
+  "BLOG_SLUG_TAKEN": "That URL slug is already taken — choose another.",
+  "BLOG_INVALID_SLUG": "That URL slug isn't valid — use lowercase letters, numbers, and dashes.",
+  "BLOG_POST_NOT_FOUND": "This blog post could not be found.",
+  "BLOG_NOT_OWNER": "You don't have access to this blog post.",
+  "BLOG_NOT_PUBLISHABLE": "This post can't be published yet — finish the draft first."
 }

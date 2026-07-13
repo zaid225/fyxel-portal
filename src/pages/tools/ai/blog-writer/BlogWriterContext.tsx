@@ -20,12 +20,14 @@ import { createContext, useContext, useMemo, useReducer, type Dispatch, type Rea
 
 import type {
   BlogAuditResult,
+  BlogEditorStateSnapshot,
   BlogImageSlot,
   BlogOutlineResult,
   BlogResearchResult,
+  BlogSnapshotResume,
   IncludedBlogImage,
 } from '@/lib/schemas/blog';
-import { BLOG_TARGET_WORDS_DEFAULT } from '@/lib/schemas/blog';
+import { BLOG_EDITOR_SNAPSHOT_VERSION, BLOG_TARGET_WORDS_DEFAULT } from '@/lib/schemas/blog';
 
 // ── State ──────────────────────────────────────────────────────────────────────
 
@@ -60,6 +62,22 @@ export interface BlogImageSelection {
   included: boolean;
 }
 
+/**
+ * Server-draft autosave surface (Track C persistence):
+ *   'off'    — backend not deployed (feature-detected 404) → persistence silently disabled
+ *   'idle'   — nothing to report (no unsaved work / not yet bound)
+ *   'saving' — a create/PATCH is in flight
+ *   'saved'  — the last snapshot landed
+ *   'error'  — the last save failed (work stays in-tab; retried on next change)
+ */
+export type BlogAutosaveStatus = 'off' | 'idle' | 'saving' | 'saved' | 'error';
+
+/** Set once the draft is live: the published slug + canonical public URL. */
+export interface BlogPublishedInfo {
+  slug: string;
+  publicUrl: string;
+}
+
 export interface BlogWriterState {
   phase: BlogPhase;
   topic: string;
@@ -77,6 +95,12 @@ export interface BlogWriterState {
   imageSelections: Record<number, BlogImageSelection>;
   /** Fire-once guard for the /blog/images/track compliance ping (per draft). */
   imagesTracked: boolean;
+  /** Server draft id once persistence bound this session (null = unbound). */
+  draftId: string | null;
+  /** Autosave surface for the header indicator. */
+  autosave: BlogAutosaveStatus;
+  /** Published slug + public URL when the draft is live (null = unpublished). */
+  published: BlogPublishedInfo | null;
   error: { code: string; message: string | null } | null;
 }
 
@@ -93,6 +117,9 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   imageSlots: [],
   imageSelections: {},
   imagesTracked: false,
+  draftId: null,
+  autosave: 'idle',
+  published: null,
   error: null,
 };
 
@@ -123,6 +150,22 @@ export type BlogWriterAction =
   | { type: 'IMAGE_TOGGLE'; slotIndex: number }
   | { type: 'IMAGES_TRACKED' }
   | { type: 'BACK_TO'; phase: 'idle' | 'research_ready' | 'outline_ready' | 'draft_ready' }
+  /** Persistence bound a server draft (create-on-first-artifact or resume). */
+  | { type: 'DRAFT_BOUND'; draftId: string }
+  | { type: 'AUTOSAVE_STATUS'; status: BlogAutosaveStatus }
+  /**
+   * Rebuild the pipeline state from a server `editor_state` snapshot (resume
+   * UX). Version-guarded: any snapshot whose `v` is not the current version is
+   * IGNORED (state unchanged) instead of half-hydrating a future shape.
+   */
+  | {
+      type: 'HYDRATE_FROM_SERVER';
+      draftId: string;
+      snapshot: BlogEditorStateSnapshot;
+      published: BlogPublishedInfo | null;
+    }
+  | { type: 'PUBLISH_SUCCESS'; slug: string; publicUrl: string }
+  | { type: 'UNPUBLISHED' }
   | { type: 'PHASE_ERROR'; code: string; message: string | null }
   | { type: 'DISMISS_ERROR' }
   | { type: 'RESET' };
@@ -141,12 +184,17 @@ function resumePhase(state: BlogWriterState): BlogPhase {
 export function blogWriterReducer(state: BlogWriterState, action: BlogWriterAction): BlogWriterState {
   switch (action.type) {
     case 'RESEARCH_START':
-      // A fresh research run invalidates every downstream artifact.
+      // A fresh research run invalidates every downstream artifact — but the
+      // SERVER BINDING survives: the same draft row keeps autosaving the new
+      // run (re-researching is an edit of the draft, not a new document).
       return {
         ...INITIAL_BLOG_STATE,
         phase: 'researching',
         topic: action.topic,
         options: action.options,
+        draftId: state.draftId,
+        autosave: state.autosave,
+        published: state.published,
       };
     case 'RESEARCH_SUCCESS':
       return { ...state, phase: 'research_ready', research: action.research, error: null };
@@ -242,6 +290,42 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return { ...state, imagesTracked: true };
     case 'BACK_TO':
       return { ...state, phase: action.phase, error: null };
+    case 'DRAFT_BOUND':
+      return { ...state, draftId: action.draftId };
+    case 'AUTOSAVE_STATUS':
+      return state.autosave === action.status ? state : { ...state, autosave: action.status };
+    case 'HYDRATE_FROM_SERVER': {
+      const snap = action.snapshot;
+      // Version guard — an unknown snapshot version is ignored wholesale.
+      if (snap.v !== BLOG_EDITOR_SNAPSHOT_VERSION) return state;
+      const imageSelections: Record<number, BlogImageSelection> = {};
+      for (const [key, sel] of Object.entries(snap.imageSelections)) {
+        const idx = Number(key);
+        if (Number.isInteger(idx) && idx >= 0) imageSelections[idx] = sel;
+      }
+      const hydrated: BlogWriterState = {
+        ...INITIAL_BLOG_STATE,
+        topic: snap.topic,
+        options: snap.options,
+        research: snap.research,
+        outline: snap.outline,
+        sectionsMarkdown: snap.sectionsMarkdown,
+        imageSlots: snap.imageSlots,
+        imageSelections,
+        imagesStatus: snap.imageSlots.length > 0 ? 'ready' : 'idle',
+        draftId: action.draftId,
+        autosave: state.autosave,
+        published: action.published,
+      };
+      // `snap.resume` is a hint; re-derive the phase from the artifacts we
+      // actually rebuilt so a marker/artifact mismatch can never strand the
+      // UI on a phase whose panel has nothing to render.
+      return { ...hydrated, phase: resumePhase(hydrated) };
+    }
+    case 'PUBLISH_SUCCESS':
+      return { ...state, published: { slug: action.slug, publicUrl: action.publicUrl } };
+    case 'UNPUBLISHED':
+      return { ...state, published: null };
     case 'PHASE_ERROR':
       return { ...state, phase: 'error', error: { code: action.code, message: action.message } };
     case 'DISMISS_ERROR':
@@ -267,6 +351,50 @@ export function includedBlogImages(state: BlogWriterState): IncludedBlogImage[] 
     included.push({ sectionId: slot.sectionId, alt: slot.alt, image });
   });
   return included;
+}
+
+// ── Snapshot serialization (autosave payload) ──────────────────────────────────
+
+/**
+ * The furthest RESUMABLE step the snapshot can hydrate to. Audit results are
+ * deliberately NOT persisted (cheap to re-run, heavy to store), so 'audited'
+ * clamps to 'draft_ready'. A mid-write refresh keeps the partial sections and
+ * resumes at the editable outline (same contract as WRITE_CANCELLED).
+ */
+function snapshotResumeMarker(state: BlogWriterState): BlogSnapshotResume {
+  if (
+    state.outline &&
+    state.outline.sections.every((s) => Boolean(state.sectionsMarkdown[s.id]))
+  ) {
+    return 'draft_ready';
+  }
+  if (state.outline) return 'outline_ready';
+  if (state.research) return 'research_ready';
+  return 'idle';
+}
+
+/**
+ * Serialize the reducer state into the version-guarded `editor_state`
+ * snapshot persisted on the server draft ({v: 1}). Round-trips through
+ * HYDRATE_FROM_SERVER: hydrate(serialize(state)) rebuilds every artifact and
+ * resumes at the furthest renderable phase.
+ */
+export function serializeBlogSnapshot(state: BlogWriterState): BlogEditorStateSnapshot {
+  const imageSelections: Record<string, BlogImageSelection> = {};
+  for (const [key, sel] of Object.entries(state.imageSelections)) {
+    imageSelections[String(key)] = { candidateIndex: sel.candidateIndex, included: sel.included };
+  }
+  return {
+    v: BLOG_EDITOR_SNAPSHOT_VERSION,
+    topic: state.topic,
+    options: { ...state.options },
+    research: state.research,
+    outline: state.outline,
+    sectionsMarkdown: { ...state.sectionsMarkdown },
+    imageSlots: state.imageSlots,
+    imageSelections,
+    resume: snapshotResumeMarker(state),
+  };
 }
 
 // ── Context ────────────────────────────────────────────────────────────────────

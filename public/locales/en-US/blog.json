@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "namespace": "blog",
+    "description": "Public blog SPA pages (/blog index + /blog/:slug reader) — blog platform Track C. Route-lazy namespace loaded on demand by useTranslation('blog'); NOT part of the tool-runner surface (that copy lives in tools.blog_writer).",
+    "task": "BLOG-TRACK-C"
+  },
+  "brand": "Fyxel Blog",
+  "back_to_blog": "All posts",
+  "index_title": "Fyxel Blog",
+  "index_subtitle": "Stories and guides published with the Fyxel blog writer.",
+  "index_empty": "No posts published yet — check back soon.",
+  "load_more": "Load more",
+  "loading_more": "Loading…",
+  "anonymous": "Anonymous",
+  "read_time": "{count} min read",
+  "aria_likes": "{count} likes",
+  "aria_dislikes": "{count} dislikes",
+  "aria_comments": "{count} comments",
+  "sources_heading": "Sources",
+  "powered_by": "Powered by Fyxel",
+  "cta": "Write your own with the Fyxel AI Blog Writer",
+  "cta_short": "Write a post",
+  "progress_aria": "Reading progress",
+  "post_error": "Couldn't load this post right now.",
+  "retry": "Try again"
+}

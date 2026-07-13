@@ -141,6 +141,13 @@ const MyShares = lazy(() => import('@/pages/shares'));
 // the T-156 backend contract (404, never a 403 upgrade wall). The nav link only
 // shows for Team users, so this route is normally reached only by them.
 const Chat = lazy(() => import('@/pages/chat'));
+// /blog + /blog/:slug — PUBLIC blog SPA routes (blog platform Track C).
+// Chrome-free: like /accept-invitation, they bring their own minimal masthead
+// and are NOT wrapped in Layout — a published post should read as an
+// editorial page, not the tool console. Anonymous-friendly (public JSON from
+// GET /api/blog/public*); unknown slugs navigate to /not-found.
+const BlogIndex = lazy(() => import('@/pages/blog/BlogIndexPage'));
+const BlogPublic = lazy(() => import('@/pages/blog/BlogPublicPage'));
 
 function PageSpinner() {
   return (
@@ -201,6 +208,12 @@ function App() {
           layout (Logo + Card), so it is NOT wrapped in a Layout — matching the
           other standalone auth pages. */}
       <Route element={<S><AcceptInvitation /></S>} path="/accept-invitation" />
+
+      {/* Public blog (Track C §5): chrome-free editorial routes, OUTSIDE
+          Layout (mirrors the /accept-invitation no-Layout pattern). Public so
+          shared post URLs work signed-out. */}
+      <Route element={<S><BlogIndex /></S>} path="/blog" />
+      <Route element={<S><BlogPublic /></S>} path="/blog/:slug" />
 
       {/* Invite acceptance landing (PRD-16 §7.4–§7.6 — T-ORG-22):
           MUST be public so an unauthenticated invitee can land here and

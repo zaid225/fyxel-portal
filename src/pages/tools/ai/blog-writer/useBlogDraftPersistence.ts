@@ -1,0 +1,239 @@
+// useBlogDraftPersistence — server-draft autosave + resume for the blog
+// writer (Track C §1). Consumes the Track B `/api/blog/posts*` contract via
+// TanStack mutations over backendFetch, wired LOOSELY:
+//
+//   • Feature detection ONCE: the first 404/NOT_IMPLEMENTED (routes not
+//     deployed yet) flips a sticky `disabled` flag + autosave:'off' — every
+//     later effect is a no-op, so the tool behaves exactly as before Track B
+//     lands. Network blips do NOT disable; they surface autosave:'error' and
+//     retry on the next state change.
+//   • Create-on-first-artifact: the draft row is created when RESEARCH
+//     succeeds (the first artifact worth keeping), capturing the id.
+//   • 2s-debounced PATCH of the serialized {v:1} snapshot as `editor_state`
+//     + title + assembled content_md + included images + research sources —
+//     so a refresh mid-generation resumes from the server copy.
+//   • Resume UX inputs: newest own draft (queried only while the pipeline is
+//     idle and unbound) + a resume(id) that hydrates the reducer.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+
+import {
+  isBlogEditorStateSnapshot,
+  assembleDraftMarkdown,
+  type BlogOwnPostProjection,
+} from '@/lib/schemas/blog';
+import {
+  BlogApiUnavailableError,
+  createBlogPost,
+  getBlogPost,
+  listOwnBlogDrafts,
+  patchBlogPost,
+  type BlogDraftPatchBody,
+} from './blog-api';
+import {
+  includedBlogImages,
+  serializeBlogSnapshot,
+  useBlogWriter,
+  type BlogWriterState,
+} from './BlogWriterContext';
+
+const AUTOSAVE_DEBOUNCE_MS = 2000;
+
+/** Best display title for the draft row: outline title, else the topic. */
+function draftTitle(state: BlogWriterState): string {
+  const title = state.outline?.title.trim() || state.topic.trim();
+  return title.slice(0, 300);
+}
+
+/** The full PATCH body for one autosave tick. */
+function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
+  const snapshot = serializeBlogSnapshot(state);
+  const contentMd = state.outline
+    ? assembleDraftMarkdown(state.outline, state.sectionsMarkdown, includedBlogImages(state))
+    : '';
+  return {
+    title: draftTitle(state),
+    editor_state: snapshot,
+    content_md: contentMd,
+    images: includedBlogImages(state).map((inc) => ({
+      sectionId: inc.sectionId,
+      url: inc.image.url,
+      thumbUrl: inc.image.thumbUrl,
+      alt: inc.alt || inc.image.alt,
+      color: inc.image.color,
+      authorName: inc.image.authorName,
+      authorUrl: inc.image.authorUrl,
+      photoUrl: inc.image.photoUrl,
+    })),
+    sources: (state.research?.sources ?? []).map((s) => ({ title: s.title, url: s.url })),
+  };
+}
+
+/** Published info from an own-post projection (null when not published). */
+function publishedFromProjection(p: BlogOwnPostProjection | null): { slug: string; publicUrl: string } | null {
+  if (!p || p.status !== 'published' || !p.slug) return null;
+  const publicUrl =
+    p.publicUrl ??
+    (typeof window !== 'undefined' ? `${window.location.origin}/blog/${p.slug}` : `/blog/${p.slug}`);
+  return { slug: p.slug, publicUrl };
+}
+
+export interface BlogDraftPersistence {
+  /** False once the backend feature-detected as missing (sticky). */
+  enabled: boolean;
+  /** Newest own draft to offer in the Resume card (idle + unbound only). */
+  resumeCandidate: BlogOwnPostProjection | null;
+  /** True while the resume hydration GET is in flight. */
+  resuming: boolean;
+  /** Hydrate the pipeline from a server draft. */
+  resumeDraft: (id: string) => void;
+  /** Hide the Resume card for this session (no delete endpoint in Track B). */
+  dismissResume: () => void;
+}
+
+export function useBlogDraftPersistence(): BlogDraftPersistence {
+  const { state, dispatch } = useBlogWriter();
+  const [disabled, setDisabled] = useState(false);
+  const [resumeDismissed, setResumeDismissed] = useState(false);
+  const creatingRef = useRef(false);
+  const lastSavedRef = useRef<string | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const markDisabled = useCallback(() => {
+    setDisabled(true);
+    dispatch({ type: 'AUTOSAVE_STATUS', status: 'off' });
+  }, [dispatch]);
+
+  // ── Resume candidates (own drafts) — only while idle + unbound ─────────────
+  const draftsQuery = useQuery({
+    queryKey: ['blog', 'posts', 'own-drafts'],
+    enabled: !disabled && !resumeDismissed && state.phase === 'idle' && state.draftId === null,
+    retry: false,
+    staleTime: 30_000,
+    queryFn: async () => {
+      try {
+        return await listOwnBlogDrafts(5);
+      } catch (e) {
+        if (e instanceof BlogApiUnavailableError) {
+          markDisabled();
+          return [];
+        }
+        // Resume is best-effort — a transient failure just hides the card.
+        return [];
+      }
+    },
+  });
+
+  // ── Create-on-first-artifact (research success) ────────────────────────────
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      const s = stateRef.current;
+      return createBlogPost({ title: draftTitle(s), editor_state: serializeBlogSnapshot(s) });
+    },
+    onSuccess: (id) => {
+      lastSavedRef.current = JSON.stringify(serializeBlogSnapshot(stateRef.current));
+      dispatch({ type: 'DRAFT_BOUND', draftId: id });
+      dispatch({ type: 'AUTOSAVE_STATUS', status: 'saved' });
+    },
+    onError: (e) => {
+      creatingRef.current = false;
+      if (e instanceof BlogApiUnavailableError) markDisabled();
+      else dispatch({ type: 'AUTOSAVE_STATUS', status: 'error' });
+    },
+  });
+
+  const hasResearch = state.research !== null;
+  useEffect(() => {
+    if (disabled || state.draftId !== null || creatingRef.current || !hasResearch) return;
+    creatingRef.current = true;
+    dispatch({ type: 'AUTOSAVE_STATUS', status: 'saving' });
+    createMutation.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once per first-artifact
+  }, [disabled, hasResearch, state.draftId]);
+
+  // ── Debounced snapshot PATCH ────────────────────────────────────────────────
+  const patchMutation = useMutation({
+    mutationFn: async (vars: { id: string; body: BlogDraftPatchBody; serialized: string }) => {
+      await patchBlogPost(vars.id, vars.body);
+      return vars.serialized;
+    },
+    onSuccess: (serialized) => {
+      lastSavedRef.current = serialized;
+      dispatch({ type: 'AUTOSAVE_STATUS', status: 'saved' });
+    },
+    onError: (e) => {
+      if (e instanceof BlogApiUnavailableError) markDisabled();
+      else dispatch({ type: 'AUTOSAVE_STATUS', status: 'error' });
+    },
+  });
+  const patchMutateRef = useRef(patchMutation.mutate);
+  patchMutateRef.current = patchMutation.mutate;
+
+  // Serialize once per state change; the string doubles as the change key.
+  const serializedSnapshot = useMemo(() => {
+    if (disabled || state.draftId === null) return null;
+    return JSON.stringify(serializeBlogSnapshot(state));
+  }, [disabled, state]);
+
+  useEffect(() => {
+    if (serializedSnapshot === null || state.draftId === null) return;
+    if (serializedSnapshot === lastSavedRef.current) return;
+    const draftId = state.draftId;
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'AUTOSAVE_STATUS', status: 'saving' });
+      patchMutateRef.current({
+        id: draftId,
+        body: buildPatchBody(stateRef.current),
+        serialized: JSON.stringify(serializeBlogSnapshot(stateRef.current)),
+      });
+    }, AUTOSAVE_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [dispatch, serializedSnapshot, state.draftId]);
+
+  // ── Resume hydration ────────────────────────────────────────────────────────
+  const resumeMutation = useMutation({
+    mutationFn: async (id: string) => ({ id, ...(await getBlogPost(id)) }),
+    onSuccess: ({ id, projection, editorState }) => {
+      if (!isBlogEditorStateSnapshot(editorState)) {
+        // Unknown/absent snapshot (or a future version) — leave the pipeline
+        // untouched and stop offering the card.
+        setResumeDismissed(true);
+        return;
+      }
+      lastSavedRef.current = JSON.stringify(editorState);
+      dispatch({
+        type: 'HYDRATE_FROM_SERVER',
+        draftId: id,
+        snapshot: editorState,
+        published: publishedFromProjection(projection),
+      });
+      dispatch({ type: 'AUTOSAVE_STATUS', status: 'saved' });
+    },
+    onError: (e) => {
+      if (e instanceof BlogApiUnavailableError) markDisabled();
+      else setResumeDismissed(true);
+    },
+  });
+  const resumeMutateRef = useRef(resumeMutation.mutate);
+  resumeMutateRef.current = resumeMutation.mutate;
+
+  const resumeDraft = useCallback((id: string) => {
+    resumeMutateRef.current(id);
+  }, []);
+  const dismissResume = useCallback(() => setResumeDismissed(true), []);
+
+  const resumeCandidate =
+    !disabled && !resumeDismissed && state.phase === 'idle' && state.draftId === null
+      ? (draftsQuery.data?.[0] ?? null)
+      : null;
+
+  return {
+    enabled: !disabled,
+    resumeCandidate,
+    resuming: resumeMutation.isPending,
+    resumeDraft,
+    dismissResume,
+  };
+}

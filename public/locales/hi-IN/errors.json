@@ -6,8 +6,14 @@
     "pendingKeys": [
       "LEGAL_VERSION_GONE",
       "COUPON_SCOPE_MISMATCH",
-      "COUPON_PACK_MISMATCH"
+      "COUPON_PACK_MISMATCH",
+      "BLOG_SLUG_TAKEN",
+      "BLOG_INVALID_SLUG",
+      "BLOG_POST_NOT_FOUND",
+      "BLOG_NOT_OWNER",
+      "BLOG_NOT_PUBLISHABLE"
     ],
+    "pendingKeyCount": 8,
     "nextOwner": "translator"
   },
   "UNKNOWN": "कुछ ग़लत हो गया। कृपया पुनः प्रयास करें।",
@@ -74,5 +80,10 @@
   "COUPON_DISCOUNT_TOO_LARGE": "This coupon's discount leaves an amount below the minimum payable for this pack.",
   "BILLING_CYCLE_UNAVAILABLE": "इस प्लान के लिए USD में मासिक बिलिंग उपलब्ध नहीं है। कृपया वार्षिक बिलिंग चुनें।",
   "UPSTREAM_UNAVAILABLE": "अपस्ट्रीम सेवा अभी उपलब्ध नहीं है। कृपया बाद में पुनः प्रयास करें।",
-  "TRANSCRIPT_UNAVAILABLE": "इस सामग्री के लिए कोई ट्रांसक्रिप्ट उपलब्ध नहीं है।"
+  "TRANSCRIPT_UNAVAILABLE": "इस सामग्री के लिए कोई ट्रांसक्रिप्ट उपलब्ध नहीं है।",
+  "BLOG_SLUG_TAKEN": "यह URL स्लग पहले से उपयोग में है — कोई दूसरा चुनें।",
+  "BLOG_INVALID_SLUG": "यह URL स्लग मान्य नहीं है — केवल छोटे अक्षर, अंक और डैश इस्तेमाल करें।",
+  "BLOG_POST_NOT_FOUND": "यह ब्लॉग पोस्ट नहीं मिली।",
+  "BLOG_NOT_OWNER": "आपके पास इस ब्लॉग पोस्ट का एक्सेस नहीं है।",
+  "BLOG_NOT_PUBLISHABLE": "यह पोस्ट अभी प्रकाशित नहीं की जा सकती — पहले ड्राफ़्ट पूरा करें।"
 }

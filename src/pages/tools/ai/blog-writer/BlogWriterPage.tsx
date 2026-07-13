@@ -97,77 +97,12 @@ import {
   type BlogOptions,
 } from './BlogWriterContext';
 import { BlogMarkdownPreview } from './BlogMarkdownPreview';
-
-// Backend plan-economics rejections → plan-aware upsell instead of a scary
-// error (mirrors AiTextDetectorPage / ai-runner).
-const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
-// Content-moderation rejections (profanity gate on the Worker).
-const MODERATION_CODES = new Set(['INPUT_FLAGGED_PROFANITY', 'ACCOUNT_SUSPENDED']);
-
-// ── Backend call ───────────────────────────────────────────────────────────────
-
-/** Error carrying the exact backend code so the UI can branch (upsell vs retry). */
-class BlogPhaseError extends Error {
-  readonly code: string;
-  constructor(code: string, message: string) {
-    super(message);
-    this.name = 'BlogPhaseError';
-    this.code = code;
-  }
-}
-
-/**
- * POST one phase to the Worker and return `outputs.data`. Normalizes the flat
- * AI envelope (`{ success, outputs: { data } }`) AND the middleware nested
- * envelope (`{ error: { code, message } }`, e.g. a 429 from the rate-limiter)
- * into a typed BlogPhaseError on failure. Mirrors fetchDetection.
- */
-async function postBlogPhase(phase: string, inputs: unknown, signal?: AbortSignal): Promise<unknown> {
-  let res: Response;
-  try {
-    res = await backendFetch(`/api/ai/blog/${phase}`, { method: 'POST', jsonBody: { inputs }, signal });
-  } catch (e) {
-    // Re-throw an abort untouched so the caller can distinguish user-cancel.
-    if (e instanceof DOMException && e.name === 'AbortError') throw e;
-    throw new BlogPhaseError(
-      'NOT_IMPLEMENTED',
-      `Blog writer backend is not reachable. (${e instanceof Error ? e.message : String(e)})`,
-    );
-  }
-  if (res.status === 404) {
-    throw new BlogPhaseError('NOT_IMPLEMENTED', `Endpoint /api/ai/blog/${phase} is not deployed yet.`);
-  }
-  const ct = res.headers.get('content-type') ?? '';
-  if (!ct.includes('application/json')) {
-    throw new BlogPhaseError('NOT_IMPLEMENTED', `Backend returned non-JSON (status ${res.status}).`);
-  }
-  let body: { success?: boolean; outputs?: { data?: unknown }; error?: unknown; message?: string };
-  try {
-    body = (await res.json()) as typeof body;
-  } catch {
-    throw new BlogPhaseError('BACKEND_ERROR', `Backend returned malformed JSON (HTTP ${res.status}).`);
-  }
-  if (!body.success) {
-    const rawErr: unknown = body.error;
-    let code: string;
-    let nestedMsg: string | undefined;
-    if (typeof rawErr === 'string') {
-      code = rawErr;
-    } else if (rawErr && typeof rawErr === 'object') {
-      const e = rawErr as { code?: unknown; message?: unknown };
-      code = typeof e.code === 'string' ? e.code : 'BACKEND_ERROR';
-      nestedMsg = typeof e.message === 'string' ? e.message : undefined;
-    } else {
-      code = res.status === 429 ? 'RATE_LIMIT_EXCEEDED' : 'BACKEND_ERROR';
-    }
-    if (res.status === 429 && !PLAN_LIMIT_CODES.has(code)) code = 'RATE_LIMIT_EXCEEDED';
-    throw new BlogPhaseError(
-      code,
-      (typeof body.message === 'string' ? body.message : undefined) ?? nestedMsg ?? code,
-    );
-  }
-  return body.outputs?.data;
-}
+import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
+import { LiveDraftPreview } from './LiveDraftPreview';
+import { PublishPanel } from './PublishPanel';
+import { ResumeDraftCard } from './ResumeDraftCard';
+import { SectionTools } from './SectionTools';
+import { useBlogDraftPersistence } from './useBlogDraftPersistence';
 
 /** Loose runtime guard for the shared detector payload inside the audit. */
 function isDetectorV2Result(v: unknown): v is DetectorV2Result {
@@ -789,14 +724,47 @@ interface WritingProgressProps {
   outline: BlogOutlineResult;
   writingSectionIndex: number;
   sectionsMarkdown: Record<string, string>;
+  /** True when a mid-write PHASE_ERROR halted the run → current row = failed. */
+  failed?: boolean;
   onCancel: () => void;
 }
 
-function WritingProgress({ outline, writingSectionIndex, sectionsMarkdown, onCancel }: WritingProgressProps) {
+type SectionChipStatus = 'queued' | 'writing' | 'done' | 'failed';
+
+/** Track C §2 — per-section status chip in the writing progress panel. */
+function SectionStatusChip({ status }: { status: SectionChipStatus }) {
+  const { t } = useTranslation('tools');
+  const label =
+    status === 'done'
+      ? t('blog_writer.chip_done', { defaultValue: 'Done' })
+      : status === 'writing'
+        ? t('blog_writer.chip_writing', { defaultValue: 'Writing…' })
+        : status === 'failed'
+          ? t('blog_writer.chip_failed', { defaultValue: 'Failed' })
+          : t('blog_writer.chip_queued', { defaultValue: 'Queued' });
+  return (
+    <Badge
+      variant={status === 'done' ? 'secondary' : status === 'writing' ? 'default' : status === 'failed' ? 'destructive' : 'outline'}
+      className="gap-1"
+      data-status={status}
+    >
+      {status === 'done' ? <Check className="h-3 w-3" /> : null}
+      {status === 'writing' ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+      {label}
+    </Badge>
+  );
+}
+
+function WritingProgress({ outline, writingSectionIndex, sectionsMarkdown, failed = false, onCancel }: WritingProgressProps) {
   const { t } = useTranslation('tools');
   const total = outline.sections.length;
   const current = Math.min(writingSectionIndex + 1, total);
   const done = Object.keys(sectionsMarkdown).length;
+  const chipFor = (sectionId: string, idx: number): SectionChipStatus => {
+    if (sectionsMarkdown[sectionId]) return 'done';
+    if (idx === writingSectionIndex) return failed ? 'failed' : 'writing';
+    return 'queued';
+  };
   return (
     <Card data-testid="blog-writing">
       <CardHeader>
@@ -811,24 +779,23 @@ function WritingProgress({ outline, writingSectionIndex, sectionsMarkdown, onCan
           })}
         </p>
         <Progress value={(done / total) * 100} />
-        <ul className="space-y-1 text-sm">
-          {outline.sections.map((s, idx) => (
-            <li key={s.id} className="flex items-center gap-2">
-              {sectionsMarkdown[s.id] ? (
-                <Check className="h-4 w-4 text-primary" />
-              ) : idx === writingSectionIndex ? (
-                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-              ) : (
-                <span className="inline-block h-4 w-4" />
-              )}
-              <span className={sectionsMarkdown[s.id] ? '' : 'text-muted-foreground'}>{s.heading}</span>
-            </li>
-          ))}
+        <ul className="space-y-1.5 text-sm">
+          {outline.sections.map((s, idx) => {
+            const status = chipFor(s.id, idx);
+            return (
+              <li key={s.id} className="flex items-center justify-between gap-2" data-testid={`blog-writing-row-${s.id}`}>
+                <span className={status === 'done' ? '' : 'text-muted-foreground'}>{s.heading}</span>
+                <SectionStatusChip status={status} />
+              </li>
+            );
+          })}
         </ul>
-        <Button variant="outline" onClick={onCancel} className="gap-2" data-testid="blog-write-cancel">
-          <Square className="h-4 w-4" />
-          {t('blog_writer.cancel_writing', { defaultValue: 'Cancel writing' })}
-        </Button>
+        {failed ? null : (
+          <Button variant="outline" onClick={onCancel} className="gap-2" data-testid="blog-write-cancel">
+            <Square className="h-4 w-4" />
+            {t('blog_writer.cancel_writing', { defaultValue: 'Cancel writing' })}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
@@ -840,16 +807,48 @@ interface DraftPanelProps {
   markdown: string;
   title: string;
   busy: boolean;
+  /** Bound server draft id — switches md/html/json exports to the server endpoint. */
+  draftId: string | null;
   onBackToOutline: () => void;
   onAudit: () => void;
   /** Fired when the draft leaves the app (copy/export) — Unsplash tracking hook. */
   onUse?: () => void;
 }
 
-function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit, onUse }: DraftPanelProps) {
+function DraftPanel({ markdown, title, busy, draftId, onBackToOutline, onAudit, onUse }: DraftPanelProps) {
   const { t } = useTranslation('tools');
   const [showPreview, setShowPreview] = useState(true);
   const [copied, setCopied] = useState(false);
+
+  // Server export must go through backendFetch — a plain <a href> download
+  // carries NO Authorization header, and the export endpoint is bearer-only
+  // (it would 401). Fetch the blob authenticated, then hand it to the
+  // download helper; md/html degrade to the client-side assembly on failure.
+  const serverExport = useCallback(
+    async (format: 'md' | 'html' | 'json') => {
+      if (draftId === null) return;
+      onUse?.();
+      try {
+        const res = await backendFetch(
+          `/api/blog/posts/${encodeURIComponent(draftId)}/export?format=${format}`,
+          { method: 'GET' },
+        );
+        if (!res.ok) throw new Error(`export ${format} -> HTTP ${res.status}`);
+        const blob = await res.blob();
+        const mime =
+          format === 'md' ? 'text/markdown' : format === 'html' ? 'text/html' : 'application/json';
+        downloadBlob(draftFilename(title, format), blob, mime);
+      } catch (e) {
+        console.warn('[blog] server export failed; using client fallback where possible:', e);
+        if (format === 'md') {
+          downloadBlob(draftFilename(title, 'md'), markdown, 'text/markdown');
+        } else if (format === 'html') {
+          downloadBlob(draftFilename(title, 'html'), textToHtml(markdown, title), 'text/html');
+        }
+      }
+    },
+    [draftId, markdown, onUse, title],
+  );
 
   const copy = useCallback(async () => {
     try {
@@ -899,14 +898,24 @@ function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit, onUse }: 
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={() => {
-                  onUse?.();
-                  downloadBlob(draftFilename(title, 'md'), markdown, 'text/markdown');
-                }}
-              >
-                {t('blog_writer.export_md', { defaultValue: 'Markdown (.md)' })}
-              </DropdownMenuItem>
+              {/* md/html/json ride the SERVER export endpoint once a draft is
+                  bound (anchor download, canonical server assembly); md/txt
+                  keep the client-side fallback when persistence is unbound. */}
+              {draftId !== null ? (
+                <DropdownMenuItem data-testid="blog-export-md" onClick={() => void serverExport('md')}>
+                  {t('blog_writer.export_md', { defaultValue: 'Markdown (.md)' })}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem
+                  data-testid="blog-export-md"
+                  onClick={() => {
+                    onUse?.();
+                    downloadBlob(draftFilename(title, 'md'), markdown, 'text/markdown');
+                  }}
+                >
+                  {t('blog_writer.export_md', { defaultValue: 'Markdown (.md)' })}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onClick={() => {
                   onUse?.();
@@ -915,14 +924,26 @@ function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit, onUse }: 
               >
                 {t('blog_writer.export_txt', { defaultValue: 'Plain text (.txt)' })}
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  onUse?.();
-                  downloadBlob(draftFilename(title, 'html'), textToHtml(markdown, title), 'text/html');
-                }}
-              >
-                {t('blog_writer.export_html', { defaultValue: 'HTML (.html)' })}
-              </DropdownMenuItem>
+              {draftId !== null ? (
+                <DropdownMenuItem data-testid="blog-export-html" onClick={() => void serverExport('html')}>
+                  {t('blog_writer.export_html', { defaultValue: 'HTML (.html)' })}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem
+                  data-testid="blog-export-html"
+                  onClick={() => {
+                    onUse?.();
+                    downloadBlob(draftFilename(title, 'html'), textToHtml(markdown, title), 'text/html');
+                  }}
+                >
+                  {t('blog_writer.export_html', { defaultValue: 'HTML (.html)' })}
+                </DropdownMenuItem>
+              )}
+              {draftId !== null ? (
+                <DropdownMenuItem data-testid="blog-export-json" onClick={() => void serverExport('json')}>
+                  {t('blog_writer.export_json', { defaultValue: 'JSON (.json)' })}
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem onClick={() => void exportPdf()}>
                 {t('blog_writer.export_pdf', { defaultValue: 'PDF (.pdf)' })}
               </DropdownMenuItem>
@@ -1221,6 +1242,8 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
   const { state, dispatch } = useBlogWriter();
   const { name: planName } = usePlan();
   const abortRef = useRef<AbortController | null>(null);
+  // Track C §1 — server-draft autosave + resume (silently off until Track B).
+  const persistence = useBlogDraftPersistence();
 
   const fail = useCallback(
     (e: unknown) => {
@@ -1408,10 +1431,31 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     : '';
   const sectionHeadings: Record<string, string> = {};
   for (const s of state.outline?.sections ?? []) sectionHeadings[s.id] = s.heading;
+  const writtenCount = Object.keys(state.sectionsMarkdown).length;
+  // A mid-write failure: keep the progress panel up (with the failed chip)
+  // under the error alert so the user can see exactly which section stopped.
+  const failedMidWrite =
+    phase === 'error' &&
+    state.outline !== null &&
+    writtenCount > 0 &&
+    writtenCount < state.outline.sections.length;
 
   return (
     <div className="space-y-6">
-      <PhaseStepper phase={phase} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <PhaseStepper phase={phase} />
+        {state.autosave === 'saving' || state.autosave === 'saved' || state.autosave === 'error' ? (
+          <p className="text-xs text-muted-foreground" aria-live="polite" data-testid="blog-autosave">
+            {state.autosave === 'saving'
+              ? t('blog_writer.autosave_saving', { defaultValue: 'Saving…' })
+              : state.autosave === 'saved'
+                ? t('blog_writer.autosave_saved', { defaultValue: 'Saved' })
+                : t('blog_writer.autosave_error', {
+                    defaultValue: 'Autosave failed — your work stays in this tab.',
+                  })}
+          </p>
+        ) : null}
+      </div>
 
       {phase === 'error' && state.error ? (
         <BlogErrorPanel
@@ -1419,6 +1463,15 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           errorMessage={state.error.message}
           planName={planName}
           onDismiss={dismissError}
+        />
+      ) : null}
+
+      {phase === 'idle' && persistence.resumeCandidate ? (
+        <ResumeDraftCard
+          draft={persistence.resumeCandidate}
+          resuming={persistence.resuming}
+          onContinue={persistence.resumeDraft}
+          onDismiss={persistence.dismissResume}
         />
       ) : null}
 
@@ -1449,13 +1502,18 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {phase === 'writing' && state.outline ? (
+      {(phase === 'writing' || failedMidWrite) && state.outline ? (
         <WritingProgress
           outline={state.outline}
           writingSectionIndex={state.writingSectionIndex}
           sectionsMarkdown={state.sectionsMarkdown}
+          failed={failedMidWrite}
           onCancel={cancelWrite}
         />
+      ) : null}
+
+      {phase === 'writing' && state.outline ? (
+        <LiveDraftPreview markdown={draftMarkdown} writing />
       ) : null}
 
       {phase === 'writing' || phase === 'draft_ready' || phase === 'auditing' || phase === 'audited' ? (
@@ -1474,9 +1532,22 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           markdown={draftMarkdown}
           title={state.outline.title}
           busy={phase === 'auditing'}
+          draftId={state.draftId}
           onBackToOutline={() => dispatch({ type: 'BACK_TO', phase: 'outline_ready' })}
           onAudit={runAudit}
           onUse={trackImages}
+        />
+      ) : null}
+
+      {phase === 'draft_ready' && state.outline && state.research ? (
+        <SectionTools
+          outline={state.outline}
+          research={state.research}
+          tone={state.options.tone}
+          sectionsMarkdown={state.sectionsMarkdown}
+          onReplaceSection={(sectionId, markdown) =>
+            dispatch({ type: 'SECTION_WRITTEN', sectionId, markdown })
+          }
         />
       ) : null}
 
@@ -1485,6 +1556,16 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           audit={state.audit}
           draftMarkdown={draftMarkdown}
           onBackToDraft={() => dispatch({ type: 'BACK_TO', phase: 'draft_ready' })}
+        />
+      ) : null}
+
+      {(phase === 'draft_ready' || phase === 'audited') && state.outline && state.draftId !== null ? (
+        <PublishPanel
+          draftId={state.draftId}
+          title={state.outline.title}
+          published={state.published}
+          onPublished={({ slug, publicUrl }) => dispatch({ type: 'PUBLISH_SUCCESS', slug, publicUrl })}
+          onUnpublished={() => dispatch({ type: 'UNPUBLISHED' })}
         />
       ) : null}
 

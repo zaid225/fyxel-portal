@@ -189,6 +189,11 @@ export function isBlogAuditResult(v: unknown): v is BlogAuditResult {
 
 // ---------------------------------------------------------------------------
 // Draft assembly helper — title + sections in outline order.
+//
+// KEEP IN SYNC — server twin: fyxel-backend/src/services/blog/assemble.ts
+// (assembleBlogMarkdown) mirrors imageMarkdown + assembleDraftMarkdown
+// EXACTLY (its parity test pins the assembled output against this file's
+// fixtures). If you change the assembly/caption format here, change BOTH.
 // ---------------------------------------------------------------------------
 
 /**
@@ -245,4 +250,176 @@ export function assembleDraftMarkdown(
     }
   }
   return parts.join('\n\n');
+}
+
+// ---------------------------------------------------------------------------
+// Track C — blog PLATFORM contracts (persistence + publish + public routes).
+// Everything below is ADDITIVE: FE mirrors of the Track B `/api/blog/*`
+// endpoints, developed against the agreed shapes and parsed LENIENTLY
+// (optional/defaulted fields) so the portal degrades gracefully while the
+// backend is still landing.
+// ---------------------------------------------------------------------------
+
+// ── Slug (publish step) ────────────────────────────────────────────────────
+// Port of the text.text_to_slug rules (lib/runners/text-runner.ts):
+// NFKD-normalize + strip combining marks (diacritics), lowercase, drop
+// non-alphanumerics, whitespace → '-', collapse repeats, trim edge dashes.
+
+export const BLOG_SLUG_MAX = 80;
+
+/** Valid published slug: lowercase alphanumeric runs joined by SINGLE dashes. */
+export const BLOG_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function slugifyBlogTitle(title: string): string {
+  return title
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s_-]/g, '')
+    .trim()
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, BLOG_SLUG_MAX)
+    .replace(/-+$/g, '');
+}
+
+export function isValidBlogSlug(slug: string): boolean {
+  return slug.length > 0 && slug.length <= BLOG_SLUG_MAX && BLOG_SLUG_REGEX.test(slug);
+}
+
+// ── Editor-state snapshot (autosave payload, version-guarded) ──────────────
+// The reducer state serialized into `editor_state` on the server draft. The
+// version literal is the guard: hydration REJECTS any snapshot whose `v` is
+// not the current version instead of half-rebuilding state from a future
+// shape. `imageSelections` is keyed by STRING slot index (JSON object keys);
+// the reducer converts back to numeric keys on hydrate.
+
+export const BLOG_EDITOR_SNAPSHOT_VERSION = 1 as const;
+
+export const blogSnapshotResumeSchema = z.enum([
+  'idle',
+  'research_ready',
+  'outline_ready',
+  'draft_ready',
+]);
+
+export const blogImageSelectionSnapshotSchema = z.object({
+  candidateIndex: z.number().int().min(0),
+  included: z.boolean(),
+});
+
+export const blogEditorStateSnapshotSchema = z.object({
+  v: z.literal(BLOG_EDITOR_SNAPSHOT_VERSION),
+  topic: z.string(),
+  options: z.object({
+    audience: z.string(),
+    tone: z.string(),
+    targetWords: z.number().int(),
+  }),
+  research: blogResearchResultSchema.nullable(),
+  outline: blogOutlineResultSchema.nullable(),
+  sectionsMarkdown: z.record(z.string(), z.string()),
+  imageSlots: z.array(blogImageSlotSchema),
+  imageSelections: z.record(z.string(), blogImageSelectionSnapshotSchema),
+  /** Phase-ish resume marker — a HINT; hydration re-derives the safe phase. */
+  resume: blogSnapshotResumeSchema,
+});
+
+export type BlogSnapshotResume = z.infer<typeof blogSnapshotResumeSchema>;
+export type BlogEditorStateSnapshot = z.infer<typeof blogEditorStateSnapshotSchema>;
+
+export function isBlogEditorStateSnapshot(v: unknown): v is BlogEditorStateSnapshot {
+  return blogEditorStateSnapshotSchema.safeParse(v).success;
+}
+
+// ── Own-post projections (draft list / publish responses) ─────────────────
+
+export const blogOwnPostProjectionSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().nullable().optional().default(null),
+  slug: z.string().nullable().optional().default(null),
+  status: z.string().optional().default('draft'),
+  visibility: z.string().nullable().optional().default(null),
+  publicUrl: z.string().nullable().optional().default(null),
+  updatedAt: z.string().nullable().optional().default(null),
+});
+
+export type BlogOwnPostProjection = z.infer<typeof blogOwnPostProjectionSchema>;
+
+export function parseBlogOwnPostProjection(v: unknown): BlogOwnPostProjection | null {
+  const r = blogOwnPostProjectionSchema.safeParse(v);
+  return r.success ? r.data : null;
+}
+
+// ── Public projections (GET /api/blog/public/:slug + /api/blog/public) ────
+
+export const blogPublicAuthorSchema = z.object({
+  username: z.string(),
+  avatarUrl: z.string().nullable().optional().default(null),
+});
+
+export const blogPublicImageSchema = z.object({
+  url: z.string().min(1),
+  alt: z.string().optional().default(''),
+  color: z.string().nullable().optional().default(null),
+  thumbUrl: z.string().nullable().optional().default(null),
+});
+
+export const blogPublicCountsSchema = z.object({
+  likes: z.number().optional().default(0),
+  dislikes: z.number().optional().default(0),
+  comments: z.number().optional().default(0),
+});
+
+export const blogPublicSourceSchema = z.object({
+  title: z.string(),
+  url: z.string().min(1),
+});
+
+/** Full public post — BlogPostProjection-ish per the Track B contract. */
+export const blogPublicPostSchema = z.object({
+  slug: z.string().optional().default(''),
+  title: z.string(),
+  excerpt: z.string().nullable().optional().default(null),
+  html: z.string(),
+  author: blogPublicAuthorSchema.nullable().optional().default(null),
+  publishedAt: z.string().nullable().optional().default(null),
+  images: z.array(blogPublicImageSchema).optional().default([]),
+  sources: z.array(blogPublicSourceSchema).optional().default([]),
+  counts: blogPublicCountsSchema.optional().default({ likes: 0, dislikes: 0, comments: 0 }),
+  seo: z
+    .object({
+      title: z.string().nullable().optional().default(null),
+      description: z.string().nullable().optional().default(null),
+      canonicalUrl: z.string().nullable().optional().default(null),
+    })
+    .nullable()
+    .optional()
+    .default(null),
+});
+
+export type BlogPublicPost = z.infer<typeof blogPublicPostSchema>;
+
+export function parseBlogPublicPost(v: unknown): BlogPublicPost | null {
+  const r = blogPublicPostSchema.safeParse(v);
+  return r.success ? r.data : null;
+}
+
+/** Card projection for the /blog index grid. */
+export const blogPublicCardSchema = z.object({
+  slug: z.string().min(1),
+  title: z.string(),
+  excerpt: z.string().nullable().optional().default(null),
+  author: blogPublicAuthorSchema.nullable().optional().default(null),
+  publishedAt: z.string().nullable().optional().default(null),
+  images: z.array(blogPublicImageSchema).optional().default([]),
+  counts: blogPublicCountsSchema.optional().default({ likes: 0, dislikes: 0, comments: 0 }),
+});
+
+export type BlogPublicCard = z.infer<typeof blogPublicCardSchema>;
+
+export function parseBlogPublicCard(v: unknown): BlogPublicCard | null {
+  const r = blogPublicCardSchema.safeParse(v);
+  return r.success ? r.data : null;
 }

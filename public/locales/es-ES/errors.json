@@ -6,8 +6,14 @@
     "pendingKeys": [
       "LEGAL_VERSION_GONE",
       "COUPON_SCOPE_MISMATCH",
-      "COUPON_PACK_MISMATCH"
+      "COUPON_PACK_MISMATCH",
+      "BLOG_SLUG_TAKEN",
+      "BLOG_INVALID_SLUG",
+      "BLOG_POST_NOT_FOUND",
+      "BLOG_NOT_OWNER",
+      "BLOG_NOT_PUBLISHABLE"
     ],
+    "pendingKeyCount": 8,
     "nextOwner": "translator"
   },
   "UNKNOWN": "Algo ha salido mal. Inténtalo de nuevo.",
@@ -74,5 +80,10 @@
   "COUPON_DISCOUNT_TOO_LARGE": "This coupon's discount leaves an amount below the minimum payable for this pack.",
   "BILLING_CYCLE_UNAVAILABLE": "La facturación mensual no está disponible para este plan en USD. Elige la facturación anual.",
   "UPSTREAM_UNAVAILABLE": "El servicio externo no está disponible en este momento. Inténtalo de nuevo más tarde.",
-  "TRANSCRIPT_UNAVAILABLE": "No hay ninguna transcripción disponible para este contenido."
+  "TRANSCRIPT_UNAVAILABLE": "No hay ninguna transcripción disponible para este contenido.",
+  "BLOG_SLUG_TAKEN": "Ese slug de URL ya está en uso — elige otro.",
+  "BLOG_INVALID_SLUG": "Ese slug de URL no es válido — usa minúsculas, números y guiones.",
+  "BLOG_POST_NOT_FOUND": "No se pudo encontrar esta entrada del blog.",
+  "BLOG_NOT_OWNER": "No tienes acceso a esta entrada del blog.",
+  "BLOG_NOT_PUBLISHABLE": "Esta entrada aún no se puede publicar — termina primero el borrador."
 }

@@ -369,6 +369,16 @@ export const PERMISSIONS = {
   LEGAL_PUBLISH: 'legal.publish',
   /** Read-only inspection of `legal_acceptances` for compliance audits + DSAR support tickets (GET /api/admin/legal/acceptances) (PRD-18 §9). Standard PRD-03 override semantics apply. */
   LEGAL_LEDGER_VIEW: 'legal.ledger_view',
+
+  // --- blog platform (Track B — /api/admin/blog/*) ----------------------
+  // One key for the whole admin blog surface at v1: domain-config CRUD,
+  // manual pipeline generation (POST /api/admin/blog/generate) and the
+  // generation queue (GET /api/admin/blog/queue). Generation spends real
+  // OpenRouter money on the node pipeline, so the gate is admin-tier by
+  // default; a read-only BLOG_VIEW split can land later if support-tier
+  // needs queue visibility without the spend surface.
+  /** Manage the blog platform admin surface — domain configs, pipeline generation, generation queue (/api/admin/blog/*). */
+  BLOG_MANAGE: 'blog.manage',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

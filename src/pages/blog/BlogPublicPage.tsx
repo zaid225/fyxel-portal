@@ -1,0 +1,349 @@
+// /blog/:slug — public blog post reader (Track C §5).
+//
+// Chrome-free SPA route (registered OUTSIDE Layout in App.tsx, mirroring the
+// /accept-invitation pattern) so a published post reads like an editorial
+// page, not a tool console. Anonymous-friendly: GET /api/blog/public/:slug
+// needs no auth.
+//
+//   • html is server-assembled but STILL DOMPurify-sanitized before render
+//     (defense-in-depth — same posture as LegalPage).
+//   • SEO: canonical link + document title/meta-description via a LOCAL
+//     useSeoHead (lifted from the ToolPageShell pattern — the shell itself is
+//     untouched) + OG/Twitter tags via lib/og-meta applyOgMeta.
+//   • 404 (unknown slug OR Track B not deployed) → /not-found navigate.
+//   • Editorial: big-type hero, ~68ch measure, theme-aware tokens, tiny
+//     reading-progress bar (rAF scroll hook, no lib).
+
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
+import DOMPurify from 'dompurify';
+import { ExternalLink, MessageCircle, PenLine, ThumbsDown, ThumbsUp } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { applyOgMeta } from '@/lib/og-meta';
+import { backendFetch } from '@/lib/runners/backend-fetch';
+import { blogPublicPostSchema, type BlogPublicPost } from '@/lib/schemas/blog';
+
+// ── Data ───────────────────────────────────────────────────────────────────
+
+/** null = 404 (post unknown or Track B not deployed) → NotFound navigate. */
+async function fetchPublicPost(slug: string): Promise<BlogPublicPost | null> {
+  const res = await backendFetch(`/api/blog/public/${encodeURIComponent(slug)}`, { method: 'GET' });
+  if (res.status === 404) return null;
+  const ct = res.headers.get('content-type') ?? '';
+  // SPA-fallback HTML (route not deployed) degrades to not-found too.
+  if (!ct.includes('application/json')) return null;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const body = (await res.json()) as { data?: unknown };
+  const parsed = blogPublicPostSchema.safeParse(body.data ?? body);
+  if (!parsed.success) throw new Error('Unexpected public post shape.');
+  return parsed.data;
+}
+
+// ── Local head management (lifted pattern — ToolPageShell stays untouched) ──
+
+function ensureMeta(name: string): HTMLMetaElement {
+  const existing = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+  if (existing) return existing;
+  const next = document.createElement('meta');
+  next.setAttribute('name', name);
+  document.head.appendChild(next);
+  return next;
+}
+
+function ensureCanonical(): HTMLLinkElement {
+  const existing = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (existing) return existing;
+  const next = document.createElement('link');
+  next.setAttribute('rel', 'canonical');
+  document.head.appendChild(next);
+  return next;
+}
+
+/** Title + meta description + canonical; cleanup restores the prior head. */
+function useSeoHead(title: string | null, description: string | null, canonicalUrl: string | null) {
+  useEffect(() => {
+    if (!title) return;
+    const prevTitle = document.title;
+    document.title = title;
+
+    const meta = ensureMeta('description');
+    const prevDescription = meta.getAttribute('content');
+    if (description) meta.setAttribute('content', description);
+
+    const link = ensureCanonical();
+    const prevHref = link.getAttribute('href');
+    if (canonicalUrl) link.setAttribute('href', canonicalUrl);
+
+    return () => {
+      document.title = prevTitle;
+      if (prevDescription !== null) meta.setAttribute('content', prevDescription);
+      else meta.removeAttribute('content');
+      if (prevHref !== null) link.setAttribute('href', prevHref);
+      else link.removeAttribute('href');
+    };
+  }, [title, description, canonicalUrl]);
+}
+
+// ── Reading progress (tiny hook, rAF-throttled, no lib) ────────────────────
+
+function useReadingProgress(): number {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  return progress;
+}
+
+/** ~225 wpm over the tag-stripped text; always at least 1 minute. */
+export function estimateReadMinutes(html: string): number {
+  const text = html.replace(/<[^>]*>/g, ' ');
+  const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 225));
+}
+
+// ── Small pieces ───────────────────────────────────────────────────────────
+
+function AuthorChip({ author }: { author: BlogPublicPost['author'] }) {
+  const { t } = useTranslation('blog');
+  const name = author?.username?.trim() || t('anonymous', { defaultValue: 'Anonymous' });
+  const initial = name.slice(0, 1).toUpperCase();
+  return (
+    <span className="inline-flex items-center gap-2">
+      {author?.avatarUrl ? (
+        <img src={author.avatarUrl} alt="" width={24} height={24} loading="lazy" className="h-6 w-6 rounded-full object-cover" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary"
+        >
+          {initial}
+        </span>
+      )}
+      <span className="text-sm font-medium">{name}</span>
+    </span>
+  );
+}
+
+function PostSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-[68ch] px-4 py-16" data-testid="blog-post-skeleton">
+      <Skeleton className="mb-6 h-12 w-5/6" />
+      <Skeleton className="mb-3 h-5 w-2/3" />
+      <Skeleton className="mb-10 h-4 w-1/3" />
+      <Skeleton className="mb-8 aspect-[16/9] w-full rounded-xl" />
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-11/12" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-4/5" />
+      </div>
+    </div>
+  );
+}
+
+// ── Page ───────────────────────────────────────────────────────────────────
+
+export default function BlogPublicPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const { t, i18n } = useTranslation('blog');
+  const progress = useReadingProgress();
+
+  const query = useQuery({
+    queryKey: ['blog', 'public', 'post', slug],
+    enabled: typeof slug === 'string' && slug.length > 0,
+    retry: false,
+    staleTime: 60_000,
+    queryFn: () => fetchPublicPost(slug as string),
+  });
+
+  const post = query.data ?? null;
+  const canonicalUrl = useMemo(() => {
+    if (!slug || typeof window === 'undefined') return null;
+    return `${window.location.origin}/blog/${slug}`;
+  }, [slug]);
+
+  const seoTitle = post ? (post.seo?.title?.trim() || `${post.title} · Fyxel Blog`) : null;
+  const seoDescription = post ? (post.seo?.description?.trim() || post.excerpt || null) : null;
+  useSeoHead(seoTitle, seoDescription, post?.seo?.canonicalUrl?.trim() || canonicalUrl);
+
+  useEffect(() => {
+    if (!post) return;
+    return applyOgMeta({
+      title: post.title,
+      description: post.excerpt,
+      url: post.seo?.canonicalUrl?.trim() || canonicalUrl,
+      type: 'article',
+    });
+  }, [post, canonicalUrl]);
+
+  // Sanitize even though the server assembled it (defense-in-depth vs stored XSS).
+  const safeHtml = useMemo(() => (post ? DOMPurify.sanitize(post.html) : ''), [post]);
+
+  if (!slug) return <Navigate to="/not-found" replace />;
+  if (query.isSuccess && post === null) return <Navigate to="/not-found" replace />;
+
+  if (query.isPending) return <PostSkeleton />;
+
+  if (query.isError || !post) {
+    return (
+      <div className="mx-auto w-full max-w-[68ch] px-4 py-24 text-center">
+        <p className="text-lg font-medium">{t('post_error', { defaultValue: "Couldn't load this post right now." })}</p>
+        <Button variant="outline" className="mt-6" onClick={() => void query.refetch()}>
+          {t('retry', { defaultValue: 'Try again' })}
+        </Button>
+      </div>
+    );
+  }
+
+  const hero = post.images[0] ?? null;
+  const publishedDate = post.publishedAt ? new Date(post.publishedAt) : null;
+  const dateLabel =
+    publishedDate && !Number.isNaN(publishedDate.getTime())
+      ? publishedDate.toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })
+      : null;
+  const readMinutes = estimateReadMinutes(post.html);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Reading progress bar */}
+      <div
+        className="fixed inset-x-0 top-0 z-50 h-1 bg-border/40"
+        role="progressbar"
+        aria-label={t('progress_aria', { defaultValue: 'Reading progress' })}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+      >
+        <div className="h-full bg-primary transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
+      </div>
+
+      {/* Minimal masthead (chrome-free route — no app Layout) */}
+      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 pb-4 pt-6">
+        <Link to="/blog" className="text-sm font-semibold tracking-tight hover:text-primary">
+          {t('brand', { defaultValue: 'Fyxel Blog' })}
+        </Link>
+        <Link to="/blog" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+          {t('back_to_blog', { defaultValue: 'All posts' })}
+        </Link>
+      </header>
+
+      <main className="pb-20">
+        {/* Hero */}
+        <section className="mx-auto w-full max-w-4xl px-4 pt-8">
+          <h1
+            className="text-balance text-4xl font-semibold leading-tight tracking-tight md:text-5xl"
+            data-testid="blog-post-title"
+          >
+            {post.title}
+          </h1>
+          {post.excerpt ? (
+            <p className="mt-4 max-w-[68ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+              {post.excerpt}
+            </p>
+          ) : null}
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            <AuthorChip author={post.author} />
+            {dateLabel ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <time dateTime={post.publishedAt ?? undefined}>{dateLabel}</time>
+              </>
+            ) : null}
+            <span aria-hidden="true">·</span>
+            <span>{t('read_time', { count: readMinutes, defaultValue: '{count} min read' })}</span>
+          </div>
+          {hero ? (
+            <div
+              className="mt-8 overflow-hidden rounded-xl border"
+              style={hero.color ? { backgroundColor: hero.color } : undefined}
+            >
+              <img src={hero.url} alt={hero.alt} loading="eager" className="aspect-[16/9] w-full object-cover" />
+            </div>
+          ) : null}
+        </section>
+
+        {/* Body — ~68ch editorial measure */}
+        <article
+          className="prose prose-neutral mx-auto mt-10 w-full max-w-[68ch] px-4 dark:prose-invert prose-headings:tracking-tight prose-img:rounded-lg"
+          data-testid="blog-post-body"
+          // Server-assembled + DOMPurify-sanitized above.
+          dangerouslySetInnerHTML={{ __html: safeHtml }}
+        />
+
+        {/* Engagement counts (display-only) */}
+        <div className="mx-auto mt-10 flex w-full max-w-[68ch] items-center gap-5 px-4 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5" aria-label={t('aria_likes', { count: post.counts.likes, defaultValue: '{count} likes' })}>
+            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">{post.counts.likes}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5" aria-label={t('aria_dislikes', { count: post.counts.dislikes, defaultValue: '{count} dislikes' })}>
+            <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">{post.counts.dislikes}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5" aria-label={t('aria_comments', { count: post.counts.comments, defaultValue: '{count} comments' })}>
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">{post.counts.comments}</span>
+          </span>
+        </div>
+
+        {/* Sources */}
+        {post.sources.length > 0 ? (
+          <section className="mx-auto mt-12 w-full max-w-[68ch] px-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {t('sources_heading', { defaultValue: 'Sources' })}
+            </h2>
+            <ul className="mt-3 space-y-2" data-testid="blog-post-sources">
+              {post.sources.map((s) => (
+                <li key={s.url}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {s.title || s.url}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </main>
+
+      {/* Powered-by footer + CTA back into the tool */}
+      <footer className="border-t bg-muted/30">
+        <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-8">
+          <p className="text-sm text-muted-foreground">{t('powered_by', { defaultValue: 'Powered by Fyxel' })}</p>
+          <Button asChild variant="outline" size="sm" className="gap-2">
+            <Link to="/tools/ai/blog-writer" data-testid="blog-post-cta">
+              <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('cta', { defaultValue: 'Write your own with the Fyxel AI Blog Writer' })}
+            </Link>
+          </Button>
+        </div>
+      </footer>
+    </div>
+  );
+}
