@@ -179,3 +179,129 @@ describe('blog schemas (contract mirrors)', () => {
     expect(assembleDraftMarkdown(OUTLINE, { s2: '## Two\n\nB.' })).toBe('# Title\n\n## Two\n\nB.');
   });
 });
+
+// ── Images (Unsplash side-track): reducer + selector + assembly ────────────────
+
+import { includedBlogImages } from '@/pages/tools/ai/blog-writer/BlogWriterContext';
+import type { BlogImage, BlogImageSlot } from '@/lib/schemas/blog';
+
+function img(id: string, authorName = 'Jane Doe'): BlogImage {
+  return {
+    id,
+    url: `https://images.unsplash.com/${id}?w=1080`,
+    thumbUrl: `https://images.unsplash.com/${id}?w=400`,
+    width: 4000,
+    height: 3000,
+    color: '#123456',
+    alt: `${id} alt`,
+    authorName,
+    authorUrl: `https://unsplash.com/@jane?utm_source=fyxel&utm_medium=referral`,
+    photoUrl: `https://unsplash.com/photos/${id}?utm_source=fyxel&utm_medium=referral`,
+    downloadLocation: `https://api.unsplash.com/photos/${id}/download`,
+  };
+}
+
+const SLOTS: BlogImageSlot[] = [
+  { sectionId: null, query: 'hero q', alt: 'Hero alt text', candidates: [img('h1'), img('h2')] },
+  { sectionId: 's1', query: 's1 q', alt: 'Section one alt', candidates: [img('a1')] },
+];
+
+function stateWithImages(): BlogWriterState {
+  let s = blogWriterReducer(
+    { ...INITIAL_BLOG_STATE, phase: 'outline_ready', outline: OUTLINE },
+    { type: 'IMAGES_START' },
+  );
+  s = blogWriterReducer(s, { type: 'IMAGES_SUCCESS', slots: SLOTS });
+  return s;
+}
+
+describe('blogWriterReducer — images side-track', () => {
+  it('IMAGES_SUCCESS defaults every slot to candidate 0, included', () => {
+    const s = stateWithImages();
+    expect(s.imagesStatus).toBe('ready');
+    expect(s.imageSelections[0]).toEqual({ candidateIndex: 0, included: true });
+    expect(s.imageSelections[1]).toEqual({ candidateIndex: 0, included: true });
+    expect(s.imagesTracked).toBe(false);
+  });
+
+  it('IMAGE_SWAP wraps around; single-candidate slots ignore swaps', () => {
+    let s = stateWithImages();
+    s = blogWriterReducer(s, { type: 'IMAGE_SWAP', slotIndex: 0, direction: 1 });
+    expect(s.imageSelections[0]!.candidateIndex).toBe(1);
+    s = blogWriterReducer(s, { type: 'IMAGE_SWAP', slotIndex: 0, direction: 1 });
+    expect(s.imageSelections[0]!.candidateIndex).toBe(0); // wrapped
+    const before = s.imageSelections[1]!.candidateIndex;
+    s = blogWriterReducer(s, { type: 'IMAGE_SWAP', slotIndex: 1, direction: 1 });
+    expect(s.imageSelections[1]!.candidateIndex).toBe(before); // 1 candidate → no-op
+  });
+
+  it('IMAGE_TOGGLE flips inclusion and includedBlogImages honours it', () => {
+    let s = stateWithImages();
+    expect(includedBlogImages(s)).toHaveLength(2);
+    s = blogWriterReducer(s, { type: 'IMAGE_TOGGLE', slotIndex: 1 });
+    const included = includedBlogImages(s);
+    expect(included).toHaveLength(1);
+    expect(included[0]!.sectionId).toBeNull();
+    expect(included[0]!.image.id).toBe('h1');
+  });
+
+  it('a NEW outline invalidates slots, selections, and the tracked flag', () => {
+    let s = stateWithImages();
+    s = blogWriterReducer(s, { type: 'IMAGES_TRACKED' });
+    expect(s.imagesTracked).toBe(true);
+    s = blogWriterReducer(s, { type: 'OUTLINE_SUCCESS', outline: OUTLINE });
+    expect(s.imagesStatus).toBe('idle');
+    expect(s.imageSlots).toEqual([]);
+    expect(s.imageSelections).toEqual({});
+    expect(s.imagesTracked).toBe(false);
+  });
+
+  it('IMAGES_UNAVAILABLE / IMAGES_ERROR clear the slots without touching the phase', () => {
+    let s = stateWithImages();
+    const phase = s.phase;
+    s = blogWriterReducer(s, { type: 'IMAGES_ERROR' });
+    expect(s.imagesStatus).toBe('error');
+    expect(s.imageSlots).toEqual([]);
+    expect(s.phase).toBe(phase);
+  });
+});
+
+describe('assembleDraftMarkdown — image embedding + attribution', () => {
+  const WRITTEN = { s1: '## One\n\nBody one.', s2: '## Two\n\nBody two.' };
+
+  it('embeds the hero under the title and section images under their headings, with credits', () => {
+    const md = assembleDraftMarkdown(OUTLINE, WRITTEN, [
+      { sectionId: null, alt: 'Hero alt text', image: img('h1') },
+      { sectionId: 's1', alt: 'Section one alt', image: img('a1') },
+    ]);
+    const lines = md.split('\n');
+    expect(lines[0]).toBe('# Title');
+    // Hero: image + attribution caption right under the title.
+    expect(md).toContain('![Hero alt text](https://images.unsplash.com/h1?w=1080)');
+    expect(md).toContain(
+      '*Photo by [Jane Doe](https://unsplash.com/@jane?utm_source=fyxel&utm_medium=referral) on [Unsplash](https://unsplash.com/photos/h1?utm_source=fyxel&utm_medium=referral)*',
+    );
+    // Section image sits between the section heading and its body.
+    const headingIdx = md.indexOf('## One');
+    const imgIdx = md.indexOf('![Section one alt]');
+    const bodyIdx = md.indexOf('Body one.');
+    expect(headingIdx).toBeGreaterThan(-1);
+    expect(imgIdx).toBeGreaterThan(headingIdx);
+    expect(bodyIdx).toBeGreaterThan(imgIdx);
+    // Untargeted section is untouched.
+    expect(md).toContain('## Two\n\nBody two.');
+  });
+
+  it('assembles image-free when nothing is included (backwards compatible)', () => {
+    expect(assembleDraftMarkdown(OUTLINE, WRITTEN)).toBe(assembleDraftMarkdown(OUTLINE, WRITTEN, []));
+  });
+
+  it('falls back to image-after-block when a section does not start with a heading', () => {
+    const md = assembleDraftMarkdown(
+      OUTLINE,
+      { s1: 'Plain paragraph without heading.' },
+      [{ sectionId: 's1', alt: 'Section one alt', image: img('a1') }],
+    );
+    expect(md.indexOf('Plain paragraph')).toBeLessThan(md.indexOf('![Section one alt]'));
+  });
+});

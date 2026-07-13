@@ -24,7 +24,7 @@ export function BlogMarkdownPreview({ markdown }: BlogMarkdownPreviewProps) {
   return (
     <div
       data-testid="blog-md-preview"
-      className="prose prose-sm max-w-none overflow-x-auto rounded-md border bg-muted/20 p-4 dark:prose-invert"
+      className="prose prose-sm max-w-none overflow-x-auto rounded-md border bg-muted/20 p-4 dark:prose-invert prose-img:rounded-md"
       // Sanitized with DOMPurify above before render (marked@18 + dompurify@3).
       dangerouslySetInnerHTML={{ __html: html }}
     />

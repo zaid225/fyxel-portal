@@ -18,7 +18,13 @@
 
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
 
-import type { BlogAuditResult, BlogOutlineResult, BlogResearchResult } from '@/lib/schemas/blog';
+import type {
+  BlogAuditResult,
+  BlogImageSlot,
+  BlogOutlineResult,
+  BlogResearchResult,
+  IncludedBlogImage,
+} from '@/lib/schemas/blog';
 import { BLOG_TARGET_WORDS_DEFAULT } from '@/lib/schemas/blog';
 
 // ── State ──────────────────────────────────────────────────────────────────────
@@ -41,6 +47,19 @@ export interface BlogOptions {
   targetWords: number;
 }
 
+/**
+ * Images run as a NON-BLOCKING side track (fetched in parallel with writing,
+ * after the outline is confirmed): 'unavailable' (backend has no Unsplash key)
+ * and 'error' both just hide/annotate the panel — they never gate the draft.
+ */
+export type BlogImagesStatus = 'idle' | 'loading' | 'ready' | 'unavailable' | 'error';
+
+/** Per-slot user choice: which candidate is showing + whether it ships. */
+export interface BlogImageSelection {
+  candidateIndex: number;
+  included: boolean;
+}
+
 export interface BlogWriterState {
   phase: BlogPhase;
   topic: string;
@@ -52,6 +71,12 @@ export interface BlogWriterState {
   /** Written sections keyed by outline section id (assembly order = outline order). */
   sectionsMarkdown: Record<string, string>;
   audit: BlogAuditResult | null;
+  imagesStatus: BlogImagesStatus;
+  imageSlots: BlogImageSlot[];
+  /** Keyed by slot index (parallel to imageSlots). */
+  imageSelections: Record<number, BlogImageSelection>;
+  /** Fire-once guard for the /blog/images/track compliance ping (per draft). */
+  imagesTracked: boolean;
   error: { code: string; message: string | null } | null;
 }
 
@@ -64,6 +89,10 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   writingSectionIndex: 0,
   sectionsMarkdown: {},
   audit: null,
+  imagesStatus: 'idle',
+  imageSlots: [],
+  imageSelections: {},
+  imagesTracked: false,
   error: null,
 };
 
@@ -84,6 +113,15 @@ export type BlogWriterAction =
   | { type: 'WRITE_CANCELLED' }
   | { type: 'AUDIT_START' }
   | { type: 'AUDIT_SUCCESS'; audit: BlogAuditResult }
+  | { type: 'IMAGES_START' }
+  | { type: 'IMAGES_SUCCESS'; slots: BlogImageSlot[] }
+  /** Backend has no Unsplash key (501) — the panel quietly hides. */
+  | { type: 'IMAGES_UNAVAILABLE' }
+  /** Any other images failure — non-fatal, the draft ships imageless. */
+  | { type: 'IMAGES_ERROR' }
+  | { type: 'IMAGE_SWAP'; slotIndex: number; direction: 1 | -1 }
+  | { type: 'IMAGE_TOGGLE'; slotIndex: number }
+  | { type: 'IMAGES_TRACKED' }
   | { type: 'BACK_TO'; phase: 'idle' | 'research_ready' | 'outline_ready' | 'draft_ready' }
   | { type: 'PHASE_ERROR'; code: string; message: string | null }
   | { type: 'DISMISS_ERROR' }
@@ -115,7 +153,8 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
     case 'OUTLINE_START':
       return { ...state, phase: 'outlining', error: null };
     case 'OUTLINE_SUCCESS':
-      // A new outline invalidates any previously written sections + audit.
+      // A new outline invalidates any previously written sections + audit +
+      // image slots (slots target the old outline's section ids).
       return {
         ...state,
         phase: 'outline_ready',
@@ -123,6 +162,10 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         sectionsMarkdown: {},
         writingSectionIndex: 0,
         audit: null,
+        imagesStatus: 'idle',
+        imageSlots: [],
+        imageSelections: {},
+        imagesTracked: false,
         error: null,
       };
     case 'OUTLINE_EDIT':
@@ -151,6 +194,52 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return { ...state, phase: 'auditing', error: null };
     case 'AUDIT_SUCCESS':
       return { ...state, phase: 'audited', audit: action.audit, error: null };
+    case 'IMAGES_START':
+      return { ...state, imagesStatus: 'loading' };
+    case 'IMAGES_SUCCESS': {
+      const selections: Record<number, BlogImageSelection> = {};
+      action.slots.forEach((_slot, i) => {
+        selections[i] = { candidateIndex: 0, included: true };
+      });
+      return {
+        ...state,
+        imagesStatus: 'ready',
+        imageSlots: action.slots,
+        imageSelections: selections,
+        imagesTracked: false,
+      };
+    }
+    case 'IMAGES_UNAVAILABLE':
+      return { ...state, imagesStatus: 'unavailable', imageSlots: [], imageSelections: {} };
+    case 'IMAGES_ERROR':
+      return { ...state, imagesStatus: 'error', imageSlots: [], imageSelections: {} };
+    case 'IMAGE_SWAP': {
+      const slot = state.imageSlots[action.slotIndex];
+      const selection = state.imageSelections[action.slotIndex];
+      if (!slot || !selection || slot.candidates.length < 2) return state;
+      const len = slot.candidates.length;
+      const candidateIndex = (selection.candidateIndex + action.direction + len) % len;
+      return {
+        ...state,
+        imageSelections: {
+          ...state.imageSelections,
+          [action.slotIndex]: { ...selection, candidateIndex },
+        },
+      };
+    }
+    case 'IMAGE_TOGGLE': {
+      const selection = state.imageSelections[action.slotIndex];
+      if (!selection) return state;
+      return {
+        ...state,
+        imageSelections: {
+          ...state.imageSelections,
+          [action.slotIndex]: { ...selection, included: !selection.included },
+        },
+      };
+    }
+    case 'IMAGES_TRACKED':
+      return { ...state, imagesTracked: true };
     case 'BACK_TO':
       return { ...state, phase: action.phase, error: null };
     case 'PHASE_ERROR':
@@ -162,6 +251,22 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
     default:
       return state;
   }
+}
+
+/**
+ * The images the user actually kept (slot included + a candidate selected) —
+ * feeds assembleDraftMarkdown and the fire-once /blog/images/track ping.
+ */
+export function includedBlogImages(state: BlogWriterState): IncludedBlogImage[] {
+  const included: IncludedBlogImage[] = [];
+  state.imageSlots.forEach((slot, i) => {
+    const selection = state.imageSelections[i];
+    if (!selection || !selection.included) return;
+    const image = slot.candidates[selection.candidateIndex];
+    if (!image) return;
+    included.push({ sectionId: slot.sectionId, alt: slot.alt, image });
+  });
+  return included;
 }
 
 // ── Context ────────────────────────────────────────────────────────────────────

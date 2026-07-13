@@ -26,10 +26,14 @@ import {
   ArrowLeft,
   ArrowUp,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
   Eye,
   EyeOff,
+  ImageIcon,
+  ImageOff,
   Loader2,
   Plus,
   ShieldCheck,
@@ -72,17 +76,26 @@ import {
   assembleDraftMarkdown,
   blogTopicFormSchema,
   isBlogAuditResult,
+  isBlogImagesResult,
   isBlogOutlineResult,
   isBlogResearchResult,
   isBlogWriteResult,
   type BlogAuditResult,
+  type BlogImageSlot,
   type BlogOutlineResult,
   type BlogOutlineSection,
   type BlogResearchResult,
   type BlogTopicFormData,
 } from '@/lib/schemas/blog';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
-import { BlogWriterProvider, useBlogWriter, type BlogOptions } from './BlogWriterContext';
+import {
+  BlogWriterProvider,
+  includedBlogImages,
+  useBlogWriter,
+  type BlogImageSelection,
+  type BlogImagesStatus,
+  type BlogOptions,
+} from './BlogWriterContext';
 import { BlogMarkdownPreview } from './BlogMarkdownPreview';
 
 // Backend plan-economics rejections → plan-aware upsell instead of a scary
@@ -829,9 +842,11 @@ interface DraftPanelProps {
   busy: boolean;
   onBackToOutline: () => void;
   onAudit: () => void;
+  /** Fired when the draft leaves the app (copy/export) — Unsplash tracking hook. */
+  onUse?: () => void;
 }
 
-function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit }: DraftPanelProps) {
+function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit, onUse }: DraftPanelProps) {
   const { t } = useTranslation('tools');
   const [showPreview, setShowPreview] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -839,17 +854,19 @@ function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit }: DraftPa
   const copy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(markdown);
+      onUse?.();
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard denied — non-fatal, the export menu still works.
     }
-  }, [markdown]);
+  }, [markdown, onUse]);
 
   const exportPdf = useCallback(async () => {
+    onUse?.();
     const blob = await textToPdfBlob(markdown);
     downloadBlob(draftFilename(title, 'pdf'), blob, 'application/pdf');
-  }, [markdown, title]);
+  }, [markdown, onUse, title]);
 
   return (
     <Card data-testid="blog-draft">
@@ -882,14 +899,27 @@ function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit }: DraftPa
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => downloadBlob(draftFilename(title, 'md'), markdown, 'text/markdown')}>
+              <DropdownMenuItem
+                onClick={() => {
+                  onUse?.();
+                  downloadBlob(draftFilename(title, 'md'), markdown, 'text/markdown');
+                }}
+              >
                 {t('blog_writer.export_md', { defaultValue: 'Markdown (.md)' })}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => downloadBlob(draftFilename(title, 'txt'), markdown, 'text/plain')}>
+              <DropdownMenuItem
+                onClick={() => {
+                  onUse?.();
+                  downloadBlob(draftFilename(title, 'txt'), markdown, 'text/plain');
+                }}
+              >
                 {t('blog_writer.export_txt', { defaultValue: 'Plain text (.txt)' })}
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => downloadBlob(draftFilename(title, 'html'), textToHtml(markdown, title), 'text/html')}
+                onClick={() => {
+                  onUse?.();
+                  downloadBlob(draftFilename(title, 'html'), textToHtml(markdown, title), 'text/html');
+                }}
               >
                 {t('blog_writer.export_html', { defaultValue: 'HTML (.html)' })}
               </DropdownMenuItem>
@@ -918,6 +948,152 @@ function DraftPanel({ markdown, title, busy, onBackToOutline, onAudit }: DraftPa
               : t('blog_writer.run_audit', { defaultValue: 'Run audit' })}
           </Button>
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── Images (Unsplash slots — parallel side track, never blocks the draft) ─────
+
+interface BlogImagesPanelProps {
+  status: BlogImagesStatus;
+  slots: BlogImageSlot[];
+  selections: Record<number, BlogImageSelection>;
+  /** Section headings by id, for the slot labels. */
+  sectionHeadings: Record<string, string>;
+  onSwap: (slotIndex: number, direction: 1 | -1) => void;
+  onToggle: (slotIndex: number) => void;
+}
+
+function BlogImagesPanel({ status, slots, selections, sectionHeadings, onSwap, onToggle }: BlogImagesPanelProps) {
+  const { t } = useTranslation('tools');
+  if (status === 'idle' || status === 'unavailable') return null;
+
+  return (
+    <Card data-testid="blog-images">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <ImageIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          {t('blog_writer.images_heading', { defaultValue: 'Images' })}
+        </CardTitle>
+        <p className="text-xs text-muted-foreground">
+          {t('blog_writer.images_description', {
+            defaultValue: 'Free Unsplash photos matched to your post — each embeds with its author credit.',
+          })}
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {status === 'loading' ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="blog-images-loading">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            {t('blog_writer.images_loading', { defaultValue: 'Finding matching photos on Unsplash…' })}
+          </p>
+        ) : null}
+        {status === 'error' ? (
+          <p className="text-sm text-muted-foreground" data-testid="blog-images-error">
+            {t('blog_writer.images_unavailable_note', {
+              defaultValue: 'Image search is unavailable right now — your draft ships without photos.',
+            })}
+          </p>
+        ) : null}
+        {status === 'ready' && slots.length === 0 ? (
+          <p className="text-sm text-muted-foreground" data-testid="blog-images-empty">
+            {t('blog_writer.images_none', { defaultValue: 'No matching photos found for this topic.' })}
+          </p>
+        ) : null}
+        {status === 'ready'
+          ? slots.map((slot, i) => {
+              const selection = selections[i];
+              if (!selection) return null;
+              const image = slot.candidates[selection.candidateIndex];
+              if (!image) return null;
+              const slotLabel =
+                slot.sectionId === null
+                  ? t('blog_writer.images_hero_label', { defaultValue: 'Cover image' })
+                  : (sectionHeadings[slot.sectionId] ?? slot.sectionId);
+              return (
+                <div
+                  key={`${slot.sectionId ?? 'hero'}`}
+                  className={`flex flex-wrap items-center gap-3 rounded-md border border-border p-3 ${selection.included ? '' : 'opacity-50'}`}
+                  data-testid={`blog-image-slot-${i}`}
+                >
+                  <img
+                    src={image.thumbUrl}
+                    alt={slot.alt}
+                    width={96}
+                    height={64}
+                    loading="lazy"
+                    className="h-16 w-24 shrink-0 rounded object-cover"
+                    style={image.color ? { backgroundColor: image.color } : undefined}
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="truncate text-sm font-medium">{slotLabel}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {t('blog_writer.image_attribution_prefix', { defaultValue: 'Photo by' })}{' '}
+                      <a
+                        href={image.authorUrl}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="underline underline-offset-2 hover:text-foreground"
+                      >
+                        {image.authorName}
+                      </a>{' '}
+                      {t('blog_writer.image_attribution_on', { defaultValue: 'on' })}{' '}
+                      <a
+                        href={image.photoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="underline underline-offset-2 hover:text-foreground"
+                      >
+                        Unsplash
+                      </a>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onSwap(i, -1)}
+                      disabled={slot.candidates.length < 2}
+                      aria-label={t('blog_writer.image_prev', { defaultValue: 'Previous photo option' })}
+                      data-testid={`blog-image-prev-${i}`}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {selection.candidateIndex + 1}/{slot.candidates.length}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onSwap(i, 1)}
+                      disabled={slot.candidates.length < 2}
+                      aria-label={t('blog_writer.image_next', { defaultValue: 'Next photo option' })}
+                      data-testid={`blog-image-next-${i}`}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onToggle(i)}
+                      className="gap-1.5"
+                      data-testid={`blog-image-toggle-${i}`}
+                    >
+                      {selection.included ? (
+                        <ImageOff className="h-3.5 w-3.5" />
+                      ) : (
+                        <ImageIcon className="h-3.5 w-3.5" />
+                      )}
+                      {selection.included
+                        ? t('blog_writer.image_exclude', { defaultValue: 'Exclude' })
+                        : t('blog_writer.image_include', { defaultValue: 'Include' })}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          : null}
       </CardContent>
     </Card>
   );
@@ -1100,6 +1276,43 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     }
   }, [dispatch, fail, state.options.targetWords, state.research, state.topic]);
 
+  // Images side-track — kicked off in parallel with writing. Photos come from
+  // Unsplash search on the Worker; a 501 (no key) or any failure only hides
+  // the panel — the draft is NEVER blocked on images.
+  const fetchImages = useCallback(async () => {
+    const outline = state.outline;
+    if (!outline) return;
+    dispatch({ type: 'IMAGES_START' });
+    try {
+      const data = await postBlogPhase('images', { topic: state.topic, outline });
+      if (!isBlogImagesResult(data)) {
+        throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected images response shape.');
+      }
+      dispatch({ type: 'IMAGES_SUCCESS', slots: data.slots });
+    } catch (e) {
+      if (e instanceof BlogPhaseError && e.code === 'NOT_IMPLEMENTED') {
+        dispatch({ type: 'IMAGES_UNAVAILABLE' });
+        return;
+      }
+      console.warn('[blog] images side-track failed:', e);
+      dispatch({ type: 'IMAGES_ERROR' });
+    }
+  }, [dispatch, state.outline, state.topic]);
+
+  // Unsplash API-terms compliance: register the "download" of each photo the
+  // draft actually USES — fired ONCE per draft when the user moves on with it
+  // (audit / copy / export). Search alone never tracks; failure is silent.
+  const trackImages = useCallback(() => {
+    if (state.imagesTracked) return;
+    const included = includedBlogImages(state);
+    if (included.length === 0) return;
+    dispatch({ type: 'IMAGES_TRACKED' });
+    void backendFetch('/api/ai/blog/images/track', {
+      method: 'POST',
+      jsonBody: { downloadLocations: included.map((inc) => inc.image.downloadLocation) },
+    }).catch((e) => console.warn('[blog] image download tracking failed:', e));
+  }, [dispatch, state]);
+
   // Phase 3 — sequential section writing (abortable).
   const runWrite = useCallback(async () => {
     const outline = state.outline;
@@ -1109,6 +1322,8 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     const controller = new AbortController();
     abortRef.current = controller;
     dispatch({ type: 'WRITE_START' });
+    // Photos load while the sections write — both consume the same outline.
+    void fetchImages();
 
     const written: Record<string, string> = {};
     try {
@@ -1160,19 +1375,21 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     } finally {
       abortRef.current = null;
     }
-  }, [dispatch, fail, state.options, state.outline, state.research, state.topic, toolFullSlug]);
+  }, [dispatch, fail, fetchImages, state.options, state.outline, state.research, state.topic, toolFullSlug]);
 
   const cancelWrite = useCallback(() => {
     abortRef.current?.abort();
   }, []);
 
-  // Phase 4 — audit.
+  // Phase 4 — audit (runs on the SAME assembled markdown the user sees,
+  // images included — moving on with the draft also fires the tracking ping).
   const runAudit = useCallback(async () => {
     const outline = state.outline;
     if (!outline) return;
+    trackImages();
     dispatch({ type: 'AUDIT_START' });
     try {
-      const markdown = assembleDraftMarkdown(outline, state.sectionsMarkdown);
+      const markdown = assembleDraftMarkdown(outline, state.sectionsMarkdown, includedBlogImages(state));
       const data = await postBlogPhase('audit', { markdown, research: state.research ?? undefined });
       if (!isBlogAuditResult(data)) {
         throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected audit response shape.');
@@ -1181,12 +1398,16 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     } catch (e) {
       fail(e);
     }
-  }, [dispatch, fail, state.outline, state.research, state.sectionsMarkdown]);
+  }, [dispatch, fail, state, trackImages]);
 
   const dismissError = useCallback(() => dispatch({ type: 'DISMISS_ERROR' }), [dispatch]);
 
   const { phase } = state;
-  const draftMarkdown = state.outline ? assembleDraftMarkdown(state.outline, state.sectionsMarkdown) : '';
+  const draftMarkdown = state.outline
+    ? assembleDraftMarkdown(state.outline, state.sectionsMarkdown, includedBlogImages(state))
+    : '';
+  const sectionHeadings: Record<string, string> = {};
+  for (const s of state.outline?.sections ?? []) sectionHeadings[s.id] = s.heading;
 
   return (
     <div className="space-y-6">
@@ -1237,6 +1458,17 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
+      {phase === 'writing' || phase === 'draft_ready' || phase === 'auditing' || phase === 'audited' ? (
+        <BlogImagesPanel
+          status={state.imagesStatus}
+          slots={state.imageSlots}
+          selections={state.imageSelections}
+          sectionHeadings={sectionHeadings}
+          onSwap={(slotIndex, direction) => dispatch({ type: 'IMAGE_SWAP', slotIndex, direction })}
+          onToggle={(slotIndex) => dispatch({ type: 'IMAGE_TOGGLE', slotIndex })}
+        />
+      ) : null}
+
       {(phase === 'draft_ready' || phase === 'auditing') && state.outline ? (
         <DraftPanel
           markdown={draftMarkdown}
@@ -1244,6 +1476,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           busy={phase === 'auditing'}
           onBackToOutline={() => dispatch({ type: 'BACK_TO', phase: 'outline_ready' })}
           onAudit={runAudit}
+          onUse={trackImages}
         />
       ) : null}
 

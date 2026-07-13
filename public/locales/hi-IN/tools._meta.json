@@ -190,7 +190,19 @@
     "blog_writer.error_suspended",
     "blog_writer.dismiss_error",
     "image_detection.caveats_heading",
-    "image_detection.what_this_means"
+    "image_detection.what_this_means",
+    "blog_writer.images_heading",
+    "blog_writer.images_description",
+    "blog_writer.images_loading",
+    "blog_writer.images_unavailable_note",
+    "blog_writer.images_none",
+    "blog_writer.images_hero_label",
+    "blog_writer.image_attribution_prefix",
+    "blog_writer.image_attribution_on",
+    "blog_writer.image_prev",
+    "blog_writer.image_next",
+    "blog_writer.image_exclude",
+    "blog_writer.image_include"
   ],
-  "pendingKeyCount": 182
+  "pendingKeyCount": 194
 }

@@ -120,8 +120,56 @@ export const blogAuditResultSchema = z.object({
 export type BlogAuditResult = z.infer<typeof blogAuditResultSchema>;
 
 // ---------------------------------------------------------------------------
+// images → BlogImagesResult (Unsplash photo slots; hero = sectionId null)
+// ---------------------------------------------------------------------------
+
+// KEEP IN SYNC with fyxel-backend/src/services/ai/unsplash.ts (BlogImage) and
+// src/services/ai/blog.ts (BlogImageSlot / BlogImagesResult). Photos are
+// HOTLINKED Unsplash URLs; authorUrl/photoUrl already carry the UTM params the
+// Unsplash attribution guidelines require — render them verbatim.
+export const blogImageSchema = z.object({
+  id: z.string().min(1),
+  url: z.string().min(1),
+  thumbUrl: z.string().min(1),
+  width: z.number(),
+  height: z.number(),
+  color: z.string().nullable(),
+  alt: z.string(),
+  authorName: z.string().min(1),
+  authorUrl: z.string().min(1),
+  photoUrl: z.string().min(1),
+  downloadLocation: z.string().min(1),
+});
+
+export const blogImageSlotSchema = z.object({
+  sectionId: z.string().nullable(),
+  query: z.string(),
+  alt: z.string(),
+  candidates: z.array(blogImageSchema).min(1),
+});
+
+export const blogImagesResultSchema = z.object({
+  slots: z.array(blogImageSlotSchema),
+});
+
+export type BlogImage = z.infer<typeof blogImageSchema>;
+export type BlogImageSlot = z.infer<typeof blogImageSlotSchema>;
+export type BlogImagesResult = z.infer<typeof blogImagesResultSchema>;
+
+/** One image the user actually kept: its slot target + the chosen candidate. */
+export interface IncludedBlogImage {
+  sectionId: string | null;
+  alt: string;
+  image: BlogImage;
+}
+
+// ---------------------------------------------------------------------------
 // Response guards (the page validates outputs.data with these before render)
 // ---------------------------------------------------------------------------
+
+export function isBlogImagesResult(v: unknown): v is BlogImagesResult {
+  return blogImagesResultSchema.safeParse(v).success;
+}
 
 export function isBlogResearchResult(v: unknown): v is BlogResearchResult {
   return blogResearchResultSchema.safeParse(v).success;
@@ -144,18 +192,57 @@ export function isBlogAuditResult(v: unknown): v is BlogAuditResult {
 // ---------------------------------------------------------------------------
 
 /**
+ * One embedded image: hotlinked photo + the VISIBLE attribution caption the
+ * Unsplash guidelines require ("Photo by {author} on Unsplash", both linked,
+ * URLs already UTM-tagged by the backend). The alt stays DESCRIPTIVE (screen
+ * readers); the caption carries the credit. Survives md/html export verbatim.
+ */
+function imageMarkdown(included: IncludedBlogImage): string {
+  const alt = (included.alt || included.image.alt).replace(/[\[\]]/g, '');
+  return `![${alt}](${included.image.url})\n\n*Photo by [${included.image.authorName}](${included.image.authorUrl}) on [Unsplash](${included.image.photoUrl})*`;
+}
+
+/**
  * Assemble the final markdown draft: `# title` then each written section in
  * OUTLINE order (skipping any section that has no markdown yet — e.g. after an
- * aborted write run).
+ * aborted write run). Included images embed as hotlinked markdown + attribution
+ * caption: the hero (sectionId null) directly under the title, section images
+ * directly under their section's markdown block heading.
  */
 export function assembleDraftMarkdown(
   outline: BlogOutlineResult,
   sectionsMarkdown: Record<string, string>,
+  includedImages: IncludedBlogImage[] = [],
 ): string {
+  const bySection = new Map<string | null, IncludedBlogImage>();
+  for (const inc of includedImages) {
+    if (!bySection.has(inc.sectionId)) bySection.set(inc.sectionId, inc);
+  }
+
   const parts: string[] = [`# ${outline.title.trim()}`];
+  const hero = bySection.get(null);
+  if (hero) parts.push(imageMarkdown(hero));
+
   for (const section of outline.sections) {
     const md = sectionsMarkdown[section.id];
-    if (md && md.trim()) parts.push(md.trim());
+    if (!md || !md.trim()) continue;
+    const image = bySection.get(section.id);
+    if (!image) {
+      parts.push(md.trim());
+      continue;
+    }
+    // The write phase starts every section with its `## heading` line — inject
+    // the image right after it so the photo sits under the heading. Fall back
+    // to image-after-block when a section doesn't start with a heading.
+    const trimmed = md.trim();
+    const newlineIdx = trimmed.indexOf('\n');
+    if (trimmed.startsWith('##') && newlineIdx !== -1) {
+      parts.push(
+        `${trimmed.slice(0, newlineIdx).trimEnd()}\n\n${imageMarkdown(image)}\n\n${trimmed.slice(newlineIdx + 1).trimStart()}`,
+      );
+    } else {
+      parts.push(trimmed, imageMarkdown(image));
+    }
   }
   return parts.join('\n\n');
 }

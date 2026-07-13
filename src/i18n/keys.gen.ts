@@ -3792,6 +3792,18 @@ export interface ToolsResource {
     faq_heading: string;
     findings_heading: string;
     generate_outline: string;
+    image_attribution_on: string;
+    image_attribution_prefix: string;
+    image_exclude: string;
+    image_include: string;
+    image_next: string;
+    image_prev: string;
+    images_description: string;
+    images_heading: string;
+    images_hero_label: string;
+    images_loading: string;
+    images_none: string;
+    images_unavailable_note: string;
     meta_description_label: string;
     move_down: string;
     move_up: string;
@@ -9674,6 +9686,18 @@ export type ToolsKey =
   | "blog_writer.faq_heading"
   | "blog_writer.findings_heading"
   | "blog_writer.generate_outline"
+  | "blog_writer.image_attribution_on"
+  | "blog_writer.image_attribution_prefix"
+  | "blog_writer.image_exclude"
+  | "blog_writer.image_include"
+  | "blog_writer.image_next"
+  | "blog_writer.image_prev"
+  | "blog_writer.images_description"
+  | "blog_writer.images_heading"
+  | "blog_writer.images_hero_label"
+  | "blog_writer.images_loading"
+  | "blog_writer.images_none"
+  | "blog_writer.images_unavailable_note"
   | "blog_writer.meta_description_label"
   | "blog_writer.move_down"
   | "blog_writer.move_up"
