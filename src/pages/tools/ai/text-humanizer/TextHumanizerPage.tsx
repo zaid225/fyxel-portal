@@ -71,8 +71,13 @@ const TONES: Tone[] = ['auto', 'academic', 'professional', 'conversational', 'so
 // DOCUMENT-TYPE (purpose) — what the user is writing. Shapes format conventions for the document type
 // (an email reads like an email, an essay like an essay) while facts/numbers/meaning are preserved.
 // 'general' = no document-type preset (default); sent as the optional `purpose` input, 'general' omitted.
-type Purpose = 'general' | 'essay' | 'email' | 'blog' | 'cover_letter' | 'report' | 'story' | 'social_post';
-const PURPOSES: Purpose[] = ['general', 'essay', 'email', 'blog', 'cover_letter', 'report', 'story', 'social_post'];
+type Purpose =
+  | 'general' | 'essay' | 'academic' | 'business' | 'marketing' | 'email' | 'blog'
+  | 'cover_letter' | 'legal' | 'report' | 'story' | 'social_post';
+const PURPOSES: Purpose[] = [
+  'general', 'essay', 'academic', 'business', 'marketing', 'email', 'blog',
+  'cover_letter', 'legal', 'report', 'story', 'social_post',
+];
 
 // STRENGTH dial — how far the rewrite pushes. 'light' stays closest to the source, 'balanced' is the
 // default, 'enhanced' restructures most (widest best-of-N + a sentence-rhythm finisher). Sent as the
