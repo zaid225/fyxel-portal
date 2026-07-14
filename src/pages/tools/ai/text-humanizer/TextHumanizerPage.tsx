@@ -60,6 +60,13 @@ const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
 type EditMode = 'auto' | 'humanize' | 'polish';
 const EDIT_MODES: EditMode[] = ['auto', 'humanize', 'polish'];
 
+// Audience/TONE target — an explicit register for a chosen audience. Unlike `register` (which filters
+// the human corpus and otherwise MATCHES the source's formality), a tone OVERRIDES source-matching to
+// rewrite for that audience — facts/numbers/meaning are still preserved. 'auto' = no explicit tone
+// (default source-matching). Sent as the optional `tone` input; 'auto' is omitted.
+type Tone = 'auto' | 'academic' | 'professional' | 'conversational' | 'social' | 'simple';
+const TONES: Tone[] = ['auto', 'academic', 'professional', 'conversational', 'social', 'simple'];
+
 // English dialect for the grammar polish. 'auto' → the backend auto-detects from the
 // text's spellings. Dialect only affects deterministic grammar fixes (colour vs color);
 // it never changes the humanized meaning or the evasion result.
@@ -757,6 +764,8 @@ interface HumanizerKnobsProps {
   onEditMode: (m: EditMode) => void;
   register: Register;
   onRegister: (r: Register) => void;
+  tone: Tone;
+  onTone: (t: Tone) => void;
   dialect: Dialect;
   onDialect: (d: Dialect) => void;
   styleOpen: boolean;
@@ -768,7 +777,7 @@ interface HumanizerKnobsProps {
 }
 
 function HumanizerKnobs({
-  editMode, onEditMode, register, onRegister, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
+  editMode, onEditMode, register, onRegister, tone, onTone, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
 }: HumanizerKnobsProps) {
   const { t } = useTranslation('tools');
   return (
@@ -839,6 +848,37 @@ function HumanizerKnobs({
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs text-muted-foreground">
+          {t('text_humanizer.tone_label', { defaultValue: 'Rewrite for…' })}
+        </Label>
+        <div className="inline-flex flex-wrap gap-1">
+          {TONES.map((tn) => (
+            <button
+              key={tn}
+              type="button"
+              onClick={() => onTone(tn)}
+              className={cn(
+                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                tone === tn
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+              data-testid={`hm-tone-${tn}`}
+            >
+              {t(`text_humanizer.tone_${tn}`, {
+                defaultValue: tn === 'auto' ? 'Auto' : tn.charAt(0).toUpperCase() + tn.slice(1),
+              })}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          {t('text_humanizer.tone_help', {
+            defaultValue: 'Target a specific audience. Overrides the source tone; facts and meaning are kept.',
+          })}
+        </p>
       </div>
 
       <div className="space-y-1.5">
@@ -977,6 +1017,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
   const [editMode, setEditMode] = useState<EditMode>('auto');
   const [register, setRegister] = useState<Register>('auto');
+  const [tone, setTone] = useState<Tone>('auto');
   const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
 
@@ -1019,6 +1060,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   if (editMode === 'polish') extraInputs.mode = 'polish';
   else if (editMode === 'auto') extraInputs.mode = 'auto';
   if (register !== 'auto') extraInputs.register = register;
+  if (tone !== 'auto') extraInputs.tone = tone;
   if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
 
@@ -1062,6 +1104,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
             onEditMode={setEditMode}
             register={register}
             onRegister={setRegister}
+            tone={tone}
+            onTone={setTone}
             dialect={dialect}
             onDialect={setDialect}
             styleOpen={styleOpen}
