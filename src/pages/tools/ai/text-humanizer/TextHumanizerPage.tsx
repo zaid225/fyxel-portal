@@ -68,6 +68,18 @@ const EDIT_MODES: EditMode[] = ['auto', 'humanize', 'polish'];
 type Tone = 'auto' | 'academic' | 'professional' | 'conversational' | 'social' | 'simple';
 const TONES: Tone[] = ['auto', 'academic', 'professional', 'conversational', 'social', 'simple'];
 
+// DOCUMENT-TYPE (purpose) — what the user is writing. Shapes format conventions for the document type
+// (an email reads like an email, an essay like an essay) while facts/numbers/meaning are preserved.
+// 'general' = no document-type preset (default); sent as the optional `purpose` input, 'general' omitted.
+type Purpose = 'general' | 'essay' | 'email' | 'blog' | 'cover_letter' | 'report' | 'story' | 'social_post';
+const PURPOSES: Purpose[] = ['general', 'essay', 'email', 'blog', 'cover_letter', 'report', 'story', 'social_post'];
+
+// STRENGTH dial — how far the rewrite pushes. 'light' stays closest to the source, 'balanced' is the
+// default, 'enhanced' restructures most (widest best-of-N + a sentence-rhythm finisher). Sent as the
+// optional `strength` input; 'balanced' is omitted (it is the backend default).
+type Strength = 'light' | 'balanced' | 'enhanced';
+const STRENGTHS: Strength[] = ['light', 'balanced', 'enhanced'];
+
 // English dialect for the grammar polish. 'auto' → the backend auto-detects from the
 // text's spellings. Dialect only affects deterministic grammar fixes (colour vs color);
 // it never changes the humanized meaning or the evasion result.
@@ -808,6 +820,10 @@ interface HumanizerKnobsProps {
   onRegister: (r: Register) => void;
   tone: Tone;
   onTone: (t: Tone) => void;
+  purpose: Purpose;
+  onPurpose: (p: Purpose) => void;
+  strength: Strength;
+  onStrength: (s: Strength) => void;
   dialect: Dialect;
   onDialect: (d: Dialect) => void;
   styleOpen: boolean;
@@ -819,7 +835,7 @@ interface HumanizerKnobsProps {
 }
 
 function HumanizerKnobs({
-  editMode, onEditMode, register, onRegister, tone, onTone, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
+  editMode, onEditMode, register, onRegister, tone, onTone, purpose, onPurpose, strength, onStrength, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
 }: HumanizerKnobsProps) {
   const { t } = useTranslation('tools');
   return (
@@ -884,6 +900,50 @@ function HumanizerKnobs({
         <p className="text-[11px] text-muted-foreground">
           {t('text_humanizer.tone_help', {
             defaultValue: 'Auto detects your content’s style and picks the best tone. Or choose one — it overrides the source tone; facts and meaning are always kept.',
+          })}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <ChipGroup
+          label={t('text_humanizer.purpose_label', { defaultValue: 'What are you writing?' })}
+          value={purpose}
+          onChange={onPurpose}
+          options={PURPOSES}
+          testidPrefix="hm-purpose"
+          renderLabel={(p) =>
+            t(`text_humanizer.purpose_${p}`, {
+              defaultValue:
+                p === 'general' ? 'General'
+                : p === 'cover_letter' ? 'Cover letter'
+                : p === 'social_post' ? 'Social post'
+                : p.charAt(0).toUpperCase() + p.slice(1),
+            })
+          }
+        />
+        <p className="text-[11px] text-muted-foreground">
+          {t('text_humanizer.purpose_help', {
+            defaultValue: 'Shapes the format for the kind of document you are writing. Facts and meaning are always kept; it never invents names or details.',
+          })}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <ChipGroup
+          label={t('text_humanizer.strength_label', { defaultValue: 'Rewrite strength' })}
+          value={strength}
+          onChange={onStrength}
+          options={STRENGTHS}
+          testidPrefix="hm-strength"
+          renderLabel={(s) =>
+            t(`text_humanizer.strength_${s}`, {
+              defaultValue: s.charAt(0).toUpperCase() + s.slice(1),
+            })
+          }
+        />
+        <p className="text-[11px] text-muted-foreground">
+          {t('text_humanizer.strength_help', {
+            defaultValue: 'Light stays closest to your text, Balanced is the default, Enhanced restructures the most. Meaning is preserved at every level.',
           })}
         </p>
       </div>
@@ -1025,6 +1085,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const [editMode, setEditMode] = useState<EditMode>('auto');
   const [register, setRegister] = useState<Register>('auto');
   const [tone, setTone] = useState<Tone>('auto');
+  const [purpose, setPurpose] = useState<Purpose>('general');
+  const [strength, setStrength] = useState<Strength>('balanced');
   const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
 
@@ -1071,6 +1133,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   // return the detected style + honest detectability). Any explicit choice overrides that.
   if (tone !== 'auto') extraInputs.tone = tone;
   else extraInputs.auto_tone = true;
+  if (purpose !== 'general') extraInputs.purpose = purpose;
+  if (strength !== 'balanced') extraInputs.strength = strength;
   if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
 
@@ -1116,6 +1180,10 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
             onRegister={setRegister}
             tone={tone}
             onTone={setTone}
+            purpose={purpose}
+            onPurpose={setPurpose}
+            strength={strength}
+            onStrength={setStrength}
             dialect={dialect}
             onDialect={setDialect}
             styleOpen={styleOpen}
