@@ -26,6 +26,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -759,6 +760,47 @@ function HumanizerInputFooter({ text, errorKey }: HumanizerInputFooterProps) {
 
 // --- Studio knobs: register + "match my voice" ---
 
+/**
+ * A single-select chip row built on shadcn `ToggleGroup` (shadcn rule: option sets of 2–7 use
+ * ToggleGroup, not manual button loops). Wraps + aligns consistently, keeps a value always selected
+ * (a deselect click is ignored), and lets each item render its own i18n label via `renderLabel`.
+ */
+function ChipGroup<T extends string>({
+  label, value, onChange, options, testidPrefix, renderLabel,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: readonly T[];
+  testidPrefix: string;
+  renderLabel: (v: T) => string;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <ToggleGroup
+        type="single"
+        value={value}
+        onValueChange={(v) => { if (v) onChange(v as T); }}
+        variant="outline"
+        size="sm"
+        className="flex flex-wrap justify-start gap-1"
+      >
+        {options.map((o) => (
+          <ToggleGroupItem
+            key={o}
+            value={o}
+            data-testid={`${testidPrefix}-${o}`}
+            className="h-7 rounded-full px-3 text-xs font-medium"
+          >
+            {renderLabel(o)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+}
+
 interface HumanizerKnobsProps {
   editMode: EditMode;
   onEditMode: (m: EditMode) => void;
@@ -782,30 +824,19 @@ function HumanizerKnobs({
   const { t } = useTranslation('tools');
   return (
     <div className="space-y-3">
-      <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground">
-          {t('text_humanizer.editmode_label', { defaultValue: 'Mode' })}
-        </Label>
-        <div className="inline-flex flex-wrap gap-1">
-          {EDIT_MODES.map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => onEditMode(m)}
-              className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                editMode === m
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-              data-testid={`hm-editmode-${m}`}
-            >
-              {t(`text_humanizer.editmode_${m}`, {
-                defaultValue: m === 'humanize' ? 'Full rewrite' : m === 'polish' ? 'Precision Polish' : 'Auto',
-              })}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <ChipGroup
+          label={t('text_humanizer.editmode_label', { defaultValue: 'Mode' })}
+          value={editMode}
+          onChange={onEditMode}
+          options={EDIT_MODES}
+          testidPrefix="hm-editmode"
+          renderLabel={(m) =>
+            t(`text_humanizer.editmode_${m}`, {
+              defaultValue: m === 'humanize' ? 'Full rewrite' : m === 'polish' ? 'Precision Polish' : 'Auto',
+            })
+          }
+        />
         <p className="text-xs text-muted-foreground">
           {editMode === 'auto'
             ? t('text_humanizer.editmode_auto_help', {
@@ -824,59 +855,35 @@ function HumanizerKnobs({
         </p>
       </div>
 
-      <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground">
-          {t('text_humanizer.register_label', { defaultValue: 'Style register' })}
-        </Label>
-        <div className="inline-flex flex-wrap gap-1">
-          {REGISTERS.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => onRegister(r)}
-              className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                register === r
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-              data-testid={`hm-register-${r}`}
-            >
-              {t(`text_humanizer.register_${r}`, {
-                defaultValue: r === 'auto' ? 'Auto' : r.charAt(0).toUpperCase() + r.slice(1),
-              })}
-            </button>
-          ))}
-        </div>
-      </div>
+      <ChipGroup
+        label={t('text_humanizer.register_label', { defaultValue: 'Style register' })}
+        value={register}
+        onChange={onRegister}
+        options={REGISTERS}
+        testidPrefix="hm-register"
+        renderLabel={(r) =>
+          t(`text_humanizer.register_${r}`, {
+            defaultValue: r === 'auto' ? 'Auto' : r.charAt(0).toUpperCase() + r.slice(1),
+          })
+        }
+      />
 
-      <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground">
-          {t('text_humanizer.tone_label', { defaultValue: 'Rewrite for…' })}
-        </Label>
-        <div className="inline-flex flex-wrap gap-1">
-          {TONES.map((tn) => (
-            <button
-              key={tn}
-              type="button"
-              onClick={() => onTone(tn)}
-              className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                tone === tn
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-              data-testid={`hm-tone-${tn}`}
-            >
-              {t(`text_humanizer.tone_${tn}`, {
-                defaultValue: tn === 'auto' ? 'Auto' : tn.charAt(0).toUpperCase() + tn.slice(1),
-              })}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <ChipGroup
+          label={t('text_humanizer.tone_label', { defaultValue: 'Rewrite for…' })}
+          value={tone}
+          onChange={onTone}
+          options={TONES}
+          testidPrefix="hm-tone"
+          renderLabel={(tn) =>
+            t(`text_humanizer.tone_${tn}`, {
+              defaultValue: tn === 'auto' ? 'Auto' : tn.charAt(0).toUpperCase() + tn.slice(1),
+            })
+          }
+        />
         <p className="text-[11px] text-muted-foreground">
           {t('text_humanizer.tone_help', {
-            defaultValue: 'Target a specific audience. Overrides the source tone; facts and meaning are kept.',
+            defaultValue: 'Auto detects your content’s style and picks the best tone. Or choose one — it overrides the source tone; facts and meaning are always kept.',
           })}
         </p>
       </div>
@@ -1060,7 +1067,10 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   if (editMode === 'polish') extraInputs.mode = 'polish';
   else if (editMode === 'auto') extraInputs.mode = 'auto';
   if (register !== 'auto') extraInputs.register = register;
+  // 'auto' → let the backend detect the content's writing style and pick the best-fit tone (and
+  // return the detected style + honest detectability). Any explicit choice overrides that.
   if (tone !== 'auto') extraInputs.tone = tone;
+  else extraInputs.auto_tone = true;
   if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
 
