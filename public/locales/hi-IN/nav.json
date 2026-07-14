@@ -13,7 +13,18 @@
     "theme_browse_all": "Browse all themes in profile",
     "theme_reset_default": "Reset to default theme",
     "language_picker": "भाषा",
-    "account_menu": "खाता मेन्यू"
+    "account_menu": "खाता मेन्यू",
+    "notifications_unread_aria": "सूचनाएँ, {count} अपठित",
+    "notifications_announce_none": "कोई सूचना नहीं",
+    "notifications_announce_some": "{count, plural, one {# सूचना} other {# सूचनाएँ}}",
+    "notifications_marked_read": "पढ़ा हुआ चिह्नित",
+    "notifications_empty_title": "अभी कोई सूचना नहीं",
+    "notifications_empty_body": "जब किसी चीज़ पर आपके ध्यान की ज़रूरत होगी, हम आपको बता देंगे।",
+    "notifications_open_reports": "{count, plural, one {# खुली रिपोर्ट} other {# खुली रिपोर्टें}}",
+    "notifications_reports_hint": "रिपोर्ट पेज पर स्थिति और व्यवस्थापक के जवाब देखें।",
+    "notifications_pending_invites": "{count, plural, one {# लंबित आमंत्रण} other {# लंबित आमंत्रण}}",
+    "notifications_invites_hint": "अपने डैशबोर्ड से स्वीकार करें या अस्वीकार करें।",
+    "notifications_view_all": "सभी सूचनाएँ देखें"
   },
   "search": {
     "trigger_label": "Search tools",

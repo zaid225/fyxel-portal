@@ -73,5 +73,6 @@
   "BLOG_INVALID_SLUG": "That URL slug isn't valid — use lowercase letters, numbers, and dashes.",
   "BLOG_POST_NOT_FOUND": "This blog post could not be found.",
   "BLOG_NOT_OWNER": "You don't have access to this blog post.",
-  "BLOG_NOT_PUBLISHABLE": "This post can't be published yet — finish the draft first."
+  "BLOG_NOT_PUBLISHABLE": "This post can't be published yet — finish the draft first.",
+  "REALTIME_UNAVAILABLE": "Live updates aren't available right now — notifications will refresh periodically instead."
 }

@@ -22,5 +22,6 @@
   "cta_short": "Write a post",
   "progress_aria": "Reading progress",
   "post_error": "Couldn't load this post right now.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "views": "{count, plural, one {# view} other {# views}}"
 }

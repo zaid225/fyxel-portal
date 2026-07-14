@@ -38,7 +38,7 @@ vi.mock('@/stores/authStore', () => ({
 }));
 
 // Heavy header sub-components (GlobalSearch, LanguagePicker, UserMenu,
-// HeaderBell, FeedbackButton) pull in their own networking / Clerk
+// NotificationBell, FeedbackButton) pull in their own networking / Clerk
 // pieces. We're only testing the LOGO branch, so stub them.
 vi.mock('@/components/layout/header/GlobalSearch', () => ({
   GlobalSearch: () => <div data-testid="mock-global-search" />,
@@ -46,8 +46,8 @@ vi.mock('@/components/layout/header/GlobalSearch', () => ({
 vi.mock('@/components/i18n/LanguagePicker', () => ({
   LanguagePicker: () => <div data-testid="mock-lang" />,
 }));
-vi.mock('@/components/layout/header/HeaderBell', () => ({
-  HeaderBell: () => null,
+vi.mock('@/components/layout/header/NotificationBell', () => ({
+  NotificationBell: () => null,
 }));
 vi.mock('@/components/layout/header/UserMenu', () => ({
   UserMenu: () => <div data-testid="mock-user-menu" />,

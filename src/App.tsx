@@ -148,6 +148,10 @@ const Chat = lazy(() => import('@/pages/chat'));
 // GET /api/blog/public*); unknown slugs navigate to /not-found.
 const BlogIndex = lazy(() => import('@/pages/blog/BlogIndexPage'));
 const BlogPublic = lazy(() => import('@/pages/blog/BlogPublicPage'));
+// /notifications — full in-app notifications inbox (PRD-23 §3). Protected
+// (notifications are user-private) but NOT VerifiedEmailGated; mirrors the
+// /reports posture. The header bell's "View all" links here.
+const Notifications = lazy(() => import('@/pages/notifications'));
 
 function PageSpinner() {
   return (
@@ -365,6 +369,22 @@ function App() {
             </Layout>
           }
           path="/reports"
+        />
+        {/* /notifications — full in-app notifications inbox (PRD-23 §3).
+            Protected (user-private) but NOT VerifiedEmailGated; matches the
+            /reports + /favorites posture. Backed by GET /api/me/notifications
+            (+ read/read-all/dismiss) with the NotificationsProvider feature-
+            detect degrading the page to its empty state until the backend
+            slice ships. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <Notifications />
+              </S>
+            </Layout>
+          }
+          path="/notifications"
         />
         {/* /shares — owner "My shares" management list (SHARE-LINK hardening).
             Protected (shares are owner-private) but NOT VerifiedEmailGated;

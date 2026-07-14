@@ -7,6 +7,7 @@ import './index.css';
 import App from './App.tsx';
 import { i18n } from '@/i18n';
 import { ClerkProvider } from '@/providers/ClerkProvider';
+import { NotificationsProvider } from '@/providers/NotificationsProvider';
 import { ScreenReaderAnnouncerProvider } from '@/lib/accessibility';
 import { Toaster } from '@/components/ui/sonner';
 import { ErrorBoundary, RootErrorBoundary } from '@/components/ErrorBoundary';
@@ -41,6 +42,12 @@ createRoot(document.getElementById('root')!).render(
         <I18nextProvider i18n={i18n}>
           <ClerkProvider>
             <QueryClientProvider client={queryClient}>
+              {/* PRD-23 §3 / blog-pillars §5: app-level notifications state
+                  (unread badge + recent list + realtime lifecycle). Mounted
+                  AFTER Clerk + QueryClient (it consumes both) and inside
+                  BrowserRouter (nav-refetch). Signed-out users cost zero
+                  requests — every query gates on isSignedIn internally. */}
+              <NotificationsProvider>
               <ScreenReaderAnnouncerProvider>
                 <Suspense fallback={null}>
                   <RootErrorBoundary>
@@ -57,6 +64,7 @@ createRoot(document.getElementById('root')!).render(
                 </Suspense>
                 <Toaster richColors position="top-right" />
               </ScreenReaderAnnouncerProvider>
+              </NotificationsProvider>
             </QueryClientProvider>
           </ClerkProvider>
         </I18nextProvider>

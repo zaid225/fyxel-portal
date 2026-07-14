@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "namespace": "notifications",
+    "description": "In-app notifications inbox (/notifications page) — PRD-23 §3 portal slice (blog-pillars Batch 2-C). Route-lazy namespace loaded by useTranslation('notifications'); the header bell's copy lives in nav.json (eager chrome).",
+    "task": "BLOG-PILLARS-2C"
+  },
+  "title": "Notifications",
+  "subtitle": "Everything that needs your attention, in one place.",
+  "list_heading": "Recent activity",
+  "mark_all_read": "Mark all as read",
+  "mark_read": "Mark as read",
+  "dismiss": "Dismiss",
+  "dismiss_aria": "Dismiss notification",
+  "open_action": "Open",
+  "unread_badge": "Unread",
+  "empty_title": "No notifications yet",
+  "empty_body": "We'll let you know when something needs your attention.",
+  "load_more": "Load more",
+  "loading": "Loading…",
+  "error": "Couldn't load notifications right now.",
+  "retry": "Try again"
+}

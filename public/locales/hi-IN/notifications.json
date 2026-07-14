@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "namespace": "notifications",
+    "locale": "hi-IN",
+    "description": "notifications namespace का hi-IN अनुवाद (/notifications पेज)। अनुवाद इंजीनियरिंग द्वारा; अनुवादक की पुष्टि लंबित — pendingKeys देखें।",
+    "task": "BLOG-PILLARS-2C",
+    "nextOwner": "translator",
+    "pendingKeys": [
+      "title",
+      "subtitle",
+      "list_heading",
+      "mark_all_read",
+      "mark_read",
+      "dismiss",
+      "dismiss_aria",
+      "open_action",
+      "unread_badge",
+      "empty_title",
+      "empty_body",
+      "load_more",
+      "loading",
+      "error",
+      "retry"
+    ],
+    "pendingKeyCount": 15
+  },
+  "title": "सूचनाएँ",
+  "subtitle": "जो कुछ भी आपके ध्यान की ज़रूरत रखता है, एक ही जगह।",
+  "list_heading": "हाल की गतिविधि",
+  "mark_all_read": "सभी को पढ़ा हुआ चिह्नित करें",
+  "mark_read": "पढ़ा हुआ चिह्नित करें",
+  "dismiss": "हटाएँ",
+  "dismiss_aria": "सूचना हटाएँ",
+  "open_action": "खोलें",
+  "unread_badge": "अपठित",
+  "empty_title": "अभी कोई सूचना नहीं",
+  "empty_body": "जब किसी चीज़ पर आपके ध्यान की ज़रूरत होगी, हम आपको बता देंगे।",
+  "load_more": "और लोड करें",
+  "loading": "लोड हो रहा है…",
+  "error": "अभी सूचनाएँ लोड नहीं हो सकीं।",
+  "retry": "फिर से आज़माएँ"
+}

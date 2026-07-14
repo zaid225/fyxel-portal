@@ -32,7 +32,7 @@ import { Button } from '@/components/ui/button';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { Logo } from './Logo';
 import { GlobalSearch } from './header/GlobalSearch';
-import { HeaderBell } from './header/HeaderBell';
+import { NotificationBell } from './header/NotificationBell';
 import { HeaderSkeleton } from './header/HeaderSkeleton';
 import { HeaderThemeButton } from './header/HeaderThemeButton';
 import { HeaderModeButton } from './header/HeaderModeButton';
@@ -113,7 +113,10 @@ export function Header({
           Global search lives in the CENTER (already mounted above). */}
       <div className="flex items-center gap-1">
         {isAuthenticated && <FeedbackButton />}
-        {isAuthenticated && <HeaderBell />}
+        {/* PRD-23 §3: real in-app notifications (unread badge + recent list
+            via NotificationsProvider) — supersedes the T-HDR-07 HeaderBell
+            placeholder while preserving its T-278 nav-summary rows. */}
+        {isAuthenticated && <NotificationBell />}
         <LanguagePicker />
         <HeaderThemeButton />
         <HeaderModeButton />

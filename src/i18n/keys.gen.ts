@@ -427,6 +427,7 @@ export interface BlogResource {
   read_time: string;
   retry: string;
   sources_heading: string;
+  views: string;
 }
 
 export type BlogKey =
@@ -448,7 +449,8 @@ export type BlogKey =
   | "progress_aria"
   | "read_time"
   | "retry"
-  | "sources_heading";
+  | "sources_heading"
+  | "views";
 
 export interface CatalogResource {
   header: {
@@ -2294,6 +2296,17 @@ export interface NavResource {
     account_menu: string;
     language_picker: string;
     notifications: string;
+    notifications_announce_none: string;
+    notifications_announce_some: string;
+    notifications_empty_body: string;
+    notifications_empty_title: string;
+    notifications_invites_hint: string;
+    notifications_marked_read: string;
+    notifications_open_reports: string;
+    notifications_pending_invites: string;
+    notifications_reports_hint: string;
+    notifications_unread_aria: string;
+    notifications_view_all: string;
     open_menu: string;
     search_placeholder: string;
     theme_browse_all: string;
@@ -2372,6 +2385,17 @@ export type NavKey =
   | "header.account_menu"
   | "header.language_picker"
   | "header.notifications"
+  | "header.notifications_announce_none"
+  | "header.notifications_announce_some"
+  | "header.notifications_empty_body"
+  | "header.notifications_empty_title"
+  | "header.notifications_invites_hint"
+  | "header.notifications_marked_read"
+  | "header.notifications_open_reports"
+  | "header.notifications_pending_invites"
+  | "header.notifications_reports_hint"
+  | "header.notifications_unread_aria"
+  | "header.notifications_view_all"
   | "header.open_menu"
   | "header.search_placeholder"
   | "header.theme_browse_all"
@@ -2423,6 +2447,41 @@ export type NavKey =
   | "tools.error_title"
   | "tools.no_results"
   | "tools.retry";
+
+export interface NotificationsResource {
+  dismiss: string;
+  dismiss_aria: string;
+  empty_body: string;
+  empty_title: string;
+  error: string;
+  list_heading: string;
+  load_more: string;
+  loading: string;
+  mark_all_read: string;
+  mark_read: string;
+  open_action: string;
+  retry: string;
+  subtitle: string;
+  title: string;
+  unread_badge: string;
+}
+
+export type NotificationsKey =
+  | "dismiss"
+  | "dismiss_aria"
+  | "empty_body"
+  | "empty_title"
+  | "error"
+  | "list_heading"
+  | "load_more"
+  | "loading"
+  | "mark_all_read"
+  | "mark_read"
+  | "open_action"
+  | "retry"
+  | "subtitle"
+  | "title"
+  | "unread_badge";
 
 export interface OnboardingResource {
   actions: {
@@ -3928,6 +3987,17 @@ export interface ToolsResource {
     suggestions_heading: string;
     target_words_help: string;
     target_words_label: string;
+    timeline_heading: string;
+    timeline_phase_audit: string;
+    timeline_phase_images: string;
+    timeline_phase_outline: string;
+    timeline_phase_research: string;
+    timeline_phase_write_section: string;
+    timeline_rerun: string;
+    timeline_rerun_note: string;
+    timeline_status_done: string;
+    timeline_status_failed: string;
+    timeline_status_running: string;
     title: string;
     tone_label: string;
     tone_placeholder: string;
@@ -9863,6 +9933,17 @@ export type ToolsKey =
   | "blog_writer.suggestions_heading"
   | "blog_writer.target_words_help"
   | "blog_writer.target_words_label"
+  | "blog_writer.timeline_heading"
+  | "blog_writer.timeline_phase_audit"
+  | "blog_writer.timeline_phase_images"
+  | "blog_writer.timeline_phase_outline"
+  | "blog_writer.timeline_phase_research"
+  | "blog_writer.timeline_phase_write_section"
+  | "blog_writer.timeline_rerun"
+  | "blog_writer.timeline_rerun_note"
+  | "blog_writer.timeline_status_done"
+  | "blog_writer.timeline_status_failed"
+  | "blog_writer.timeline_status_running"
   | "blog_writer.title"
   | "blog_writer.tone_label"
   | "blog_writer.tone_placeholder"
@@ -14249,6 +14330,7 @@ export type Namespace =
   | "legal"
   | "media-lab"
   | "nav"
+  | "notifications"
   | "onboarding"
   | "pricing"
   | "profile"
@@ -14277,6 +14359,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "legal" ? LegalKey :
   Ns extends "media-lab" ? MediaLabKey :
   Ns extends "nav" ? NavKey :
+  Ns extends "notifications" ? NotificationsKey :
   Ns extends "onboarding" ? OnboardingKey :
   Ns extends "pricing" ? PricingKey :
   Ns extends "profile" ? ProfileKey :
@@ -14315,6 +14398,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     legal: LegalResource;
  *     media-lab: MediaLabResource;
  *     nav: NavResource;
+ *     notifications: NotificationsResource;
  *     onboarding: OnboardingResource;
  *     pricing: PricingResource;
  *     profile: ProfileResource;

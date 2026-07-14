@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "namespace": "notifications",
+    "locale": "es-ES",
+    "description": "Traducción es-ES del namespace notifications (página /notifications). Claves traducidas por ingeniería; pendientes de verificación del traductor — ver pendingKeys.",
+    "task": "BLOG-PILLARS-2C",
+    "nextOwner": "translator",
+    "pendingKeys": [
+      "title",
+      "subtitle",
+      "list_heading",
+      "mark_all_read",
+      "mark_read",
+      "dismiss",
+      "dismiss_aria",
+      "open_action",
+      "unread_badge",
+      "empty_title",
+      "empty_body",
+      "load_more",
+      "loading",
+      "error",
+      "retry"
+    ],
+    "pendingKeyCount": 15
+  },
+  "title": "Notificaciones",
+  "subtitle": "Todo lo que necesita tu atención, en un solo lugar.",
+  "list_heading": "Actividad reciente",
+  "mark_all_read": "Marcar todo como leído",
+  "mark_read": "Marcar como leída",
+  "dismiss": "Descartar",
+  "dismiss_aria": "Descartar notificación",
+  "open_action": "Abrir",
+  "unread_badge": "Sin leer",
+  "empty_title": "Aún no hay notificaciones",
+  "empty_body": "Te avisaremos cuando algo requiera tu atención.",
+  "load_more": "Cargar más",
+  "loading": "Cargando…",
+  "error": "No se pudieron cargar las notificaciones en este momento.",
+  "retry": "Reintentar"
+}

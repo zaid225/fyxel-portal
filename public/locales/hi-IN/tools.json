@@ -503,6 +503,17 @@
     "unpublish": "अप्रकाशित करें",
     "unpublishing": "अप्रकाशित किया जा रहा है…",
     "unpublish_failed": "अप्रकाशित नहीं किया जा सका। कृपया दोबारा कोशिश करें।",
-    "export_json": "JSON (.json)"
+    "export_json": "JSON (.json)",
+    "timeline_heading": "जनरेशन टाइमलाइन",
+    "timeline_phase_research": "शोध",
+    "timeline_phase_outline": "रूपरेखा",
+    "timeline_phase_write_section": "लेखन — {section}",
+    "timeline_phase_audit": "ऑडिट",
+    "timeline_phase_images": "छवियाँ",
+    "timeline_status_running": "चल रहा है…",
+    "timeline_status_done": "पूर्ण",
+    "timeline_status_failed": "विफल",
+    "timeline_rerun": "फिर से चलाएँ",
+    "timeline_rerun_note": "विफल चरण को फिर से चलाने का कोई अतिरिक्त शुल्क नहीं — शुल्क केवल तभी लगता है जब कोई चरण सफल होता है।"
   }
 }

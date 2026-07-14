@@ -78,6 +78,25 @@ export interface BlogPublishedInfo {
   publicUrl: string;
 }
 
+// ── Stage log (generation timeline — blog-pillars §4 "Generation timeline
+// panel"). The PAGE appends an entry on each phase call and closes it on the
+// result; the reducer stays pure (timestamps ride in on the action). The log
+// is cumulative within a run (re-runs append new rows) and resets with the
+// pipeline (RESEARCH_START / RESET). Not persisted in the autosave snapshot.
+
+export type BlogStagePhase = 'research' | 'outline' | 'write_section' | 'audit' | 'images';
+
+export interface BlogStageLogEntry {
+  phase: BlogStagePhase;
+  /** Outline section id for 'write_section' rows; null for whole-run stages. */
+  sectionId: string | null;
+  status: 'running' | 'done' | 'failed';
+  /** Epoch ms (supplied by the dispatcher — the reducer never reads clocks). */
+  startedAt: number;
+  /** Set when the entry closes (done/failed). */
+  durationMs?: number;
+}
+
 export interface BlogWriterState {
   phase: BlogPhase;
   topic: string;
@@ -101,6 +120,8 @@ export interface BlogWriterState {
   autosave: BlogAutosaveStatus;
   /** Published slug + public URL when the draft is live (null = unpublished). */
   published: BlogPublishedInfo | null;
+  /** Generation timeline rows (appended per phase call/result by the page). */
+  stageLog: BlogStageLogEntry[];
   error: { code: string; message: string | null } | null;
 }
 
@@ -120,6 +141,7 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   draftId: null,
   autosave: 'idle',
   published: null,
+  stageLog: [],
   error: null,
 };
 
@@ -133,6 +155,12 @@ export type BlogWriterAction =
   /** User edits on the EDITABLE outline (title/meta/sections add/remove/reorder). */
   | { type: 'OUTLINE_EDIT'; outline: BlogOutlineResult }
   | { type: 'WRITE_START' }
+  /**
+   * Resume writing WITHOUT clearing already-written sections (timeline
+   * re-run of a failed write): phase → 'writing', error cleared, artifacts
+   * untouched. Contrast WRITE_START, which restarts the whole write pass.
+   */
+  | { type: 'WRITE_RESUME' }
   | { type: 'WRITE_SECTION_START'; index: number }
   | { type: 'SECTION_WRITTEN'; sectionId: string; markdown: string }
   | { type: 'WRITE_DONE' }
@@ -166,6 +194,16 @@ export type BlogWriterAction =
     }
   | { type: 'PUBLISH_SUCCESS'; slug: string; publicUrl: string }
   | { type: 'UNPUBLISHED' }
+  /** Append a 'running' timeline row (dispatched by the page pre-call). */
+  | { type: 'STAGE_LOG_START'; phase: BlogStagePhase; sectionId?: string | null; at: number }
+  /** Close the newest matching 'running' row with done/failed + duration. */
+  | {
+      type: 'STAGE_LOG_END';
+      phase: BlogStagePhase;
+      sectionId?: string | null;
+      status: 'done' | 'failed';
+      at: number;
+    }
   | { type: 'PHASE_ERROR'; code: string; message: string | null }
   | { type: 'DISMISS_ERROR' }
   | { type: 'RESET' };
@@ -227,6 +265,8 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         audit: null,
         error: null,
       };
+    case 'WRITE_RESUME':
+      return { ...state, phase: 'writing', error: null };
     case 'WRITE_SECTION_START':
       return { ...state, writingSectionIndex: action.index };
     case 'SECTION_WRITTEN':
@@ -326,6 +366,42 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return { ...state, published: { slug: action.slug, publicUrl: action.publicUrl } };
     case 'UNPUBLISHED':
       return { ...state, published: null };
+    case 'STAGE_LOG_START':
+      return {
+        ...state,
+        stageLog: [
+          ...state.stageLog,
+          {
+            phase: action.phase,
+            sectionId: action.sectionId ?? null,
+            status: 'running',
+            startedAt: action.at,
+          },
+        ],
+      };
+    case 'STAGE_LOG_END': {
+      const sectionId = action.sectionId ?? null;
+      // Close the NEWEST still-running row for this phase(+section) — re-runs
+      // append fresh rows, so the newest is always the one in flight.
+      let idx = -1;
+      for (let i = state.stageLog.length - 1; i >= 0; i -= 1) {
+        const e = state.stageLog[i];
+        if (e && e.status === 'running' && e.phase === action.phase && e.sectionId === sectionId) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx === -1) return state;
+      const entry = state.stageLog[idx];
+      if (!entry) return state;
+      const stageLog = [...state.stageLog];
+      stageLog[idx] = {
+        ...entry,
+        status: action.status,
+        durationMs: Math.max(0, action.at - entry.startedAt),
+      };
+      return { ...state, stageLog };
+    }
     case 'PHASE_ERROR':
       return { ...state, phase: 'error', error: { code: action.code, message: action.message } };
     case 'DISMISS_ERROR':

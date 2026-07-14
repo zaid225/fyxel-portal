@@ -503,6 +503,17 @@
     "unpublish": "Despublicar",
     "unpublishing": "Despublicando…",
     "unpublish_failed": "No se pudo despublicar. Inténtalo de nuevo.",
-    "export_json": "JSON (.json)"
+    "export_json": "JSON (.json)",
+    "timeline_heading": "Cronología de generación",
+    "timeline_phase_research": "Investigación",
+    "timeline_phase_outline": "Esquema",
+    "timeline_phase_write_section": "Redacción — {section}",
+    "timeline_phase_audit": "Auditoría",
+    "timeline_phase_images": "Imágenes",
+    "timeline_status_running": "En curso…",
+    "timeline_status_done": "Completado",
+    "timeline_status_failed": "Fallido",
+    "timeline_rerun": "Reintentar",
+    "timeline_rerun_note": "Reintentar una etapa fallida no cuesta más: solo se cobra cuando una etapa se completa con éxito."
   }
 }

@@ -25,7 +25,7 @@ Sibling repos: `fyxel-admin` (operator console), `fyxel-backend` (Hono Worker ex
 | Forms | RHF + Zod (added when first form lands) | Same as both source repos. |
 | Package manager | pnpm | Locked in `package.json`'s `packageManager` field. |
 
-**Do not** introduce: Next.js, Auth.js / NextAuth, the Vercel AI SDK, Supabase realtime, the sketch-product realtime libs (`chat-realtime`, `collaboration.ts`), or any sketch-product Zustand store. The auto-suggested skills for those frameworks do not apply. See `planning/000-foundation/reuse-map.md` risk #17.
+**Do not** introduce: Next.js, Auth.js / NextAuth, the Vercel AI SDK, Supabase realtime (EXCEPT the notifications delivery channel — PRD-23 amendment 2026-07-13), the sketch-product realtime libs (`chat-realtime`, `collaboration.ts`), or any sketch-product Zustand store. The auto-suggested skills for those frameworks do not apply. See `planning/000-foundation/reuse-map.md` risk #17.
 
 ## Repo boundaries
 

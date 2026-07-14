@@ -16,6 +16,7 @@
 //     idle and unbound) + a resume(id) that hydrates the reducer.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
@@ -223,6 +224,28 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
     resumeMutateRef.current(id);
   }, []);
   const dismissResume = useCallback(() => setResumeDismissed(true), []);
+
+  // ── Notification deep-link: ?post=<id> (PRD-23 actionUrl contract) ─────────
+  // A notification's actionUrl is `/tools/ai/ai-blog-writer?post={id}` —
+  // hydrate that exact draft on arrival instead of offering the newest-draft
+  // card. Fires at most once per mount (StrictMode-safe ref guard), only
+  // while the pipeline is idle + unbound, and strips the param afterwards so
+  // refresh/back doesn't re-trigger. Failures fall back to the normal resume
+  // card via the mutation's onError.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const deepLinkTriedRef = useRef(false);
+  useEffect(() => {
+    if (deepLinkTriedRef.current || disabled) return;
+    const postId = searchParams.get('post')?.trim();
+    if (!postId) return;
+    const s = stateRef.current;
+    if (s.phase !== 'idle' || s.draftId !== null) return;
+    deepLinkTriedRef.current = true;
+    resumeMutateRef.current(postId);
+    const next = new URLSearchParams(searchParams);
+    next.delete('post');
+    setSearchParams(next, { replace: true });
+  }, [disabled, searchParams, setSearchParams]);
 
   const resumeCandidate =
     !disabled && !resumeDismissed && state.phase === 'idle' && state.draftId === null

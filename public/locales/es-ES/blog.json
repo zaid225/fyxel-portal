@@ -24,9 +24,10 @@
       "cta_short",
       "progress_aria",
       "post_error",
-      "retry"
+      "retry",
+      "views"
     ],
-    "pendingKeyCount": 19
+    "pendingKeyCount": 20
   },
   "brand": "Blog de Fyxel",
   "back_to_blog": "Todas las entradas",
@@ -46,5 +47,6 @@
   "cta_short": "Escribir una entrada",
   "progress_aria": "Progreso de lectura",
   "post_error": "No se pudo cargar esta entrada ahora mismo.",
-  "retry": "Inténtalo de nuevo"
+  "retry": "Inténtalo de nuevo",
+  "views": "{count, plural, one {# visualización} other {# visualizaciones}}"
 }

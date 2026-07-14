@@ -95,7 +95,10 @@ import {
   type BlogImageSelection,
   type BlogImagesStatus,
   type BlogOptions,
+  type BlogStageLogEntry,
+  type BlogStagePhase,
 } from './BlogWriterContext';
+import { GenerationTimeline } from './GenerationTimeline';
 import { BlogMarkdownPreview } from './BlogMarkdownPreview';
 import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
 import { LiveDraftPreview } from './LiveDraftPreview';
@@ -1254,6 +1257,22 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     [dispatch],
   );
 
+  // Generation timeline (blog-pillars §4): the page appends a stageLog row on
+  // each phase CALL and closes it on the RESULT. The reducer stays pure —
+  // Date.now() rides in on the action.
+  const logStart = useCallback(
+    (phase: BlogStagePhase, sectionId?: string | null) => {
+      dispatch({ type: 'STAGE_LOG_START', phase, sectionId: sectionId ?? null, at: Date.now() });
+    },
+    [dispatch],
+  );
+  const logEnd = useCallback(
+    (phase: BlogStagePhase, status: 'done' | 'failed', sectionId?: string | null) => {
+      dispatch({ type: 'STAGE_LOG_END', phase, sectionId: sectionId ?? null, status, at: Date.now() });
+    },
+    [dispatch],
+  );
+
   // Phase 1 — research.
   const runResearch = useCallback(
     async (form: BlogTopicFormData) => {
@@ -1263,6 +1282,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         targetWords: form.targetWords,
       };
       dispatch({ type: 'RESEARCH_START', topic: form.topic, options });
+      logStart('research');
       try {
         const data = await postBlogPhase('research', {
           topic: form.topic,
@@ -1272,18 +1292,21 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         if (!isBlogResearchResult(data)) {
           throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected research response shape.');
         }
+        logEnd('research', 'done');
         dispatch({ type: 'RESEARCH_SUCCESS', research: data });
       } catch (e) {
+        logEnd('research', 'failed');
         fail(e);
       }
     },
-    [dispatch, fail],
+    [dispatch, fail, logEnd, logStart],
   );
 
   // Phase 2 — outline.
   const runOutline = useCallback(async () => {
     if (!state.research) return;
     dispatch({ type: 'OUTLINE_START' });
+    logStart('outline');
     try {
       const data = await postBlogPhase('outline', {
         topic: state.topic,
@@ -1293,11 +1316,13 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
       if (!isBlogOutlineResult(data)) {
         throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected outline response shape.');
       }
+      logEnd('outline', 'done');
       dispatch({ type: 'OUTLINE_SUCCESS', outline: data });
     } catch (e) {
+      logEnd('outline', 'failed');
       fail(e);
     }
-  }, [dispatch, fail, state.options.targetWords, state.research, state.topic]);
+  }, [dispatch, fail, logEnd, logStart, state.options.targetWords, state.research, state.topic]);
 
   // Images side-track — kicked off in parallel with writing. Photos come from
   // Unsplash search on the Worker; a 501 (no key) or any failure only hides
@@ -1306,21 +1331,28 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     const outline = state.outline;
     if (!outline) return;
     dispatch({ type: 'IMAGES_START' });
+    logStart('images');
     try {
       const data = await postBlogPhase('images', { topic: state.topic, outline });
       if (!isBlogImagesResult(data)) {
         throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected images response shape.');
       }
+      logEnd('images', 'done');
       dispatch({ type: 'IMAGES_SUCCESS', slots: data.slots });
     } catch (e) {
       if (e instanceof BlogPhaseError && e.code === 'NOT_IMPLEMENTED') {
+        // Unavailable ≠ retryable failure — the backend has no Unsplash key,
+        // so the timeline shows 'done' (the stage settled) instead of
+        // offering a Re-run that can only fail again.
+        logEnd('images', 'done');
         dispatch({ type: 'IMAGES_UNAVAILABLE' });
         return;
       }
       console.warn('[blog] images side-track failed:', e);
+      logEnd('images', 'failed');
       dispatch({ type: 'IMAGES_ERROR' });
     }
-  }, [dispatch, state.outline, state.topic]);
+  }, [dispatch, logEnd, logStart, state.outline, state.topic]);
 
   // Unsplash API-terms compliance: register the "download" of each photo the
   // draft actually USES — fired ONCE per draft when the user moves on with it
@@ -1349,11 +1381,14 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     void fetchImages();
 
     const written: Record<string, string> = {};
+    let currentSectionId: string | null = null;
     try {
       for (let i = 0; i < outline.sections.length; i += 1) {
         dispatch({ type: 'WRITE_SECTION_START', index: i });
         const section = outline.sections[i];
         if (!section) continue; // defensive — noUncheckedIndexedAccess
+        currentSectionId = section.id;
+        logStart('write_section', section.id);
         const priorMarkdown = assembleDraftMarkdown(outline, written);
         const tail = priorMarkdown.slice(-BLOG_PRIOR_TAIL_MAX);
         const data = await postBlogPhase(
@@ -1371,6 +1406,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected write response shape.');
         }
         written[section.id] = data.markdown;
+        logEnd('write_section', 'done', section.id);
         dispatch({ type: 'SECTION_WRITTEN', sectionId: section.id, markdown: data.markdown });
       }
       dispatch({ type: 'WRITE_DONE' });
@@ -1390,6 +1426,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         },
       });
     } catch (e) {
+      if (currentSectionId !== null) logEnd('write_section', 'failed', currentSectionId);
       if (e instanceof DOMException && e.name === 'AbortError') {
         dispatch({ type: 'WRITE_CANCELLED' });
         return;
@@ -1398,7 +1435,80 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     } finally {
       abortRef.current = null;
     }
-  }, [dispatch, fail, fetchImages, state.options, state.outline, state.research, state.topic, toolFullSlug]);
+  }, [dispatch, fail, fetchImages, logEnd, logStart, state.options, state.outline, state.research, state.topic, toolFullSlug]);
+
+  // Timeline re-run of a FAILED write (blog-pillars §4): finish only the
+  // MISSING sections — already-written work is kept (charge-on-success means
+  // the retry costs nothing until a section lands). Mirrors runWrite minus
+  // the sectionsMarkdown reset.
+  const resumeWrite = useCallback(async () => {
+    const outline = state.outline;
+    const research = state.research;
+    if (!outline || !research) return;
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    dispatch({ type: 'WRITE_RESUME' });
+
+    const written: Record<string, string> = { ...state.sectionsMarkdown };
+    let currentSectionId: string | null = null;
+    try {
+      for (let i = 0; i < outline.sections.length; i += 1) {
+        const section = outline.sections[i];
+        if (!section || written[section.id]) continue;
+        dispatch({ type: 'WRITE_SECTION_START', index: i });
+        currentSectionId = section.id;
+        logStart('write_section', section.id);
+        // Continuity tail from the sections BEFORE this one (SectionTools'
+        // priorTail contract — resume must not feed later text backwards).
+        const before = outline.sections.slice(0, i);
+        const partial: Record<string, string> = {};
+        for (const s of before) if (written[s.id]) partial[s.id] = written[s.id] as string;
+        const tail = assembleDraftMarkdown({ ...outline, sections: before }, partial).slice(-BLOG_PRIOR_TAIL_MAX);
+        const data = await postBlogPhase(
+          'write',
+          {
+            outline,
+            research,
+            sectionId: section.id,
+            ...(tail ? { priorSectionsMarkdown: tail } : {}),
+            ...(state.options.tone ? { tone: state.options.tone } : {}),
+          },
+          controller.signal,
+        );
+        if (!isBlogWriteResult(data)) {
+          throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected write response shape.');
+        }
+        written[section.id] = data.markdown;
+        logEnd('write_section', 'done', section.id);
+        dispatch({ type: 'SECTION_WRITTEN', sectionId: section.id, markdown: data.markdown });
+      }
+      dispatch({ type: 'WRITE_DONE' });
+      recordToolRun(toolFullSlug, {
+        title: outline.title,
+        inputSnapshot: {
+          topic: state.topic,
+          audience: state.options.audience,
+          tone: state.options.tone,
+          targetWords: state.options.targetWords,
+        },
+        outputSnapshot: {
+          title: outline.title,
+          sections: outline.sections.length,
+          characters: assembleDraftMarkdown(outline, written).length,
+        },
+      });
+    } catch (e) {
+      if (currentSectionId !== null) logEnd('write_section', 'failed', currentSectionId);
+      if (e instanceof DOMException && e.name === 'AbortError') {
+        dispatch({ type: 'WRITE_CANCELLED' });
+        return;
+      }
+      fail(e);
+    } finally {
+      abortRef.current = null;
+    }
+  }, [dispatch, fail, logEnd, logStart, state.options, state.outline, state.research, state.sectionsMarkdown, state.topic, toolFullSlug]);
 
   const cancelWrite = useCallback(() => {
     abortRef.current?.abort();
@@ -1411,19 +1521,53 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     if (!outline) return;
     trackImages();
     dispatch({ type: 'AUDIT_START' });
+    logStart('audit');
     try {
       const markdown = assembleDraftMarkdown(outline, state.sectionsMarkdown, includedBlogImages(state));
       const data = await postBlogPhase('audit', { markdown, research: state.research ?? undefined });
       if (!isBlogAuditResult(data)) {
         throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected audit response shape.');
       }
+      logEnd('audit', 'done');
       dispatch({ type: 'AUDIT_SUCCESS', audit: data });
     } catch (e) {
+      logEnd('audit', 'failed');
       fail(e);
     }
-  }, [dispatch, fail, state, trackImages]);
+  }, [dispatch, fail, logEnd, logStart, state, trackImages]);
 
   const dismissError = useCallback(() => dispatch({ type: 'DISMISS_ERROR' }), [dispatch]);
+
+  // Timeline Re-run — re-invoke EXACTLY the failed entry's phase (write
+  // resumes only the missing sections; research restarts the pipeline with
+  // the same topic/options, which is the research phase's semantic).
+  const rerunStage = useCallback(
+    (entry: BlogStageLogEntry) => {
+      switch (entry.phase) {
+        case 'research':
+          void runResearch({
+            topic: state.topic,
+            audience: state.options.audience,
+            tone: state.options.tone,
+            targetWords: state.options.targetWords,
+          });
+          break;
+        case 'outline':
+          void runOutline();
+          break;
+        case 'write_section':
+          void resumeWrite();
+          break;
+        case 'audit':
+          void runAudit();
+          break;
+        case 'images':
+          void fetchImages();
+          break;
+      }
+    },
+    [fetchImages, resumeWrite, runAudit, runOutline, runResearch, state.options, state.topic],
+  );
 
   const { phase } = state;
   const draftMarkdown = state.outline
@@ -1465,6 +1609,15 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           onDismiss={dismissError}
         />
       ) : null}
+
+      {/* Generation timeline (blog-pillars §4): per-stage status + duration,
+          Re-run on failed rows. Collapsible; hidden until the first stage. */}
+      <GenerationTimeline
+        entries={state.stageLog}
+        sectionHeadings={sectionHeadings}
+        busy={phase === 'researching' || phase === 'outlining' || phase === 'writing' || phase === 'auditing'}
+        onRerun={rerunStage}
+      />
 
       {phase === 'idle' && persistence.resumeCandidate ? (
         <ResumeDraftCard

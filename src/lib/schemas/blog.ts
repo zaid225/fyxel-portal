@@ -370,6 +370,9 @@ export const blogPublicCountsSchema = z.object({
   likes: z.number().optional().default(0),
   dislikes: z.number().optional().default(0),
   comments: z.number().optional().default(0),
+  // Batch 2-A additive projection fields (Worker projection.ts counts.views).
+  views: z.number().optional(),
+  uniqueViews: z.number().optional(),
 });
 
 export const blogPublicSourceSchema = z.object({
@@ -378,7 +381,7 @@ export const blogPublicSourceSchema = z.object({
 });
 
 /** Full public post — BlogPostProjection-ish per the Track B contract. */
-export const blogPublicPostSchema = z.object({
+const blogPublicPostObjectSchema = z.object({
   slug: z.string().optional().default(''),
   title: z.string(),
   excerpt: z.string().nullable().optional().default(null),
@@ -388,6 +391,12 @@ export const blogPublicPostSchema = z.object({
   images: z.array(blogPublicImageSchema).optional().default([]),
   sources: z.array(blogPublicSourceSchema).optional().default([]),
   counts: blogPublicCountsSchema.optional().default({ likes: 0, dislikes: 0, comments: 0 }),
+  /**
+   * Total views (view-beacon spec §3b) — flushed from KV on a cron, so the
+   * field may lag or be absent entirely until the backend slice ships.
+   * Tolerate absence: null hides the meta-line segment.
+   */
+  viewCount: z.number().nullable().optional().default(null),
   seo: z
     .object({
       title: z.string().nullable().optional().default(null),
@@ -399,7 +408,25 @@ export const blogPublicPostSchema = z.object({
     .default(null),
 });
 
-export type BlogPublicPost = z.infer<typeof blogPublicPostSchema>;
+/**
+ * The live Worker projection carries views at `counts.views` (the frozen
+ * contracts.ts shape, additively extended in Batch 2-A) — hoist it to the
+ * `viewCount` field this page renders. A top-level `viewCount` (the earlier
+ * draft contract) still wins when present.
+ */
+export const blogPublicPostSchema = z.preprocess((v) => {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const o = v as Record<string, unknown>;
+    const counts = o.counts;
+    if (o.viewCount === undefined && counts && typeof counts === 'object' && !Array.isArray(counts)) {
+      const views = (counts as Record<string, unknown>).views;
+      if (typeof views === 'number') return { ...o, viewCount: views };
+    }
+  }
+  return v;
+}, blogPublicPostObjectSchema);
+
+export type BlogPublicPost = z.infer<typeof blogPublicPostObjectSchema>;
 
 export function parseBlogPublicPost(v: unknown): BlogPublicPost | null {
   const r = blogPublicPostSchema.safeParse(v);

@@ -24,9 +24,10 @@
       "cta_short",
       "progress_aria",
       "post_error",
-      "retry"
+      "retry",
+      "views"
     ],
-    "pendingKeyCount": 19
+    "pendingKeyCount": 20
   },
   "brand": "Fyxel ब्लॉग",
   "back_to_blog": "सभी पोस्ट",
@@ -46,5 +47,6 @@
   "cta_short": "पोस्ट लिखें",
   "progress_aria": "पढ़ने की प्रगति",
   "post_error": "यह पोस्ट अभी लोड नहीं हो सकी।",
-  "retry": "दोबारा कोशिश करें"
+  "retry": "दोबारा कोशिश करें",
+  "views": "{count, plural, one {# बार देखा गया} other {# बार देखा गया}}"
 }

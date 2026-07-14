@@ -6056,6 +6056,17 @@
     "unpublish": "Unpublish",
     "unpublishing": "Unpublishing…",
     "unpublish_failed": "Could not unpublish. Please try again.",
-    "export_json": "JSON (.json)"
+    "export_json": "JSON (.json)",
+    "timeline_heading": "Generation timeline",
+    "timeline_phase_research": "Research",
+    "timeline_phase_outline": "Outline",
+    "timeline_phase_write_section": "Write — {section}",
+    "timeline_phase_audit": "Audit",
+    "timeline_phase_images": "Images",
+    "timeline_status_running": "Running…",
+    "timeline_status_done": "Done",
+    "timeline_status_failed": "Failed",
+    "timeline_rerun": "Re-run",
+    "timeline_rerun_note": "Re-running a failed stage doesn't cost extra — you're only charged when a stage succeeds."
   }
 }

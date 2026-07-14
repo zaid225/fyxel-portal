@@ -24,7 +24,7 @@ import { ExternalLink, MessageCircle, PenLine, ThumbsDown, ThumbsUp } from 'luci
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { applyOgMeta } from '@/lib/og-meta';
-import { backendFetch } from '@/lib/runners/backend-fetch';
+import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
 import { blogPublicPostSchema, type BlogPublicPost } from '@/lib/schemas/blog';
 
 // ── Data ───────────────────────────────────────────────────────────────────
@@ -122,6 +122,45 @@ export function estimateReadMinutes(html: string): number {
   return Math.max(1, Math.ceil(words / 225));
 }
 
+// ── View beacon (spec §3b — edge-cache-correct view counting) ───────────────
+// Public pages are edge-cached, so views are counted by a one-shot beacon
+// (POST /api/blog/public/:slug/view, keepalive) fired AFTER the content
+// renders — once per slug per browser session. Failure is always silent:
+// counting views must never affect reading. The sessionStorage guard is set
+// BEFORE the request so a StrictMode double-effect can't double-fire; when
+// sessionStorage is unavailable (private mode) a module-level Set stands in.
+
+const VIEW_GUARD_PREFIX = 'fyxel.blog.viewed.';
+const viewedThisLoad = new Set<string>();
+
+/** True exactly once per (slug, session) — subsequent calls are guarded. */
+export function shouldFireViewBeacon(slug: string): boolean {
+  const key = `${VIEW_GUARD_PREFIX}${slug}`;
+  if (viewedThisLoad.has(key)) return false;
+  viewedThisLoad.add(key);
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    // sessionStorage unavailable — the in-memory guard above still applies.
+  }
+  return true;
+}
+
+function fireViewBeacon(slug: string): void {
+  if (!shouldFireViewBeacon(slug)) return;
+  try {
+    void fetch(backendUrl(`/api/blog/public/${encodeURIComponent(slug)}/view`), {
+      method: 'POST',
+      keepalive: true,
+    }).catch(() => {
+      // Silent by design — a lost beacon costs one view, never the page.
+    });
+  } catch {
+    // fetch itself threw (exotic environments) — equally silent.
+  }
+}
+
 // ── Small pieces ───────────────────────────────────────────────────────────
 
 function AuthorChip({ author }: { author: BlogPublicPost['author'] }) {
@@ -196,6 +235,12 @@ export default function BlogPublicPage() {
       type: 'article',
     });
   }, [post, canonicalUrl]);
+
+  // View beacon — fires once per slug per session AFTER the post rendered.
+  useEffect(() => {
+    if (!post || !slug) return;
+    fireViewBeacon(slug);
+  }, [post, slug]);
 
   // Sanitize even though the server assembled it (defense-in-depth vs stored XSS).
   const safeHtml = useMemo(() => (post ? DOMPurify.sanitize(post.html) : ''), [post]);
@@ -272,6 +317,17 @@ export default function BlogPublicPage() {
             ) : null}
             <span aria-hidden="true">·</span>
             <span>{t('read_time', { count: readMinutes, defaultValue: '{count} min read' })}</span>
+            {typeof post.viewCount === 'number' ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span data-testid="blog-post-views">
+                  {t('views', {
+                    count: post.viewCount,
+                    defaultValue: '{count, plural, one {# view} other {# views}}',
+                  })}
+                </span>
+              </>
+            ) : null}
           </div>
           {hero ? (
             <div
