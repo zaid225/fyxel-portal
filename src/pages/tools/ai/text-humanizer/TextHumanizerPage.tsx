@@ -85,6 +85,12 @@ const PURPOSES: Purpose[] = [
 type Strength = 'light' | 'balanced' | 'enhanced';
 const STRENGTHS: Strength[] = ['light', 'balanced', 'enhanced'];
 
+// OUTPUT MODE — 'natural' (default) is the polished, best-quality rewrite. 'stealth' is the flat,
+// plain, repetitive rewrite that reads like a basic textbook — it trades writing polish for maximum
+// pass-through on AI detectors. Sent as the optional `flatten` input when 'stealth'.
+type StealthMode = 'natural' | 'stealth';
+const STEALTH_MODES: StealthMode[] = ['natural', 'stealth'];
+
 // English dialect for the grammar polish. 'auto' → the backend auto-detects from the
 // text's spellings. Dialect only affects deterministic grammar fixes (colour vs color);
 // it never changes the humanized meaning or the evasion result.
@@ -829,6 +835,8 @@ interface HumanizerKnobsProps {
   onPurpose: (p: Purpose) => void;
   strength: Strength;
   onStrength: (s: Strength) => void;
+  stealth: StealthMode;
+  onStealth: (s: StealthMode) => void;
   dialect: Dialect;
   onDialect: (d: Dialect) => void;
   styleOpen: boolean;
@@ -840,7 +848,7 @@ interface HumanizerKnobsProps {
 }
 
 function HumanizerKnobs({
-  editMode, onEditMode, register, onRegister, tone, onTone, purpose, onPurpose, strength, onStrength, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
+  editMode, onEditMode, register, onRegister, tone, onTone, purpose, onPurpose, strength, onStrength, stealth, onStealth, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
 }: HumanizerKnobsProps) {
   const { t } = useTranslation('tools');
   return (
@@ -949,6 +957,26 @@ function HumanizerKnobs({
         <p className="text-[11px] text-muted-foreground">
           {t('text_humanizer.strength_help', {
             defaultValue: 'Light stays closest to your text, Balanced is the default, Enhanced restructures the most. Meaning is preserved at every level.',
+          })}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <ChipGroup
+          label={t('text_humanizer.stealth_label', { defaultValue: 'Output mode' })}
+          value={stealth}
+          onChange={onStealth}
+          options={STEALTH_MODES}
+          testidPrefix="hm-stealth"
+          renderLabel={(s) =>
+            t(`text_humanizer.stealth_${s}`, {
+              defaultValue: s === 'stealth' ? 'Max stealth' : 'Natural',
+            })
+          }
+        />
+        <p className="text-[11px] text-muted-foreground">
+          {t('text_humanizer.stealth_help', {
+            defaultValue: 'Natural gives the best-quality rewrite. Max stealth rewrites your text in a deliberately plain, simple style that reads like a basic textbook — it trades polish for the strongest pass-through on AI detectors. Facts are always kept.',
           })}
         </p>
       </div>
@@ -1092,6 +1120,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const [tone, setTone] = useState<Tone>('auto');
   const [purpose, setPurpose] = useState<Purpose>('general');
   const [strength, setStrength] = useState<Strength>('balanced');
+  const [stealth, setStealth] = useState<StealthMode>('natural');
   const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
 
@@ -1140,6 +1169,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   else extraInputs.auto_tone = true;
   if (purpose !== 'general') extraInputs.purpose = purpose;
   if (strength !== 'balanced') extraInputs.strength = strength;
+  if (stealth === 'stealth') extraInputs.flatten = true;
   if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
 
@@ -1189,6 +1219,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
             onPurpose={setPurpose}
             strength={strength}
             onStrength={setStrength}
+            stealth={stealth}
+            onStealth={setStealth}
             dialect={dialect}
             onDialect={setDialect}
             styleOpen={styleOpen}
