@@ -598,10 +598,16 @@ const blogPublicPostObjectSchema = z.object({
     .default(null),
   /**
    * Chosen appearance (P3). The Worker page bakes tokens into its own HTML;
-   * the SPA `/blog/:slug` route applies the theme client-side from the shared
-   * registry by id. Tolerated absent so the reader degrades before P3 ships.
+   * the SPA `/blog/:slug` route applies the theme client-side. `presentation`
+   * carries the chosen ids (still used for the LAYOUT approximation);
+   * `presentationCss` is the authoritative, server-sanitized CSS custom-property
+   * block the Worker bakes at publish (same one its HTML page inlines). The SPA
+   * reader inlines THAT — scoped to the reader container — instead of pulling
+   * the ~59KB theme registry into the reader chunk (B3-B). Tolerated absent so
+   * the reader degrades gracefully (default look) before B3-A ships it.
    */
   presentation: blogPresentationSchema.nullable().optional().default(null),
+  presentationCss: z.string().nullable().optional().default(null),
 });
 
 /**

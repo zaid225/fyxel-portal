@@ -28,8 +28,14 @@ import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
 import { cn } from '@/lib/utils';
 import { blogPublicPostSchema, type BlogPublicPost } from '@/lib/schemas/blog';
-import { blogThemeStyle, type BlogThemeMode } from '@/lib/themes/blog-theme-registry';
 import { getBlogLayout } from '@/lib/themes/blog-layout-registry';
+
+// Reader color mode — the tiny 'light' | 'dark' union the theme registry used
+// to export. Kept local so the reader chunk no longer pulls the ~59KB theme
+// registry (B3-B): the theme tokens now arrive pre-baked as server-sanitized
+// CSS on `post.presentationCss`; only the LAYOUT approximation still needs a
+// (registry-free) helper.
+type BlogReaderMode = 'light' | 'dark';
 
 // ── Data ───────────────────────────────────────────────────────────────────
 
@@ -290,11 +296,10 @@ export default function BlogPublicPage() {
   const readMinutes = estimateReadMinutes(post.html);
 
   // ── Presentation (P3): apply the chosen theme + layout CLIENT-SIDE, scoped
-  // to this page container only (never the app root). The Worker page bakes
-  // tokens into its own HTML; here we approximate from the shared registry so
-  // the SPA route matches. Absent presentation → the app's global theme.
+  // to this page container only (never the app root). Absent presentation →
+  // the app's global theme.
   const presentation = post.presentation ?? null;
-  const effectiveMode: BlogThemeMode =
+  const effectiveMode: BlogReaderMode =
     presentation?.mode === 'dark'
       ? 'dark'
       : presentation?.mode === 'light'
@@ -302,9 +307,20 @@ export default function BlogPublicPage() {
         : prefersDark
           ? 'dark'
           : 'light';
-  // Only bake scoped theme vars when a theme id is set (null = default theme,
-  // keep the app tokens); still honor a forced dark mode.
-  const themeStyle = presentation?.themeId ? blogThemeStyle(presentation.themeId, effectiveMode) : {};
+  // Theme tokens are baked by the Worker at publish (server-sanitized) and ride
+  // on `presentationCss` — a bare CSS custom-property block. Inline it into a
+  // <style> SCOPED to this reader container ([data-blog-reader-scope]) so the
+  // tokens re-skin the article through the shared shadcn var names without ever
+  // leaking into app chrome (a <style> is not DOM-scoped by position, hence the
+  // selector prefix). Absent (older post pre-B3-A, or no theme chosen) → no
+  // <style>, and the container falls back to the app's global tokens (default
+  // look). The theme registry is deliberately NOT imported here — that keeps
+  // its ~59KB JSON out of the public reader chunk (B3-B). Layout (below) still
+  // uses the registry-free layout table for its measure/hero/font approximation.
+  // The Worker projection already re-scopes the baked block to
+  // [data-blog-reader-scope] (+ [data-blog-mode] forced-mode overrides), so it
+  // is injected VERBATIM — wrapping it again would nest selectors and break it.
+  const scopedThemeCss = post.presentationCss ?? null;
   const layout = getBlogLayout(presentation?.layoutId);
   const measureClass =
     layout?.measure === 'narrow'
@@ -327,12 +343,20 @@ export default function BlogPublicPage() {
         effectiveMode === 'dark' && 'dark',
         bodyFontClass,
       )}
-      style={themeStyle}
+      data-blog-reader-scope=""
       data-blog-theme={presentation?.themeId ?? undefined}
       data-blog-layout={presentation?.layoutId ?? undefined}
       data-blog-mode={presentation ? effectiveMode : undefined}
       data-testid="blog-post-root"
     >
+      {/* Server-baked, server-sanitized theme tokens, scoped to this container
+          (see scopedThemeCss). dangerouslySetInnerHTML on a <style> is the only
+          way to inline a CSS string; the value is a custom-property block the
+          Worker already sanitized at publish. */}
+      {scopedThemeCss ? (
+        <style data-testid="blog-post-theme" dangerouslySetInnerHTML={{ __html: scopedThemeCss }} />
+      ) : null}
+
       {/* Reading progress bar */}
       <div
         className="fixed inset-x-0 top-0 z-50 h-1 bg-border/40"

@@ -33,7 +33,12 @@ vi.mock('@/hooks/useAuth', () => ({
 
 import BlogPublicPage, { shouldFireViewBeacon } from '../BlogPublicPage';
 
-function publicPost(slug: string, viewCount?: number | null, countsViews?: number) {
+function publicPost(
+  slug: string,
+  viewCount?: number | null,
+  countsViews?: number,
+  presentationCss?: string | null,
+) {
   return {
     slug,
     title: 'Hello World',
@@ -50,6 +55,9 @@ function publicPost(slug: string, viewCount?: number | null, countsViews?: numbe
       ...(countsViews === undefined ? {} : { views: countsViews, uniqueViews: countsViews }),
     },
     ...(viewCount === undefined ? {} : { viewCount }),
+    // B3-B: server-baked, server-sanitized theme token block. Absent by default
+    // (older backend) so the reader degrades to the default look.
+    ...(presentationCss === undefined ? {} : { presentationCss }),
     seo: null,
   };
 }
@@ -58,7 +66,12 @@ const fetchMock = vi.fn();
 
 function stubFetch(
   slug: string,
-  opts: { viewCount?: number | null; countsViews?: number; beaconFails?: boolean } = {},
+  opts: {
+    viewCount?: number | null;
+    countsViews?: number;
+    beaconFails?: boolean;
+    presentationCss?: string | null;
+  } = {},
 ) {
   fetchMock.mockImplementation((url: unknown, init?: RequestInit) => {
     const u = String(url);
@@ -78,7 +91,10 @@ function stubFetch(
     }
     return Promise.resolve(
       new Response(
-        JSON.stringify({ success: true, data: publicPost(slug, opts.viewCount, opts.countsViews) }),
+        JSON.stringify({
+          success: true,
+          data: publicPost(slug, opts.viewCount, opts.countsViews, opts.presentationCss),
+        }),
         {
           status: 200,
           headers: { 'content-type': 'application/json' },
@@ -176,5 +192,32 @@ describe('BlogPublicPage — view beacon', () => {
     expect(shouldFireViewBeacon('unit-slug')).toBe(false);
     // A different slug is independent.
     expect(shouldFireViewBeacon('unit-slug-2')).toBe(true);
+  });
+});
+
+// B3-B: the reader consumes the Worker's pre-baked, server-sanitized theme CSS
+// (`presentationCss`) instead of resolving tokens from the ~59KB theme registry
+// client-side. It inlines that block into a <style> SCOPED to the reader
+// container so it never leaks to app chrome.
+describe('BlogPublicPage — scoped theme CSS (presentationCss)', () => {
+  it('inlines the server-scoped presentationCss into a <style> VERBATIM when present', async () => {
+    // The Worker projection already scopes the block to [data-blog-reader-scope];
+    // the reader injects it verbatim (no re-wrapping — that would nest selectors).
+    const scoped = '[data-blog-reader-scope]{--background:#101014;--foreground:#f5f5f7;}';
+    stubFetch('post-themed', { presentationCss: scoped });
+    renderPage('post-themed');
+    await screen.findByTestId('blog-post-title');
+
+    const style = screen.getByTestId('blog-post-theme');
+    expect(style.tagName).toBe('STYLE');
+    expect(style.innerHTML).toBe(scoped);
+    expect(screen.getByTestId('blog-post-root')).toHaveAttribute('data-blog-reader-scope');
+  });
+
+  it('renders NO theme <style> when presentationCss is absent (default look)', async () => {
+    stubFetch('post-unthemed');
+    renderPage('post-unthemed');
+    await screen.findByTestId('blog-post-title');
+    expect(screen.queryByTestId('blog-post-theme')).not.toBeInTheDocument();
   });
 });
