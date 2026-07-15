@@ -82,5 +82,6 @@
   "GUEST_DETAILS_INVALID": "Please check your name and email address, then try again.",
   "SUBSCRIPTION_TOKEN_INVALID": "That confirmation link is invalid or has expired — please subscribe again.",
   "TURNSTILE_FAILED": "We couldn't verify that you're human — please try again.",
-  "BLOG_PRESENTATION_PLAN_REQUIRED": "That theme or layout is available on a higher plan. Pick a free option or upgrade to publish with it."
+  "BLOG_PRESENTATION_PLAN_REQUIRED": "That theme or layout is available on a higher plan. Pick a free option or upgrade to publish with it.",
+  "TAG_INVALID": "One of those tags isn't valid — use lowercase letters, numbers, and dashes."
 }

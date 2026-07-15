@@ -94,5 +94,6 @@
   "GUEST_DETAILS_INVALID": "Comprueba tu nombre y tu correo, e inténtalo de nuevo.",
   "SUBSCRIPTION_TOKEN_INVALID": "Ese enlace de confirmación no es válido o ha caducado — suscríbete de nuevo.",
   "TURNSTILE_FAILED": "No pudimos verificar que eres humano — inténtalo de nuevo.",
-  "BLOG_PRESENTATION_PLAN_REQUIRED": "Ese tema o diseño está disponible en un plan superior. Elige una opción gratuita o mejora tu plan para publicar con él."
+  "BLOG_PRESENTATION_PLAN_REQUIRED": "Ese tema o diseño está disponible en un plan superior. Elige una opción gratuita o mejora tu plan para publicar con él.",
+  "TAG_INVALID": "Una de esas etiquetas no es válida — usa minúsculas, números y guiones."
 }
