@@ -19,6 +19,7 @@
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
 
 import type {
+  BlogAudience,
   BlogAuditResult,
   BlogEditorStateSnapshot,
   BlogImageSlot,
@@ -26,9 +27,16 @@ import type {
   BlogPresentation,
   BlogResearchResult,
   BlogSnapshotResume,
+  BlogTag,
+  BlogTargeting,
   IncludedBlogImage,
 } from '@/lib/schemas/blog';
-import { BLOG_EDITOR_SNAPSHOT_VERSION, BLOG_TARGET_WORDS_DEFAULT } from '@/lib/schemas/blog';
+import {
+  BLOG_EDITOR_SNAPSHOT_VERSION,
+  BLOG_TAGS_MAX,
+  BLOG_TARGET_WORDS_DEFAULT,
+  DEFAULT_BLOG_TARGETING,
+} from '@/lib/schemas/blog';
 import { DEFAULT_BLOG_LAYOUT_ID } from '@/lib/themes/blog-layout-registry';
 
 /** The reader-facing appearance a draft publishes with (P3: theme + layout). */
@@ -147,6 +155,10 @@ export interface BlogWriterState {
   published: BlogPublishedInfo | null;
   /** Chosen theme + layout (P3) — autosaved + sent on PATCH; server bakes tokens. */
   presentation: BlogPresentation;
+  /** Content-type + audience targeting (P2) — autosaved + sent on PATCH. */
+  targeting: BlogTargeting;
+  /** Editable tag chips (P2) — autosaved + sent on PATCH/publish (max 8). */
+  tags: BlogTag[];
   /** Generation timeline rows (appended per phase call/result by the page). */
   stageLog: BlogStageLogEntry[];
   error: { code: string; message: string | null } | null;
@@ -170,6 +182,8 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   autosave: 'idle',
   published: null,
   presentation: DEFAULT_BLOG_PRESENTATION,
+  targeting: DEFAULT_BLOG_TARGETING,
+  tags: [],
   stageLog: [],
   error: null,
 };
@@ -220,6 +234,16 @@ export type BlogWriterAction =
   | { type: 'AUTOSAVE_STATUS'; status: BlogAutosaveStatus }
   /** Set theme/layout/mode (P3). Partial — merges over the current selection. */
   | { type: 'SET_PRESENTATION'; presentation: Partial<BlogPresentation> }
+  /**
+   * Set content-type/audience (P2). Partial — merges over the current
+   * targeting; ANY manual edit flips `auto` false (the author has overridden
+   * the AI's domain-default picks). `audience` merges field-by-field.
+   */
+  | { type: 'SET_TARGETING'; targeting: { contentType?: BlogTargeting['contentType']; audience?: Partial<BlogAudience> } }
+  /** Reset targeting back to the AI's auto picks (clears manual overrides). */
+  | { type: 'RESET_TARGETING' }
+  /** Replace the tag chips (P2). The page validates + caps at 8 before dispatch. */
+  | { type: 'SET_TAGS'; tags: BlogTag[] }
   /**
    * Rebuild the pipeline state from a server `editor_state` snapshot (resume
    * UX). Version-guarded: any snapshot whose `v` is not the current version is
@@ -282,6 +306,8 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         autosave: state.autosave,
         published: state.published,
         presentation: state.presentation,
+        targeting: state.targeting,
+        tags: state.tags,
       };
     case 'RESEARCH_START':
       // A fresh research run invalidates every downstream artifact — but the
@@ -297,6 +323,8 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         autosave: state.autosave,
         published: state.published,
         presentation: state.presentation,
+        targeting: state.targeting,
+        tags: state.tags,
       };
     case 'RESEARCH_SUCCESS':
       return { ...state, phase: 'research_ready', research: action.research, error: null };
@@ -400,6 +428,26 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return state.autosave === action.status ? state : { ...state, autosave: action.status };
     case 'SET_PRESENTATION':
       return { ...state, presentation: { ...state.presentation, ...action.presentation } };
+    case 'SET_TARGETING': {
+      const nextAudience = action.targeting.audience
+        ? { ...state.targeting.audience, ...action.targeting.audience }
+        : state.targeting.audience;
+      const nextContentType =
+        action.targeting.contentType !== undefined
+          ? action.targeting.contentType
+          : state.targeting.contentType;
+      return {
+        ...state,
+        // Any explicit edit means the author has overridden the AI's picks.
+        targeting: { contentType: nextContentType, audience: nextAudience, auto: false },
+      };
+    }
+    case 'RESET_TARGETING':
+      return { ...state, targeting: DEFAULT_BLOG_TARGETING };
+    case 'SET_TAGS':
+      // Defensive cap — the page dedupes/validates, but never let the reducer
+      // hold more than the storage limit.
+      return { ...state, tags: action.tags.slice(0, BLOG_TAGS_MAX) };
     case 'HYDRATE_FROM_SERVER': {
       const snap = action.snapshot;
       // Version guard — an unknown snapshot version is ignored wholesale.
@@ -424,6 +472,9 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         published: action.published,
         // Pre-P3 snapshots carry no `presentation` → default appearance.
         presentation: snap.presentation ?? DEFAULT_BLOG_PRESENTATION,
+        // Pre-P2 snapshots carry no targeting/tags → auto targeting + no tags.
+        targeting: snap.targeting ?? DEFAULT_BLOG_TARGETING,
+        tags: snap.tags ?? [],
       };
       // A resumed BYO draft is recognisable by its single 'custom' section +
       // absent research — send it back to the blank editor; everything else
@@ -549,6 +600,12 @@ export function serializeBlogSnapshot(state: BlogWriterState): BlogEditorStateSn
     imageSlots: state.imageSlots,
     imageSelections,
     presentation: { ...state.presentation },
+    targeting: {
+      contentType: state.targeting.contentType,
+      audience: { ...state.targeting.audience },
+      auto: state.targeting.auto,
+    },
+    tags: state.tags.map((tg) => ({ slug: tg.slug, name: tg.name })),
     resume: snapshotResumeMarker(state),
   };
 }

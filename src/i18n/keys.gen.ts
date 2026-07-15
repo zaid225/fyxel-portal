@@ -429,6 +429,13 @@ export interface BlogResource {
   read_time: string;
   retry: string;
   sources_heading: string;
+  tag_hub: {
+    browse_all: string;
+    empty: string;
+    eyebrow: string;
+    invalid: string;
+    title: string;
+  };
   teaser_badge: string;
   views: string;
 }
@@ -455,6 +462,11 @@ export type BlogKey =
   | "read_time"
   | "retry"
   | "sources_heading"
+  | "tag_hub.browse_all"
+  | "tag_hub.empty"
+  | "tag_hub.eyebrow"
+  | "tag_hub.invalid"
+  | "tag_hub.title"
   | "teaser_badge"
   | "views";
 
@@ -4058,10 +4070,34 @@ export interface ToolsResource {
   };
   blog_writer: {
     add_section: string;
+    aeo_answer_empty: string;
+    aeo_answer_heading: string;
+    aeo_definition_first: string;
+    aeo_description: string;
+    aeo_faq_body: string;
+    aeo_faq_empty: string;
+    aeo_faq_heading: string;
+    aeo_heading: string;
+    aeo_schema_body: string;
+    aeo_schema_heading: string;
+    aeo_sources_body: string;
+    aeo_sources_empty: string;
+    aeo_sources_heading: string;
     appearance_description: string;
     appearance_heading: string;
+    audience_any: string;
+    audience_clear: string;
+    audience_expertise_label: string;
+    audience_heading: string;
+    audience_intent_label: string;
     audience_label: string;
     audience_placeholder: string;
+    audience_primary_label: string;
+    audience_primary_placeholder: string;
+    audience_region_label: string;
+    audience_region_placeholder: string;
+    audience_tone_label: string;
+    audience_tone_placeholder: string;
     audit_caveat: string;
     audit_heading: string;
     auditing: string;
@@ -4079,6 +4115,9 @@ export interface ToolsResource {
     chip_writing: string;
     coming_soon: string;
     coming_soon_title: string;
+    content_type_auto: string;
+    content_type_auto_hint: string;
+    content_type_label: string;
     continue_to_outline: string;
     copied: string;
     copied_url: string;
@@ -4087,6 +4126,43 @@ export interface ToolsResource {
     coverage_heading: string;
     coverage_none: string;
     coverage_summary: string;
+    ct_case_study_hint: string;
+    ct_case_study_name: string;
+    ct_checklist_hint: string;
+    ct_checklist_name: string;
+    ct_comparison_hint: string;
+    ct_comparison_name: string;
+    ct_explainer_hint: string;
+    ct_explainer_name: string;
+    ct_faq_hint: string;
+    ct_faq_name: string;
+    ct_glossary_hint: string;
+    ct_glossary_name: string;
+    ct_group_compare: string;
+    ct_group_howto: string;
+    ct_group_lists: string;
+    ct_group_reference: string;
+    ct_group_stories: string;
+    ct_guide_hint: string;
+    ct_guide_name: string;
+    ct_how_to_hint: string;
+    ct_how_to_name: string;
+    ct_interview_hint: string;
+    ct_interview_name: string;
+    ct_listicle_hint: string;
+    ct_listicle_name: string;
+    ct_news_hint: string;
+    ct_news_name: string;
+    ct_opinion_hint: string;
+    ct_opinion_name: string;
+    ct_review_hint: string;
+    ct_review_name: string;
+    ct_roundup_hint: string;
+    ct_roundup_name: string;
+    ct_story_hint: string;
+    ct_story_name: string;
+    ct_tutorial_hint: string;
+    ct_tutorial_name: string;
     custom_body_label: string;
     custom_body_placeholder: string;
     custom_empty_preview: string;
@@ -4111,6 +4187,10 @@ export interface ToolsResource {
     error_moderation: string;
     error_suspended: string;
     error_unavailable: string;
+    expertise_advanced: string;
+    expertise_beginner: string;
+    expertise_expert: string;
+    expertise_intermediate: string;
     export: string;
     export_html: string;
     export_json: string;
@@ -4133,6 +4213,10 @@ export interface ToolsResource {
     images_loading: string;
     images_none: string;
     images_unavailable_note: string;
+    intent_commercial: string;
+    intent_informational: string;
+    intent_navigational: string;
+    intent_transactional: string;
     layout_brutalist_desc: string;
     layout_brutalist_name: string;
     layout_classic_desc: string;
@@ -4164,6 +4248,7 @@ export interface ToolsResource {
     layout_zine_desc: string;
     layout_zine_name: string;
     live_preview_heading: string;
+    mention_hint: string;
     meta_description_label: string;
     move_down: string;
     move_up: string;
@@ -4226,8 +4311,21 @@ export interface ToolsResource {
     step_write: string;
     stylometrics_heading: string;
     suggestions_heading: string;
+    tags_help: string;
+    tags_invalid: string;
+    tags_label: string;
+    tags_max_reached: string;
+    tags_placeholder: string;
+    tags_placeholder_more: string;
+    tags_preview: string;
+    tags_remove: string;
+    tags_suggestions: string;
     target_words_help: string;
     target_words_label: string;
+    targeting_auto: string;
+    targeting_description: string;
+    targeting_heading: string;
+    targeting_reset: string;
     theme_grid_label: string;
     theme_label: string;
     theme_no_results: string;
@@ -10075,10 +10173,34 @@ export type ToolsKey =
   | "bitwise_calculator.op_label"
   | "bitwise_calculator.title"
   | "blog_writer.add_section"
+  | "blog_writer.aeo_answer_empty"
+  | "blog_writer.aeo_answer_heading"
+  | "blog_writer.aeo_definition_first"
+  | "blog_writer.aeo_description"
+  | "blog_writer.aeo_faq_body"
+  | "blog_writer.aeo_faq_empty"
+  | "blog_writer.aeo_faq_heading"
+  | "blog_writer.aeo_heading"
+  | "blog_writer.aeo_schema_body"
+  | "blog_writer.aeo_schema_heading"
+  | "blog_writer.aeo_sources_body"
+  | "blog_writer.aeo_sources_empty"
+  | "blog_writer.aeo_sources_heading"
   | "blog_writer.appearance_description"
   | "blog_writer.appearance_heading"
+  | "blog_writer.audience_any"
+  | "blog_writer.audience_clear"
+  | "blog_writer.audience_expertise_label"
+  | "blog_writer.audience_heading"
+  | "blog_writer.audience_intent_label"
   | "blog_writer.audience_label"
   | "blog_writer.audience_placeholder"
+  | "blog_writer.audience_primary_label"
+  | "blog_writer.audience_primary_placeholder"
+  | "blog_writer.audience_region_label"
+  | "blog_writer.audience_region_placeholder"
+  | "blog_writer.audience_tone_label"
+  | "blog_writer.audience_tone_placeholder"
   | "blog_writer.audit_caveat"
   | "blog_writer.audit_heading"
   | "blog_writer.auditing"
@@ -10096,6 +10218,9 @@ export type ToolsKey =
   | "blog_writer.chip_writing"
   | "blog_writer.coming_soon"
   | "blog_writer.coming_soon_title"
+  | "blog_writer.content_type_auto"
+  | "blog_writer.content_type_auto_hint"
+  | "blog_writer.content_type_label"
   | "blog_writer.continue_to_outline"
   | "blog_writer.copied"
   | "blog_writer.copied_url"
@@ -10104,6 +10229,43 @@ export type ToolsKey =
   | "blog_writer.coverage_heading"
   | "blog_writer.coverage_none"
   | "blog_writer.coverage_summary"
+  | "blog_writer.ct_case_study_hint"
+  | "blog_writer.ct_case_study_name"
+  | "blog_writer.ct_checklist_hint"
+  | "blog_writer.ct_checklist_name"
+  | "blog_writer.ct_comparison_hint"
+  | "blog_writer.ct_comparison_name"
+  | "blog_writer.ct_explainer_hint"
+  | "blog_writer.ct_explainer_name"
+  | "blog_writer.ct_faq_hint"
+  | "blog_writer.ct_faq_name"
+  | "blog_writer.ct_glossary_hint"
+  | "blog_writer.ct_glossary_name"
+  | "blog_writer.ct_group_compare"
+  | "blog_writer.ct_group_howto"
+  | "blog_writer.ct_group_lists"
+  | "blog_writer.ct_group_reference"
+  | "blog_writer.ct_group_stories"
+  | "blog_writer.ct_guide_hint"
+  | "blog_writer.ct_guide_name"
+  | "blog_writer.ct_how_to_hint"
+  | "blog_writer.ct_how_to_name"
+  | "blog_writer.ct_interview_hint"
+  | "blog_writer.ct_interview_name"
+  | "blog_writer.ct_listicle_hint"
+  | "blog_writer.ct_listicle_name"
+  | "blog_writer.ct_news_hint"
+  | "blog_writer.ct_news_name"
+  | "blog_writer.ct_opinion_hint"
+  | "blog_writer.ct_opinion_name"
+  | "blog_writer.ct_review_hint"
+  | "blog_writer.ct_review_name"
+  | "blog_writer.ct_roundup_hint"
+  | "blog_writer.ct_roundup_name"
+  | "blog_writer.ct_story_hint"
+  | "blog_writer.ct_story_name"
+  | "blog_writer.ct_tutorial_hint"
+  | "blog_writer.ct_tutorial_name"
   | "blog_writer.custom_body_label"
   | "blog_writer.custom_body_placeholder"
   | "blog_writer.custom_empty_preview"
@@ -10128,6 +10290,10 @@ export type ToolsKey =
   | "blog_writer.error_moderation"
   | "blog_writer.error_suspended"
   | "blog_writer.error_unavailable"
+  | "blog_writer.expertise_advanced"
+  | "blog_writer.expertise_beginner"
+  | "blog_writer.expertise_expert"
+  | "blog_writer.expertise_intermediate"
   | "blog_writer.export"
   | "blog_writer.export_html"
   | "blog_writer.export_json"
@@ -10150,6 +10316,10 @@ export type ToolsKey =
   | "blog_writer.images_loading"
   | "blog_writer.images_none"
   | "blog_writer.images_unavailable_note"
+  | "blog_writer.intent_commercial"
+  | "blog_writer.intent_informational"
+  | "blog_writer.intent_navigational"
+  | "blog_writer.intent_transactional"
   | "blog_writer.layout_brutalist_desc"
   | "blog_writer.layout_brutalist_name"
   | "blog_writer.layout_classic_desc"
@@ -10181,6 +10351,7 @@ export type ToolsKey =
   | "blog_writer.layout_zine_desc"
   | "blog_writer.layout_zine_name"
   | "blog_writer.live_preview_heading"
+  | "blog_writer.mention_hint"
   | "blog_writer.meta_description_label"
   | "blog_writer.move_down"
   | "blog_writer.move_up"
@@ -10243,8 +10414,21 @@ export type ToolsKey =
   | "blog_writer.step_write"
   | "blog_writer.stylometrics_heading"
   | "blog_writer.suggestions_heading"
+  | "blog_writer.tags_help"
+  | "blog_writer.tags_invalid"
+  | "blog_writer.tags_label"
+  | "blog_writer.tags_max_reached"
+  | "blog_writer.tags_placeholder"
+  | "blog_writer.tags_placeholder_more"
+  | "blog_writer.tags_preview"
+  | "blog_writer.tags_remove"
+  | "blog_writer.tags_suggestions"
   | "blog_writer.target_words_help"
   | "blog_writer.target_words_label"
+  | "blog_writer.targeting_auto"
+  | "blog_writer.targeting_description"
+  | "blog_writer.targeting_heading"
+  | "blog_writer.targeting_reset"
   | "blog_writer.theme_grid_label"
   | "blog_writer.theme_label"
   | "blog_writer.theme_no_results"

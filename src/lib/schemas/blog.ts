@@ -328,6 +328,163 @@ export const blogPresentationSchema = z.object({
 export type BlogPresentationMode = (typeof BLOG_PRESENTATION_MODES)[number];
 export type BlogPresentation = z.infer<typeof blogPresentationSchema>;
 
+// ── Content-type + audience targeting (Pillar 2) ───────────────────────────
+// FROZEN contract (P2-A owns the server twin): 16 content-type ids, an
+// all-optional audience object, and targeting that rides in the snapshot +
+// PATCH body. The Worker prefills these zero-LLM from the planner/outline; the
+// portal lets the author override them and reset back to the auto picks.
+
+/** The 16 frozen content-type ids (each maps to an outline pattern + schema type). */
+export const BLOG_CONTENT_TYPE_IDS = [
+  'how-to',
+  'listicle',
+  'tutorial',
+  'comparison',
+  'review',
+  'case-study',
+  'opinion',
+  'news',
+  'interview',
+  'guide',
+  'glossary',
+  'faq',
+  'checklist',
+  'roundup',
+  'explainer',
+  'story',
+] as const;
+
+export type BlogContentType = (typeof BLOG_CONTENT_TYPE_IDS)[number];
+export const blogContentTypeSchema = z.enum(BLOG_CONTENT_TYPE_IDS);
+
+export function isBlogContentType(v: unknown): v is BlogContentType {
+  return typeof v === 'string' && (BLOG_CONTENT_TYPE_IDS as readonly string[]).includes(v);
+}
+
+/** Search intent (AEO/GEO signal). Optional — absent = unspecified. */
+export const BLOG_AUDIENCE_INTENTS = [
+  'informational',
+  'commercial',
+  'transactional',
+  'navigational',
+] as const;
+export type BlogAudienceIntent = (typeof BLOG_AUDIENCE_INTENTS)[number];
+export const blogAudienceIntentSchema = z.enum(BLOG_AUDIENCE_INTENTS);
+
+/** Suggested expertise levels (free text; the UI offers these as a datalist). */
+export const BLOG_EXPERTISE_LEVELS = ['beginner', 'intermediate', 'advanced', 'expert'] as const;
+
+/** Max length for a free-text audience field. */
+export const BLOG_AUDIENCE_FIELD_MAX = 120;
+
+/** Audience targeting — every field optional (FROZEN shape). */
+export const blogAudienceSchema = z.object({
+  primary: z.string().max(BLOG_AUDIENCE_FIELD_MAX).optional(),
+  expertiseLevel: z.string().max(BLOG_AUDIENCE_FIELD_MAX).optional(),
+  intent: blogAudienceIntentSchema.optional(),
+  region: z.string().max(BLOG_AUDIENCE_FIELD_MAX).optional(),
+  tone: z.string().max(BLOG_AUDIENCE_FIELD_MAX).optional(),
+});
+export type BlogAudience = z.infer<typeof blogAudienceSchema>;
+
+/**
+ * Targeting state carried on the draft. `auto` = the author is riding the AI's
+ * domain-default picks (nothing overridden); it flips false on the first
+ * manual edit and the reset affordance flips it back true + clears overrides.
+ */
+export const blogTargetingSchema = z.object({
+  contentType: blogContentTypeSchema.nullable().default(null),
+  audience: blogAudienceSchema.default({}),
+  auto: z.boolean().default(true),
+});
+export type BlogTargeting = z.infer<typeof blogTargetingSchema>;
+
+export const DEFAULT_BLOG_TARGETING: BlogTargeting = {
+  contentType: null,
+  audience: {},
+  auto: true,
+};
+
+/** True when the audience object carries no set field. */
+export function isEmptyAudience(a: BlogAudience): boolean {
+  return (
+    !a.primary?.trim() &&
+    !a.expertiseLevel?.trim() &&
+    !a.intent &&
+    !a.region?.trim() &&
+    !a.tone?.trim()
+  );
+}
+
+// ── Tags (Pillar 2) ─────────────────────────────────────────────────────────
+// FROZEN slug rule: ^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])$ (2–40 chars, lowercase,
+// no leading/trailing dash). Storage is a join table keyed by slug; the portal
+// carries {slug,name} chips and sends the slugs on PATCH/publish.
+
+export const BLOG_TAGS_MAX = 8;
+export const BLOG_TAG_NAME_MAX = 40;
+export const BLOG_TAG_SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])$/;
+
+export const blogTagSchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+});
+export type BlogTag = z.infer<typeof blogTagSchema>;
+
+/** Slugify a free-text tag label into the frozen tag-slug charset. */
+export function slugifyTag(input: string): string {
+  return input
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s_-]/g, '')
+    .trim()
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, BLOG_TAG_NAME_MAX)
+    .replace(/-+$/g, '');
+}
+
+/** Valid tag slug per the frozen regex (2–40 chars). */
+export function isValidTagSlug(slug: string): boolean {
+  return BLOG_TAG_SLUG_REGEX.test(slug);
+}
+
+export function parseBlogTag(v: unknown): BlogTag | null {
+  const r = blogTagSchema.safeParse(v);
+  return r.success ? r.data : null;
+}
+
+// ── @Mentions (Pillar 2) ────────────────────────────────────────────────────
+// Username charset ^[a-z0-9_]{3,20}$ (FROZEN). The editor inserts `@username`
+// text; the server verifies + links only resolvable usernames at publish, so
+// unresolved @text simply stays plain. `parseMentions` mirrors the anti-abuse
+// cap the server enforces (≤10 mentions/post).
+
+export const BLOG_USERNAME_REGEX = /^[a-z0-9_]{3,20}$/;
+export const BLOG_USERNAME_MIN = 3;
+export const BLOG_USERNAME_MAX = 20;
+export const BLOG_MENTIONS_MAX = 10;
+
+/** Extract the unique, order-preserving @usernames from body/comment text. */
+export function parseMentions(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  // A mention starts at string-start or after a non-username char (so emails
+  // like a@b never match — the char before @ must not be a username char).
+  const re = /(?:^|[^a-z0-9_@])@([a-z0-9_]{3,20})(?![a-z0-9_])/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    const u = m[1]?.toLowerCase();
+    if (u && !seen.has(u)) {
+      seen.add(u);
+      out.push(u);
+    }
+  }
+  return out;
+}
+
 export const blogEditorStateSnapshotSchema = z.object({
   v: z.literal(BLOG_EDITOR_SNAPSHOT_VERSION),
   topic: z.string(),
@@ -347,6 +504,14 @@ export const blogEditorStateSnapshotSchema = z.object({
    * default appearance without a version bump.
    */
   presentation: blogPresentationSchema.optional(),
+  /**
+   * Content-type + audience targeting (Pillar 2). Optional for backward
+   * compatibility — a pre-P2 snapshot has no `targeting` and hydrates to the
+   * default (auto) targeting without a version bump.
+   */
+  targeting: blogTargetingSchema.optional(),
+  /** Editable tag chips (Pillar 2). Optional for backward compatibility. */
+  tags: z.array(blogTagSchema).optional(),
   /** Phase-ish resume marker — a HINT; hydration re-derives the safe phase. */
   resume: blogSnapshotResumeSchema,
 });

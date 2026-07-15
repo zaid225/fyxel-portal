@@ -14,8 +14,11 @@
 import { backendFetch } from '@/lib/runners/backend-fetch';
 import {
   parseBlogOwnPostProjection,
+  parseBlogTag,
+  type BlogAudience,
   type BlogEditorStateSnapshot,
   type BlogOwnPostProjection,
+  type BlogTag,
 } from '@/lib/schemas/blog';
 
 // Backend plan-economics rejections → plan-aware upsell instead of a scary
@@ -194,6 +197,15 @@ export interface BlogDraftPatchBody {
    * snapshot from the shared theme registry at publish.
    */
   presentation?: { themeId: string | null; layoutId: string; mode: string };
+  /**
+   * Content-type + audience targeting (P2). FROZEN contract — the Worker reads
+   * `content_type` (a frozen id or null) and `audience` (all-optional object)
+   * into the packager's schema.org type + writer constraints.
+   */
+  content_type?: string | null;
+  audience?: BlogAudience | null;
+  /** Tag slugs (P2). The join table is keyed by slug; ≤8 enforced server-side. */
+  tags?: string[];
 }
 
 function extractId(data: unknown): string | null {
@@ -257,4 +269,57 @@ export async function publishBlogPost(id: string, slug: string): Promise<BlogOwn
 /** POST /api/blog/posts/:id/unpublish. */
 export async function unpublishBlogPost(id: string): Promise<void> {
   await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/unpublish`, { method: 'POST' });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pillar 2 — tags + @mention author search (feature-detected, degrade quietly)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** One author suggestion for the @mention popover. */
+export interface BlogAuthorSuggestion {
+  username: string;
+  avatarUrl: string | null;
+}
+
+/**
+ * GET a prefix search of claimed usernames for @mention autocomplete. NOT part
+ * of the frozen Pillar-2 contract, so it is wired defensively: any unavailable
+ * response (404 / non-JSON / NOT_IMPLEMENTED) raises BlogApiUnavailableError so
+ * the caller can degrade to freeform `@text` (verified at publish server-side).
+ * Tries the two most likely paths the sibling Worker may expose.
+ */
+export async function searchBlogAuthors(query: string, limit = 6): Promise<BlogAuthorSuggestion[]> {
+  const q = query.trim().toLowerCase();
+  if (q.length === 0) return [];
+  const qs = `q=${encodeURIComponent(q)}&limit=${limit}`;
+  const data = await blogApiRequest(`/api/blog/public/authors?${qs}`, { method: 'GET' });
+  const items = Array.isArray(data)
+    ? data
+    : data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)
+      ? (data as { items: unknown[] }).items
+      : [];
+  const out: BlogAuthorSuggestion[] = [];
+  for (const raw of items) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as { username?: unknown; avatarUrl?: unknown; avatar_url?: unknown };
+    if (typeof o.username !== 'string' || o.username.length === 0) continue;
+    const avatar = typeof o.avatarUrl === 'string' ? o.avatarUrl : typeof o.avatar_url === 'string' ? o.avatar_url : null;
+    out.push({ username: o.username.toLowerCase(), avatarUrl: avatar });
+  }
+  return out;
+}
+
+/**
+ * GET /api/blog/public/tags — the tag directory (slug + name [+ optional count]).
+ * Used to suggest existing tags in the chip input. Degrades to an empty list on
+ * a missing backend (never blocks tag creation — the chips still work freeform).
+ */
+export async function listBlogTags(limit = 60): Promise<BlogTag[]> {
+  const data = await blogApiRequest(`/api/blog/public/tags?limit=${limit}`, { method: 'GET' });
+  const items = Array.isArray(data)
+    ? data
+    : data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)
+      ? (data as { items: unknown[] }).items
+      : [];
+  return items.map(parseBlogTag).filter((tg): tg is BlogTag => tg !== null);
 }

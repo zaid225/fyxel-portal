@@ -30,9 +30,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { isValidBlogSlug, slugifyBlogTitle, BLOG_SLUG_MAX } from '@/lib/schemas/blog';
+import { isValidBlogSlug, slugifyBlogTitle, BLOG_SLUG_MAX, type BlogTag } from '@/lib/schemas/blog';
 import type { BlogPublishedInfo } from './BlogWriterContext';
 import { BlogApiError, patchBlogPost, publishBlogPost, unpublishBlogPost } from './blog-api';
+import { TagsInput } from './TagsInput';
 
 /** Error codes rendered inline under the slug input (not as a page alert). */
 const SLUG_ERROR_CODES = new Set(['BLOG_SLUG_TAKEN', 'BLOG_INVALID_SLUG']);
@@ -95,9 +96,20 @@ export interface PublishPanelProps {
   published: BlogPublishedInfo | null;
   onPublished: (info: BlogPublishedInfo) => void;
   onUnpublished: () => void;
+  /** Tag chips (P2). When omitted, the tags field is not rendered. */
+  tags?: BlogTag[];
+  onTagsChange?: (tags: BlogTag[]) => void;
 }
 
-export function PublishPanel({ draftId, title, published, onPublished, onUnpublished }: PublishPanelProps) {
+export function PublishPanel({
+  draftId,
+  title,
+  published,
+  onPublished,
+  onUnpublished,
+  tags,
+  onTagsChange,
+}: PublishPanelProps) {
   const { t } = useTranslation('tools');
   const { t: tErrors } = useTranslation('errors');
   // null = untouched → auto-derive from the title on every render.
@@ -285,6 +297,9 @@ export function PublishPanel({ draftId, title, published, onPublished, onUnpubli
             </p>
           );
         })()}
+
+        {/* Tags (P2) — chip create/select, validated + capped before publish. */}
+        {onTagsChange ? <TagsInput value={tags ?? []} onChange={onTagsChange} /> : null}
 
         {generalError ? (
           <Alert variant="destructive" data-testid="blog-publish-error">

@@ -148,6 +148,9 @@ const Chat = lazy(() => import('@/pages/chat'));
 // GET /api/blog/public*); unknown slugs navigate to /not-found.
 const BlogIndex = lazy(() => import('@/pages/blog/BlogIndexPage'));
 const BlogPublic = lazy(() => import('@/pages/blog/BlogPublicPage'));
+// /blog/tag/:slug — public tag hub (Pillar 2). Must be registered BEFORE
+// /blog/:slug so "tag" is not swallowed as a post slug.
+const BlogTagHub = lazy(() => import('@/pages/blog/BlogTagHubPage'));
 // /notifications — full in-app notifications inbox (PRD-23 §3). Protected
 // (notifications are user-private) but NOT VerifiedEmailGated; mirrors the
 // /reports posture. The header bell's "View all" links here.
@@ -217,6 +220,7 @@ function App() {
           Layout (mirrors the /accept-invitation no-Layout pattern). Public so
           shared post URLs work signed-out. */}
       <Route element={<S><BlogIndex /></S>} path="/blog" />
+      <Route element={<S><BlogTagHub /></S>} path="/blog/tag/:slug" />
       <Route element={<S><BlogPublic /></S>} path="/blog/:slug" />
 
       {/* Invite acceptance landing (PRD-16 §7.4–§7.6 — T-ORG-22):

@@ -104,6 +104,8 @@ import { BlogMarkdownPreview } from './BlogMarkdownPreview';
 import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
 import { LiveDraftPreview } from './LiveDraftPreview';
 import { AppearancePanel } from './AppearancePanel';
+import { TargetingPanel } from './TargetingPanel';
+import { AeoGeoPreview } from './AeoGeoPreview';
 import { PublishPanel } from './PublishPanel';
 import { BlogEntryChoice } from './BlogEntryChoice';
 import { CustomBlogEditor } from './CustomBlogEditor';
@@ -1756,6 +1758,22 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         </Suspense>
       ) : null}
 
+      {/* Targeting (P2): content-type + audience override. Same gate as
+          PublishPanel — a bound draft on the draft/audit/custom steps. Works
+          in both AI-generate and custom-writing modes. */}
+      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
+      state.outline &&
+      state.draftId !== null ? (
+        <TargetingPanel />
+      ) : null}
+
+      {/* AEO/GEO preview (P2): read-only "how engines see this". */}
+      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
+      state.outline &&
+      state.draftId !== null ? (
+        <AeoGeoPreview />
+      ) : null}
+
       {/* Appearance (P3): theme + layout + reader-mode picker. Same gate as
           PublishPanel — a bound draft on the draft/audit/custom steps. */}
       {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
@@ -1771,6 +1789,8 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           draftId={state.draftId}
           title={state.outline.title}
           published={state.published}
+          tags={state.tags}
+          onTagsChange={(tags) => dispatch({ type: 'SET_TAGS', tags })}
           onPublished={({ slug, publicUrl }) => dispatch({ type: 'PUBLISH_SUCCESS', slug, publicUrl })}
           onUnpublished={() => dispatch({ type: 'UNPUBLISHED' })}
         />

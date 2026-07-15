@@ -28,9 +28,14 @@
       "views",
       "teaser_badge",
       "featured_badge",
-      "index_tagline"
+      "index_tagline",
+      "tag_hub.eyebrow",
+      "tag_hub.title",
+      "tag_hub.invalid",
+      "tag_hub.empty",
+      "tag_hub.browse_all"
     ],
-    "pendingKeyCount": 23
+    "pendingKeyCount": 28
   },
   "brand": "Fyxel ब्लॉग",
   "back_to_blog": "सभी पोस्ट",
@@ -54,5 +59,12 @@
   "views": "{count, plural, one {# बार देखा गया} other {# बार देखा गया}}",
   "teaser_badge": "झलक",
   "featured_badge": "विशेष",
-  "index_tagline": "विचार, गाइड और फ़ील्ड नोट्स — Fyxel से लिखे और प्रकाशित।"
+  "index_tagline": "विचार, गाइड और फ़ील्ड नोट्स — Fyxel से लिखे और प्रकाशित।",
+  "tag_hub": {
+    "eyebrow": "Tag",
+    "title": "Posts tagged “{tag}”",
+    "invalid": "That tag doesn’t look right.",
+    "empty": "No posts tagged “{tag}” yet — check back soon.",
+    "browse_all": "Browse all posts"
+  }
 }

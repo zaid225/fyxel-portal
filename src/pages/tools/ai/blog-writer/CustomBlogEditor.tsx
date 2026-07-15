@@ -13,9 +13,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { BLOG_TOPIC_MAX } from '@/lib/schemas/blog';
 import { BlogMarkdownPreview } from './BlogMarkdownPreview';
+import { MentionTextarea } from './MentionTextarea';
 
 interface CustomBlogEditorProps {
   title: string;
@@ -71,16 +71,16 @@ export function CustomBlogEditor({
             <Label htmlFor="blog-custom-body">
               {t('blog_writer.custom_body_label', { defaultValue: 'Content (Markdown)' })}
             </Label>
-            <Textarea
+            <MentionTextarea
               id="blog-custom-body"
               data-testid="blog-custom-body"
               value={markdown}
               rows={18}
               className="font-mono text-sm"
               placeholder={t('blog_writer.custom_body_placeholder', {
-                defaultValue: 'Write your post in Markdown — ## headings, **bold**, - lists, [links](https://…), and more.',
+                defaultValue: 'Write your post in Markdown — ## headings, **bold**, - lists, [links](https://…), @mentions, and more.',
               })}
-              onChange={(e) => onBodyChange(e.target.value)}
+              onChange={onBodyChange}
             />
           </div>
           <div className="space-y-2">

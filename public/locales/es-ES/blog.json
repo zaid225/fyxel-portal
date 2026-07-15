@@ -28,9 +28,14 @@
       "views",
       "teaser_badge",
       "featured_badge",
-      "index_tagline"
+      "index_tagline",
+      "tag_hub.eyebrow",
+      "tag_hub.title",
+      "tag_hub.invalid",
+      "tag_hub.empty",
+      "tag_hub.browse_all"
     ],
-    "pendingKeyCount": 23
+    "pendingKeyCount": 28
   },
   "brand": "Blog de Fyxel",
   "back_to_blog": "Todas las entradas",
@@ -54,5 +59,12 @@
   "views": "{count, plural, one {# visualización} other {# visualizaciones}}",
   "teaser_badge": "Avance",
   "featured_badge": "Destacado",
-  "index_tagline": "Ideas, guías y apuntes — escritos y publicados con Fyxel."
+  "index_tagline": "Ideas, guías y apuntes — escritos y publicados con Fyxel.",
+  "tag_hub": {
+    "eyebrow": "Tag",
+    "title": "Posts tagged “{tag}”",
+    "invalid": "That tag doesn’t look right.",
+    "empty": "No posts tagged “{tag}” yet — check back soon.",
+    "browse_all": "Browse all posts"
+  }
 }

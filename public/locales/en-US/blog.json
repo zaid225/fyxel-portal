@@ -1,8 +1,16 @@
 {
   "_meta": {
     "namespace": "blog",
-    "description": "Public blog SPA pages (/blog index + /blog/:slug reader) — blog platform Track C. Route-lazy namespace loaded on demand by useTranslation('blog'); NOT part of the tool-runner surface (that copy lives in tools.blog_writer).",
-    "task": "BLOG-TRACK-C"
+    "description": "Public blog SPA pages (/blog index + /blog/:slug reader + /blog/tag/:slug tag hub) — blog platform Track C + Pillar 2. Route-lazy namespace loaded on demand by useTranslation('blog'); NOT part of the tool-runner surface (that copy lives in tools.blog_writer).",
+    "task": "BLOG-TRACK-C",
+    "nextOwner": "translator",
+    "pendingKeys": [
+      "tag_hub.eyebrow",
+      "tag_hub.title",
+      "tag_hub.invalid",
+      "tag_hub.empty",
+      "tag_hub.browse_all"
+    ]
   },
   "brand": "Fyxel Blog",
   "back_to_blog": "All posts",
@@ -26,5 +34,12 @@
   "views": "{count, plural, one {# view} other {# views}}",
   "teaser_badge": "Teaser",
   "featured_badge": "Featured",
-  "index_tagline": "Ideas, guides, and field notes — written and published with Fyxel."
+  "index_tagline": "Ideas, guides, and field notes — written and published with Fyxel.",
+  "tag_hub": {
+    "eyebrow": "Tag",
+    "title": "Posts tagged “{tag}”",
+    "invalid": "That tag doesn’t look right.",
+    "empty": "No posts tagged “{tag}” yet — check back soon.",
+    "browse_all": "Browse all posts"
+  }
 }

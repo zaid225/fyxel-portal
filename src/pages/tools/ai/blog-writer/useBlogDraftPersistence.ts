@@ -74,6 +74,10 @@ function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
       layoutId: state.presentation.layoutId,
       mode: state.presentation.mode,
     },
+    // P2 targeting — content-type id (or null) + audience object + tag slugs.
+    content_type: state.targeting.contentType,
+    audience: state.targeting.audience,
+    tags: state.tags.map((tg) => tg.slug),
   };
 }
 
