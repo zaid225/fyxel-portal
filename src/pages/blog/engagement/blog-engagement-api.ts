@@ -1,0 +1,248 @@
+// Blog community-layer backend client (Track C2).
+//
+// Wraps the public blog engagement endpoints (reactions, comments, reports,
+// newsletter) + the username-claim endpoints on /api/me. Every call goes
+// through backendFetch (absolute backend origin + Clerk bearer when signed in,
+// anonymous otherwise — same helper the public blog reader uses).
+//
+// Wired LOOSELY, mirroring blog-api.ts: a 404 / NOT_IMPLEMENTED / non-JSON
+// (SPA-fallback HTML) response raises BlogEngagementUnavailableError so a
+// surface can feature-detect the sibling Worker endpoints ONCE and hide itself
+// instead of erroring at the user. A deployed route that rejects raises
+// BlogEngagementError carrying the backend code (rendered via t('errors.<CODE>')).
+
+import { z } from 'zod';
+import { backendFetch } from '@/lib/runners/backend-fetch';
+
+// ── Errors ───────────────────────────────────────────────────────────────────
+
+/** The engagement routes are not deployed → feature-detect and hide the surface. */
+export class BlogEngagementUnavailableError extends Error {
+  constructor(detail: string) {
+    super(`Blog engagement backend unavailable: ${detail}`);
+    this.name = 'BlogEngagementUnavailableError';
+  }
+}
+
+/** A deployed engagement route rejected the request (carries the backend code). */
+export class BlogEngagementError extends Error {
+  readonly code: string;
+  readonly status: number;
+  constructor(code: string, status: number, message: string) {
+    super(message);
+    this.name = 'BlogEngagementError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+/**
+ * Fetch + normalize one engagement endpoint. Accepts both a bare payload and
+ * the `{ success, data }` envelope. 404 / non-JSON / NOT_IMPLEMENTED →
+ * BlogEngagementUnavailableError (missing backend, not a user error); any
+ * `{ success:false }` → BlogEngagementError with the backend code.
+ */
+async function engagementRequest(
+  path: string,
+  init: { method: string; jsonBody?: unknown; signal?: AbortSignal },
+): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await backendFetch(path, init);
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+    throw new BlogEngagementUnavailableError(e instanceof Error ? e.message : String(e));
+  }
+
+  const ct = res.headers.get('content-type') ?? '';
+  if (res.status === 404 && !ct.includes('application/json')) {
+    throw new BlogEngagementUnavailableError(`404 at ${path}`);
+  }
+  if (!ct.includes('application/json')) {
+    throw new BlogEngagementUnavailableError(`non-JSON response (HTTP ${res.status}) at ${path}`);
+  }
+
+  let body: {
+    success?: boolean;
+    data?: unknown;
+    error?: { code?: string; message?: string } | string;
+    message?: string;
+  };
+  try {
+    body = (await res.json()) as typeof body;
+  } catch {
+    throw new BlogEngagementUnavailableError(`malformed JSON (HTTP ${res.status}) at ${path}`);
+  }
+
+  if (!res.ok || body.success === false) {
+    const rawErr = body.error;
+    const code =
+      typeof rawErr === 'string'
+        ? rawErr
+        : typeof rawErr?.code === 'string'
+          ? rawErr.code
+          : `HTTP_${res.status}`;
+    if (code === 'NOT_IMPLEMENTED') throw new BlogEngagementUnavailableError(`NOT_IMPLEMENTED at ${path}`);
+    const message =
+      (typeof rawErr === 'object' && rawErr && typeof rawErr.message === 'string' ? rawErr.message : undefined) ??
+      (typeof body.message === 'string' ? body.message : undefined) ??
+      code;
+    throw new BlogEngagementError(code, res.status, message);
+  }
+
+  return body.data ?? body;
+}
+
+// ── Reactions ─────────────────────────────────────────────────────────────────
+
+export type ReactionKind = 'like' | 'dislike';
+
+export const reactionStateSchema = z.object({
+  likes: z.number().optional().default(0),
+  dislikes: z.number().optional().default(0),
+  mine: z.enum(['like', 'dislike']).nullable().optional().default(null),
+});
+export type ReactionState = z.infer<typeof reactionStateSchema>;
+
+/**
+ * Set (or clear) the current viewer's reaction. `kind: null` clears it (toggle
+ * off). Returns the authoritative counts + `mine` from the server so the bar
+ * reconciles any optimistic guess.
+ */
+export async function postReaction(
+  slug: string,
+  kind: ReactionKind | null,
+  turnstileToken?: string | null,
+): Promise<ReactionState> {
+  const data = await engagementRequest(`/api/blog/public/${encodeURIComponent(slug)}/reactions`, {
+    method: 'POST',
+    jsonBody: { kind, ...(turnstileToken ? { turnstileToken } : {}) },
+  });
+  return reactionStateSchema.parse(data);
+}
+
+// ── Comments ──────────────────────────────────────────────────────────────────
+
+export const commentAuthorSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('user'),
+    username: z.string(),
+    avatarUrl: z.string().nullable().optional().default(null),
+  }),
+  z.object({
+    kind: z.literal('guest'),
+    name: z.string(),
+  }),
+]);
+export type CommentAuthor = z.infer<typeof commentAuthorSchema>;
+
+export const blogCommentSchema = z.object({
+  id: z.string().min(1),
+  author: commentAuthorSchema,
+  bodyHtml: z.string(),
+  createdAt: z.string(),
+});
+export type BlogComment = z.infer<typeof blogCommentSchema>;
+
+export const blogCommentsPageSchema = z.object({
+  items: z.array(blogCommentSchema).catch([]),
+  nextCursor: z.string().nullable().optional().default(null),
+});
+export type BlogCommentsPage = z.infer<typeof blogCommentsPageSchema>;
+
+export async function fetchComments(
+  slug: string,
+  cursor: string | null,
+  signal?: AbortSignal,
+): Promise<BlogCommentsPage> {
+  const qs = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
+  const data = await engagementRequest(`/api/blog/public/${encodeURIComponent(slug)}/comments${qs}`, {
+    method: 'GET',
+    signal,
+  });
+  const parsed = blogCommentsPageSchema.safeParse(data);
+  if (!parsed.success) throw new BlogEngagementError('BACKEND_ERROR', 200, 'Unexpected comments shape.');
+  return parsed.data;
+}
+
+/** Signed-in comment: only the body. Author is resolved from the Clerk token. */
+export interface AuthedCommentInput {
+  body: string;
+}
+
+/** Guest comment: body + display name + email (+ honeypot + optional Turnstile). */
+export interface GuestCommentInput {
+  body: string;
+  guestName: string;
+  guestEmail: string;
+  /** Anti-spam honeypot — always sent empty; a filled value is a bot. */
+  website?: string;
+  turnstileToken?: string | null;
+}
+
+export type PostCommentInput = AuthedCommentInput | GuestCommentInput;
+
+function isGuestInput(input: PostCommentInput): input is GuestCommentInput {
+  return 'guestName' in input;
+}
+
+/**
+ * Post a comment. Signed-in callers send `{ body }` (backendFetch attaches the
+ * Clerk token); guest callers send `{ body, guestName, guestEmail, website:'',
+ * turnstileToken? }`.
+ */
+export async function postComment(slug: string, input: PostCommentInput): Promise<BlogComment | null> {
+  const jsonBody = isGuestInput(input)
+    ? {
+        body: input.body,
+        guestName: input.guestName,
+        guestEmail: input.guestEmail,
+        website: input.website ?? '',
+        ...(input.turnstileToken ? { turnstileToken: input.turnstileToken } : {}),
+      }
+    : { body: input.body };
+  const data = await engagementRequest(`/api/blog/public/${encodeURIComponent(slug)}/comments`, {
+    method: 'POST',
+    jsonBody,
+  });
+  const parsed = blogCommentSchema.safeParse(data);
+  return parsed.success ? parsed.data : null;
+}
+
+export async function reportComment(commentId: string): Promise<void> {
+  await engagementRequest(`/api/blog/public/comments/${encodeURIComponent(commentId)}/report`, {
+    method: 'POST',
+    jsonBody: {},
+  });
+}
+
+// ── Newsletter ────────────────────────────────────────────────────────────────
+
+export async function subscribeNewsletter(email: string): Promise<void> {
+  await engagementRequest('/api/blog/newsletter/subscribe', {
+    method: 'POST',
+    jsonBody: { email },
+  });
+}
+
+// ── Username claim (on /api/me) ─────────────────────────────────────────────────
+
+export const usernameCheckSchema = z.object({
+  available: z.boolean(),
+});
+export type UsernameCheck = z.infer<typeof usernameCheckSchema>;
+
+export async function checkUsername(u: string, signal?: AbortSignal): Promise<UsernameCheck> {
+  const data = await engagementRequest(`/api/me/username/check?u=${encodeURIComponent(u)}`, {
+    method: 'GET',
+    signal,
+  });
+  return usernameCheckSchema.parse(data);
+}
+
+export async function claimUsername(username: string): Promise<void> {
+  await engagementRequest('/api/me/username', {
+    method: 'PATCH',
+    jsonBody: { username },
+  });
+}

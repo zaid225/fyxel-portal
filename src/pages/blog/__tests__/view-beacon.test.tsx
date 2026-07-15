@@ -20,6 +20,17 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+// The engagement block (Batch 2.5) pulls Clerk hooks — render signed-out so
+// the page mounts without a ClerkProvider (this suite only exercises the
+// beacon + views meta line; engagement behavior has its own suites).
+vi.mock('@clerk/clerk-react', () => ({
+  useAuth: () => ({ isSignedIn: false, isLoaded: true, getToken: async () => null }),
+  useUser: () => ({ isSignedIn: false, isLoaded: true, user: null }),
+}));
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ getAuthToken: async () => null, isAuthenticated: false, clerkLoaded: true }),
+}));
+
 import BlogPublicPage, { shouldFireViewBeacon } from '../BlogPublicPage';
 
 function publicPost(slug: string, viewCount?: number | null, countsViews?: number) {
@@ -54,6 +65,16 @@ function stubFetch(
     if (init?.method === 'POST' && u.includes('/view')) {
       if (opts.beaconFails) return Promise.reject(new TypeError('offline'));
       return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    // Engagement block's comments list (Batch 2.5) — empty page keeps the
+    // section quiet so these beacon tests stay focused.
+    if (u.includes('/comments')) {
+      return Promise.resolve(
+        new Response(JSON.stringify({ success: true, data: { items: [], nextCursor: null } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
     }
     return Promise.resolve(
       new Response(

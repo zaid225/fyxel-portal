@@ -17,7 +17,7 @@
 //   • Detector output is a probabilistic signal — rendered via the shared
 //     <DetectionResult /> (never a binary verdict).
 
-import { useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -89,6 +89,7 @@ import {
 } from '@/lib/schemas/blog';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 import {
+  BLOG_CUSTOM_SECTION_ID,
   BlogWriterProvider,
   includedBlogImages,
   useBlogWriter,
@@ -103,6 +104,9 @@ import { BlogMarkdownPreview } from './BlogMarkdownPreview';
 import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
 import { LiveDraftPreview } from './LiveDraftPreview';
 import { PublishPanel } from './PublishPanel';
+import { BlogEntryChoice } from './BlogEntryChoice';
+import { CustomBlogEditor } from './CustomBlogEditor';
+import { UsernameClaim } from '@/pages/blog/engagement/UsernameClaim';
 import { ResumeDraftCard } from './ResumeDraftCard';
 import { SectionTools } from './SectionTools';
 import { useBlogDraftPersistence } from './useBlogDraftPersistence';
@@ -1333,7 +1337,9 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     dispatch({ type: 'IMAGES_START' });
     logStart('images');
     try {
-      const data = await postBlogPhase('images', { topic: state.topic, outline });
+      // Tier A custom drafts have no research topic — fall back to the title so
+      // the Unsplash query still has something to search on.
+      const data = await postBlogPhase('images', { topic: state.topic || outline.title, outline });
       if (!isBlogImagesResult(data)) {
         throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected images response shape.');
       }
@@ -1587,7 +1593,8 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <PhaseStepper phase={phase} />
+        {/* The AI stepper is meaningless for Tier A custom drafts. */}
+        {state.entryMode === 'custom' ? <span /> : <PhaseStepper phase={phase} />}
         {state.autosave === 'saving' || state.autosave === 'saved' || state.autosave === 'error' ? (
           <p className="text-xs text-muted-foreground" aria-live="polite" data-testid="blog-autosave">
             {state.autosave === 'saving'
@@ -1628,12 +1635,39 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {phase === 'idle' || phase === 'researching' || (phase === 'error' && !state.research) ? (
+      {/* Tier A entry fork: shown at idle until the user picks a path. */}
+      {phase === 'idle' && state.entryMode === null ? (
+        <BlogEntryChoice
+          onChooseAI={() => dispatch({ type: 'CHOOSE_AI' })}
+          onChooseCustom={() => dispatch({ type: 'START_CUSTOM' })}
+        />
+      ) : null}
+
+      {(phase === 'idle' && state.entryMode === 'ai') ||
+      phase === 'researching' ||
+      (phase === 'error' && !state.research) ? (
         <TopicForm
           toolFullSlug={toolFullSlug}
           busy={phase === 'researching'}
           defaults={{ topic: state.topic, options: state.options }}
           onSubmit={runResearch}
+        />
+      ) : null}
+
+      {/* Tier A blank editor (bring-your-own writing). */}
+      {phase === 'custom' && state.outline ? (
+        <CustomBlogEditor
+          title={state.outline.title}
+          markdown={state.sectionsMarkdown[BLOG_CUSTOM_SECTION_ID] ?? ''}
+          onTitleChange={(title) => {
+            if (state.outline) dispatch({ type: 'OUTLINE_EDIT', outline: { ...state.outline, title } });
+          }}
+          onBodyChange={(markdown) =>
+            dispatch({ type: 'SECTION_WRITTEN', sectionId: BLOG_CUSTOM_SECTION_ID, markdown })
+          }
+          onFindImages={() => void fetchImages()}
+          imagesBusy={state.imagesStatus === 'loading'}
+          onStartOver={() => dispatch({ type: 'RESET' })}
         />
       ) : null}
 
@@ -1669,7 +1703,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         <LiveDraftPreview markdown={draftMarkdown} writing />
       ) : null}
 
-      {phase === 'writing' || phase === 'draft_ready' || phase === 'auditing' || phase === 'audited' ? (
+      {phase === 'writing' || phase === 'draft_ready' || phase === 'auditing' || phase === 'audited' || phase === 'custom' ? (
         <BlogImagesPanel
           status={state.imagesStatus}
           slots={state.imageSlots}
@@ -1712,7 +1746,18 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {(phase === 'draft_ready' || phase === 'audited') && state.outline && state.draftId !== null ? (
+      {/* Author-name claim (Track C2): self-hides unless the signed-in user
+          has no username yet + the feature is available. Own Suspense — it
+          pulls the route-lazy 'blog-community' namespace. */}
+      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') && state.draftId !== null ? (
+        <Suspense fallback={null}>
+          <UsernameClaim />
+        </Suspense>
+      ) : null}
+
+      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
+      state.outline &&
+      state.draftId !== null ? (
         <PublishPanel
           draftId={state.draftId}
           title={state.outline.title}

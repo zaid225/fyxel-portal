@@ -1,24 +1,28 @@
-// /blog — public blog index (Track C §5).
+// /blog — public blog index (Track C §5, editorial upgrade Track C2).
 //
 // Chrome-free SPA route (outside Layout, like /blog/:slug). Distinctive
-// bento-ish card grid: the newest post takes a double-width feature cell on
-// large screens, the rest flow as standard cards with a hover lift. Cover
-// thumbs paint a dominant-color placeholder tint from `images[0].color`
-// while the photo loads. Keyset Load-more via GET /api/blog/public?after=.
+// editorial bento grid: the newest post takes a tall double-cell feature on
+// large screens with an overlaid title on its cover; the rest flow as cards
+// with a dominant-color placeholder tint, author chip, read-time + teaser
+// badges, engagement counts, and a hover lift. A newsletter box anchors the
+// footer next to the "Powered by Fyxel" CTA. Keyset Load-more via
+// GET /api/blog/public?after=.
 //
 // Degrades gracefully pre-Track-B: a 404/non-JSON list response renders the
 // friendly empty state (no error wall).
 
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Loader2, MessageCircle, PenLine, ThumbsUp } from 'lucide-react';
+import { Clock, Loader2, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { backendFetch } from '@/lib/runners/backend-fetch';
 import { parseBlogPublicCard, type BlogPublicCard } from '@/lib/schemas/blog';
+import { NewsletterBox } from './engagement/NewsletterBox';
 
 const PAGE_SIZE = 12;
 
@@ -50,31 +54,31 @@ async function fetchPublicList(after: string | null): Promise<BlogListPage> {
   };
 }
 
-// ── Card ───────────────────────────────────────────────────────────────────
+// ── Small pieces ─────────────────────────────────────────────────────────────
 
-function CardCover({ card, featured }: { card: BlogPublicCard; featured: boolean }) {
-  const cover = card.images[0] ?? null;
-  const tint = cover?.color ?? null;
+function CountChips({ card }: { card: BlogPublicCard }) {
+  const { t } = useTranslation('blog');
   return (
-    <div
-      className={`w-full overflow-hidden ${featured ? 'aspect-[16/8]' : 'aspect-[16/9]'}`}
-      style={tint ? { backgroundColor: tint } : undefined}
-    >
-      {cover ? (
-        <img
-          src={cover.thumbUrl ?? cover.url}
-          alt=""
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-      ) : (
-        <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-primary/15 via-muted to-muted" />
-      )}
-    </div>
+    <span className="inline-flex items-center gap-3">
+      <span
+        className="inline-flex items-center gap-1"
+        aria-label={t('aria_likes', { count: card.counts.likes, defaultValue: '{count} likes' })}
+      >
+        <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="tabular-nums">{card.counts.likes}</span>
+      </span>
+      <span
+        className="inline-flex items-center gap-1"
+        aria-label={t('aria_comments', { count: card.counts.comments, defaultValue: '{count} comments' })}
+      >
+        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="tabular-nums">{card.counts.comments}</span>
+      </span>
+    </span>
   );
 }
 
-function PostCard({ card, featured }: { card: BlogPublicCard; featured: boolean }) {
+function MetaRow({ card, className }: { card: BlogPublicCard; className?: string }) {
   const { t, i18n } = useTranslation('blog');
   const authorName = card.author?.username?.trim() || t('anonymous', { defaultValue: 'Anonymous' });
   const date = card.publishedAt ? new Date(card.publishedAt) : null;
@@ -83,47 +87,121 @@ function PostCard({ card, featured }: { card: BlogPublicCard; featured: boolean 
       ? date.toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' })
       : null;
   return (
+    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', className)}>
+      <span className="font-medium">{authorName}</span>
+      {dateLabel ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <time dateTime={card.publishedAt ?? undefined}>{dateLabel}</time>
+        </>
+      ) : null}
+      {typeof card.readMinutes === 'number' && card.readMinutes > 0 ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('read_time', { count: card.readMinutes, defaultValue: '{count} min read' })}
+          </span>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function Badges({ card }: { card: BlogPublicCard }) {
+  const { t } = useTranslation('blog');
+  if (card.visibility !== 'teaser') return null;
+  return (
+    <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+      {t('teaser_badge', { defaultValue: 'Teaser' })}
+    </span>
+  );
+}
+
+// ── Feature card (overlaid title on the cover) ─────────────────────────────────
+
+function FeatureCard({ card }: { card: BlogPublicCard }) {
+  const { t } = useTranslation('blog');
+  const cover = card.images[0] ?? null;
+  const tint = cover?.color ?? null;
+  return (
     <Link
       to={`/blog/${card.slug}`}
-      className={`group flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        featured ? 'sm:col-span-2' : ''
-      }`}
+      className="group relative flex min-h-[20rem] flex-col justify-end overflow-hidden rounded-2xl border shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-2 lg:row-span-2"
+      style={tint ? { backgroundColor: tint } : undefined}
       data-testid="blog-index-card"
     >
-      <CardCover card={card} featured={featured} />
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <h2 className={`text-balance font-semibold leading-snug tracking-tight ${featured ? 'text-2xl' : 'text-lg'}`}>
+      {cover ? (
+        <img
+          src={cover.url}
+          alt=""
+          loading="eager"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-primary/25 via-muted to-background" />
+      )}
+      {/* Legibility scrim */}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+      <div className="relative z-10 flex flex-col gap-3 p-6 text-white">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide backdrop-blur">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            {t('featured_badge', { defaultValue: 'Featured' })}
+          </span>
+          <Badges card={card} />
+        </div>
+        <h2 className="text-balance text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
           {card.title}
         </h2>
         {card.excerpt ? (
-          <p className={`text-pretty text-sm text-muted-foreground ${featured ? 'line-clamp-3' : 'line-clamp-2'}`}>
-            {card.excerpt}
-          </p>
+          <p className="line-clamp-2 max-w-2xl text-pretty text-sm text-white/80">{card.excerpt}</p>
         ) : null}
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground/80">{authorName}</span>
-          {dateLabel ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <time dateTime={card.publishedAt ?? undefined}>{dateLabel}</time>
-            </>
-          ) : null}
-          <span className="ml-auto inline-flex items-center gap-3">
-            <span
-              className="inline-flex items-center gap-1"
-              aria-label={t('aria_likes', { count: card.counts.likes, defaultValue: '{count} likes' })}
-            >
-              <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="tabular-nums">{card.counts.likes}</span>
-            </span>
-            <span
-              className="inline-flex items-center gap-1"
-              aria-label={t('aria_comments', { count: card.counts.comments, defaultValue: '{count} comments' })}
-            >
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="tabular-nums">{card.counts.comments}</span>
-            </span>
+        <div className="flex items-center justify-between gap-3 text-white/85">
+          <MetaRow card={card} />
+          <span className="text-white/85">
+            <CountChips card={card} />
           </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+// ── Standard card ──────────────────────────────────────────────────────────────
+
+function PostCard({ card }: { card: BlogPublicCard }) {
+  const cover = card.images[0] ?? null;
+  const tint = cover?.color ?? null;
+  return (
+    <Link
+      to={`/blog/${card.slug}`}
+      className="group flex flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      data-testid="blog-index-card"
+    >
+      <div className="aspect-[16/9] w-full overflow-hidden" style={tint ? { backgroundColor: tint } : undefined}>
+        {cover ? (
+          <img
+            src={cover.thumbUrl ?? cover.url}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-primary/15 via-muted to-muted" />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <div className="flex items-center gap-2">
+          <Badges card={card} />
+        </div>
+        <h2 className="text-balance text-lg font-semibold leading-snug tracking-tight">{card.title}</h2>
+        {card.excerpt ? (
+          <p className="line-clamp-2 text-pretty text-sm text-muted-foreground">{card.excerpt}</p>
+        ) : null}
+        <div className="mt-auto flex items-center justify-between gap-3 pt-3 text-muted-foreground">
+          <MetaRow card={card} />
+          <CountChips card={card} />
         </div>
       </div>
     </Link>
@@ -133,16 +211,16 @@ function PostCard({ card, featured }: { card: BlogPublicCard; featured: boolean 
 function GridSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="blog-index-skeleton">
-      <Skeleton className="h-72 rounded-xl sm:col-span-2" />
-      <Skeleton className="h-72 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
+      <Skeleton className="h-80 rounded-2xl sm:col-span-2 lg:row-span-2" />
+      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-64 rounded-2xl" />
     </div>
   );
 }
 
-// ── Page ───────────────────────────────────────────────────────────────────
+// ── Page ───────────────────────────────────────────────────────────────────────
 
 export default function BlogIndexPage() {
   const { t } = useTranslation('blog');
@@ -157,6 +235,7 @@ export default function BlogIndexPage() {
   });
 
   const cards = useMemo(() => (query.data ? query.data.pages.flatMap((p) => p.items) : []), [query.data]);
+  const [feature, ...rest] = cards;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -173,27 +252,30 @@ export default function BlogIndexPage() {
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-20">
         <section className="py-10 md:py-14">
-          <h1 className="text-balance text-4xl font-semibold tracking-tight md:text-5xl" data-testid="blog-index-title">
+          <h1 className="text-balance text-4xl font-semibold tracking-tight md:text-6xl" data-testid="blog-index-title">
             {t('index_title', { defaultValue: 'Fyxel Blog' })}
           </h1>
-          <p className="mt-3 max-w-[60ch] text-pretty text-muted-foreground">
-            {t('index_subtitle', { defaultValue: 'Stories and guides published with the Fyxel blog writer.' })}
+          <p className="mt-4 max-w-[60ch] text-pretty text-lg text-muted-foreground">
+            {t('index_tagline', {
+              defaultValue: 'Ideas, guides, and field notes — written and published with Fyxel.',
+            })}
           </p>
         </section>
 
         {query.isPending ? (
           <GridSkeleton />
         ) : cards.length === 0 ? (
-          <div className="rounded-xl border border-dashed px-6 py-20 text-center" data-testid="blog-index-empty">
+          <div className="rounded-2xl border border-dashed px-6 py-20 text-center" data-testid="blog-index-empty">
             <p className="text-sm text-muted-foreground">
               {t('index_empty', { defaultValue: 'No posts published yet — check back soon.' })}
             </p>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="blog-index-grid">
-              {cards.map((card, i) => (
-                <PostCard key={card.slug} card={card} featured={i === 0} />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {feature ? <FeatureCard card={feature} /> : null}
+              {rest.map((card) => (
+                <PostCard key={card.slug} card={card} />
               ))}
             </div>
             {query.hasNextPage ? (
@@ -217,14 +299,20 @@ export default function BlogIndexPage() {
       </main>
 
       <footer className="border-t bg-muted/30">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8">
-          <p className="text-sm text-muted-foreground">{t('powered_by', { defaultValue: 'Powered by Fyxel' })}</p>
-          <Button asChild variant="outline" size="sm" className="gap-2">
-            <Link to="/tools/ai/blog-writer">
-              <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('cta', { defaultValue: 'Write your own with the Fyxel AI Blog Writer' })}
-            </Link>
-          </Button>
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-2 md:items-center">
+          {/* Newsletter — route-lazy 'blog-community' namespace, own Suspense. */}
+          <Suspense fallback={<Skeleton className="h-32 rounded-xl" />}>
+            <NewsletterBox />
+          </Suspense>
+          <div className="flex flex-col items-start gap-3 md:items-end">
+            <p className="text-sm text-muted-foreground">{t('powered_by', { defaultValue: 'Powered by Fyxel' })}</p>
+            <Button asChild variant="outline" size="sm" className="gap-2">
+              <Link to="/tools/ai/blog-writer">
+                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('cta', { defaultValue: 'Write your own with the Fyxel AI Blog Writer' })}
+              </Link>
+            </Button>
+          </div>
         </div>
       </footer>
     </div>

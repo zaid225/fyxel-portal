@@ -25,9 +25,12 @@
       "progress_aria",
       "post_error",
       "retry",
-      "views"
+      "views",
+      "teaser_badge",
+      "featured_badge",
+      "index_tagline"
     ],
-    "pendingKeyCount": 20
+    "pendingKeyCount": 23
   },
   "brand": "Blog de Fyxel",
   "back_to_blog": "Todas las entradas",
@@ -48,5 +51,8 @@
   "progress_aria": "Progreso de lectura",
   "post_error": "No se pudo cargar esta entrada ahora mismo.",
   "retry": "Inténtalo de nuevo",
-  "views": "{count, plural, one {# visualización} other {# visualizaciones}}"
+  "views": "{count, plural, one {# visualización} other {# visualizaciones}}",
+  "teaser_badge": "Avance",
+  "featured_badge": "Destacado",
+  "index_tagline": "Ideas, guías y apuntes — escritos y publicados con Fyxel."
 }

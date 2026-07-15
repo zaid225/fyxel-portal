@@ -86,5 +86,12 @@
   "BLOG_POST_NOT_FOUND": "No se pudo encontrar esta entrada del blog.",
   "BLOG_NOT_OWNER": "No tienes acceso a esta entrada del blog.",
   "BLOG_NOT_PUBLISHABLE": "Esta entrada aún no se puede publicar — termina primero el borrador.",
-  "REALTIME_UNAVAILABLE": "Las actualizaciones en vivo no están disponibles ahora — las notificaciones se actualizarán periódicamente."
+  "REALTIME_UNAVAILABLE": "Las actualizaciones en vivo no están disponibles ahora — las notificaciones se actualizarán periódicamente.",
+  "USERNAME_TAKEN": "Ese nombre de usuario ya está en uso — elige otro.",
+  "USERNAME_INVALID": "Ese nombre de usuario no es válido — usa 3–30 minúsculas, números, guiones o guiones bajos.",
+  "COMMENT_NOT_FOUND": "No se encontró ese comentario — puede que se haya eliminado.",
+  "COMMENT_BODY_INVALID": "Tu comentario no puede estar vacío y debe respetar la longitud permitida.",
+  "GUEST_DETAILS_INVALID": "Comprueba tu nombre y tu correo, e inténtalo de nuevo.",
+  "SUBSCRIPTION_TOKEN_INVALID": "Ese enlace de confirmación no es válido o ha caducado — suscríbete de nuevo.",
+  "TURNSTILE_FAILED": "No pudimos verificar que eres humano — inténtalo de nuevo."
 }

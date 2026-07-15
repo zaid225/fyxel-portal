@@ -37,7 +37,56 @@ import { BlogApiError, patchBlogPost, publishBlogPost, unpublishBlogPost } from 
 /** Error codes rendered inline under the slug input (not as a page alert). */
 const SLUG_ERROR_CODES = new Set(['BLOG_SLUG_TAKEN', 'BLOG_INVALID_SLUG']);
 
-export type BlogVisibility = 'public' | 'unlisted';
+export type BlogVisibility = 'public' | 'unlisted' | 'teaser' | 'members' | 'private';
+
+/**
+ * The five publish modes, each with a one-line explanation of the READER
+ * experience (teaser/members/private copy is honest about the paywall/gate).
+ * Labels + hints resolve via t('blog_writer.<key>').
+ */
+const VISIBILITY_MODES: {
+  value: BlogVisibility;
+  labelKey: string;
+  defaultLabel: string;
+  hintKey: string;
+  defaultHint: string;
+}[] = [
+  {
+    value: 'public',
+    labelKey: 'blog_writer.visibility_public',
+    defaultLabel: 'Public',
+    hintKey: 'blog_writer.visibility_public_hint',
+    defaultHint: 'Anyone can find and read this — it appears on the blog index and in search.',
+  },
+  {
+    value: 'unlisted',
+    labelKey: 'blog_writer.visibility_unlisted',
+    defaultLabel: 'Unlisted',
+    hintKey: 'blog_writer.visibility_unlisted_hint',
+    defaultHint: 'Only people with the link can read it — hidden from the blog index and search.',
+  },
+  {
+    value: 'teaser',
+    labelKey: 'blog_writer.visibility_teaser',
+    defaultLabel: 'Teaser',
+    hintKey: 'blog_writer.visibility_teaser_hint',
+    defaultHint: 'Everyone sees the intro, then hits a sign-up prompt to read the rest.',
+  },
+  {
+    value: 'members',
+    labelKey: 'blog_writer.visibility_members',
+    defaultLabel: 'Members only',
+    hintKey: 'blog_writer.visibility_members_hint',
+    defaultHint: 'Only signed-in members can read the full post; visitors see a sign-in prompt.',
+  },
+  {
+    value: 'private',
+    labelKey: 'blog_writer.visibility_private',
+    defaultLabel: 'Private',
+    hintKey: 'blog_writer.visibility_private_hint',
+    defaultHint: 'Only you can read this — nobody else can open the link.',
+  },
+];
 
 export interface PublishPanelProps {
   draftId: string;
@@ -216,16 +265,26 @@ export function PublishPanel({ draftId, title, published, onPublished, onUnpubli
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="public">
-                  {t('blog_writer.visibility_public', { defaultValue: 'Public' })}
-                </SelectItem>
-                <SelectItem value="unlisted">
-                  {t('blog_writer.visibility_unlisted', { defaultValue: 'Unlisted' })}
-                </SelectItem>
+                {VISIBILITY_MODES.map((m) => (
+                  <SelectItem key={m.value} value={m.value}>
+                    {t(m.labelKey, { defaultValue: m.defaultLabel })}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
         </div>
+
+        {/* One-line explanation of the reader experience for the chosen mode. */}
+        {(() => {
+          const mode = VISIBILITY_MODES.find((m) => m.value === visibility);
+          if (!mode) return null;
+          return (
+            <p className="text-xs text-muted-foreground" data-testid="blog-publish-visibility-hint">
+              {t(mode.hintKey, { defaultValue: mode.defaultHint })}
+            </p>
+          );
+        })()}
 
         {generalError ? (
           <Alert variant="destructive" data-testid="blog-publish-error">

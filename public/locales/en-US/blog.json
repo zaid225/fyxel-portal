@@ -23,5 +23,8 @@
   "progress_aria": "Reading progress",
   "post_error": "Couldn't load this post right now.",
   "retry": "Try again",
-  "views": "{count, plural, one {# view} other {# views}}"
+  "views": "{count, plural, one {# view} other {# views}}",
+  "teaser_badge": "Teaser",
+  "featured_badge": "Featured",
+  "index_tagline": "Ideas, guides, and field notes — written and published with Fyxel."
 }

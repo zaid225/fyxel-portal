@@ -416,8 +416,10 @@ export interface BlogResource {
   brand: string;
   cta: string;
   cta_short: string;
+  featured_badge: string;
   index_empty: string;
   index_subtitle: string;
+  index_tagline: string;
   index_title: string;
   load_more: string;
   loading_more: string;
@@ -427,6 +429,7 @@ export interface BlogResource {
   read_time: string;
   retry: string;
   sources_heading: string;
+  teaser_badge: string;
   views: string;
 }
 
@@ -439,8 +442,10 @@ export type BlogKey =
   | "brand"
   | "cta"
   | "cta_short"
+  | "featured_badge"
   | "index_empty"
   | "index_subtitle"
+  | "index_tagline"
   | "index_title"
   | "load_more"
   | "loading_more"
@@ -450,7 +455,171 @@ export type BlogKey =
   | "read_time"
   | "retry"
   | "sources_heading"
+  | "teaser_badge"
   | "views";
+
+export interface BlogCommunityResource {
+  comments: {
+    composer: {
+      comment_as_guest: string;
+      error: string;
+      guest_prompt: string;
+      placeholder: string;
+      sign_in: string;
+      submit: string;
+      submitting: string;
+      success: string;
+      too_long: string;
+      too_short: string;
+    };
+    count: string;
+    empty: string;
+    error: string;
+    guest: {
+      cancel: string;
+      comment_label: string;
+      comment_placeholder: string;
+      description: string;
+      email_label: string;
+      email_placeholder: string;
+      name_label: string;
+      name_placeholder: string;
+      submit: string;
+      submitting: string;
+      title: string;
+      validation: {
+        comment_max: string;
+        comment_min: string;
+        email_invalid: string;
+        name_required: string;
+        name_too_long: string;
+      };
+    };
+    guest_badge: string;
+    heading: string;
+    load_more: string;
+    loading: string;
+    report: {
+      action: string;
+      body: string;
+      button_aria: string;
+      cancel: string;
+      error: string;
+      success: string;
+      title: string;
+    };
+    retry: string;
+  };
+  newsletter: {
+    description: string;
+    email_label: string;
+    email_placeholder: string;
+    error: string;
+    heading: string;
+    submit: string;
+    submitting: string;
+    success_inline: string;
+    success_toast: string;
+    validation_email: string;
+  };
+  reactions: {
+    dislike: string;
+    dislike_aria: string;
+    error: string;
+    like: string;
+    like_aria: string;
+  };
+  turnstile: {
+    label: string;
+  };
+  username: {
+    available: string;
+    checking: string;
+    description: string;
+    error: string;
+    help: string;
+    invalid: string;
+    label: string;
+    placeholder: string;
+    submit: string;
+    submitting: string;
+    success: string;
+    taken: string;
+    title: string;
+  };
+}
+
+export type BlogCommunityKey =
+  | "comments.composer.comment_as_guest"
+  | "comments.composer.error"
+  | "comments.composer.guest_prompt"
+  | "comments.composer.placeholder"
+  | "comments.composer.sign_in"
+  | "comments.composer.submit"
+  | "comments.composer.submitting"
+  | "comments.composer.success"
+  | "comments.composer.too_long"
+  | "comments.composer.too_short"
+  | "comments.count"
+  | "comments.empty"
+  | "comments.error"
+  | "comments.guest.cancel"
+  | "comments.guest.comment_label"
+  | "comments.guest.comment_placeholder"
+  | "comments.guest.description"
+  | "comments.guest.email_label"
+  | "comments.guest.email_placeholder"
+  | "comments.guest.name_label"
+  | "comments.guest.name_placeholder"
+  | "comments.guest.submit"
+  | "comments.guest.submitting"
+  | "comments.guest.title"
+  | "comments.guest.validation.comment_max"
+  | "comments.guest.validation.comment_min"
+  | "comments.guest.validation.email_invalid"
+  | "comments.guest.validation.name_required"
+  | "comments.guest.validation.name_too_long"
+  | "comments.guest_badge"
+  | "comments.heading"
+  | "comments.load_more"
+  | "comments.loading"
+  | "comments.report.action"
+  | "comments.report.body"
+  | "comments.report.button_aria"
+  | "comments.report.cancel"
+  | "comments.report.error"
+  | "comments.report.success"
+  | "comments.report.title"
+  | "comments.retry"
+  | "newsletter.description"
+  | "newsletter.email_label"
+  | "newsletter.email_placeholder"
+  | "newsletter.error"
+  | "newsletter.heading"
+  | "newsletter.submit"
+  | "newsletter.submitting"
+  | "newsletter.success_inline"
+  | "newsletter.success_toast"
+  | "newsletter.validation_email"
+  | "reactions.dislike"
+  | "reactions.dislike_aria"
+  | "reactions.error"
+  | "reactions.like"
+  | "reactions.like_aria"
+  | "turnstile.label"
+  | "username.available"
+  | "username.checking"
+  | "username.description"
+  | "username.error"
+  | "username.help"
+  | "username.invalid"
+  | "username.label"
+  | "username.placeholder"
+  | "username.submit"
+  | "username.submitting"
+  | "username.success"
+  | "username.taken"
+  | "username.title";
 
 export interface CatalogResource {
   header: {
@@ -1359,6 +1528,8 @@ export interface ErrorsResource {
   BLOG_NOT_PUBLISHABLE: string;
   BLOG_POST_NOT_FOUND: string;
   BLOG_SLUG_TAKEN: string;
+  COMMENT_BODY_INVALID: string;
+  COMMENT_NOT_FOUND: string;
   CONFLICT: string;
   CONVERSION_FAILED: string;
   COUPON_DISCOUNT_TOO_LARGE: string;
@@ -1371,6 +1542,7 @@ export interface ErrorsResource {
   FIELD_TOO_LONG: string;
   FIELD_TOO_SHORT: string;
   FORBIDDEN: string;
+  GUEST_DETAILS_INVALID: string;
   INPUT_FLAGGED_PROFANITY: string;
   INSUFFICIENT_CREDITS: string;
   INTERNAL_ERROR: string;
@@ -1405,16 +1577,20 @@ export interface ErrorsResource {
   SELF_IMPERSONATION_FORBIDDEN: string;
   SESSION_EXPIRED: string;
   STORAGE_UNAVAILABLE: string;
+  SUBSCRIPTION_TOKEN_INVALID: string;
   SUPPORT_TICKET_CONSENT_MISSING: string;
   TARGET_USER_NOT_FOUND: string;
   TOKEN_EXPIRED: string;
   TOOL_RUN_FAILED: string;
   TRANSCRIPT_UNAVAILABLE: string;
+  TURNSTILE_FAILED: string;
   UNAUTHORIZED: string;
   UNKNOWN: string;
   UNSUPPORTED_FORMAT: string;
   UPLOAD_FAILED: string;
   UPSTREAM_UNAVAILABLE: string;
+  USERNAME_INVALID: string;
+  USERNAME_TAKEN: string;
   VALIDATION_ERROR: string;
   VALIDATION_FAILED: string;
   WEBHOOK_INVALID: string;
@@ -1433,6 +1609,8 @@ export type ErrorsKey =
   | "BLOG_NOT_PUBLISHABLE"
   | "BLOG_POST_NOT_FOUND"
   | "BLOG_SLUG_TAKEN"
+  | "COMMENT_BODY_INVALID"
+  | "COMMENT_NOT_FOUND"
   | "CONFLICT"
   | "CONVERSION_FAILED"
   | "COUPON_DISCOUNT_TOO_LARGE"
@@ -1445,6 +1623,7 @@ export type ErrorsKey =
   | "FIELD_TOO_LONG"
   | "FIELD_TOO_SHORT"
   | "FORBIDDEN"
+  | "GUEST_DETAILS_INVALID"
   | "INPUT_FLAGGED_PROFANITY"
   | "INSUFFICIENT_CREDITS"
   | "INTERNAL_ERROR"
@@ -1479,16 +1658,20 @@ export type ErrorsKey =
   | "SELF_IMPERSONATION_FORBIDDEN"
   | "SESSION_EXPIRED"
   | "STORAGE_UNAVAILABLE"
+  | "SUBSCRIPTION_TOKEN_INVALID"
   | "SUPPORT_TICKET_CONSENT_MISSING"
   | "TARGET_USER_NOT_FOUND"
   | "TOKEN_EXPIRED"
   | "TOOL_RUN_FAILED"
   | "TRANSCRIPT_UNAVAILABLE"
+  | "TURNSTILE_FAILED"
   | "UNAUTHORIZED"
   | "UNKNOWN"
   | "UNSUPPORTED_FORMAT"
   | "UPLOAD_FAILED"
   | "UPSTREAM_UNAVAILABLE"
+  | "USERNAME_INVALID"
+  | "USERNAME_TAKEN"
   | "VALIDATION_ERROR"
   | "VALIDATION_FAILED"
   | "WEBHOOK_INVALID";
@@ -3900,10 +4083,27 @@ export interface ToolsResource {
     coverage_heading: string;
     coverage_none: string;
     coverage_summary: string;
+    custom_body_label: string;
+    custom_body_placeholder: string;
+    custom_empty_preview: string;
+    custom_find_images: string;
+    custom_finding_images: string;
+    custom_heading: string;
+    custom_preview_label: string;
+    custom_start_over: string;
+    custom_title_label: string;
+    custom_title_placeholder: string;
     description: string;
     detector_heading: string;
     detector_unavailable: string;
     dismiss_error: string;
+    entry_ai_action: string;
+    entry_ai_desc: string;
+    entry_ai_title: string;
+    entry_choice_heading: string;
+    entry_custom_action: string;
+    entry_custom_desc: string;
+    entry_custom_title: string;
     error_moderation: string;
     error_suspended: string;
     error_unavailable: string;
@@ -4017,8 +4217,16 @@ export interface ToolsResource {
     validation_words_out_of_range: string;
     view_live: string;
     visibility_label: string;
+    visibility_members: string;
+    visibility_members_hint: string;
+    visibility_private: string;
+    visibility_private_hint: string;
     visibility_public: string;
+    visibility_public_hint: string;
+    visibility_teaser: string;
+    visibility_teaser_hint: string;
     visibility_unlisted: string;
+    visibility_unlisted_hint: string;
     words_planned: string;
     write_post: string;
     writing_progress: string;
@@ -9846,10 +10054,27 @@ export type ToolsKey =
   | "blog_writer.coverage_heading"
   | "blog_writer.coverage_none"
   | "blog_writer.coverage_summary"
+  | "blog_writer.custom_body_label"
+  | "blog_writer.custom_body_placeholder"
+  | "blog_writer.custom_empty_preview"
+  | "blog_writer.custom_find_images"
+  | "blog_writer.custom_finding_images"
+  | "blog_writer.custom_heading"
+  | "blog_writer.custom_preview_label"
+  | "blog_writer.custom_start_over"
+  | "blog_writer.custom_title_label"
+  | "blog_writer.custom_title_placeholder"
   | "blog_writer.description"
   | "blog_writer.detector_heading"
   | "blog_writer.detector_unavailable"
   | "blog_writer.dismiss_error"
+  | "blog_writer.entry_ai_action"
+  | "blog_writer.entry_ai_desc"
+  | "blog_writer.entry_ai_title"
+  | "blog_writer.entry_choice_heading"
+  | "blog_writer.entry_custom_action"
+  | "blog_writer.entry_custom_desc"
+  | "blog_writer.entry_custom_title"
   | "blog_writer.error_moderation"
   | "blog_writer.error_suspended"
   | "blog_writer.error_unavailable"
@@ -9963,8 +10188,16 @@ export type ToolsKey =
   | "blog_writer.validation_words_out_of_range"
   | "blog_writer.view_live"
   | "blog_writer.visibility_label"
+  | "blog_writer.visibility_members"
+  | "blog_writer.visibility_members_hint"
+  | "blog_writer.visibility_private"
+  | "blog_writer.visibility_private_hint"
   | "blog_writer.visibility_public"
+  | "blog_writer.visibility_public_hint"
+  | "blog_writer.visibility_teaser"
+  | "blog_writer.visibility_teaser_hint"
   | "blog_writer.visibility_unlisted"
+  | "blog_writer.visibility_unlisted_hint"
   | "blog_writer.words_planned"
   | "blog_writer.write_post"
   | "blog_writer.writing_progress"
@@ -14318,6 +14551,7 @@ export type Namespace =
   | "auth"
   | "billing"
   | "blog"
+  | "blog-community"
   | "catalog"
   | "chat"
   | "comments"
@@ -14347,6 +14581,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "auth" ? AuthKey :
   Ns extends "billing" ? BillingKey :
   Ns extends "blog" ? BlogKey :
+  Ns extends "blog-community" ? BlogCommunityKey :
   Ns extends "catalog" ? CatalogKey :
   Ns extends "chat" ? ChatKey :
   Ns extends "comments" ? CommentsKey :
@@ -14386,6 +14621,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     auth: AuthResource;
  *     billing: BillingResource;
  *     blog: BlogResource;
+ *     blog-community: BlogCommunityResource;
  *     catalog: CatalogResource;
  *     chat: ChatResource;
  *     comments: CommentsResource;

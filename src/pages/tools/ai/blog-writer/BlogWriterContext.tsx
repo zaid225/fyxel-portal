@@ -41,7 +41,21 @@ export type BlogPhase =
   | 'draft_ready'
   | 'auditing'
   | 'audited'
+  // Tier A: bring-your-own writing. A single 'custom' outline section holds the
+  // user's markdown; the AI research/outline/write phases are bypassed but the
+  // downstream autosave/publish path is shared (blog-pillars "Write my own").
+  | 'custom'
   | 'error';
+
+/**
+ * How the current draft was started. `null` = the entry choice hasn't been made
+ * yet (idle shows the "Generate with AI" vs "Write my own" picker); `'ai'` runs
+ * the phased pipeline; `'custom'` opens the blank editor.
+ */
+export type BlogEntryMode = 'ai' | 'custom' | null;
+
+/** The fixed section id for the single Tier-A custom-writing section. */
+export const BLOG_CUSTOM_SECTION_ID = 'custom';
 
 export interface BlogOptions {
   audience: string;
@@ -99,6 +113,8 @@ export interface BlogStageLogEntry {
 
 export interface BlogWriterState {
   phase: BlogPhase;
+  /** How this draft was started (null until the entry choice is made). */
+  entryMode: BlogEntryMode;
   topic: string;
   options: BlogOptions;
   research: BlogResearchResult | null;
@@ -127,6 +143,7 @@ export interface BlogWriterState {
 
 export const INITIAL_BLOG_STATE: BlogWriterState = {
   phase: 'idle',
+  entryMode: null,
   topic: '',
   options: { audience: '', tone: '', targetWords: BLOG_TARGET_WORDS_DEFAULT },
   research: null,
@@ -148,6 +165,14 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
 // ── Actions ────────────────────────────────────────────────────────────────────
 
 export type BlogWriterAction =
+  /** Pick the AI pipeline at the entry choice (idle stays, TopicForm shows). */
+  | { type: 'CHOOSE_AI' }
+  /**
+   * Pick "Write my own": seed a single-section 'custom' outline and enter the
+   * blank editor. Title edits go through OUTLINE_EDIT, body through
+   * SECTION_WRITTEN (id 'custom') — the reducer needs no bespoke edit actions.
+   */
+  | { type: 'START_CUSTOM' }
   | { type: 'RESEARCH_START'; topic: string; options: BlogOptions }
   | { type: 'RESEARCH_SUCCESS'; research: BlogResearchResult }
   | { type: 'OUTLINE_START' }
@@ -221,6 +246,28 @@ function resumePhase(state: BlogWriterState): BlogPhase {
 
 export function blogWriterReducer(state: BlogWriterState, action: BlogWriterAction): BlogWriterState {
   switch (action.type) {
+    case 'CHOOSE_AI':
+      return { ...state, entryMode: 'ai' };
+    case 'START_CUSTOM':
+      // Seed a one-section outline the shared autosave/publish path understands.
+      // Preserve any existing server binding (custom is an edit of the draft).
+      return {
+        ...INITIAL_BLOG_STATE,
+        phase: 'custom',
+        entryMode: 'custom',
+        outline: {
+          title: '',
+          metaDescription: '',
+          sections: [
+            { id: BLOG_CUSTOM_SECTION_ID, heading: '', bullets: [], targetWords: 0, sourceUrls: [] },
+          ],
+          faq: [],
+        },
+        sectionsMarkdown: {},
+        draftId: state.draftId,
+        autosave: state.autosave,
+        published: state.published,
+      };
     case 'RESEARCH_START':
       // A fresh research run invalidates every downstream artifact — but the
       // SERVER BINDING survives: the same draft row keeps autosaving the new
@@ -228,6 +275,7 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return {
         ...INITIAL_BLOG_STATE,
         phase: 'researching',
+        entryMode: 'ai',
         topic: action.topic,
         options: action.options,
         draftId: state.draftId,
@@ -357,10 +405,21 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         autosave: state.autosave,
         published: action.published,
       };
+      // A resumed BYO draft is recognisable by its single 'custom' section +
+      // absent research — send it back to the blank editor; everything else
+      // resumes into the AI pipeline at the furthest renderable phase.
+      const isCustom =
+        snap.research === null &&
+        snap.outline !== null &&
+        snap.outline.sections.length === 1 &&
+        snap.outline.sections[0]?.id === BLOG_CUSTOM_SECTION_ID;
+      if (isCustom) {
+        return { ...hydrated, entryMode: 'custom', phase: 'custom' };
+      }
       // `snap.resume` is a hint; re-derive the phase from the artifacts we
       // actually rebuilt so a marker/artifact mismatch can never strand the
       // UI on a phase whose panel has nothing to render.
-      return { ...hydrated, phase: resumePhase(hydrated) };
+      return { ...hydrated, entryMode: 'ai', phase: resumePhase(hydrated) };
     }
     case 'PUBLISH_SUCCESS':
       return { ...state, published: { slug: action.slug, publicUrl: action.publicUrl } };

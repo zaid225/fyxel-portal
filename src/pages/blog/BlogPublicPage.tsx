@@ -14,15 +14,16 @@
 //   • Editorial: big-type hero, ~68ch measure, theme-aware tokens, tiny
 //     reading-progress bar (rAF scroll hook, no lib).
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import DOMPurify from 'dompurify';
-import { ExternalLink, MessageCircle, PenLine, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ExternalLink, PenLine } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { BlogEngagement } from './engagement/BlogEngagement';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
 import { blogPublicPostSchema, type BlogPublicPost } from '@/lib/schemas/blog';
@@ -347,22 +348,6 @@ export default function BlogPublicPage() {
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
 
-        {/* Engagement counts (display-only) */}
-        <div className="mx-auto mt-10 flex w-full max-w-[68ch] items-center gap-5 px-4 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5" aria-label={t('aria_likes', { count: post.counts.likes, defaultValue: '{count} likes' })}>
-            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
-            <span className="tabular-nums">{post.counts.likes}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5" aria-label={t('aria_dislikes', { count: post.counts.dislikes, defaultValue: '{count} dislikes' })}>
-            <ThumbsDown className="h-4 w-4" aria-hidden="true" />
-            <span className="tabular-nums">{post.counts.dislikes}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5" aria-label={t('aria_comments', { count: post.counts.comments, defaultValue: '{count} comments' })}>
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span className="tabular-nums">{post.counts.comments}</span>
-          </span>
-        </div>
-
         {/* Sources */}
         {post.sources.length > 0 ? (
           <section className="mx-auto mt-12 w-full max-w-[68ch] px-4">
@@ -386,6 +371,24 @@ export default function BlogPublicPage() {
             </ul>
           </section>
         ) : null}
+
+        {/* Community layer (Track C2): reactions, comments, newsletter. The
+            'blog-community' namespace is route-lazy — a local Suspense keeps
+            the article visible while the engagement region hydrates. */}
+        <Suspense
+          fallback={
+            <div className="mx-auto mt-10 w-full max-w-[68ch] px-4">
+              <Skeleton className="h-8 w-40" />
+            </div>
+          }
+        >
+          <BlogEngagement
+            slug={slug}
+            likes={post.counts.likes}
+            dislikes={post.counts.dislikes}
+            commentCount={post.counts.comments}
+          />
+        </Suspense>
       </main>
 
       {/* Powered-by footer + CTA back into the tool */}

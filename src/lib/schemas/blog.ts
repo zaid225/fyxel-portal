@@ -442,6 +442,13 @@ export const blogPublicCardSchema = z.object({
   publishedAt: z.string().nullable().optional().default(null),
   images: z.array(blogPublicImageSchema).optional().default([]),
   counts: blogPublicCountsSchema.optional().default({ likes: 0, dislikes: 0, comments: 0 }),
+  /**
+   * Additive Track C2 fields — tolerated absent so the index degrades before
+   * Track B ships them. `readMinutes` drives the read-time chip; `visibility`
+   * surfaces the "Teaser" badge when a post is a paywalled preview.
+   */
+  readMinutes: z.number().nullable().optional().default(null),
+  visibility: z.string().nullable().optional().default(null),
 });
 
 export type BlogPublicCard = z.infer<typeof blogPublicCardSchema>;

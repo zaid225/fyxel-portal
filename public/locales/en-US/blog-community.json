@@ -1,0 +1,95 @@
+{
+  "_meta": {
+    "namespace": "blog-community",
+    "description": "Public blog community layer (Track C2): reactions, comments + guest composer, newsletter subscribe, username claim, Turnstile. Route-lazy namespace loaded on demand by useTranslation('blog-community') on the /blog + /blog/:slug SPA routes.",
+    "task": "BLOG-TRACK-C2"
+  },
+  "reactions": {
+    "like": "Like",
+    "dislike": "Dislike",
+    "like_aria": "Like this post ({count} likes)",
+    "dislike_aria": "Dislike this post ({count} dislikes)",
+    "error": "Couldn't save your reaction — please try again."
+  },
+  "comments": {
+    "heading": "Comments",
+    "count": "{count, plural, =0 {No comments yet} one {# comment} other {# comments}}",
+    "empty": "No comments yet — be the first to share your thoughts.",
+    "load_more": "Load more comments",
+    "loading": "Loading…",
+    "error": "Couldn't load comments right now.",
+    "retry": "Try again",
+    "guest_badge": "Guest",
+    "composer": {
+      "placeholder": "Share your thoughts…",
+      "submit": "Post comment",
+      "submitting": "Posting…",
+      "too_short": "Write at least {min} characters.",
+      "too_long": "Keep it under {max} characters.",
+      "success": "Comment posted.",
+      "error": "Couldn't post your comment — please try again.",
+      "guest_prompt": "Join the conversation — sign in, or comment as a guest.",
+      "sign_in": "Sign in",
+      "comment_as_guest": "Comment as guest"
+    },
+    "report": {
+      "button_aria": "Report this comment",
+      "title": "Report this comment?",
+      "body": "Our team will review this comment against our community guidelines. Report only content that is spam, abusive, or off-topic.",
+      "action": "Report comment",
+      "cancel": "Cancel",
+      "success": "Thanks — our team will review this comment.",
+      "error": "Couldn't send your report — please try again."
+    },
+    "guest": {
+      "title": "Comment as a guest",
+      "description": "Your email is only used to notify you of replies — it is never shown publicly.",
+      "name_label": "Display name",
+      "name_placeholder": "e.g. Alex",
+      "email_label": "Email",
+      "email_placeholder": "you@example.com",
+      "comment_label": "Comment",
+      "comment_placeholder": "Share your thoughts…",
+      "submit": "Post comment",
+      "submitting": "Posting…",
+      "cancel": "Cancel",
+      "validation": {
+        "name_required": "Enter a display name.",
+        "name_too_long": "Keep the name under {max} characters.",
+        "email_invalid": "Enter a valid email address.",
+        "comment_min": "Write at least {min} characters.",
+        "comment_max": "Keep it under {max} characters."
+      }
+    }
+  },
+  "newsletter": {
+    "heading": "Get new posts in your inbox",
+    "description": "Occasional emails when we publish something new. Unsubscribe anytime.",
+    "email_label": "Email address",
+    "email_placeholder": "you@example.com",
+    "submit": "Subscribe",
+    "submitting": "Subscribing…",
+    "success_toast": "Almost there — check your inbox to confirm your subscription.",
+    "success_inline": "Check your inbox to confirm.",
+    "error": "Couldn't subscribe right now — please try again.",
+    "validation_email": "Enter a valid email address."
+  },
+  "username": {
+    "title": "Claim your author name",
+    "description": "Pick a public username so your published posts and comments show your name instead of \"Anonymous\".",
+    "label": "Username",
+    "placeholder": "your-name",
+    "help": "3–30 characters — lowercase letters, numbers, hyphens and underscores.",
+    "checking": "Checking availability…",
+    "available": "\"{username}\" is available.",
+    "taken": "\"{username}\" is already taken.",
+    "invalid": "Use 3–30 lowercase letters, numbers, hyphens or underscores.",
+    "submit": "Claim username",
+    "submitting": "Claiming…",
+    "success": "Username claimed — you're all set.",
+    "error": "Couldn't claim that username — please try again."
+  },
+  "turnstile": {
+    "label": "Verifying you're human"
+  }
+}

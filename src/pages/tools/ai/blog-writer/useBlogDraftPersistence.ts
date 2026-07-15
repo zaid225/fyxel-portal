@@ -145,14 +145,20 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
     },
   });
 
-  const hasResearch = state.research !== null;
+  // First artifact worth persisting: AI research success, OR (Tier A) the first
+  // non-empty title/body in the blank custom editor.
+  const hasCustomContent =
+    state.entryMode === 'custom' &&
+    ((state.outline?.title.trim().length ?? 0) > 0 ||
+      Object.values(state.sectionsMarkdown).some((m) => m.trim().length > 0));
+  const hasFirstArtifact = state.research !== null || hasCustomContent;
   useEffect(() => {
-    if (disabled || state.draftId !== null || creatingRef.current || !hasResearch) return;
+    if (disabled || state.draftId !== null || creatingRef.current || !hasFirstArtifact) return;
     creatingRef.current = true;
     dispatch({ type: 'AUTOSAVE_STATUS', status: 'saving' });
     createMutation.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once per first-artifact
-  }, [disabled, hasResearch, state.draftId]);
+  }, [disabled, hasFirstArtifact, state.draftId]);
 
   // ── Debounced snapshot PATCH ────────────────────────────────────────────────
   const patchMutation = useMutation({
