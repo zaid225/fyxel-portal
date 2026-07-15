@@ -103,6 +103,7 @@ import { GenerationTimeline } from './GenerationTimeline';
 import { BlogMarkdownPreview } from './BlogMarkdownPreview';
 import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
 import { LiveDraftPreview } from './LiveDraftPreview';
+import { AppearancePanel } from './AppearancePanel';
 import { PublishPanel } from './PublishPanel';
 import { BlogEntryChoice } from './BlogEntryChoice';
 import { CustomBlogEditor } from './CustomBlogEditor';
@@ -1753,6 +1754,14 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         <Suspense fallback={null}>
           <UsernameClaim />
         </Suspense>
+      ) : null}
+
+      {/* Appearance (P3): theme + layout + reader-mode picker. Same gate as
+          PublishPanel — a bound draft on the draft/audit/custom steps. */}
+      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
+      state.outline &&
+      state.draftId !== null ? (
+        <AppearancePanel />
       ) : null}
 
       {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&

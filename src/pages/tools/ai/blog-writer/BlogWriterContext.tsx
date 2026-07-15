@@ -23,11 +23,20 @@ import type {
   BlogEditorStateSnapshot,
   BlogImageSlot,
   BlogOutlineResult,
+  BlogPresentation,
   BlogResearchResult,
   BlogSnapshotResume,
   IncludedBlogImage,
 } from '@/lib/schemas/blog';
 import { BLOG_EDITOR_SNAPSHOT_VERSION, BLOG_TARGET_WORDS_DEFAULT } from '@/lib/schemas/blog';
+import { DEFAULT_BLOG_LAYOUT_ID } from '@/lib/themes/blog-layout-registry';
+
+/** The reader-facing appearance a draft publishes with (P3: theme + layout). */
+export const DEFAULT_BLOG_PRESENTATION: BlogPresentation = {
+  themeId: null,
+  layoutId: DEFAULT_BLOG_LAYOUT_ID,
+  mode: 'auto',
+};
 
 // ── State ──────────────────────────────────────────────────────────────────────
 
@@ -136,6 +145,8 @@ export interface BlogWriterState {
   autosave: BlogAutosaveStatus;
   /** Published slug + public URL when the draft is live (null = unpublished). */
   published: BlogPublishedInfo | null;
+  /** Chosen theme + layout (P3) — autosaved + sent on PATCH; server bakes tokens. */
+  presentation: BlogPresentation;
   /** Generation timeline rows (appended per phase call/result by the page). */
   stageLog: BlogStageLogEntry[];
   error: { code: string; message: string | null } | null;
@@ -158,6 +169,7 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   draftId: null,
   autosave: 'idle',
   published: null,
+  presentation: DEFAULT_BLOG_PRESENTATION,
   stageLog: [],
   error: null,
 };
@@ -206,6 +218,8 @@ export type BlogWriterAction =
   /** Persistence bound a server draft (create-on-first-artifact or resume). */
   | { type: 'DRAFT_BOUND'; draftId: string }
   | { type: 'AUTOSAVE_STATUS'; status: BlogAutosaveStatus }
+  /** Set theme/layout/mode (P3). Partial — merges over the current selection. */
+  | { type: 'SET_PRESENTATION'; presentation: Partial<BlogPresentation> }
   /**
    * Rebuild the pipeline state from a server `editor_state` snapshot (resume
    * UX). Version-guarded: any snapshot whose `v` is not the current version is
@@ -267,6 +281,7 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         draftId: state.draftId,
         autosave: state.autosave,
         published: state.published,
+        presentation: state.presentation,
       };
     case 'RESEARCH_START':
       // A fresh research run invalidates every downstream artifact — but the
@@ -281,6 +296,7 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         draftId: state.draftId,
         autosave: state.autosave,
         published: state.published,
+        presentation: state.presentation,
       };
     case 'RESEARCH_SUCCESS':
       return { ...state, phase: 'research_ready', research: action.research, error: null };
@@ -382,6 +398,8 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return { ...state, draftId: action.draftId };
     case 'AUTOSAVE_STATUS':
       return state.autosave === action.status ? state : { ...state, autosave: action.status };
+    case 'SET_PRESENTATION':
+      return { ...state, presentation: { ...state.presentation, ...action.presentation } };
     case 'HYDRATE_FROM_SERVER': {
       const snap = action.snapshot;
       // Version guard — an unknown snapshot version is ignored wholesale.
@@ -404,6 +422,8 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         draftId: action.draftId,
         autosave: state.autosave,
         published: action.published,
+        // Pre-P3 snapshots carry no `presentation` → default appearance.
+        presentation: snap.presentation ?? DEFAULT_BLOG_PRESENTATION,
       };
       // A resumed BYO draft is recognisable by its single 'custom' section +
       // absent research — send it back to the blank editor; everything else
@@ -528,6 +548,7 @@ export function serializeBlogSnapshot(state: BlogWriterState): BlogEditorStateSn
     sectionsMarkdown: { ...state.sectionsMarkdown },
     imageSlots: state.imageSlots,
     imageSelections,
+    presentation: { ...state.presentation },
     resume: snapshotResumeMarker(state),
   };
 }

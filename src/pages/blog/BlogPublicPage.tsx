@@ -26,7 +26,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BlogEngagement } from './engagement/BlogEngagement';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
+import { cn } from '@/lib/utils';
 import { blogPublicPostSchema, type BlogPublicPost } from '@/lib/schemas/blog';
+import { blogThemeStyle, type BlogThemeMode } from '@/lib/themes/blog-theme-registry';
+import { getBlogLayout } from '@/lib/themes/blog-layout-registry';
 
 // ── Data ───────────────────────────────────────────────────────────────────
 
@@ -114,6 +117,22 @@ function useReadingProgress(): number {
     };
   }, []);
   return progress;
+}
+
+// ── Reader color mode (for presentation `mode: 'auto'`) ─────────────────────
+// Follows the reader's OS preference. jsdom has no matchMedia — guarded so the
+// SSR-less SPA and the test env both fall back to light.
+function usePrefersDark(): boolean {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    setDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setDark(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+  return dark;
 }
 
 /** ~225 wpm over the tag-stripped text; always at least 1 minute. */
@@ -208,6 +227,7 @@ export default function BlogPublicPage() {
   const { slug } = useParams<{ slug: string }>();
   const { t, i18n } = useTranslation('blog');
   const progress = useReadingProgress();
+  const prefersDark = usePrefersDark();
 
   const query = useQuery({
     queryKey: ['blog', 'public', 'post', slug],
@@ -262,7 +282,6 @@ export default function BlogPublicPage() {
     );
   }
 
-  const hero = post.images[0] ?? null;
   const publishedDate = post.publishedAt ? new Date(post.publishedAt) : null;
   const dateLabel =
     publishedDate && !Number.isNaN(publishedDate.getTime())
@@ -270,8 +289,50 @@ export default function BlogPublicPage() {
       : null;
   const readMinutes = estimateReadMinutes(post.html);
 
+  // ── Presentation (P3): apply the chosen theme + layout CLIENT-SIDE, scoped
+  // to this page container only (never the app root). The Worker page bakes
+  // tokens into its own HTML; here we approximate from the shared registry so
+  // the SPA route matches. Absent presentation → the app's global theme.
+  const presentation = post.presentation ?? null;
+  const effectiveMode: BlogThemeMode =
+    presentation?.mode === 'dark'
+      ? 'dark'
+      : presentation?.mode === 'light'
+        ? 'light'
+        : prefersDark
+          ? 'dark'
+          : 'light';
+  // Only bake scoped theme vars when a theme id is set (null = default theme,
+  // keep the app tokens); still honor a forced dark mode.
+  const themeStyle = presentation?.themeId ? blogThemeStyle(presentation.themeId, effectiveMode) : {};
+  const layout = getBlogLayout(presentation?.layoutId);
+  const measureClass =
+    layout?.measure === 'narrow'
+      ? 'max-w-[60ch]'
+      : layout?.measure === 'wide'
+        ? 'max-w-[76ch]'
+        : layout?.measure === 'full'
+          ? 'max-w-none'
+          : 'max-w-[68ch]';
+  const bodyFontClass =
+    layout?.bodyFont === 'serif' ? 'font-serif' : layout?.bodyFont === 'mono' ? 'font-mono' : '';
+  // Layout hero treatment: 'none' hides the image; 'full-bleed'/'gallery' widen it.
+  const hero = layout?.hero === 'none' ? null : (post.images[0] ?? null);
+  const heroWide = layout?.hero === 'full-bleed';
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div
+      className={cn(
+        'min-h-screen bg-background text-foreground',
+        effectiveMode === 'dark' && 'dark',
+        bodyFontClass,
+      )}
+      style={themeStyle}
+      data-blog-theme={presentation?.themeId ?? undefined}
+      data-blog-layout={presentation?.layoutId ?? undefined}
+      data-blog-mode={presentation ? effectiveMode : undefined}
+      data-testid="blog-post-root"
+    >
       {/* Reading progress bar */}
       <div
         className="fixed inset-x-0 top-0 z-50 h-1 bg-border/40"
@@ -332,17 +393,29 @@ export default function BlogPublicPage() {
           </div>
           {hero ? (
             <div
-              className="mt-8 overflow-hidden rounded-xl border"
+              className={cn(
+                'mt-8 overflow-hidden rounded-xl border',
+                heroWide && 'md:-mx-8 lg:-mx-16',
+              )}
               style={hero.color ? { backgroundColor: hero.color } : undefined}
+              data-testid="blog-post-hero"
             >
-              <img src={hero.url} alt={hero.alt} loading="eager" className="aspect-[16/9] w-full object-cover" />
+              <img
+                src={hero.url}
+                alt={hero.alt}
+                loading="eager"
+                className={cn('w-full object-cover', heroWide ? 'aspect-[21/9]' : 'aspect-[16/9]')}
+              />
             </div>
           ) : null}
         </section>
 
-        {/* Body — ~68ch editorial measure */}
+        {/* Body — measure driven by the chosen layout (P3). */}
         <article
-          className="prose prose-neutral mx-auto mt-10 w-full max-w-[68ch] px-4 dark:prose-invert prose-headings:tracking-tight prose-img:rounded-lg"
+          className={cn(
+            'prose prose-neutral mx-auto mt-10 w-full px-4 dark:prose-invert prose-headings:tracking-tight prose-img:rounded-lg',
+            measureClass,
+          )}
           data-testid="blog-post-body"
           // Server-assembled + DOMPurify-sanitized above.
           dangerouslySetInnerHTML={{ __html: safeHtml }}

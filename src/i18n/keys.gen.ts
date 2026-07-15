@@ -4056,6 +4056,8 @@ export interface ToolsResource {
   };
   blog_writer: {
     add_section: string;
+    appearance_description: string;
+    appearance_heading: string;
     audience_label: string;
     audience_placeholder: string;
     audit_caveat: string;
@@ -4129,6 +4131,36 @@ export interface ToolsResource {
     images_loading: string;
     images_none: string;
     images_unavailable_note: string;
+    layout_brutalist_desc: string;
+    layout_brutalist_name: string;
+    layout_classic_desc: string;
+    layout_classic_name: string;
+    layout_editorial_desc: string;
+    layout_editorial_name: string;
+    layout_feature_desc: string;
+    layout_feature_name: string;
+    layout_free_badge: string;
+    layout_gallery_desc: string;
+    layout_gallery_name: string;
+    layout_grid_label: string;
+    layout_label: string;
+    layout_locked_hint: string;
+    layout_longform_desc: string;
+    layout_longform_name: string;
+    layout_magazine_desc: string;
+    layout_magazine_name: string;
+    layout_minimal_desc: string;
+    layout_minimal_name: string;
+    layout_pro_badge: string;
+    layout_serif_desc: string;
+    layout_serif_name: string;
+    layout_split_desc: string;
+    layout_split_name: string;
+    layout_terminal_desc: string;
+    layout_terminal_name: string;
+    layout_upgrade_cta: string;
+    layout_zine_desc: string;
+    layout_zine_name: string;
     live_preview_heading: string;
     meta_description_label: string;
     move_down: string;
@@ -4150,6 +4182,11 @@ export interface ToolsResource {
     published_title: string;
     publishing: string;
     queries_heading: string;
+    reader_mode_auto: string;
+    reader_mode_dark: string;
+    reader_mode_hint: string;
+    reader_mode_label: string;
+    reader_mode_light: string;
     remove_section: string;
     researching: string;
     results_heading: string;
@@ -4189,6 +4226,15 @@ export interface ToolsResource {
     suggestions_heading: string;
     target_words_help: string;
     target_words_label: string;
+    theme_grid_label: string;
+    theme_label: string;
+    theme_no_results: string;
+    theme_preview_dark: string;
+    theme_preview_light: string;
+    theme_search_label: string;
+    theme_search_placeholder: string;
+    theme_selected: string;
+    theme_showing: string;
     timeline_heading: string;
     timeline_phase_audit: string;
     timeline_phase_images: string;
@@ -10027,6 +10073,8 @@ export type ToolsKey =
   | "bitwise_calculator.op_label"
   | "bitwise_calculator.title"
   | "blog_writer.add_section"
+  | "blog_writer.appearance_description"
+  | "blog_writer.appearance_heading"
   | "blog_writer.audience_label"
   | "blog_writer.audience_placeholder"
   | "blog_writer.audit_caveat"
@@ -10100,6 +10148,36 @@ export type ToolsKey =
   | "blog_writer.images_loading"
   | "blog_writer.images_none"
   | "blog_writer.images_unavailable_note"
+  | "blog_writer.layout_brutalist_desc"
+  | "blog_writer.layout_brutalist_name"
+  | "blog_writer.layout_classic_desc"
+  | "blog_writer.layout_classic_name"
+  | "blog_writer.layout_editorial_desc"
+  | "blog_writer.layout_editorial_name"
+  | "blog_writer.layout_feature_desc"
+  | "blog_writer.layout_feature_name"
+  | "blog_writer.layout_free_badge"
+  | "blog_writer.layout_gallery_desc"
+  | "blog_writer.layout_gallery_name"
+  | "blog_writer.layout_grid_label"
+  | "blog_writer.layout_label"
+  | "blog_writer.layout_locked_hint"
+  | "blog_writer.layout_longform_desc"
+  | "blog_writer.layout_longform_name"
+  | "blog_writer.layout_magazine_desc"
+  | "blog_writer.layout_magazine_name"
+  | "blog_writer.layout_minimal_desc"
+  | "blog_writer.layout_minimal_name"
+  | "blog_writer.layout_pro_badge"
+  | "blog_writer.layout_serif_desc"
+  | "blog_writer.layout_serif_name"
+  | "blog_writer.layout_split_desc"
+  | "blog_writer.layout_split_name"
+  | "blog_writer.layout_terminal_desc"
+  | "blog_writer.layout_terminal_name"
+  | "blog_writer.layout_upgrade_cta"
+  | "blog_writer.layout_zine_desc"
+  | "blog_writer.layout_zine_name"
   | "blog_writer.live_preview_heading"
   | "blog_writer.meta_description_label"
   | "blog_writer.move_down"
@@ -10121,6 +10199,11 @@ export type ToolsKey =
   | "blog_writer.published_title"
   | "blog_writer.publishing"
   | "blog_writer.queries_heading"
+  | "blog_writer.reader_mode_auto"
+  | "blog_writer.reader_mode_dark"
+  | "blog_writer.reader_mode_hint"
+  | "blog_writer.reader_mode_label"
+  | "blog_writer.reader_mode_light"
   | "blog_writer.remove_section"
   | "blog_writer.researching"
   | "blog_writer.results_heading"
@@ -10160,6 +10243,15 @@ export type ToolsKey =
   | "blog_writer.suggestions_heading"
   | "blog_writer.target_words_help"
   | "blog_writer.target_words_label"
+  | "blog_writer.theme_grid_label"
+  | "blog_writer.theme_label"
+  | "blog_writer.theme_no_results"
+  | "blog_writer.theme_preview_dark"
+  | "blog_writer.theme_preview_light"
+  | "blog_writer.theme_search_label"
+  | "blog_writer.theme_search_placeholder"
+  | "blog_writer.theme_selected"
+  | "blog_writer.theme_showing"
   | "blog_writer.timeline_heading"
   | "blog_writer.timeline_phase_audit"
   | "blog_writer.timeline_phase_images"

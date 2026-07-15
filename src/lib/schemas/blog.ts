@@ -309,6 +309,25 @@ export const blogImageSelectionSnapshotSchema = z.object({
   included: z.boolean(),
 });
 
+// ── Presentation (P3: theme + layout) ─────────────────────────────────────
+// The reader-facing appearance the post publishes with. IDs only — the Worker
+// (P3-A) bakes the authoritative token snapshot from the shared theme registry
+// at publish; the portal only carries the chosen ids + light/dark/auto mode.
+export const BLOG_PRESENTATION_MODES = ['light', 'dark', 'auto'] as const;
+export const blogPresentationModeSchema = z.enum(BLOG_PRESENTATION_MODES);
+
+export const blogPresentationSchema = z.object({
+  /** Theme registry id (`blog-theme-registry.json`); null = default theme. */
+  themeId: z.string().nullable().default(null),
+  /** Layout template id (frozen 12); defaults to the free `classic`. */
+  layoutId: z.string().default('classic'),
+  /** Reader color mode: follow the reader's system (`auto`) or force one. */
+  mode: blogPresentationModeSchema.default('auto'),
+});
+
+export type BlogPresentationMode = (typeof BLOG_PRESENTATION_MODES)[number];
+export type BlogPresentation = z.infer<typeof blogPresentationSchema>;
+
 export const blogEditorStateSnapshotSchema = z.object({
   v: z.literal(BLOG_EDITOR_SNAPSHOT_VERSION),
   topic: z.string(),
@@ -322,6 +341,12 @@ export const blogEditorStateSnapshotSchema = z.object({
   sectionsMarkdown: z.record(z.string(), z.string()),
   imageSlots: z.array(blogImageSlotSchema),
   imageSelections: z.record(z.string(), blogImageSelectionSnapshotSchema),
+  /**
+   * Chosen theme + layout (P3). Optional for backward compatibility — a
+   * snapshot written before P3 has no `presentation` and hydrates to the
+   * default appearance without a version bump.
+   */
+  presentation: blogPresentationSchema.optional(),
   /** Phase-ish resume marker — a HINT; hydration re-derives the safe phase. */
   resume: blogSnapshotResumeSchema,
 });
@@ -406,6 +431,12 @@ const blogPublicPostObjectSchema = z.object({
     .nullable()
     .optional()
     .default(null),
+  /**
+   * Chosen appearance (P3). The Worker page bakes tokens into its own HTML;
+   * the SPA `/blog/:slug` route applies the theme client-side from the shared
+   * registry by id. Tolerated absent so the reader degrades before P3 ships.
+   */
+  presentation: blogPresentationSchema.nullable().optional().default(null),
 });
 
 /**

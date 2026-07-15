@@ -68,6 +68,12 @@ function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
       photoUrl: inc.image.photoUrl,
     })),
     sources: (state.research?.sources ?? []).map((s) => ({ title: s.title, url: s.url })),
+    // P3 appearance — ids only; the Worker bakes tokens at publish.
+    presentation: {
+      themeId: state.presentation.themeId,
+      layoutId: state.presentation.layoutId,
+      mode: state.presentation.mode,
+    },
   };
 }
 

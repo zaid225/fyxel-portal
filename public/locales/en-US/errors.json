@@ -81,5 +81,6 @@
   "COMMENT_BODY_INVALID": "Your comment can't be empty and must be within the allowed length.",
   "GUEST_DETAILS_INVALID": "Please check your name and email address, then try again.",
   "SUBSCRIPTION_TOKEN_INVALID": "That confirmation link is invalid or has expired — please subscribe again.",
-  "TURNSTILE_FAILED": "We couldn't verify that you're human — please try again."
+  "TURNSTILE_FAILED": "We couldn't verify that you're human — please try again.",
+  "BLOG_PRESENTATION_PLAN_REQUIRED": "That theme or layout is available on a higher plan. Pick a free option or upgrade to publish with it."
 }

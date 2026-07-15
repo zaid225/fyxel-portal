@@ -189,6 +189,11 @@ export interface BlogDraftPatchBody {
   }>;
   sources?: Array<{ title: string; url: string }>;
   visibility?: string;
+  /**
+   * Chosen appearance (P3). IDs only — the Worker resolves + bakes the token
+   * snapshot from the shared theme registry at publish.
+   */
+  presentation?: { themeId: string | null; layoutId: string; mode: string };
 }
 
 function extractId(data: unknown): string | null {
