@@ -16,6 +16,15 @@
 
 @import 'tailwindcss';
 
+/* Batch 4 (Tier C block editor): let Tailwind v4 scan the @blocknote/shadcn
+   package so it generates the utility classes its bundled shadcn UI relies on.
+   Without this @source the lazily-loaded block editor renders UNSTYLED. The
+   BlockNote shadcn variant consumes the SAME token var names this file already
+   defines (--background/--foreground/--primary/--border/…), so it inherits the
+   app's active tweakcn theme + light/dark (.dark) automatically — we do NOT
+   re-declare those variables here. Path is relative to this file (src/). */
+@source '../node_modules/@blocknote/shadcn';
+
 /* ===========================================================================
    Theme variables — OKLCH-first with RGB fallback in :root.
    =========================================================================== */
@@ -187,6 +196,15 @@
 /* ===========================================================================
    Base styles
    =========================================================================== */
+
+/* Batch 4: BlockNote shadcn editor border/outline base — its bundled
+   components expect the shadcn border-color + ring reset on descendants.
+   Scoped to `.bn-shadcn` so it never touches the rest of the app. */
+@layer base {
+  .bn-shadcn * {
+    @apply border-border outline-ring/50;
+  }
+}
 
 /* Reserve scrollbar gutter so Radix dialogs don't cause layout shift when
    they lock body scroll (reuse-map row on theme — load-bearing). */

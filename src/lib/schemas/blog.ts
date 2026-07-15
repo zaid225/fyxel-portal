@@ -485,6 +485,15 @@ export function parseMentions(text: string): string[] {
   return out;
 }
 
+/**
+ * Which blank-editor surface a "write my own" draft uses (Batch 4). Optional +
+ * additive: a pre-B4 snapshot has no `entryMode` and hydrates via the existing
+ * single-`custom`-section derivation (→ the Tier-A markdown editor) without a
+ * version bump. `'block'` routes the resume back into the Tier-C block editor.
+ */
+export const blogSnapshotEntryModeSchema = z.enum(['custom', 'block']);
+export type BlogSnapshotEntryMode = z.infer<typeof blogSnapshotEntryModeSchema>;
+
 export const blogEditorStateSnapshotSchema = z.object({
   v: z.literal(BLOG_EDITOR_SNAPSHOT_VERSION),
   topic: z.string(),
@@ -512,6 +521,11 @@ export const blogEditorStateSnapshotSchema = z.object({
   targeting: blogTargetingSchema.optional(),
   /** Editable tag chips (Pillar 2). Optional for backward compatibility. */
   tags: z.array(blogTagSchema).optional(),
+  /**
+   * Blank-editor surface (Batch 4 / Tier C). Optional — absent on pre-B4
+   * snapshots, which resume into the Tier-A markdown editor as before.
+   */
+  entryMode: blogSnapshotEntryModeSchema.optional(),
   /** Phase-ish resume marker — a HINT; hydration re-derives the safe phase. */
   resume: blogSnapshotResumeSchema,
 });

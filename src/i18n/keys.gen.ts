@@ -4110,6 +4110,15 @@ export interface ToolsResource {
     back_to_outline: string;
     back_to_research: string;
     back_to_topic: string;
+    block_beta_badge: string;
+    block_body_help: string;
+    block_body_label: string;
+    block_editor_aria: string;
+    block_heading: string;
+    block_load_error_body: string;
+    block_load_error_title: string;
+    block_loading: string;
+    block_switch_markdown: string;
     cancel_writing: string;
     chip_done: string;
     chip_failed: string;
@@ -4182,6 +4191,9 @@ export interface ToolsResource {
     entry_ai_action: string;
     entry_ai_desc: string;
     entry_ai_title: string;
+    entry_block_action: string;
+    entry_block_desc: string;
+    entry_block_title: string;
     entry_choice_heading: string;
     entry_custom_action: string;
     entry_custom_desc: string;
@@ -10213,6 +10225,15 @@ export type ToolsKey =
   | "blog_writer.back_to_outline"
   | "blog_writer.back_to_research"
   | "blog_writer.back_to_topic"
+  | "blog_writer.block_beta_badge"
+  | "blog_writer.block_body_help"
+  | "blog_writer.block_body_label"
+  | "blog_writer.block_editor_aria"
+  | "blog_writer.block_heading"
+  | "blog_writer.block_load_error_body"
+  | "blog_writer.block_load_error_title"
+  | "blog_writer.block_loading"
+  | "blog_writer.block_switch_markdown"
   | "blog_writer.cancel_writing"
   | "blog_writer.chip_done"
   | "blog_writer.chip_failed"
@@ -10285,6 +10306,9 @@ export type ToolsKey =
   | "blog_writer.entry_ai_action"
   | "blog_writer.entry_ai_desc"
   | "blog_writer.entry_ai_title"
+  | "blog_writer.entry_block_action"
+  | "blog_writer.entry_block_desc"
+  | "blog_writer.entry_block_title"
   | "blog_writer.entry_choice_heading"
   | "blog_writer.entry_custom_action"
   | "blog_writer.entry_custom_desc"

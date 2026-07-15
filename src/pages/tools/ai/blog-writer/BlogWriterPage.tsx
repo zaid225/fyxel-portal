@@ -92,6 +92,7 @@ import {
   BLOG_CUSTOM_SECTION_ID,
   BlogWriterProvider,
   includedBlogImages,
+  isBlankEditorMode,
   useBlogWriter,
   type BlogImageSelection,
   type BlogImagesStatus,
@@ -109,6 +110,7 @@ import { AeoGeoPreview } from './AeoGeoPreview';
 import { PublishPanel } from './PublishPanel';
 import { BlogEntryChoice } from './BlogEntryChoice';
 import { CustomBlogEditor } from './CustomBlogEditor';
+import { BlockEditorMount } from './BlockEditorMount';
 import { UsernameClaim } from '@/pages/blog/engagement/UsernameClaim';
 import { ResumeDraftCard } from './ResumeDraftCard';
 import { SectionTools } from './SectionTools';
@@ -1596,8 +1598,8 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* The AI stepper is meaningless for Tier A custom drafts. */}
-        {state.entryMode === 'custom' ? <span /> : <PhaseStepper phase={phase} />}
+        {/* The AI stepper is meaningless for the blank-editor (Tier A/C) drafts. */}
+        {isBlankEditorMode(state.entryMode) ? <span /> : <PhaseStepper phase={phase} />}
         {state.autosave === 'saving' || state.autosave === 'saved' || state.autosave === 'error' ? (
           <p className="text-xs text-muted-foreground" aria-live="polite" data-testid="blog-autosave">
             {state.autosave === 'saving'
@@ -1643,6 +1645,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         <BlogEntryChoice
           onChooseAI={() => dispatch({ type: 'CHOOSE_AI' })}
           onChooseCustom={() => dispatch({ type: 'START_CUSTOM' })}
+          onChooseBlock={() => dispatch({ type: 'START_BLOCK' })}
         />
       ) : null}
 
@@ -1657,8 +1660,8 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {/* Tier A blank editor (bring-your-own writing). */}
-      {phase === 'custom' && state.outline ? (
+      {/* Tier A blank editor (bring-your-own writing, Markdown). */}
+      {phase === 'custom' && state.entryMode === 'custom' && state.outline ? (
         <CustomBlogEditor
           title={state.outline.title}
           markdown={state.sectionsMarkdown[BLOG_CUSTOM_SECTION_ID] ?? ''}
@@ -1671,6 +1674,26 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           onFindImages={() => void fetchImages()}
           imagesBusy={state.imagesStatus === 'loading'}
           onStartOver={() => dispatch({ type: 'RESET' })}
+        />
+      ) : null}
+
+      {/* Tier C block editor (Batch 4) — lazy-loaded; shares the SAME storage,
+          autosave, and publish path as Tier A. On chunk-load failure it drops
+          the author into the Markdown editor via SWITCH_EDITOR_SURFACE. */}
+      {phase === 'custom' && state.entryMode === 'block' && state.outline ? (
+        <BlockEditorMount
+          title={state.outline.title}
+          markdown={state.sectionsMarkdown[BLOG_CUSTOM_SECTION_ID] ?? ''}
+          onTitleChange={(title) => {
+            if (state.outline) dispatch({ type: 'OUTLINE_EDIT', outline: { ...state.outline, title } });
+          }}
+          onBodyChange={(markdown) =>
+            dispatch({ type: 'SECTION_WRITTEN', sectionId: BLOG_CUSTOM_SECTION_ID, markdown })
+          }
+          onFindImages={() => void fetchImages()}
+          imagesBusy={state.imagesStatus === 'loading'}
+          onStartOver={() => dispatch({ type: 'RESET' })}
+          onSwitchToMarkdown={() => dispatch({ type: 'SWITCH_EDITOR_SURFACE', mode: 'custom' })}
         />
       ) : null}
 

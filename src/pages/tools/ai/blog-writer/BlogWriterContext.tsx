@@ -66,12 +66,23 @@ export type BlogPhase =
 
 /**
  * How the current draft was started. `null` = the entry choice hasn't been made
- * yet (idle shows the "Generate with AI" vs "Write my own" picker); `'ai'` runs
- * the phased pipeline; `'custom'` opens the blank editor.
+ * yet (idle shows the entry picker); `'ai'` runs the phased pipeline; `'custom'`
+ * opens the Tier-A blank Markdown editor; `'block'` opens the Tier-C Notion-style
+ * block editor (Batch 4). `'custom'` and `'block'` are the two "write my own"
+ * surfaces — they share the SAME `phase: 'custom'`, storage (a single 'custom'
+ * section), autosave, and publish path; only the editing surface differs.
  */
-export type BlogEntryMode = 'ai' | 'custom' | null;
+export type BlogEntryMode = 'ai' | 'custom' | 'block' | null;
 
-/** The fixed section id for the single Tier-A custom-writing section. */
+/** The two blank-editor surfaces ("write my own") — share phase + storage. */
+export type BlogBlankEditorMode = 'custom' | 'block';
+
+/** True for the blank-editor modes (Tier A markdown + Tier C block). */
+export function isBlankEditorMode(mode: BlogEntryMode): mode is BlogBlankEditorMode {
+  return mode === 'custom' || mode === 'block';
+}
+
+/** The fixed section id for the single blank-editor (Tier A/C) writing section. */
 export const BLOG_CUSTOM_SECTION_ID = 'custom';
 
 export interface BlogOptions {
@@ -199,6 +210,20 @@ export type BlogWriterAction =
    * SECTION_WRITTEN (id 'custom') — the reducer needs no bespoke edit actions.
    */
   | { type: 'START_CUSTOM' }
+  /**
+   * Pick "Block editor (beta)" (Tier C): seed the same single-section blank
+   * draft START_CUSTOM does, but mark `entryMode: 'block'` so the page mounts
+   * the lazy Notion-style block editor. Storage/autosave/publish are identical
+   * to the Tier-A custom path — only the editing surface changes.
+   */
+  | { type: 'START_BLOCK' }
+  /**
+   * Switch the blank-editor surface WITHOUT touching the draft (title + body +
+   * server binding all preserved). Used by the block-editor lazy-load-failure
+   * fallback to drop the author into the Tier-A markdown editor, and reversible.
+   * Only meaningful while phase is 'custom'.
+   */
+  | { type: 'SWITCH_EDITOR_SURFACE'; mode: BlogBlankEditorMode }
   | { type: 'RESEARCH_START'; topic: string; options: BlogOptions }
   | { type: 'RESEARCH_SUCCESS'; research: BlogResearchResult }
   | { type: 'OUTLINE_START' }
@@ -271,6 +296,36 @@ export type BlogWriterAction =
   | { type: 'DISMISS_ERROR' }
   | { type: 'RESET' };
 
+/**
+ * Seed a blank "write my own" draft (Tier A markdown OR Tier C block). Both
+ * surfaces share the same single-`custom`-section outline + phase 'custom';
+ * only `entryMode` differs. Preserves any existing server binding + appearance/
+ * targeting/tags so entering a blank editor is an EDIT of the draft, not a new
+ * document.
+ */
+function seedBlankEditor(state: BlogWriterState, mode: BlogBlankEditorMode): BlogWriterState {
+  return {
+    ...INITIAL_BLOG_STATE,
+    phase: 'custom',
+    entryMode: mode,
+    outline: {
+      title: '',
+      metaDescription: '',
+      sections: [
+        { id: BLOG_CUSTOM_SECTION_ID, heading: '', bullets: [], targetWords: 0, sourceUrls: [] },
+      ],
+      faq: [],
+    },
+    sectionsMarkdown: {},
+    draftId: state.draftId,
+    autosave: state.autosave,
+    published: state.published,
+    presentation: state.presentation,
+    targeting: state.targeting,
+    tags: state.tags,
+  };
+}
+
 /** Where DISMISS_ERROR resumes: the furthest artifact still in hand. */
 function resumePhase(state: BlogWriterState): BlogPhase {
   if (state.audit) return 'audited';
@@ -289,26 +344,15 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
     case 'START_CUSTOM':
       // Seed a one-section outline the shared autosave/publish path understands.
       // Preserve any existing server binding (custom is an edit of the draft).
-      return {
-        ...INITIAL_BLOG_STATE,
-        phase: 'custom',
-        entryMode: 'custom',
-        outline: {
-          title: '',
-          metaDescription: '',
-          sections: [
-            { id: BLOG_CUSTOM_SECTION_ID, heading: '', bullets: [], targetWords: 0, sourceUrls: [] },
-          ],
-          faq: [],
-        },
-        sectionsMarkdown: {},
-        draftId: state.draftId,
-        autosave: state.autosave,
-        published: state.published,
-        presentation: state.presentation,
-        targeting: state.targeting,
-        tags: state.tags,
-      };
+      return seedBlankEditor(state, 'custom');
+    case 'START_BLOCK':
+      // Same seed as custom — only the surface (entryMode) differs.
+      return seedBlankEditor(state, 'block');
+    case 'SWITCH_EDITOR_SURFACE':
+      // Flip the editing surface in place; keep every artifact + binding. No-op
+      // outside the blank-editor phase (defensive — the page only fires it there).
+      if (state.phase !== 'custom' || state.entryMode === action.mode) return state;
+      return { ...state, entryMode: action.mode };
     case 'RESEARCH_START':
       // A fresh research run invalidates every downstream artifact — but the
       // SERVER BINDING survives: the same draft row keeps autosaving the new
@@ -485,7 +529,11 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         snap.outline.sections.length === 1 &&
         snap.outline.sections[0]?.id === BLOG_CUSTOM_SECTION_ID;
       if (isCustom) {
-        return { ...hydrated, entryMode: 'custom', phase: 'custom' };
+        // Which blank surface? The snapshot's explicit `entryMode` decides
+        // (Batch 4). Pre-B4 snapshots have none → default to the Tier-A markdown
+        // editor, exactly as before.
+        const mode: BlogBlankEditorMode = snap.entryMode === 'block' ? 'block' : 'custom';
+        return { ...hydrated, entryMode: mode, phase: 'custom' };
       }
       // `snap.resume` is a hint; re-derive the phase from the artifacts we
       // actually rebuilt so a marker/artifact mismatch can never strand the
@@ -606,6 +654,10 @@ export function serializeBlogSnapshot(state: BlogWriterState): BlogEditorStateSn
       auto: state.targeting.auto,
     },
     tags: state.tags.map((tg) => ({ slug: tg.slug, name: tg.name })),
+    // Persist the blank-editor surface so a resume re-opens the right editor
+    // (Batch 4). Only the blank modes are recorded; AI drafts derive their phase
+    // from artifacts and carry no entryMode (keeps pre-B4 snapshots byte-stable).
+    ...(isBlankEditorMode(state.entryMode) ? { entryMode: state.entryMode } : {}),
     resume: snapshotResumeMarker(state),
   };
 }

@@ -34,6 +34,7 @@ import {
 } from './blog-api';
 import {
   includedBlogImages,
+  isBlankEditorMode,
   serializeBlogSnapshot,
   useBlogWriter,
   type BlogWriterState,
@@ -155,10 +156,10 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
     },
   });
 
-  // First artifact worth persisting: AI research success, OR (Tier A) the first
-  // non-empty title/body in the blank custom editor.
+  // First artifact worth persisting: AI research success, OR (Tier A markdown /
+  // Tier C block) the first non-empty title/body in either blank editor.
   const hasCustomContent =
-    state.entryMode === 'custom' &&
+    isBlankEditorMode(state.entryMode) &&
     ((state.outline?.title.trim().length ?? 0) > 0 ||
       Object.values(state.sectionsMarkdown).some((m) => m.trim().length > 0));
   const hasFirstArtifact = state.research !== null || hasCustomContent;
