@@ -19,12 +19,13 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import DOMPurify from 'dompurify';
-import { ExternalLink, Library, PenLine } from 'lucide-react';
+import { ExternalLink, Library, MessageCircle, PenLine, ThumbsUp } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BlogEngagement } from './engagement/BlogEngagement';
 import { BlogFaqSection } from './BlogFaqSection';
+import { MoreFromAuthor } from './MoreFromAuthor';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
 import { cn } from '@/lib/utils';
@@ -335,6 +336,17 @@ export default function BlogPublicPage() {
       ? publishedDate.toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })
       : null;
   const readMinutes = estimateReadMinutes(post.html);
+  // Floating engagement summary — only when the post already has reactions or
+  // comments (fail-soft: a quiet post shows no pill). It scrolls to the full
+  // engagement region below.
+  const totalReactions = post.counts.likes + post.counts.dislikes;
+  const showEngagementSummary = totalReactions > 0 || post.counts.comments > 0;
+  const scrollToEngagement = () => {
+    const el = document.getElementById('blog-engagement');
+    if (!el) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
 
   // ── Presentation (P3): apply the chosen theme + layout CLIENT-SIDE, scoped
   // to this page container only (never the app root). Absent presentation →
@@ -408,7 +420,7 @@ export default function BlogPublicPage() {
         aria-valuenow={Math.round(progress * 100)}
       >
         <div
-          className="h-full bg-gradient-to-r from-primary/70 to-primary transition-[width] duration-150"
+          className="h-full bg-primary transition-[width] duration-150"
           style={{ width: `${progress * 100}%` }}
         />
       </div>
@@ -551,21 +563,49 @@ export default function BlogPublicPage() {
         {/* Community layer (Track C2): reactions, comments, newsletter. The
             'blog-community' namespace is route-lazy — a local Suspense keeps
             the article visible while the engagement region hydrates. */}
-        <Suspense
-          fallback={
-            <div className="mx-auto mt-10 w-full max-w-[68ch] px-4">
-              <Skeleton className="h-8 w-40" />
-            </div>
-          }
-        >
-          <BlogEngagement
-            slug={slug}
-            likes={post.counts.likes}
-            dislikes={post.counts.dislikes}
-            commentCount={post.counts.comments}
-          />
-        </Suspense>
+        <div id="blog-engagement" className="scroll-mt-20">
+          <Suspense
+            fallback={
+              <div className="mx-auto mt-10 w-full max-w-[68ch] px-4">
+                <Skeleton className="h-8 w-40" />
+              </div>
+            }
+          >
+            <BlogEngagement
+              slug={slug}
+              likes={post.counts.likes}
+              dislikes={post.counts.dislikes}
+              commentCount={post.counts.comments}
+            />
+          </Suspense>
+        </div>
+
+        {/* Reader end-cap — more posts by this author (fail-soft). */}
+        <MoreFromAuthor username={post.author?.username?.trim() || null} excludeSlug={slug} />
       </main>
+
+      {/* Floating engagement summary — appears once the reader scrolls in. */}
+      {showEngagementSummary ? (
+        <button
+          type="button"
+          onClick={scrollToEngagement}
+          aria-label={t('reactions_summary_aria', { defaultValue: 'Jump to reactions and comments' })}
+          className={cn(
+            'fixed bottom-5 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-3 rounded-full border bg-background/90 px-4 py-2 text-sm font-medium shadow-lg ring-1 ring-black/5 backdrop-blur transition-all duration-300 hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            progress > 0.05 ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
+          )}
+          data-testid="blog-post-engagement-summary"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">{totalReactions}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">{post.counts.comments}</span>
+          </span>
+        </button>
+      ) : null}
 
       {/* Powered-by footer + CTA back into the tool */}
       <footer className="border-t bg-muted/30">

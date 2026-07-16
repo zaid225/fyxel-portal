@@ -1,10 +1,12 @@
 // /blog/author/:username — public author page (Pillar 2 §4).
 //
-// Chrome-free SPA route (outside Layout, like /blog + /blog/:slug): an author
-// header (avatar, display name, "N published posts") + a paginated card grid
-// reusing BlogCards. Unknown username → a friendly 404 state (not a redirect,
-// so the URL stays shareable). Degrades before the backend ships the route:
-// a BlogApiUnavailableError renders the same empty state.
+// Chrome-free SPA route (outside Layout, like /blog + /blog/:slug): a strong
+// author identity header — a hue-accented banner (keyed off the username so it
+// matches the generated covers) with an overlapping avatar/monogram, display
+// name, and "N published posts" — then the shared card grid. Unknown username →
+// a friendly 404 state (not a redirect, so the URL stays shareable). Degrades
+// before the backend ships the route: a BlogApiUnavailableError renders the
+// empty state.
 
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -15,7 +17,7 @@ import { Loader2, PenLine, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BlogApiError, BlogApiUnavailableError, getBlogAuthorPage, type BlogAuthorPage as AuthorPageData } from '@/pages/tools/ai/blog-writer/blog-api';
-import { GridSkeleton, PostCard } from './BlogCards';
+import { coverGradient, GridSkeleton, PostCard } from './BlogCards';
 
 const PAGE_SIZE = 12;
 
@@ -46,7 +48,7 @@ export default function BlogAuthorPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 pb-2 pt-6">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-2 pt-6">
         <Link to="/blog" className="text-sm font-semibold tracking-tight hover:text-primary">
           {t('brand', { defaultValue: 'Fyxel Blog' })}
         </Link>
@@ -55,12 +57,13 @@ export default function BlogAuthorPage() {
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pb-20">
+      <main className="mx-auto w-full max-w-6xl px-4 pb-20">
         {query.isPending ? (
-          <div className="py-12">
-            <div className="mb-10 flex items-center gap-4">
-              <Skeleton className="h-16 w-16 rounded-full" />
-              <div className="space-y-2">
+          <div className="py-8">
+            <Skeleton className="h-28 w-full rounded-3xl" />
+            <div className="-mt-10 mb-10 flex items-end gap-4 px-2 sm:px-6">
+              <Skeleton className="h-20 w-20 rounded-full ring-4 ring-background" />
+              <div className="space-y-2 pb-2">
                 <Skeleton className="h-6 w-40" />
                 <Skeleton className="h-4 w-24" />
               </div>
@@ -69,7 +72,7 @@ export default function BlogAuthorPage() {
           </div>
         ) : notFound ? (
           <div
-            className="mx-auto max-w-md rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+            className="mx-auto mt-10 max-w-md rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
             data-testid="blog-author-404"
           >
             <span
@@ -90,27 +93,32 @@ export default function BlogAuthorPage() {
           </div>
         ) : (
           <>
-            {/* Author header */}
-            <section className="py-12">
-              <div className="flex items-center gap-4">
+            {/* Author identity header — hue banner + overlapping avatar. */}
+            <section className="pt-4">
+              <div
+                aria-hidden="true"
+                className="h-28 w-full rounded-3xl ring-1 ring-inset ring-black/10 md:h-36"
+                style={username ? coverGradient(username) : undefined}
+              />
+              <div className="-mt-10 flex flex-wrap items-end gap-4 px-2 sm:px-6">
                 {author?.avatarUrl ? (
                   <img
                     src={author.avatarUrl}
                     alt=""
-                    width={64}
-                    height={64}
+                    width={80}
+                    height={80}
                     loading="lazy"
-                    className="h-16 w-16 rounded-full object-cover ring-1 ring-border"
+                    className="h-20 w-20 rounded-full object-cover ring-4 ring-background"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-xl font-semibold text-primary"
+                    className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 text-2xl font-semibold text-primary ring-4 ring-background"
                   >
                     {initial}
                   </span>
                 )}
-                <div>
+                <div className="pb-1">
                   <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="blog-author-name">
                     {displayName}
                   </h1>
@@ -126,7 +134,7 @@ export default function BlogAuthorPage() {
 
             {cards.length === 0 ? (
               <div
-                className="rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+                className="mt-10 rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
                 data-testid="blog-author-empty"
               >
                 <p className="text-base font-medium">
@@ -137,7 +145,7 @@ export default function BlogAuthorPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {cards.map((card) => (
                     <PostCard key={card.slug} card={card} />
                   ))}
@@ -165,7 +173,7 @@ export default function BlogAuthorPage() {
       </main>
 
       <footer className="border-t bg-muted/30">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8">
           <p className="text-sm text-muted-foreground">{t('powered_by', { defaultValue: 'Powered by Fyxel' })}</p>
           <Button asChild variant="outline" size="sm" className="gap-2">
             <Link to="/tools/ai/ai-blog-writer">

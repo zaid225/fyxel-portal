@@ -426,6 +426,8 @@ export interface BlogResource {
   cta_short: string;
   faq_heading: string;
   featured_badge: string;
+  feed_all: string;
+  feed_latest: string;
   index_empty: string;
   index_eyebrow: string;
   index_subtitle: string;
@@ -433,9 +435,14 @@ export interface BlogResource {
   index_title: string;
   load_more: string;
   loading_more: string;
+  more_from_author: string;
   post_error: string;
   powered_by: string;
   progress_aria: string;
+  rail_tags_heading: string;
+  rail_write_body: string;
+  rail_write_title: string;
+  reactions_summary_aria: string;
   read_time: string;
   retry: string;
   sources_heading: string;
@@ -467,6 +474,8 @@ export type BlogKey =
   | "cta_short"
   | "faq_heading"
   | "featured_badge"
+  | "feed_all"
+  | "feed_latest"
   | "index_empty"
   | "index_eyebrow"
   | "index_subtitle"
@@ -474,9 +483,14 @@ export type BlogKey =
   | "index_title"
   | "load_more"
   | "loading_more"
+  | "more_from_author"
   | "post_error"
   | "powered_by"
   | "progress_aria"
+  | "rail_tags_heading"
+  | "rail_write_body"
+  | "rail_write_title"
+  | "reactions_summary_aria"
   | "read_time"
   | "retry"
   | "sources_heading"

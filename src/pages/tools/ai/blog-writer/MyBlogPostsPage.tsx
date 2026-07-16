@@ -1,10 +1,12 @@
 // /tools/ai/ai-blog-writer/posts — the author's own blog posts ("My posts").
 //
 // Authenticated route (protected + inside Layout). Header with counts
-// (N posts · N published · N drafts), a card grid of the user's posts (status
-// chip, title, updated date, read time / word count when present), and a keyset
-// "Load more". Each card resumes the draft in the writer (?post= deep-link) or
-// opens the published post. Empty state + skeletons per house style.
+// (N posts · N published · N drafts) and a card grid of the user's posts that
+// adopts the public feed's card language (rounded cover, generated typographic
+// cover art via CoverArt, hover-lift) while keeping the management affordances a
+// public card lacks: a status chip, a "View" link for published posts, and a
+// resume/edit action. Keyset "Load more". Each card resumes the draft in the
+// writer (?post= deep-link) or opens the published post.
 //
 // Degrades before the backend ships GET /api/blog/posts: a
 // BlogApiUnavailableError renders the empty state (no error wall).
@@ -17,9 +19,9 @@ import { Clock, ExternalLink, FileText, Loader2, PenLine, Plus } from 'lucide-re
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
+import { CoverArt } from '@/pages/blog/BlogCards';
 import { listOwnBlogPosts, type BlogOwnPostsPage } from './blog-api';
 import type { BlogOwnPostProjection } from '@/lib/schemas/blog';
 
@@ -60,35 +62,46 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
   const resume = () => navigate(`${WRITER_PATH}?post=${encodeURIComponent(post.id)}`);
 
   return (
-    <Card className="group overflow-hidden transition-colors hover:border-primary/40" data-testid="blog-myposts-card">
-      <CardContent className="flex flex-col gap-3 p-5">
-        <div className="flex items-start justify-between gap-2">
+    <article
+      className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+      data-testid="blog-myposts-card"
+    >
+      <div className="relative aspect-[16/9] w-full [container-type:inline-size]">
+        <CoverArt seed={post.slug || post.id} title={title} image={null} className="absolute inset-0 h-full w-full" />
+        <div className="absolute left-3 top-3">
           <StatusChip status={post.status} />
-          {published && post.slug ? (
-            <Button asChild variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs">
-              <Link to={`/blog/${post.slug}`} data-testid="blog-myposts-view">
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('blog_writer.myposts_view', { defaultValue: 'View' })}
-              </Link>
-            </Button>
-          ) : null}
         </div>
+        {published && post.slug ? (
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="absolute right-3 top-3 h-7 gap-1 border-white/40 bg-background/85 px-2 text-xs backdrop-blur hover:bg-background"
+          >
+            <Link to={`/blog/${post.slug}`} data-testid="blog-myposts-view">
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('blog_writer.myposts_view', { defaultValue: 'View' })}
+            </Link>
+          </Button>
+        ) : null}
+      </div>
 
+      <div className="flex flex-1 flex-col gap-2 p-5">
         <button
           type="button"
           onClick={resume}
-          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          className="rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="blog-myposts-resume"
         >
           <TruncateWithTooltip
             as="h2"
             lines={2}
-            className="text-base font-semibold leading-snug tracking-tight group-hover:text-primary"
+            className="text-base font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary"
             text={title}
           />
         </button>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
           {updatedLabel ? (
             <span>{t('blog_writer.myposts_updated', { date: updatedLabel, defaultValue: 'Updated {date}' })}</span>
           ) : null}
@@ -109,7 +122,7 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="mt-auto flex items-center gap-2 pt-2">
           <Button variant="outline" size="sm" className="gap-1.5" onClick={resume} data-testid="blog-myposts-edit">
             <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
             {published
@@ -117,8 +130,8 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
               : t('blog_writer.myposts_resume', { defaultValue: 'Resume editing' })}
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }
 
@@ -164,9 +177,9 @@ export default function MyBlogPostsPage() {
       </div>
 
       {query.isPending ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="blog-myposts-skeleton">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="blog-myposts-skeleton">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-44 rounded-xl" />
+            <Skeleton key={i} className="h-72 rounded-3xl" />
           ))}
         </div>
       ) : posts.length === 0 ? (
@@ -195,7 +208,7 @@ export default function MyBlogPostsPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post) => (
               <PostRow key={post.id} post={post} />
             ))}

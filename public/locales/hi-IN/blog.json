@@ -64,6 +64,13 @@
   "teaser_badge": "झलक",
   "featured_badge": "विशेष",
   "index_tagline": "विचार, गाइड और फ़ील्ड नोट्स — Fyxel से लिखे और प्रकाशित।",
+  "feed_latest": "ताज़ा",
+  "feed_all": "सभी",
+  "rail_tags_heading": "लोकप्रिय टैग",
+  "rail_write_title": "Fyxel से लिखें",
+  "rail_write_body": "किसी भी विषय को मिनटों में एक परिष्कृत, प्रकाशित पोस्ट में बदलें।",
+  "more_from_author": "{author} की और पोस्ट",
+  "reactions_summary_aria": "प्रतिक्रियाओं और टिप्पणियों पर जाएँ",
   "tag_hub": {
     "eyebrow": "Tag",
     "title": "Posts tagged “{tag}”",

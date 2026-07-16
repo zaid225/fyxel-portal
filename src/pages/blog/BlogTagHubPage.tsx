@@ -1,6 +1,8 @@
 // /blog/tag/:slug — public tag hub (Pillar 2). Chrome-free editorial route
-// (like /blog): a bento grid of the posts sharing one tag, keyset-paginated via
-// GET /api/blog/public/tag/:slug?after=. Reuses the shared bento cards.
+// (like /blog): a strong tag-identity header (hue-accented, keyed off the tag
+// slug so it matches the generated covers), a related-tags chip row with the
+// current tag active, a full-width LEAD story, then the shared card grid.
+// Keyset-paginated via GET /api/blog/public/tag/:slug?after=.
 //
 // Degrades gracefully pre-P2-A: a 404 / non-JSON list renders the friendly
 // empty state (no error wall), so the SPA route is safe to ship ahead of the
@@ -17,7 +19,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { backendFetch } from '@/lib/runners/backend-fetch';
 import { isValidTagSlug, parseBlogPublicCard, type BlogPublicCard } from '@/lib/schemas/blog';
 import { NewsletterBox } from './engagement/NewsletterBox';
-import { FeatureCard, GridSkeleton, PostCard } from './BlogCards';
+import { coverGradient, GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
+import { TagChipRow, useBlogTags } from './BlogTagChips';
 
 const PAGE_SIZE = 12;
 
@@ -59,6 +62,8 @@ export default function BlogTagHubPage() {
   const { t } = useTranslation('blog');
   const { slug = '' } = useParams<{ slug: string }>();
   const validSlug = isValidTagSlug(slug);
+  const tagsQuery = useBlogTags();
+  const tags = tagsQuery.data ?? [];
 
   const query = useInfiniteQuery({
     queryKey: ['blog', 'public', 'tag', slug],
@@ -91,22 +96,41 @@ export default function BlogTagHubPage() {
         </Button>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-20">
-        <section className="py-10 md:py-14">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <TagIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('tag_hub.eyebrow', { defaultValue: 'Tag' })}
-          </span>
-          <h1
-            className="mt-3 text-balance text-4xl font-semibold tracking-tight md:text-6xl"
-            data-testid="blog-tag-hub-title"
-          >
-            {t('tag_hub.title', { tag: tagName, defaultValue: 'Posts tagged “{tag}”' })}
-          </h1>
-        </section>
+      {/* Tag identity header — hue orb keyed off the slug ties the topic to its
+          generated covers. */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-primary/10 to-transparent"
+        />
+        <div className="relative mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
+          <div className="flex items-center gap-4">
+            <span
+              aria-hidden="true"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm ring-1 ring-inset ring-black/10"
+              style={validSlug ? coverGradient(slug) : undefined}
+            >
+              <TagIcon className="h-6 w-6" />
+            </span>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                {t('tag_hub.eyebrow', { defaultValue: 'Tag' })}
+              </span>
+              <h1
+                className="mt-1 text-balance text-4xl font-bold tracking-tight md:text-6xl"
+                data-testid="blog-tag-hub-title"
+              >
+                {t('tag_hub.title', { tag: tagName, defaultValue: 'Posts tagged “{tag}”' })}
+              </h1>
+            </div>
+          </div>
+          {tags.length > 0 ? <TagChipRow tags={tags} activeSlug={slug} className="mt-7" /> : null}
+        </div>
+      </section>
 
+      <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-2">
         {!validSlug ? (
-          <div className="rounded-2xl border border-dashed px-6 py-20 text-center" data-testid="blog-tag-hub-invalid">
+          <div className="rounded-3xl border border-dashed px-6 py-20 text-center" data-testid="blog-tag-hub-invalid">
             <p className="text-sm text-muted-foreground">
               {t('tag_hub.invalid', { defaultValue: 'That tag doesn’t look right.' })}
             </p>
@@ -115,9 +139,12 @@ export default function BlogTagHubPage() {
             </Button>
           </div>
         ) : query.isPending ? (
-          <GridSkeleton />
+          <div className="space-y-8">
+            <LeadSkeleton />
+            <GridSkeleton />
+          </div>
         ) : cards.length === 0 ? (
-          <div className="rounded-2xl border border-dashed px-6 py-20 text-center" data-testid="blog-tag-hub-empty">
+          <div className="rounded-3xl border border-dashed px-6 py-20 text-center" data-testid="blog-tag-hub-empty">
             <p className="text-sm text-muted-foreground">
               {t('tag_hub.empty', { tag: tagName, defaultValue: 'No posts tagged “{tag}” yet — check back soon.' })}
             </p>
@@ -127,8 +154,12 @@ export default function BlogTagHubPage() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {feature ? <FeatureCard card={feature} /> : null}
+            {feature ? (
+              <div className="mb-10">
+                <LeadCard card={feature} />
+              </div>
+            ) : null}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((card) => (
                 <PostCard key={card.slug} card={card} />
               ))}

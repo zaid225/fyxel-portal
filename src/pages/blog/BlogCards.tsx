@@ -1,6 +1,13 @@
-// Shared blog card primitives — the bento-hub cards used by the /blog index
-// (Batch 2.5) and the /blog/tag/:slug hub (Pillar 2). Extracted verbatim so
-// both surfaces render identical cards from one source.
+// Shared blog card primitives — the editorial feed cards used by the /blog
+// index, the /blog/tag/:slug hub, the /blog/author/:username page, and (via the
+// CoverArt primitive) the author's "My posts" management view. Extracted so
+// every surface renders one card system from a single source.
+//
+// Signature element: a slug-derived TYPOGRAPHIC COVER. Posts published without a
+// cover image get a deterministic gradient keyed off the slug/title plus a large
+// monogram — a dev.to-style generated cover that keeps an imageless feed looking
+// intentional instead of empty. Cards are single stretched-link targets; the one
+// nested interactive child (the author chip) opts out with a higher z-index.
 
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,24 +18,117 @@ import { cn } from '@/lib/utils';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import type { BlogPublicCard } from '@/lib/schemas/blog';
 
+// ── Typographic cover (imageless fallback) ──────────────────────────────────
+
+/** A minimal cover image shape the card + management surfaces both satisfy. */
+export interface CoverImageLike {
+  url: string;
+  thumbUrl?: string | null;
+  color?: string | null;
+  alt?: string;
+}
+
+/** FNV-1a hash → stable non-negative int (deterministic per slug/title). */
+function hashSeed(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+/**
+ * A deterministic two-stop gradient derived from a post's slug/title. Hue is the
+ * only variable — saturation/lightness are fixed so every generated cover reads
+ * as part of one family and stays legible under a white monogram in any theme
+ * (it is decorative colored art, same spirit as the Unsplash `color` tint).
+ */
+export function coverGradient(seed: string): { backgroundImage: string } {
+  const h = hashSeed(seed || 'fyxel') % 360;
+  const h2 = (h + 42) % 360;
+  return { backgroundImage: `linear-gradient(135deg, hsl(${h} 58% 48%), hsl(${h2} 64% 38%))` };
+}
+
+/** First grapheme of the title, uppercased — the generated-cover monogram. */
+function monogramOf(title: string): string {
+  return (Array.from(title.trim())[0] ?? '·').toUpperCase();
+}
+
+/**
+ * Cover art for a card: the post's image when present, otherwise a generated
+ * typographic cover (gradient + monogram). Always decorative (empty alt / aria
+ * hidden) — the title is the accessible label via the card's stretched link.
+ */
+export function CoverArt({
+  seed,
+  title,
+  image,
+  eager = false,
+  className,
+}: {
+  seed: string;
+  title: string;
+  image: CoverImageLike | null;
+  eager?: boolean;
+  className?: string;
+}) {
+  if (image) {
+    return (
+      <div
+        className={cn('overflow-hidden', className)}
+        style={image.color ? { backgroundColor: image.color } : undefined}
+      >
+        <img
+          src={image.thumbUrl ?? image.url}
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+        />
+      </div>
+    );
+  }
+  return (
+    <div
+      aria-hidden="true"
+      className={cn('relative flex items-center justify-center overflow-hidden', className)}
+      style={coverGradient(seed)}
+    >
+      {/* Soft radial highlight so the flat gradient gains depth. */}
+      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_120%_at_20%_0%,rgba(255,255,255,0.28),transparent_55%)]" />
+      <span className="select-none font-black leading-none text-white/90 drop-shadow-sm [font-size:clamp(3rem,18cqw,7rem)]">
+        {monogramOf(title)}
+      </span>
+      <Sparkles className="absolute bottom-3 right-3 h-4 w-4 text-white/60" />
+    </div>
+  );
+}
+
+// ── Meta pieces ─────────────────────────────────────────────────────────────
+
 export function CountChips({ card }: { card: BlogPublicCard }) {
   const { t } = useTranslation('blog');
+  if (card.counts.likes <= 0 && card.counts.comments <= 0) return null;
   return (
     <span className="inline-flex items-center gap-3">
-      <span
-        className="inline-flex items-center gap-1"
-        aria-label={t('aria_likes', { count: card.counts.likes, defaultValue: '{count} likes' })}
-      >
-        <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="tabular-nums">{card.counts.likes}</span>
-      </span>
-      <span
-        className="inline-flex items-center gap-1"
-        aria-label={t('aria_comments', { count: card.counts.comments, defaultValue: '{count} comments' })}
-      >
-        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="tabular-nums">{card.counts.comments}</span>
-      </span>
+      {card.counts.likes > 0 ? (
+        <span
+          className="inline-flex items-center gap-1"
+          aria-label={t('aria_likes', { count: card.counts.likes, defaultValue: '{count} likes' })}
+        >
+          <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="tabular-nums">{card.counts.likes}</span>
+        </span>
+      ) : null}
+      {card.counts.comments > 0 ? (
+        <span
+          className="inline-flex items-center gap-1"
+          aria-label={t('aria_comments', { count: card.counts.comments, defaultValue: '{count} comments' })}
+        >
+          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="tabular-nums">{card.counts.comments}</span>
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -40,12 +140,10 @@ export function MetaRow({
 }: {
   card: BlogPublicCard;
   className?: string;
-  /** Feature card overlays a photo — style the author link for legibility. */
+  /** Lead card overlays a photo — style the author link for legibility. */
   onDark?: boolean;
 }) {
   const { t, i18n } = useTranslation('blog');
-  // Prefer the explicit authorUsername (links to the author page); fall back to
-  // the embedded author.username for the display name.
   const username = card.authorUsername?.trim() || card.author?.username?.trim() || null;
   const authorName = card.author?.username?.trim() || username || t('anonymous', { defaultValue: 'Anonymous' });
   const postCount = card.authorPostCount;
@@ -103,8 +201,8 @@ export function MetaRow({
 
 /**
  * Teaser badge. On a card surface it uses the brand accent-chip motif (theme
- * tokens); the `onImage` variant switches to the glass treatment the sibling
- * "Featured" badge uses so it stays legible over a cover photo in any theme.
+ * tokens); the `onImage` variant switches to the glass treatment so it stays
+ * legible over a cover (photo or generated gradient) in any theme.
  */
 export function Badges({ card, onImage = false }: { card: BlogPublicCard; onImage?: boolean }) {
   const { t } = useTranslation('blog');
@@ -114,7 +212,7 @@ export function Badges({ card, onImage = false }: { card: BlogPublicCard; onImag
       className={cn(
         'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
         onImage
-          ? 'bg-white/15 text-white ring-1 ring-inset ring-white/25 backdrop-blur'
+          ? 'bg-black/35 text-white ring-1 ring-inset ring-white/25 backdrop-blur'
           : 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/20',
       )}
     >
@@ -123,92 +221,77 @@ export function Badges({ card, onImage = false }: { card: BlogPublicCard; onImag
   );
 }
 
-/** Feature card — overlaid title on the cover (the newest / hero post). */
-export function FeatureCard({ card }: { card: BlogPublicCard }) {
+// ── Cards ───────────────────────────────────────────────────────────────────
+
+/**
+ * Lead card — the prominent latest/featured post at the top of a feed. A
+ * full-width band: cover on one side, editorial content on the other (stacks on
+ * mobile). Reused by the index hub and the tag hub so the "lead story" reads the
+ * same everywhere.
+ */
+export function LeadCard({ card }: { card: BlogPublicCard }) {
   const { t } = useTranslation('blog');
   const cover = card.images[0] ?? null;
-  const tint = cover?.color ?? null;
   return (
     <div
-      className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background sm:col-span-2 lg:row-span-2"
-      style={tint ? { backgroundColor: tint } : undefined}
+      className="group relative grid overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background md:grid-cols-2"
       data-testid="blog-index-card"
     >
-      {/* Stretched overlay link — whole card navigates to the post; nested
-          interactive children (author chip) opt out via a higher z-index. */}
+      {/* Stretched overlay link — whole card navigates; nested author chip opts
+          out via a higher z-index (see MetaRow). */}
       <Link to={`/blog/${card.slug}`} className="absolute inset-0 z-10 focus:outline-none" aria-label={card.title}>
         <span className="sr-only">{card.title}</span>
       </Link>
-      {cover ? (
-        <img
-          src={cover.url}
-          alt=""
-          loading="eager"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-      ) : (
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-primary/30 via-muted to-background" />
-      )}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-      {/* Micro-interaction: a glass "open" affordance that lifts in on hover. */}
-      <span
-        aria-hidden="true"
-        className="absolute right-5 top-5 z-10 flex h-10 w-10 translate-y-1 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-inset ring-white/25 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-      >
-        <ArrowUpRight className="h-5 w-5" />
-      </span>
-      <div className="relative z-10 flex flex-col gap-3 p-6 text-white md:p-7">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ring-inset ring-white/25 backdrop-blur">
+      <div className="relative aspect-[16/10] w-full [container-type:inline-size] md:aspect-auto md:min-h-[21rem]">
+        <CoverArt seed={card.slug} title={card.title} image={cover} eager className="absolute inset-0 h-full w-full" />
+        <div className="absolute left-4 top-4 flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white ring-1 ring-inset ring-white/25 backdrop-blur">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             {t('featured_badge', { defaultValue: 'Featured' })}
           </span>
           <Badges card={card} onImage />
         </div>
-        <h2 className="text-balance text-2xl font-bold leading-tight tracking-tight md:text-4xl">
+        {/* Hover affordance echoing the standard card. */}
+        <span
+          aria-hidden="true"
+          className="absolute right-4 top-4 flex h-10 w-10 translate-y-1 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-inset ring-white/25 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+        >
+          <ArrowUpRight className="h-5 w-5" />
+        </span>
+      </div>
+      <div className="relative flex flex-col justify-center gap-3 p-6 md:p-8">
+        <h2 className="text-balance text-2xl font-bold leading-tight tracking-tight transition-colors group-hover:text-primary md:text-4xl">
           {card.title}
         </h2>
         {card.excerpt ? (
-          <p className="line-clamp-2 max-w-2xl text-pretty text-sm text-white/80">{card.excerpt}</p>
+          <p className="line-clamp-3 max-w-2xl text-pretty text-sm text-muted-foreground md:text-base">{card.excerpt}</p>
         ) : null}
-        <div className="flex items-center justify-between gap-3 text-white/85">
-          <MetaRow card={card} onDark />
-          <span className="text-white/85">
-            <CountChips card={card} />
-          </span>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2 text-muted-foreground">
+          <MetaRow card={card} />
+          <CountChips card={card} />
         </div>
       </div>
     </div>
   );
 }
 
-/** Standard card. */
-export function PostCard({ card }: { card: BlogPublicCard }) {
+/** Standard feed card. */
+export function PostCard({ card, eager = false }: { card: BlogPublicCard; eager?: boolean }) {
   const cover = card.images[0] ?? null;
-  const tint = cover?.color ?? null;
   return (
-    <div
-      className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-lg focus-within:ring-2 focus-within:ring-ring"
+    <article
+      className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-lg focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
       data-testid="blog-index-card"
     >
-      {/* Stretched overlay link (see FeatureCard). */}
+      {/* Stretched overlay link (see LeadCard). */}
       <Link to={`/blog/${card.slug}`} className="absolute inset-0 z-10 focus:outline-none" aria-label={card.title}>
         <span className="sr-only">{card.title}</span>
       </Link>
-      <div className="relative aspect-[16/9] w-full overflow-hidden" style={tint ? { backgroundColor: tint } : undefined}>
-        {cover ? (
-          <img
-            src={cover.thumbUrl ?? cover.url}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-          />
-        ) : (
-          <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-primary/20 via-muted to-muted" />
-        )}
+      <div className="relative aspect-[16/9] w-full [container-type:inline-size]">
+        <CoverArt seed={card.slug} title={card.title} image={cover} eager={eager} className="absolute inset-0 h-full w-full" />
         {card.visibility === 'teaser' ? (
           <div className="absolute left-3 top-3">
-            <Badges card={card} onImage={Boolean(cover)} />
+            <Badges card={card} onImage />
           </div>
         ) : null}
       </div>
@@ -228,18 +311,48 @@ export function PostCard({ card }: { card: BlogPublicCard }) {
           <CountChips card={card} />
         </div>
       </div>
+    </article>
+  );
+}
+
+// ── Skeletons (match the new layout) ────────────────────────────────────────
+
+function CardSkeleton() {
+  return (
+    <div className="flex flex-col overflow-hidden rounded-3xl border">
+      <Skeleton className="aspect-[16/9] w-full rounded-none" />
+      <div className="space-y-3 p-5">
+        <Skeleton className="h-5 w-11/12" />
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="h-3 w-1/2" />
+      </div>
     </div>
   );
 }
 
-export function GridSkeleton() {
+/** Card-grid skeleton (comfortable 2-col on desktop). */
+export function GridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="blog-index-skeleton">
-      <Skeleton className="h-[22rem] rounded-3xl sm:col-span-2 lg:row-span-2" />
-      <Skeleton className="h-64 rounded-3xl" />
-      <Skeleton className="h-64 rounded-3xl" />
-      <Skeleton className="h-64 rounded-3xl" />
-      <Skeleton className="h-64 rounded-3xl" />
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2" data-testid="blog-index-skeleton">
+      {Array.from({ length: count }).map((_, i) => (
+        <CardSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
+
+/** Lead-band skeleton (matches LeadCard). */
+export function LeadSkeleton() {
+  return (
+    <div className="grid overflow-hidden rounded-3xl border md:grid-cols-2" data-testid="blog-lead-skeleton">
+      <Skeleton className="aspect-[16/10] w-full rounded-none md:aspect-auto md:min-h-[21rem]" />
+      <div className="space-y-4 p-8">
+        <Skeleton className="h-8 w-5/6" />
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-4/5" />
+        <Skeleton className="h-4 w-1/3" />
+      </div>
     </div>
   );
 }
