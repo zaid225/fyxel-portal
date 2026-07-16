@@ -1,4 +1,4 @@
-// /tools/ai/blog-writer/posts — the author's own blog posts ("My posts").
+// /tools/ai/ai-blog-writer/posts — the author's own blog posts ("My posts").
 //
 // Authenticated route (protected + inside Layout). Header with counts
 // (N posts · N published · N drafts), a card grid of the user's posts (status
@@ -23,7 +23,7 @@ import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import { listOwnBlogPosts, type BlogOwnPostsPage } from './blog-api';
 import type { BlogOwnPostProjection } from '@/lib/schemas/blog';
 
-const WRITER_PATH = '/tools/ai/blog-writer';
+const WRITER_PATH = '/tools/ai/ai-blog-writer';
 const PAGE_SIZE = 12;
 
 /** Read time: prefer the projection's readMinutes, else derive from wordCount. */

@@ -154,7 +154,7 @@ const BlogTagHub = lazy(() => import('@/pages/blog/BlogTagHubPage'));
 // /blog/author/:username — public author page (Pillar 2). Registered BEFORE
 // /blog/:slug so "author" is not swallowed as a post slug.
 const BlogAuthor = lazy(() => import('@/pages/blog/BlogAuthorPage'));
-// /tools/ai/blog-writer/posts — the author's "My posts" list (protected).
+// /tools/ai/ai-blog-writer/posts — the author's "My posts" list (protected).
 const MyBlogPosts = lazy(() => import('@/pages/tools/ai/blog-writer/MyBlogPostsPage'));
 // /notifications — full in-app notifications inbox (PRD-23 §3). Protected
 // (notifications are user-private) but NOT VerifiedEmailGated; mirrors the
@@ -451,7 +451,7 @@ function App() {
           }
           path="/history"
         />
-        {/* /tools/ai/blog-writer/posts — the author's "My posts" list
+        {/* /tools/ai/ai-blog-writer/posts — the author's "My posts" list
             (blog perfection batch). Protected (own posts are user-private) but
             NOT VerifiedEmailGated; mirrors /reports + /drafts posture. Registered
             with a full static path so it out-ranks /tools/:category/:slug. */}
@@ -463,7 +463,7 @@ function App() {
               </S>
             </Layout>
           }
-          path="/tools/ai/blog-writer/posts"
+          path="/tools/ai/ai-blog-writer/posts"
         />
         {/* /settings/profile — Fyxel-DB profile fields shell (T-PROF-AUG-03;
             PRD-10 §6.2). Protected but NOT VerifiedEmailGated — profile editing

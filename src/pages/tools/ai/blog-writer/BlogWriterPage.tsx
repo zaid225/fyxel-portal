@@ -1607,7 +1607,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
             </p>
           ) : null}
           <Button asChild variant="outline" size="sm" className="gap-1.5" data-testid="blog-my-posts-link">
-            <Link to="/tools/ai/blog-writer/posts">
+            <Link to="/tools/ai/ai-blog-writer/posts">
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               {t('blog_writer.myposts_link', { defaultValue: 'My posts' })}
             </Link>

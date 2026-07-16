@@ -84,7 +84,7 @@ export default function BlogTagHubPage() {
           </Link>
         </Button>
         <Button asChild variant="ghost" size="sm" className="gap-1.5">
-          <Link to="/tools/ai/blog-writer">
+          <Link to="/tools/ai/ai-blog-writer">
             <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
             {t('cta_short', { defaultValue: 'Write a post' })}
           </Link>
@@ -161,7 +161,7 @@ export default function BlogTagHubPage() {
           <div className="flex flex-col items-start gap-3 md:items-end">
             <p className="text-sm text-muted-foreground">{t('powered_by', { defaultValue: 'Powered by Fyxel' })}</p>
             <Button asChild variant="outline" size="sm" className="gap-2">
-              <Link to="/tools/ai/blog-writer">
+              <Link to="/tools/ai/ai-blog-writer">
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('cta', { defaultValue: 'Write your own with the Fyxel AI Blog Writer' })}
               </Link>

@@ -77,7 +77,7 @@ export default function BlogIndexPage() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-2 pt-6">
         <p className="text-sm font-semibold tracking-tight">{t('brand', { defaultValue: 'Fyxel Blog' })}</p>
         <Button asChild variant="ghost" size="sm" className="gap-1.5">
-          <Link to="/tools/ai/blog-writer">
+          <Link to="/tools/ai/ai-blog-writer">
             <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
             {t('cta_short', { defaultValue: 'Write a post' })}
           </Link>
@@ -130,7 +130,7 @@ export default function BlogIndexPage() {
               {t('index_empty', { defaultValue: 'No posts published yet — check back soon.' })}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-5 gap-1.5">
-              <Link to="/tools/ai/blog-writer">
+              <Link to="/tools/ai/ai-blog-writer">
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('cta_short', { defaultValue: 'Write a post' })}
               </Link>
@@ -173,7 +173,7 @@ export default function BlogIndexPage() {
           <div className="flex flex-col items-start gap-3 md:items-end">
             <p className="text-sm text-muted-foreground">{t('powered_by', { defaultValue: 'Powered by Fyxel' })}</p>
             <Button asChild variant="outline" size="sm" className="gap-2">
-              <Link to="/tools/ai/blog-writer">
+              <Link to="/tools/ai/ai-blog-writer">
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('cta', { defaultValue: 'Write your own with the Fyxel AI Blog Writer' })}
               </Link>

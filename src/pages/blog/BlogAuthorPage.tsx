@@ -168,7 +168,7 @@ export default function BlogAuthorPage() {
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-8">
           <p className="text-sm text-muted-foreground">{t('powered_by', { defaultValue: 'Powered by Fyxel' })}</p>
           <Button asChild variant="outline" size="sm" className="gap-2">
-            <Link to="/tools/ai/blog-writer">
+            <Link to="/tools/ai/ai-blog-writer">
               <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
               {t('cta', { defaultValue: 'Write your own with the Fyxel AI Blog Writer' })}
             </Link>
