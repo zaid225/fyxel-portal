@@ -324,21 +324,28 @@ export function isBlogAuditResult(v: unknown): v is BlogAuditResult {
 // ---------------------------------------------------------------------------
 
 /**
- * One embedded image: hotlinked photo + the VISIBLE attribution caption the
- * Unsplash guidelines require ("Photo by {author} on Unsplash", both linked,
- * URLs already UTM-tagged by the backend). The alt stays DESCRIPTIVE (screen
- * readers); the caption carries the credit. Survives md/html export verbatim.
+ * One embedded image: hotlinked/hosted photo + the VISIBLE figure caption.
+ * The caption is `{descriptive} — <credit>`: the descriptive text is the alt
+ * sentence (screen readers keep the plain alt attribute), and the credit is
+ * the Unsplash attribution ("Photo by {author} on Unsplash", both linked,
+ * URLs already UTM-tagged by the backend) or, for source:'ai',
+ * "AI-generated illustration". User-provided images (upload/external — and
+ * defensively anything without an Unsplash author) carry NO credit line:
+ * caption is the descriptive text alone, omitted entirely without one.
+ * Survives md/html export verbatim.
  */
 function imageMarkdown(included: IncludedBlogImage): string {
   const alt = (included.alt || included.image.alt).replace(/[\[\]]/g, '');
-  // Only Unsplash photos carry the required "Photo by … on Unsplash" credit.
-  // AI/upload/imported images have no attribution (authorName is empty for them
-  // — see customToIncludedImage), so they embed as a bare figure. Keying on
-  // authorName presence keeps this robust regardless of the `source` tag.
-  if (!included.image.authorName) {
-    return `![${alt}](${included.image.url})`;
+  const descriptive = alt.trim();
+  const img = `![${alt}](${included.image.url})`;
+  const prefix = descriptive ? `${descriptive} — ` : '';
+  if (included.source === 'ai') {
+    return `${img}\n\n*${prefix}AI-generated illustration*`;
   }
-  return `![${alt}](${included.image.url})\n\n*Photo by [${included.image.authorName}](${included.image.authorUrl}) on [Unsplash](${included.image.photoUrl})*`;
+  if (included.source === 'upload' || included.source === 'external' || !included.image.authorName) {
+    return descriptive ? `${img}\n\n*${descriptive}*` : img;
+  }
+  return `${img}\n\n*${prefix}Photo by [${included.image.authorName}](${included.image.authorUrl}) on [Unsplash](${included.image.photoUrl})*`;
 }
 
 /**

@@ -96,8 +96,8 @@
   "TURNSTILE_FAILED": "No pudimos verificar que eres humano — inténtalo de nuevo.",
   "BLOG_PRESENTATION_PLAN_REQUIRED": "Ese tema o diseño está disponible en un plan superior. Elige una opción gratuita o mejora tu plan para publicar con él.",
   "TAG_INVALID": "Una de esas etiquetas no es válida — usa minúsculas, números y guiones.",
-  "IMAGE_GENERATION_FAILED": "We could not generate that image. Try a different prompt.",
-  "IMAGE_IMPORT_FAILED": "We could not import that image. Check the link and try again.",
-  "IMAGE_IMPORT_BLOCKED": "That image could not be imported from this source.",
+  "AI_IMAGE_GENERATION_FAILED": "We could not generate that image. Try a different prompt.",
+  "BLOG_IMAGE_IMPORT_FAILED": "We could not import that image. Check the link and try again.",
+  "BLOG_IMAGE_INVALID": "That image is not a supported type or size.",
   "DAILY_LIMIT_EXCEEDED": "You've reached today's limit. Try again tomorrow, or upgrade for a higher limit."
 }

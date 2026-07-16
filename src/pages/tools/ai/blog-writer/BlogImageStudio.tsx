@@ -149,7 +149,7 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
       const res = await generateBlogImage({ draftId, prompt: aiPrompt.trim(), aspect: aiAspect });
       setPending({ url: res.url, alt: res.alt ?? aiPrompt.trim().slice(0, BLOG_IMAGE_ALT_MAX), source: 'ai' });
     } catch (e) {
-      errorToast(e, 'IMAGE_GENERATION_FAILED');
+      errorToast(e, 'AI_IMAGE_GENERATION_FAILED');
     } finally {
       setBusy(false);
     }
@@ -205,7 +205,7 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
       setPending({ url: res.url, alt: res.alt ?? '', source: 'external' });
       setImportUrl('');
     } catch (e) {
-      errorToast(e, 'IMAGE_IMPORT_FAILED');
+      errorToast(e, 'BLOG_IMAGE_IMPORT_FAILED');
     } finally {
       setBusy(false);
     }

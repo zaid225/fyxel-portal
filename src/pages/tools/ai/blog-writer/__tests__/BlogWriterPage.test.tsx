@@ -279,7 +279,7 @@ describe('assembleDraftMarkdown — image embedding + attribution', () => {
     // Hero: image + attribution caption right under the title.
     expect(md).toContain('![Hero alt text](https://images.unsplash.com/h1?w=1080)');
     expect(md).toContain(
-      '*Photo by [Jane Doe](https://unsplash.com/@jane?utm_source=fyxel&utm_medium=referral) on [Unsplash](https://unsplash.com/photos/h1?utm_source=fyxel&utm_medium=referral)*',
+      '*Hero alt text — Photo by [Jane Doe](https://unsplash.com/@jane?utm_source=fyxel&utm_medium=referral) on [Unsplash](https://unsplash.com/photos/h1?utm_source=fyxel&utm_medium=referral)*',
     );
     // Section image sits between the section heading and its body.
     const headingIdx = md.indexOf('## One');

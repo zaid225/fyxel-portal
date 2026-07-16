@@ -4,9 +4,9 @@
     "description": "Error messages keyed by stable backend error codes (PRD-17 §7.1). FE does t('errors.<CODE>') where <CODE> is the value of response.error.code. Falls back to errors.UNKNOWN. Eager-loaded on boot.",
     "task": "T-201",
     "pendingKeys": [
-      "IMAGE_GENERATION_FAILED",
-      "IMAGE_IMPORT_FAILED",
-      "IMAGE_IMPORT_BLOCKED",
+      "AI_IMAGE_GENERATION_FAILED",
+      "BLOG_IMAGE_IMPORT_FAILED",
+      "BLOG_IMAGE_INVALID",
       "UPLOAD_FAILED",
       "DAILY_LIMIT_EXCEEDED"
     ]
@@ -91,8 +91,8 @@
   "TURNSTILE_FAILED": "We couldn't verify that you're human — please try again.",
   "BLOG_PRESENTATION_PLAN_REQUIRED": "That theme or layout is available on a higher plan. Pick a free option or upgrade to publish with it.",
   "TAG_INVALID": "One of those tags isn't valid — use lowercase letters, numbers, and dashes.",
-  "IMAGE_GENERATION_FAILED": "We could not generate that image. Try a different prompt.",
-  "IMAGE_IMPORT_FAILED": "We could not import that image. Check the link and try again.",
-  "IMAGE_IMPORT_BLOCKED": "That image could not be imported from this source.",
+  "AI_IMAGE_GENERATION_FAILED": "We could not generate that image. Try a different prompt.",
+  "BLOG_IMAGE_IMPORT_FAILED": "We could not import that image. Check the link and try again.",
+  "BLOG_IMAGE_INVALID": "That image is not a supported type or size.",
   "DAILY_LIMIT_EXCEEDED": "You've reached today's limit. Try again tomorrow, or upgrade for a higher limit."
 }
