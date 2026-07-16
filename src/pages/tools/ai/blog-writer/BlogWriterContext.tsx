@@ -21,8 +21,10 @@ import { createContext, useContext, useMemo, useReducer, type Dispatch, type Rea
 import type {
   BlogAudience,
   BlogAuditResult,
+  BlogCustomImage,
   BlogEditorStateSnapshot,
   BlogFaqItem,
+  BlogFonts,
   BlogImageSlot,
   BlogOutlineResult,
   BlogPresentation,
@@ -37,6 +39,7 @@ import {
   BLOG_FAQ_MAX,
   BLOG_TAGS_MAX,
   BLOG_TARGET_WORDS_DEFAULT,
+  customToIncludedImage,
   DEFAULT_BLOG_TARGETING,
 } from '@/lib/schemas/blog';
 import { DEFAULT_BLOG_LAYOUT_ID } from '@/lib/themes/blog-layout-registry';
@@ -158,6 +161,8 @@ export interface BlogWriterState {
   imageSlots: BlogImageSlot[];
   /** Keyed by slot index (parallel to imageSlots). */
   imageSelections: Record<number, BlogImageSelection>;
+  /** User-provided + AI-generated images (upload/import/generate side track). */
+  customImages: BlogCustomImage[];
   /** Fire-once guard for the /blog/images/track compliance ping (per draft). */
   imagesTracked: boolean;
   /** Server draft id once persistence bound this session (null = unbound). */
@@ -172,6 +177,9 @@ export interface BlogWriterState {
   targeting: BlogTargeting;
   /** Editable tag chips (P2) — autosaved + sent on PATCH/publish (max 8). */
   tags: BlogTag[];
+  /** Whether the FAQ section publishes (default true). When false, autosave
+   *  sends `faq: []` but the pairs stay in `outline.faq` (nothing deleted). */
+  faqEnabled: boolean;
   /** Generation timeline rows (appended per phase call/result by the page). */
   stageLog: BlogStageLogEntry[];
   error: { code: string; message: string | null } | null;
@@ -190,6 +198,7 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   imagesStatus: 'idle',
   imageSlots: [],
   imageSelections: {},
+  customImages: [],
   imagesTracked: false,
   draftId: null,
   autosave: 'idle',
@@ -197,6 +206,7 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   presentation: DEFAULT_BLOG_PRESENTATION,
   targeting: DEFAULT_BLOG_TARGETING,
   tags: [],
+  faqEnabled: true,
   stageLog: [],
   error: null,
 };
@@ -254,6 +264,12 @@ export type BlogWriterAction =
   | { type: 'IMAGES_ERROR' }
   | { type: 'IMAGE_SWAP'; slotIndex: number; direction: 1 | -1 }
   | { type: 'IMAGE_TOGGLE'; slotIndex: number }
+  /** Attach a user-provided / AI-generated image (upload/import/generate). */
+  | { type: 'ADD_CUSTOM_IMAGE'; image: BlogCustomImage }
+  /** Edit a stored custom image (alt text / section target). */
+  | { type: 'UPDATE_CUSTOM_IMAGE'; id: string; patch: Partial<Pick<BlogCustomImage, 'alt' | 'sectionId'>> }
+  /** Drop a stored custom image. */
+  | { type: 'REMOVE_CUSTOM_IMAGE'; id: string }
   | { type: 'IMAGES_TRACKED' }
   | { type: 'BACK_TO'; phase: 'idle' | 'research_ready' | 'outline_ready' | 'draft_ready' }
   /** Persistence bound a server draft (create-on-first-artifact or resume). */
@@ -271,6 +287,8 @@ export type BlogWriterAction =
   | { type: 'RESET_TARGETING' }
   /** Replace the tag chips (P2). The page validates + caps at 8 before dispatch. */
   | { type: 'SET_TAGS'; tags: BlogTag[] }
+  /** Toggle whether the FAQ section publishes (pairs are kept either way). */
+  | { type: 'SET_FAQ_ENABLED'; enabled: boolean }
   /**
    * Replace the editable FAQ pairs. FAQ lives ON `outline.faq` (so it already
    * serializes/hydrates with the outline — no snapshot change); this is a
@@ -332,6 +350,9 @@ function seedBlankEditor(state: BlogWriterState, mode: BlogBlankEditorMode): Blo
     presentation: state.presentation,
     targeting: state.targeting,
     tags: state.tags,
+    faqEnabled: state.faqEnabled,
+    // Custom images belong to the draft, not a specific pipeline run.
+    customImages: state.customImages,
   };
 }
 
@@ -378,6 +399,8 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         presentation: state.presentation,
         targeting: state.targeting,
         tags: state.tags,
+        faqEnabled: state.faqEnabled,
+        customImages: state.customImages,
       };
     case 'RESEARCH_SUCCESS':
       return { ...state, phase: 'research_ready', research: action.research, error: null };
@@ -479,8 +502,27 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return { ...state, draftId: action.draftId };
     case 'AUTOSAVE_STATUS':
       return state.autosave === action.status ? state : { ...state, autosave: action.status };
-    case 'SET_PRESENTATION':
-      return { ...state, presentation: { ...state.presentation, ...action.presentation } };
+    case 'SET_PRESENTATION': {
+      // Fonts merge field-by-field so a caller can set just heading OR body
+      // (an explicit `undefined` in the patch clears that slot). Everything
+      // else is a shallow replace.
+      const { fonts: fontsPatch, ...rest } = action.presentation;
+      const nextFonts: BlogFonts | undefined =
+        fontsPatch !== undefined ? { ...state.presentation.fonts, ...fontsPatch } : state.presentation.fonts;
+      // Drop empty-string / undefined slots so an all-clear becomes `undefined`
+      // (the PATCH omits fonts entirely → server keeps the theme default).
+      const cleanedFonts =
+        nextFonts && (nextFonts.heading || nextFonts.body)
+          ? {
+              ...(nextFonts.heading ? { heading: nextFonts.heading } : {}),
+              ...(nextFonts.body ? { body: nextFonts.body } : {}),
+            }
+          : undefined;
+      return {
+        ...state,
+        presentation: { ...state.presentation, ...rest, fonts: cleanedFonts },
+      };
+    }
     case 'SET_TARGETING': {
       const nextAudience = action.targeting.audience
         ? { ...state.targeting.audience, ...action.targeting.audience }
@@ -501,6 +543,19 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       // Defensive cap — the page dedupes/validates, but never let the reducer
       // hold more than the storage limit.
       return { ...state, tags: action.tags.slice(0, BLOG_TAGS_MAX) };
+    case 'SET_FAQ_ENABLED':
+      return state.faqEnabled === action.enabled ? state : { ...state, faqEnabled: action.enabled };
+    case 'ADD_CUSTOM_IMAGE':
+      return { ...state, customImages: [...state.customImages, action.image] };
+    case 'UPDATE_CUSTOM_IMAGE':
+      return {
+        ...state,
+        customImages: state.customImages.map((img) =>
+          img.id === action.id ? { ...img, ...action.patch } : img,
+        ),
+      };
+    case 'REMOVE_CUSTOM_IMAGE':
+      return { ...state, customImages: state.customImages.filter((img) => img.id !== action.id) };
     case 'SET_FAQ':
       // FAQ rides on the outline; without one there is nowhere to store it.
       if (!state.outline) return state;
@@ -535,6 +590,9 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         // Pre-P2 snapshots carry no targeting/tags → auto targeting + no tags.
         targeting: snap.targeting ?? DEFAULT_BLOG_TARGETING,
         tags: snap.tags ?? [],
+        // Additive fields — pre-feature snapshots hydrate to their defaults.
+        customImages: snap.customImages ?? [],
+        faqEnabled: snap.faqEnabled ?? true,
       };
       // A resumed BYO draft is recognisable by its single 'custom' section +
       // absent research — send it back to the blank editor; everything else
@@ -618,8 +676,13 @@ export function includedBlogImages(state: BlogWriterState): IncludedBlogImage[] 
     if (!selection || !selection.included) return;
     const image = slot.candidates[selection.candidateIndex];
     if (!image) return;
-    included.push({ sectionId: slot.sectionId, alt: slot.alt, image });
+    included.push({ sectionId: slot.sectionId, alt: slot.alt, image, source: 'unsplash' });
   });
+  // User-provided + AI-generated images ride the SAME assembly/publish flow;
+  // they carry their own provenance ('ai' | 'upload' | 'external').
+  for (const custom of state.customImages) {
+    included.push(customToIncludedImage(custom));
+  }
   return included;
 }
 
@@ -663,6 +726,8 @@ export function serializeBlogSnapshot(state: BlogWriterState): BlogEditorStateSn
     sectionsMarkdown: { ...state.sectionsMarkdown },
     imageSlots: state.imageSlots,
     imageSelections,
+    customImages: state.customImages.map((img) => ({ ...img })),
+    faqEnabled: state.faqEnabled,
     presentation: { ...state.presentation },
     targeting: {
       contentType: state.targeting.contentType,

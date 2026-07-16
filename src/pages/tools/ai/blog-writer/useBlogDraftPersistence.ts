@@ -68,13 +68,18 @@ export function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
       authorName: inc.image.authorName,
       authorUrl: inc.image.authorUrl,
       photoUrl: inc.image.photoUrl,
+      // Provenance rides through so the Worker knows which images to attribute
+      // (unsplash) vs render bare (ai/upload/external).
+      source: inc.source,
     })),
     sources: (state.research?.sources ?? []).map((s) => ({ title: s.title, url: s.url })),
-    // P3 appearance — ids only; the Worker bakes tokens at publish.
+    // P3 appearance — ids only; the Worker bakes tokens at publish. `fonts` is
+    // omitted when unset so the server keeps the theme/layout default font.
     presentation: {
       themeId: state.presentation.themeId,
       layoutId: state.presentation.layoutId,
       mode: state.presentation.mode,
+      ...(state.presentation.fonts ? { fonts: state.presentation.fonts } : {}),
     },
     // P2 targeting — content-type id (or null) + audience object + tag slugs.
     content_type: state.targeting.contentType,
@@ -82,7 +87,9 @@ export function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
     tags: state.tags.map((tg) => tg.slug),
     // FAQ pairs (→ FAQPage markup). Only complete, trimmed, wire-clamped pairs
     // are sent (toFaqPatchPayload) so a half-typed row never 400s the autosave.
-    faq: toFaqPatchPayload(state.outline?.faq ?? []),
+    // When the author disables the FAQ section, we send `[]` (clears the
+    // published FAQ) but KEEP the pairs in state so re-enabling restores them.
+    faq: state.faqEnabled ? toFaqPatchPayload(state.outline?.faq ?? []) : [],
   };
 }
 

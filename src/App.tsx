@@ -151,6 +151,11 @@ const BlogPublic = lazy(() => import('@/pages/blog/BlogPublicPage'));
 // /blog/tag/:slug — public tag hub (Pillar 2). Must be registered BEFORE
 // /blog/:slug so "tag" is not swallowed as a post slug.
 const BlogTagHub = lazy(() => import('@/pages/blog/BlogTagHubPage'));
+// /blog/author/:username — public author page (Pillar 2). Registered BEFORE
+// /blog/:slug so "author" is not swallowed as a post slug.
+const BlogAuthor = lazy(() => import('@/pages/blog/BlogAuthorPage'));
+// /tools/ai/blog-writer/posts — the author's "My posts" list (protected).
+const MyBlogPosts = lazy(() => import('@/pages/tools/ai/blog-writer/MyBlogPostsPage'));
 // /notifications — full in-app notifications inbox (PRD-23 §3). Protected
 // (notifications are user-private) but NOT VerifiedEmailGated; mirrors the
 // /reports posture. The header bell's "View all" links here.
@@ -221,6 +226,7 @@ function App() {
           shared post URLs work signed-out. */}
       <Route element={<S><BlogIndex /></S>} path="/blog" />
       <Route element={<S><BlogTagHub /></S>} path="/blog/tag/:slug" />
+      <Route element={<S><BlogAuthor /></S>} path="/blog/author/:username" />
       <Route element={<S><BlogPublic /></S>} path="/blog/:slug" />
 
       {/* Invite acceptance landing (PRD-16 §7.4–§7.6 — T-ORG-22):
@@ -444,6 +450,20 @@ function App() {
             </Layout>
           }
           path="/history"
+        />
+        {/* /tools/ai/blog-writer/posts — the author's "My posts" list
+            (blog perfection batch). Protected (own posts are user-private) but
+            NOT VerifiedEmailGated; mirrors /reports + /drafts posture. Registered
+            with a full static path so it out-ranks /tools/:category/:slug. */}
+        <Route
+          element={
+            <Layout>
+              <S>
+                <MyBlogPosts />
+              </S>
+            </Layout>
+          }
+          path="/tools/ai/blog-writer/posts"
         />
         {/* /settings/profile — Fyxel-DB profile fields shell (T-PROF-AUG-03;
             PRD-10 §6.2). Protected but NOT VerifiedEmailGated — profile editing

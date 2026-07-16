@@ -13,11 +13,18 @@
 
 import { backendFetch } from '@/lib/runners/backend-fetch';
 import {
+  blogOwnPostCountsSchema,
+  blogPublicAuthorProfileSchema,
   parseBlogOwnPostProjection,
+  parseBlogPublicCard,
   parseBlogTag,
   type BlogAudience,
   type BlogEditorStateSnapshot,
+  type BlogImageSource,
+  type BlogOwnPostCounts,
   type BlogOwnPostProjection,
+  type BlogPublicAuthorProfile,
+  type BlogPublicCard,
   type BlogTag,
 } from '@/lib/schemas/blog';
 
@@ -189,14 +196,23 @@ export interface BlogDraftPatchBody {
     authorName: string;
     authorUrl: string;
     photoUrl: string;
+    /** Provenance — 'unsplash' | 'ai' | 'upload' | 'external' (attribution only
+     *  applies to 'unsplash'). Additive; older backends ignore it. */
+    source: string;
   }>;
   sources?: Array<{ title: string; url: string }>;
   visibility?: string;
   /**
    * Chosen appearance (P3). IDs only — the Worker resolves + bakes the token
-   * snapshot from the shared theme registry at publish.
+   * snapshot from the shared theme registry at publish. `fonts` (heading/body
+   * font ids) is omitted when unset so the server keeps the theme default.
    */
-  presentation?: { themeId: string | null; layoutId: string; mode: string };
+  presentation?: {
+    themeId: string | null;
+    layoutId: string;
+    mode: string;
+    fonts?: { heading?: string; body?: string };
+  };
   /**
    * Content-type + audience targeting (P2). FROZEN contract — the Worker reads
    * `content_type` (a frozen id or null) and `audience` (all-optional object)
@@ -329,4 +345,162 @@ export async function listBlogTags(limit = 60): Promise<BlogTag[]> {
       ? (data as { items: unknown[] }).items
       : [];
   return items.map(parseBlogTag).filter((tg): tg is BlogTag => tg !== null);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Images — AI generation + user upload + import-from-link (feature-detected).
+// All three raise BlogApiError with a backend ErrorCode the UI renders via
+// t('errors.<CODE>'); a missing route raises BlogApiUnavailableError.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** One stored image result (AI/upload/import all return the same shape). */
+export interface BlogStoredImage {
+  url: string;
+  key: string;
+  /** AI generation echoes an alt suggestion; upload/import may omit it. */
+  alt?: string;
+}
+
+function toStoredImage(data: unknown): BlogStoredImage {
+  const o = (data ?? {}) as Record<string, unknown>;
+  const url = typeof o.url === 'string' ? o.url : '';
+  const key = typeof o.key === 'string' ? o.key : '';
+  if (!url) throw new BlogApiError('BACKEND_ERROR', 500, 'Image response carried no url.');
+  return { url, key, ...(typeof o.alt === 'string' ? { alt: o.alt } : {}) };
+}
+
+/** POST /api/blog/images/generate — AI image (pro, ≤8/user/day server-side). */
+export async function generateBlogImage(input: {
+  draftId: string;
+  prompt: string;
+  aspect?: 'wide' | 'square';
+}): Promise<BlogStoredImage> {
+  const data = await blogApiRequest('/api/blog/images/generate', {
+    method: 'POST',
+    jsonBody: {
+      draft_id: input.draftId,
+      prompt: input.prompt,
+      ...(input.aspect ? { aspect: input.aspect } : {}),
+    },
+  });
+  return toStoredImage(data);
+}
+
+/** POST /api/blog/images/upload — multipart user upload (free, daily-capped). */
+export async function uploadBlogImage(draftId: string, file: File): Promise<BlogStoredImage> {
+  const form = new FormData();
+  form.append('draft_id', draftId);
+  form.append('file', file);
+  let res: Response;
+  try {
+    // NOTE: no jsonBody — backendFetch must forward the FormData verbatim so the
+    // browser sets the multipart boundary. Do NOT set Content-Type manually.
+    res = await backendFetch('/api/blog/images/upload', { method: 'POST', body: form });
+  } catch (e) {
+    throw new BlogApiUnavailableError(e instanceof Error ? e.message : String(e));
+  }
+  return toStoredImage(await normalizeImageResponse(res, '/api/blog/images/upload'));
+}
+
+/** POST /api/blog/images/import — import an external image by URL (https only). */
+export async function importBlogImage(draftId: string, url: string): Promise<BlogStoredImage> {
+  const data = await blogApiRequest('/api/blog/images/import', {
+    method: 'POST',
+    jsonBody: { draft_id: draftId, url },
+  });
+  return toStoredImage(data);
+}
+
+/** Shared envelope normalization for the multipart upload (no jsonBody path). */
+async function normalizeImageResponse(res: Response, path: string): Promise<unknown> {
+  if (res.status === 404) throw new BlogApiUnavailableError(`404 at ${path}`);
+  const ct = res.headers.get('content-type') ?? '';
+  if (!ct.includes('application/json')) {
+    throw new BlogApiUnavailableError(`non-JSON response (HTTP ${res.status}) at ${path}`);
+  }
+  let body: { success?: boolean; data?: unknown; error?: { code?: string; message?: string } | string };
+  try {
+    body = (await res.json()) as typeof body;
+  } catch {
+    throw new BlogApiUnavailableError(`malformed JSON (HTTP ${res.status}) at ${path}`);
+  }
+  if (!res.ok || body.success === false) {
+    const rawErr = body.error;
+    const code =
+      typeof rawErr === 'string' ? rawErr : typeof rawErr?.code === 'string' ? rawErr.code : `HTTP_${res.status}`;
+    if (code === 'NOT_IMPLEMENTED') throw new BlogApiUnavailableError(`NOT_IMPLEMENTED at ${path}`);
+    const message =
+      (typeof rawErr === 'object' && rawErr && typeof rawErr.message === 'string' ? rawErr.message : undefined) ?? code;
+    throw new BlogApiError(code, res.status, message);
+  }
+  return body.data ?? body;
+}
+
+/** Re-export the image-source union for callers that build custom-image rows. */
+export type { BlogImageSource };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// My posts (owner) + public author page — keyset paginated.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface BlogOwnPostsPage {
+  items: BlogOwnPostProjection[];
+  nextCursor: string | null;
+  counts: BlogOwnPostCounts;
+}
+
+function readNextCursor(o: Record<string, unknown>): string | null {
+  const c = o.nextCursor;
+  return typeof c === 'string' && c !== '' ? c : null;
+}
+
+/** GET /api/blog/posts?cursor=&limit= — the owner's posts + counts (keyset). */
+export async function listOwnBlogPosts(cursor: string | null, limit = 12): Promise<BlogOwnPostsPage> {
+  const qs = new URLSearchParams({ limit: String(limit) });
+  if (cursor) qs.set('cursor', cursor);
+  const data = await blogApiRequest(`/api/blog/posts?${qs.toString()}`, { method: 'GET' });
+  const o = (data && typeof data === 'object' && !Array.isArray(data) ? data : {}) as Record<string, unknown>;
+  const rawItems = Array.isArray(o.items) ? o.items : Array.isArray(data) ? (data as unknown[]) : [];
+  const items = rawItems
+    .map((item) => parseBlogOwnPostProjection(item))
+    .filter((p): p is BlogOwnPostProjection => p !== null);
+  const counts = blogOwnPostCountsSchema.safeParse(o.counts);
+  return {
+    items,
+    nextCursor: readNextCursor(o),
+    counts: counts.success ? counts.data : { total: 0, published: 0, drafts: 0 },
+  };
+}
+
+export interface BlogAuthorPage {
+  author: BlogPublicAuthorProfile | null;
+  items: BlogPublicCard[];
+  nextCursor: string | null;
+}
+
+/**
+ * GET /api/blog/public/author/:username — author profile + their published
+ * posts (keyset). A 404 (unknown username) surfaces as BlogApiError('NOT_FOUND')
+ * OR BlogApiUnavailableError (route not deployed) — the page renders its 404
+ * state for the former and its empty state for the latter.
+ */
+export async function getBlogAuthorPage(
+  username: string,
+  cursor: string | null,
+  limit = 12,
+): Promise<BlogAuthorPage> {
+  const qs = new URLSearchParams({ limit: String(limit) });
+  if (cursor) qs.set('cursor', cursor);
+  const data = await blogApiRequest(
+    `/api/blog/public/author/${encodeURIComponent(username)}?${qs.toString()}`,
+    { method: 'GET' },
+  );
+  const o = (data && typeof data === 'object' && !Array.isArray(data) ? data : {}) as Record<string, unknown>;
+  const authorParsed = blogPublicAuthorProfileSchema.safeParse(o.author);
+  const rawItems = Array.isArray(o.items) ? o.items : [];
+  return {
+    author: authorParsed.success ? authorParsed.data : null,
+    items: rawItems.map(parseBlogPublicCard).filter((c): c is BlogPublicCard => c !== null),
+    nextCursor: readNextCursor(o),
+  };
 }

@@ -8,6 +8,7 @@ import { ArrowUpRight, Clock, MessageCircle, Sparkles, ThumbsUp } from 'lucide-r
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import type { BlogPublicCard } from '@/lib/schemas/blog';
 
 export function CountChips({ card }: { card: BlogPublicCard }) {
@@ -32,9 +33,22 @@ export function CountChips({ card }: { card: BlogPublicCard }) {
   );
 }
 
-export function MetaRow({ card, className }: { card: BlogPublicCard; className?: string }) {
+export function MetaRow({
+  card,
+  className,
+  onDark = false,
+}: {
+  card: BlogPublicCard;
+  className?: string;
+  /** Feature card overlays a photo — style the author link for legibility. */
+  onDark?: boolean;
+}) {
   const { t, i18n } = useTranslation('blog');
-  const authorName = card.author?.username?.trim() || t('anonymous', { defaultValue: 'Anonymous' });
+  // Prefer the explicit authorUsername (links to the author page); fall back to
+  // the embedded author.username for the display name.
+  const username = card.authorUsername?.trim() || card.author?.username?.trim() || null;
+  const authorName = card.author?.username?.trim() || username || t('anonymous', { defaultValue: 'Anonymous' });
+  const postCount = card.authorPostCount;
   const date = card.publishedAt ? new Date(card.publishedAt) : null;
   const dateLabel =
     date && !Number.isNaN(date.getTime())
@@ -42,7 +56,32 @@ export function MetaRow({ card, className }: { card: BlogPublicCard; className?:
       : null;
   return (
     <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', className)}>
-      <span className="font-medium">{authorName}</span>
+      {/* Author chip → author page. `relative z-20` lifts it above the card's
+          stretched overlay link so its own click wins (nested-link safe). */}
+      {card.authorUsername ? (
+        <Link
+          to={`/blog/author/${card.authorUsername}`}
+          className={cn(
+            'relative z-20 inline-flex items-center gap-1.5 font-medium underline-offset-2 hover:underline',
+            onDark ? 'text-white' : 'hover:text-primary',
+          )}
+          data-testid="blog-card-author"
+        >
+          <span>{authorName}</span>
+          {typeof postCount === 'number' && postCount > 0 ? (
+            <span
+              className={cn(
+                'rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
+                onDark ? 'bg-white/15 ring-1 ring-inset ring-white/25' : 'bg-primary/10 text-primary',
+              )}
+            >
+              {t('author_post_count', { count: postCount, defaultValue: '{count, plural, one {# post} other {# posts}}' })}
+            </span>
+          ) : null}
+        </Link>
+      ) : (
+        <span className="font-medium">{authorName}</span>
+      )}
       {dateLabel ? (
         <>
           <span aria-hidden="true">·</span>
@@ -90,12 +129,16 @@ export function FeatureCard({ card }: { card: BlogPublicCard }) {
   const cover = card.images[0] ?? null;
   const tint = cover?.color ?? null;
   return (
-    <Link
-      to={`/blog/${card.slug}`}
-      className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:col-span-2 lg:row-span-2"
+    <div
+      className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background sm:col-span-2 lg:row-span-2"
       style={tint ? { backgroundColor: tint } : undefined}
       data-testid="blog-index-card"
     >
+      {/* Stretched overlay link — whole card navigates to the post; nested
+          interactive children (author chip) opt out via a higher z-index. */}
+      <Link to={`/blog/${card.slug}`} className="absolute inset-0 z-10 focus:outline-none" aria-label={card.title}>
+        <span className="sr-only">{card.title}</span>
+      </Link>
       {cover ? (
         <img
           src={cover.url}
@@ -129,13 +172,13 @@ export function FeatureCard({ card }: { card: BlogPublicCard }) {
           <p className="line-clamp-2 max-w-2xl text-pretty text-sm text-white/80">{card.excerpt}</p>
         ) : null}
         <div className="flex items-center justify-between gap-3 text-white/85">
-          <MetaRow card={card} />
+          <MetaRow card={card} onDark />
           <span className="text-white/85">
             <CountChips card={card} />
           </span>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 
@@ -144,11 +187,14 @@ export function PostCard({ card }: { card: BlogPublicCard }) {
   const cover = card.images[0] ?? null;
   const tint = cover?.color ?? null;
   return (
-    <Link
-      to={`/blog/${card.slug}`}
-      className="group flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <div
+      className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-lg focus-within:ring-2 focus-within:ring-ring"
       data-testid="blog-index-card"
     >
+      {/* Stretched overlay link (see FeatureCard). */}
+      <Link to={`/blog/${card.slug}`} className="absolute inset-0 z-10 focus:outline-none" aria-label={card.title}>
+        <span className="sr-only">{card.title}</span>
+      </Link>
       <div className="relative aspect-[16/9] w-full overflow-hidden" style={tint ? { backgroundColor: tint } : undefined}>
         {cover ? (
           <img
@@ -168,7 +214,7 @@ export function PostCard({ card }: { card: BlogPublicCard }) {
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h2 className="flex items-start justify-between gap-2 text-balance text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
-          <span>{card.title}</span>
+          <TruncateWithTooltip as="span" lines={2} className="min-w-0" text={card.title} />
           <ArrowUpRight
             className="mt-0.5 h-4 w-4 shrink-0 -translate-x-1 text-primary opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
             aria-hidden="true"
@@ -182,7 +228,7 @@ export function PostCard({ card }: { card: BlogPublicCard }) {
           <CountChips card={card} />
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 

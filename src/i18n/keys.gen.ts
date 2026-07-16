@@ -412,6 +412,14 @@ export interface BlogResource {
   aria_comments: string;
   aria_dislikes: string;
   aria_likes: string;
+  author: {
+    browse_all: string;
+    empty: string;
+    not_found_hint: string;
+    not_found_title: string;
+    published_count: string;
+  };
+  author_post_count: string;
   back_to_blog: string;
   brand: string;
   cta: string;
@@ -447,6 +455,12 @@ export type BlogKey =
   | "aria_comments"
   | "aria_dislikes"
   | "aria_likes"
+  | "author.browse_all"
+  | "author.empty"
+  | "author.not_found_hint"
+  | "author.not_found_title"
+  | "author.published_count"
+  | "author_post_count"
   | "back_to_blog"
   | "brand"
   | "cta"
@@ -1552,6 +1566,7 @@ export interface ErrorsResource {
   COUPON_DISCOUNT_TOO_LARGE: string;
   COUPON_PACK_MISMATCH: string;
   COUPON_SCOPE_MISMATCH: string;
+  DAILY_LIMIT_EXCEEDED: string;
   DOWNLOAD_FAILED: string;
   DUPLICATE_ENTRY: string;
   ELEVATED_TARGET_FORBIDDEN: string;
@@ -1560,6 +1575,9 @@ export interface ErrorsResource {
   FIELD_TOO_SHORT: string;
   FORBIDDEN: string;
   GUEST_DETAILS_INVALID: string;
+  IMAGE_GENERATION_FAILED: string;
+  IMAGE_IMPORT_BLOCKED: string;
+  IMAGE_IMPORT_FAILED: string;
   INPUT_FLAGGED_PROFANITY: string;
   INSUFFICIENT_CREDITS: string;
   INTERNAL_ERROR: string;
@@ -1635,6 +1653,7 @@ export type ErrorsKey =
   | "COUPON_DISCOUNT_TOO_LARGE"
   | "COUPON_PACK_MISMATCH"
   | "COUPON_SCOPE_MISMATCH"
+  | "DAILY_LIMIT_EXCEEDED"
   | "DOWNLOAD_FAILED"
   | "DUPLICATE_ENTRY"
   | "ELEVATED_TARGET_FORBIDDEN"
@@ -1643,6 +1662,9 @@ export type ErrorsKey =
   | "FIELD_TOO_SHORT"
   | "FORBIDDEN"
   | "GUEST_DETAILS_INVALID"
+  | "IMAGE_GENERATION_FAILED"
+  | "IMAGE_IMPORT_BLOCKED"
+  | "IMAGE_IMPORT_FAILED"
   | "INPUT_FLAGGED_PROFANITY"
   | "INSUFFICIENT_CREDITS"
   | "INTERNAL_ERROR"
@@ -4219,6 +4241,8 @@ export interface ToolsResource {
     faq_answer_label: string;
     faq_answer_placeholder: string;
     faq_count_badge: string;
+    faq_disabled_hint: string;
+    faq_disabled_title: string;
     faq_editor_description: string;
     faq_editor_heading: string;
     faq_empty_hint: string;
@@ -4233,15 +4257,61 @@ export interface ToolsResource {
     faq_question_label: string;
     faq_question_placeholder: string;
     faq_remove: string;
+    faq_toggle_aria: string;
+    faq_toggle_label: string;
     findings_heading: string;
     follow_toggle: string;
+    font_body_label: string;
+    font_group_sans: string;
+    font_group_serif: string;
+    font_heading_label: string;
+    font_preview_body: string;
+    font_preview_title: string;
+    font_theme_default: string;
     generate_outline: string;
+    image_added: string;
+    image_ai_aspect_label: string;
+    image_ai_aspect_square: string;
+    image_ai_aspect_wide: string;
+    image_ai_generate: string;
+    image_ai_limit_note: string;
+    image_ai_locked_hint: string;
+    image_ai_locked_title: string;
+    image_ai_prompt_label: string;
+    image_ai_prompt_placeholder: string;
+    image_alt_label: string;
+    image_alt_placeholder: string;
     image_attribution_on: string;
     image_attribution_prefix: string;
+    image_badge_ai: string;
+    image_badge_external: string;
+    image_badge_upload: string;
+    image_discard: string;
+    image_dropzone_aria: string;
+    image_dropzone_hint: string;
+    image_dropzone_title: string;
     image_exclude: string;
+    image_find_photos: string;
+    image_import_hint: string;
+    image_import_label: string;
+    image_import_run: string;
     image_include: string;
+    image_include_btn: string;
     image_next: string;
+    image_no_alt: string;
+    image_pending_alt: string;
+    image_place_cover: string;
     image_prev: string;
+    image_regenerate: string;
+    image_regenerate_warn: string;
+    image_remove: string;
+    image_section_label: string;
+    image_source_ai: string;
+    image_source_unsplash: string;
+    image_source_yours: string;
+    image_studio_heading: string;
+    image_studio_unbound: string;
+    image_unsplash_hint: string;
     images_description: string;
     images_heading: string;
     images_hero_label: string;
@@ -4287,6 +4357,23 @@ export interface ToolsResource {
     meta_description_label: string;
     move_down: string;
     move_up: string;
+    myposts_counts: string;
+    myposts_edit: string;
+    myposts_empty_hint: string;
+    myposts_empty_title: string;
+    myposts_heading: string;
+    myposts_link: string;
+    myposts_load_more: string;
+    myposts_loading: string;
+    myposts_new: string;
+    myposts_read_time: string;
+    myposts_resume: string;
+    myposts_status_draft: string;
+    myposts_status_published: string;
+    myposts_untitled: string;
+    myposts_updated: string;
+    myposts_view: string;
+    myposts_words: string;
     new_section_heading: string;
     outline_help: string;
     outline_title_label: string;
@@ -4297,6 +4384,7 @@ export interface ToolsResource {
     phase_polish: string;
     preview_markdown: string;
     preview_show: string;
+    pro_badge: string;
     publish_action: string;
     publish_description: string;
     publish_failed: string;
@@ -4387,10 +4475,13 @@ export interface ToolsResource {
     topic_help: string;
     topic_label: string;
     topic_placeholder: string;
+    typography_hint: string;
+    typography_label: string;
     uncited_heading: string;
     unpublish: string;
     unpublish_failed: string;
     unpublishing: string;
+    upgrade_cta: string;
     validation_audience_too_long: string;
     validation_required: string;
     validation_tone_too_long: string;
@@ -10351,6 +10442,8 @@ export type ToolsKey =
   | "blog_writer.faq_answer_label"
   | "blog_writer.faq_answer_placeholder"
   | "blog_writer.faq_count_badge"
+  | "blog_writer.faq_disabled_hint"
+  | "blog_writer.faq_disabled_title"
   | "blog_writer.faq_editor_description"
   | "blog_writer.faq_editor_heading"
   | "blog_writer.faq_empty_hint"
@@ -10365,15 +10458,61 @@ export type ToolsKey =
   | "blog_writer.faq_question_label"
   | "blog_writer.faq_question_placeholder"
   | "blog_writer.faq_remove"
+  | "blog_writer.faq_toggle_aria"
+  | "blog_writer.faq_toggle_label"
   | "blog_writer.findings_heading"
   | "blog_writer.follow_toggle"
+  | "blog_writer.font_body_label"
+  | "blog_writer.font_group_sans"
+  | "blog_writer.font_group_serif"
+  | "blog_writer.font_heading_label"
+  | "blog_writer.font_preview_body"
+  | "blog_writer.font_preview_title"
+  | "blog_writer.font_theme_default"
   | "blog_writer.generate_outline"
+  | "blog_writer.image_added"
+  | "blog_writer.image_ai_aspect_label"
+  | "blog_writer.image_ai_aspect_square"
+  | "blog_writer.image_ai_aspect_wide"
+  | "blog_writer.image_ai_generate"
+  | "blog_writer.image_ai_limit_note"
+  | "blog_writer.image_ai_locked_hint"
+  | "blog_writer.image_ai_locked_title"
+  | "blog_writer.image_ai_prompt_label"
+  | "blog_writer.image_ai_prompt_placeholder"
+  | "blog_writer.image_alt_label"
+  | "blog_writer.image_alt_placeholder"
   | "blog_writer.image_attribution_on"
   | "blog_writer.image_attribution_prefix"
+  | "blog_writer.image_badge_ai"
+  | "blog_writer.image_badge_external"
+  | "blog_writer.image_badge_upload"
+  | "blog_writer.image_discard"
+  | "blog_writer.image_dropzone_aria"
+  | "blog_writer.image_dropzone_hint"
+  | "blog_writer.image_dropzone_title"
   | "blog_writer.image_exclude"
+  | "blog_writer.image_find_photos"
+  | "blog_writer.image_import_hint"
+  | "blog_writer.image_import_label"
+  | "blog_writer.image_import_run"
   | "blog_writer.image_include"
+  | "blog_writer.image_include_btn"
   | "blog_writer.image_next"
+  | "blog_writer.image_no_alt"
+  | "blog_writer.image_pending_alt"
+  | "blog_writer.image_place_cover"
   | "blog_writer.image_prev"
+  | "blog_writer.image_regenerate"
+  | "blog_writer.image_regenerate_warn"
+  | "blog_writer.image_remove"
+  | "blog_writer.image_section_label"
+  | "blog_writer.image_source_ai"
+  | "blog_writer.image_source_unsplash"
+  | "blog_writer.image_source_yours"
+  | "blog_writer.image_studio_heading"
+  | "blog_writer.image_studio_unbound"
+  | "blog_writer.image_unsplash_hint"
   | "blog_writer.images_description"
   | "blog_writer.images_heading"
   | "blog_writer.images_hero_label"
@@ -10419,6 +10558,23 @@ export type ToolsKey =
   | "blog_writer.meta_description_label"
   | "blog_writer.move_down"
   | "blog_writer.move_up"
+  | "blog_writer.myposts_counts"
+  | "blog_writer.myposts_edit"
+  | "blog_writer.myposts_empty_hint"
+  | "blog_writer.myposts_empty_title"
+  | "blog_writer.myposts_heading"
+  | "blog_writer.myposts_link"
+  | "blog_writer.myposts_load_more"
+  | "blog_writer.myposts_loading"
+  | "blog_writer.myposts_new"
+  | "blog_writer.myposts_read_time"
+  | "blog_writer.myposts_resume"
+  | "blog_writer.myposts_status_draft"
+  | "blog_writer.myposts_status_published"
+  | "blog_writer.myposts_untitled"
+  | "blog_writer.myposts_updated"
+  | "blog_writer.myposts_view"
+  | "blog_writer.myposts_words"
   | "blog_writer.new_section_heading"
   | "blog_writer.outline_help"
   | "blog_writer.outline_title_label"
@@ -10429,6 +10585,7 @@ export type ToolsKey =
   | "blog_writer.phase_polish"
   | "blog_writer.preview_markdown"
   | "blog_writer.preview_show"
+  | "blog_writer.pro_badge"
   | "blog_writer.publish_action"
   | "blog_writer.publish_description"
   | "blog_writer.publish_failed"
@@ -10519,10 +10676,13 @@ export type ToolsKey =
   | "blog_writer.topic_help"
   | "blog_writer.topic_label"
   | "blog_writer.topic_placeholder"
+  | "blog_writer.typography_hint"
+  | "blog_writer.typography_label"
   | "blog_writer.uncited_heading"
   | "blog_writer.unpublish"
   | "blog_writer.unpublish_failed"
   | "blog_writer.unpublishing"
+  | "blog_writer.upgrade_cta"
   | "blog_writer.validation_audience_too_long"
   | "blog_writer.validation_required"
   | "blog_writer.validation_tone_too_long"

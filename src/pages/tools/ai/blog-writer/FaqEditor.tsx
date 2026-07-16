@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
@@ -40,6 +41,7 @@ export function FaqEditor() {
   const { t } = useTranslation('tools');
   const { state, dispatch } = useBlogWriter();
   const faq = state.outline?.faq ?? [];
+  const enabled = state.faqEnabled;
 
   const completeCount = useMemo(() => faq.filter(isComplete).length, [faq]);
   const atMax = faq.length >= BLOG_FAQ_MAX;
@@ -77,20 +79,56 @@ export function FaqEditor() {
           </span>
           {t('blog_writer.faq_editor_heading', { defaultValue: 'FAQ' })}
         </CardTitle>
-        <Badge
-          variant={faq.length > 0 ? 'secondary' : 'outline'}
-          className="gap-1 tabular-nums"
-          data-testid="blog-faq-count"
-        >
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
-          {t('blog_writer.faq_count_badge', {
-            count: faq.length,
-            max: BLOG_FAQ_MAX,
-            defaultValue: '{count} of {max}',
-          })}
-        </Badge>
+        <div className="flex items-center gap-3">
+          <Badge
+            variant={enabled && faq.length > 0 ? 'secondary' : 'outline'}
+            className="gap-1 tabular-nums"
+            data-testid="blog-faq-count"
+          >
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            {t('blog_writer.faq_count_badge', {
+              count: faq.length,
+              max: BLOG_FAQ_MAX,
+              defaultValue: '{count} of {max}',
+            })}
+          </Badge>
+          <div className="flex items-center gap-2">
+            <Switch
+              id="blog-faq-enabled"
+              checked={enabled}
+              onCheckedChange={(v) => dispatch({ type: 'SET_FAQ_ENABLED', enabled: v })}
+              aria-label={t('blog_writer.faq_toggle_aria', {
+                defaultValue: 'Include FAQ section in the published post',
+              })}
+              data-testid="blog-faq-toggle"
+            />
+            <Label htmlFor="blog-faq-enabled" className="cursor-pointer text-xs font-medium">
+              {t('blog_writer.faq_toggle_label', { defaultValue: 'Include FAQ' })}
+            </Label>
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {!enabled ? (
+          <div
+            className="rounded-xl border border-dashed bg-muted/30 px-6 py-8 text-center"
+            data-testid="blog-faq-disabled"
+          >
+            <p className="text-sm font-medium text-muted-foreground">
+              {t('blog_writer.faq_disabled_title', {
+                defaultValue: 'FAQ section is turned off',
+              })}
+            </p>
+            <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
+              {t('blog_writer.faq_disabled_hint', {
+                count: faq.length,
+                defaultValue:
+                  '{count, plural, =0 {It will not publish with this post. Turn it on to add questions.} one {Your # saved question is kept — turn it back on to publish it.} other {Your # saved questions are kept — turn it back on to publish them.}}',
+              })}
+            </p>
+          </div>
+        ) : (
+          <>
         <p className="text-sm text-muted-foreground">
           {t('blog_writer.faq_editor_description', {
             max: BLOG_FAQ_MAX,
@@ -261,6 +299,8 @@ export function FaqEditor() {
             </p>
           ) : null}
         </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

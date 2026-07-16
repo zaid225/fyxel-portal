@@ -19,6 +19,7 @@ import { X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import {
   BLOG_TAGS_MAX,
   isValidTagSlug,
@@ -92,8 +93,8 @@ export function TagsInput({ value, onChange }: TagsInputProps) {
       {/* Chips + input in one bordered well */}
       <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-input bg-background p-1.5 focus-within:ring-2 focus-within:ring-ring">
         {value.map((tag, idx) => (
-          <Badge key={tag.slug} variant="secondary" className="gap-1 pr-1" data-testid={`blog-tag-chip-${tag.slug}`}>
-            <span>{tag.name}</span>
+          <Badge key={tag.slug} variant="secondary" className="max-w-[12rem] gap-1 pr-1" data-testid={`blog-tag-chip-${tag.slug}`}>
+            <TruncateWithTooltip as="span" className="min-w-0" text={tag.name} />
             <button
               type="button"
               onClick={() => removeAt(idx)}

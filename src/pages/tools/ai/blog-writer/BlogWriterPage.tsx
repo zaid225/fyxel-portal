@@ -18,6 +18,7 @@
 //     <DetectionResult /> (never a binary verdict).
 
 import { Suspense, useCallback, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -32,6 +33,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  FileText,
   ImageIcon,
   ImageOff,
   Loader2,
@@ -101,6 +103,7 @@ import {
   type BlogStagePhase,
 } from './BlogWriterContext';
 import { GenerationTimeline } from './GenerationTimeline';
+import { BlogImageStudio } from './BlogImageStudio';
 import { BlogMarkdownPreview } from './BlogMarkdownPreview';
 import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
 import { LiveDraftPreview } from './LiveDraftPreview';
@@ -1591,17 +1594,25 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* The AI stepper is meaningless for the blank-editor (Tier A/C) drafts. */}
         {isBlankEditorMode(state.entryMode) ? <span /> : <PhaseStepper phase={phase} />}
-        {state.autosave === 'saving' || state.autosave === 'saved' || state.autosave === 'error' ? (
-          <p className="text-xs text-muted-foreground" aria-live="polite" data-testid="blog-autosave">
-            {state.autosave === 'saving'
-              ? t('blog_writer.autosave_saving', { defaultValue: 'Saving…' })
-              : state.autosave === 'saved'
-                ? t('blog_writer.autosave_saved', { defaultValue: 'Saved' })
-                : t('blog_writer.autosave_error', {
-                    defaultValue: 'Autosave failed — your work stays in this tab.',
-                  })}
-          </p>
-        ) : null}
+        <div className="flex items-center gap-3">
+          {state.autosave === 'saving' || state.autosave === 'saved' || state.autosave === 'error' ? (
+            <p className="text-xs text-muted-foreground" aria-live="polite" data-testid="blog-autosave">
+              {state.autosave === 'saving'
+                ? t('blog_writer.autosave_saving', { defaultValue: 'Saving…' })
+                : state.autosave === 'saved'
+                  ? t('blog_writer.autosave_saved', { defaultValue: 'Saved' })
+                  : t('blog_writer.autosave_error', {
+                      defaultValue: 'Autosave failed — your work stays in this tab.',
+                    })}
+            </p>
+          ) : null}
+          <Button asChild variant="outline" size="sm" className="gap-1.5" data-testid="blog-my-posts-link">
+            <Link to="/tools/ai/blog-writer/posts">
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('blog_writer.myposts_link', { defaultValue: 'My posts' })}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {phase === 'error' && state.error ? (
@@ -1729,6 +1740,13 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           onSwap={(slotIndex, direction) => dispatch({ type: 'IMAGE_SWAP', slotIndex, direction })}
           onToggle={(slotIndex) => dispatch({ type: 'IMAGE_TOGGLE', slotIndex })}
         />
+      ) : null}
+
+      {/* Image source studio (Unsplash / AI / your image) — needs a bound draft
+          to generate/upload/import against. Same gate as the publish-time
+          panels; works in AI + blank-editor modes. */}
+      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') && state.draftId !== null ? (
+        <BlogImageStudio onFindImages={() => void fetchImages()} imagesBusy={state.imagesStatus === 'loading'} />
       ) : null}
 
       {(phase === 'draft_ready' || phase === 'auditing') && state.outline ? (

@@ -204,11 +204,90 @@ export type BlogImage = z.infer<typeof blogImageSchema>;
 export type BlogImageSlot = z.infer<typeof blogImageSlotSchema>;
 export type BlogImagesResult = z.infer<typeof blogImagesResultSchema>;
 
-/** One image the user actually kept: its slot target + the chosen candidate. */
+// ── Image provenance (Pillar: image sources) ────────────────────────────────
+// Where an included image came from. 'unsplash' hotlinks + carries attribution;
+// 'ai' is generated on the Worker; 'upload'/'external' are user-provided and
+// stored by the Worker (external links are IMPORTED, never hotlinked). Only
+// 'unsplash' renders the "Photo by … on Unsplash" caption.
+export const BLOG_IMAGE_SOURCES = ['unsplash', 'ai', 'upload', 'external'] as const;
+export type BlogImageSource = (typeof BLOG_IMAGE_SOURCES)[number];
+export const blogImageSourceSchema = z.enum(BLOG_IMAGE_SOURCES);
+
+/** Hard caps for user-provided images (mirror the Worker's upload contract). */
+export const BLOG_IMAGE_UPLOAD_MAX_BYTES = 8 * 1024 * 1024; // 8MB
+export const BLOG_IMAGE_UPLOAD_MIME = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
+export const BLOG_IMAGE_ALT_MAX = 300;
+export const BLOG_IMAGE_AI_PROMPT_MAX = 500;
+
+export interface BlogImageFileError {
+  /** i18n error-code key rendered via t('errors.<code>'). */
+  code: 'INVALID_FILE_TYPE' | 'PAYLOAD_TOO_LARGE';
+}
+
+/**
+ * Client-side pre-check for a user-selected image file BEFORE it hits the
+ * Worker (type allowlist + 8MB cap). Returns null when acceptable, else the
+ * i18n error code to surface. Exported for unit tests + reuse across the
+ * upload dropzone in every editor surface.
+ */
+export function validateBlogImageFile(file: { type: string; size: number }): BlogImageFileError | null {
+  if (!(BLOG_IMAGE_UPLOAD_MIME as readonly string[]).includes(file.type)) {
+    return { code: 'INVALID_FILE_TYPE' };
+  }
+  if (file.size > BLOG_IMAGE_UPLOAD_MAX_BYTES) {
+    return { code: 'PAYLOAD_TOO_LARGE' };
+  }
+  return null;
+}
+
+/**
+ * A user-provided or AI-generated image the author attached to the draft
+ * (parallel to Unsplash `imageSlots`). Carries only what the reader needs —
+ * no attribution fields (those are Unsplash-only). Rides the {v:1} snapshot +
+ * the autosave `images` payload alongside the Unsplash selections.
+ */
+export const blogCustomImageSchema = z.object({
+  id: z.string().min(1),
+  sectionId: z.string().nullable(),
+  url: z.string().min(1),
+  thumbUrl: z.string().min(1),
+  alt: z.string(),
+  color: z.string().nullable(),
+  source: blogImageSourceSchema,
+});
+export type BlogCustomImage = z.infer<typeof blogCustomImageSchema>;
+
+/** One image the user actually kept: its section target + provenance. */
 export interface IncludedBlogImage {
   sectionId: string | null;
   alt: string;
   image: BlogImage;
+  /** Provenance — only 'unsplash' emits the attribution caption. */
+  source: BlogImageSource;
+}
+
+/** Lift a stored custom image into the shared IncludedBlogImage shape. */
+export function customToIncludedImage(c: BlogCustomImage): IncludedBlogImage {
+  return {
+    sectionId: c.sectionId,
+    alt: c.alt,
+    source: c.source,
+    image: {
+      id: c.id,
+      url: c.url,
+      thumbUrl: c.thumbUrl,
+      width: 0,
+      height: 0,
+      color: c.color,
+      alt: c.alt,
+      // Non-Unsplash images have no attribution — empty strings keep the
+      // BlogImage shape intact without ever rendering a credit line.
+      authorName: '',
+      authorUrl: '',
+      photoUrl: '',
+      downloadLocation: '',
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -252,6 +331,13 @@ export function isBlogAuditResult(v: unknown): v is BlogAuditResult {
  */
 function imageMarkdown(included: IncludedBlogImage): string {
   const alt = (included.alt || included.image.alt).replace(/[\[\]]/g, '');
+  // Only Unsplash photos carry the required "Photo by … on Unsplash" credit.
+  // AI/upload/imported images have no attribution (authorName is empty for them
+  // — see customToIncludedImage), so they embed as a bare figure. Keying on
+  // authorName presence keeps this robust regardless of the `source` tag.
+  if (!included.image.authorName) {
+    return `![${alt}](${included.image.url})`;
+  }
   return `![${alt}](${included.image.url})\n\n*Photo by [${included.image.authorName}](${included.image.authorUrl}) on [Unsplash](${included.image.photoUrl})*`;
 }
 
@@ -364,6 +450,18 @@ export const blogImageSelectionSnapshotSchema = z.object({
 export const BLOG_PRESENTATION_MODES = ['light', 'dark', 'auto'] as const;
 export const blogPresentationModeSchema = z.enum(BLOG_PRESENTATION_MODES);
 
+/**
+ * Google Fonts override (free feature). Each field is a font id from
+ * `blog-font-registry.json`; absent = the theme/layout default font. The
+ * Worker resolves the ids to a css2 URL (`fontsHref`) + `font-family` CSS it
+ * bakes at publish — the portal only carries the chosen ids.
+ */
+export const blogFontsSchema = z.object({
+  heading: z.string().optional(),
+  body: z.string().optional(),
+});
+export type BlogFonts = z.infer<typeof blogFontsSchema>;
+
 export const blogPresentationSchema = z.object({
   /** Theme registry id (`blog-theme-registry.json`); null = default theme. */
   themeId: z.string().nullable().default(null),
@@ -371,6 +469,12 @@ export const blogPresentationSchema = z.object({
   layoutId: z.string().default('classic'),
   /** Reader color mode: follow the reader's system (`auto`) or force one. */
   mode: blogPresentationModeSchema.default('auto'),
+  /**
+   * Google Fonts override (heading/body). Optional + additive — a pre-fonts
+   * snapshot has none and hydrates without a version bump; omitted from the
+   * PATCH body when unset so the server keeps the theme default.
+   */
+  fonts: blogFontsSchema.optional(),
 });
 
 export type BlogPresentationMode = (typeof BLOG_PRESENTATION_MODES)[number];
@@ -556,6 +660,18 @@ export const blogEditorStateSnapshotSchema = z.object({
   imageSlots: z.array(blogImageSlotSchema),
   imageSelections: z.record(z.string(), blogImageSelectionSnapshotSchema),
   /**
+   * User-provided + AI-generated images (upload/import/generate). Optional +
+   * additive — a snapshot written before this feature has none and hydrates to
+   * `[]` without a version bump.
+   */
+  customImages: z.array(blogCustomImageSchema).optional(),
+  /**
+   * Whether the FAQ section is published (default true). Optional + additive —
+   * a pre-toggle snapshot has none and hydrates to `true` (FAQ on) so existing
+   * drafts keep publishing their FAQ.
+   */
+  faqEnabled: z.boolean().optional(),
+  /**
    * Chosen theme + layout (P3). Optional for backward compatibility — a
    * snapshot written before P3 has no `presentation` and hydrates to the
    * default appearance without a version bump.
@@ -595,6 +711,13 @@ export const blogOwnPostProjectionSchema = z.object({
   visibility: z.string().nullable().optional().default(null),
   publicUrl: z.string().nullable().optional().default(null),
   updatedAt: z.string().nullable().optional().default(null),
+  /**
+   * "My posts" card metadata (additive — tolerated absent on older backends).
+   * `readMinutes` / `wordCount` drive the card meta; the card falls back to
+   * computing read time from `wordCount` when only that is present.
+   */
+  readMinutes: z.number().nullable().optional().default(null),
+  wordCount: z.number().nullable().optional().default(null),
 });
 
 export type BlogOwnPostProjection = z.infer<typeof blogOwnPostProjectionSchema>;
@@ -603,6 +726,23 @@ export function parseBlogOwnPostProjection(v: unknown): BlogOwnPostProjection | 
   const r = blogOwnPostProjectionSchema.safeParse(v);
   return r.success ? r.data : null;
 }
+
+/** Draft-list counts header (GET /api/blog/posts → counts). */
+export const blogOwnPostCountsSchema = z.object({
+  total: z.number().optional().default(0),
+  published: z.number().optional().default(0),
+  drafts: z.number().optional().default(0),
+});
+export type BlogOwnPostCounts = z.infer<typeof blogOwnPostCountsSchema>;
+
+/** Public author-page projection (GET /api/blog/public/author/:username). */
+export const blogPublicAuthorProfileSchema = z.object({
+  username: z.string(),
+  displayName: z.string().nullable().optional().default(null),
+  avatarUrl: z.string().nullable().optional().default(null),
+  publishedCount: z.number().optional().default(0),
+});
+export type BlogPublicAuthorProfile = z.infer<typeof blogPublicAuthorProfileSchema>;
 
 // ── Public projections (GET /api/blog/public/:slug + /api/blog/public) ────
 
@@ -681,6 +821,13 @@ const blogPublicPostObjectSchema = z.object({
    */
   presentation: blogPresentationSchema.nullable().optional().default(null),
   presentationCss: z.string().nullable().optional().default(null),
+  /**
+   * Google-fonts stylesheet URL (css2) the Worker resolves from the chosen
+   * font override. Non-null → the reader injects `<link rel="stylesheet">` +
+   * preconnects; the font-family CSS itself rides inside `presentationCss`
+   * (server-sanitized). Tolerated absent (no override / pre-fonts backend).
+   */
+  fontsHref: z.string().nullable().optional().default(null),
 });
 
 /**
@@ -724,6 +871,14 @@ export const blogPublicCardSchema = z.object({
    */
   readMinutes: z.number().nullable().optional().default(null),
   visibility: z.string().nullable().optional().default(null),
+  /**
+   * Author identity for the card's author chip → author page (Pillar 2 §4).
+   * `authorUsername` links to `/blog/author/:username`; `authorPostCount`
+   * renders the "N posts" pill. Tolerated absent so cards degrade before the
+   * backend ships them (chip falls back to the embedded `author.username`).
+   */
+  authorUsername: z.string().nullable().optional().default(null),
+  authorPostCount: z.number().nullable().optional().default(null),
 });
 
 export type BlogPublicCard = z.infer<typeof blogPublicCardSchema>;

@@ -11,7 +11,13 @@
       "tag_hub.empty",
       "tag_hub.browse_all",
       "faq_heading",
-      "index_eyebrow"
+      "index_eyebrow",
+      "author_post_count",
+      "author.not_found_title",
+      "author.not_found_hint",
+      "author.browse_all",
+      "author.published_count",
+      "author.empty"
     ]
   },
   "brand": "Fyxel Blog",
@@ -45,5 +51,13 @@
     "invalid": "That tag doesn’t look right.",
     "empty": "No posts tagged “{tag}” yet — check back soon.",
     "browse_all": "Browse all posts"
+  },
+  "author_post_count": "{count, plural, one {# post} other {# posts}}",
+  "author": {
+    "not_found_title": "Author not found",
+    "not_found_hint": "This author does not exist or has no published posts.",
+    "browse_all": "Browse all posts",
+    "published_count": "{count, plural, one {# published post} other {# published posts}}",
+    "empty": "This author has not published any posts yet."
   }
 }

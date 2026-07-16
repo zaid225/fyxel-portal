@@ -99,6 +99,34 @@ function useSeoHead(title: string | null, description: string | null, canonicalU
   }, [title, description, canonicalUrl]);
 }
 
+// ── Google-fonts override (P: fonts) ────────────────────────────────────────
+// The Worker resolves the chosen font ids into a css2 stylesheet URL
+// (`fontsHref`); the font-family CSS itself rides inside `presentationCss`
+// (server-sanitized, injected as a scoped <style> below). Here we only inject
+// the stylesheet <link> + preconnects when a URL is present, and remove them on
+// unmount / when the URL changes so navigating between posts never leaks fonts.
+function useReaderFonts(fontsHref: string | null) {
+  useEffect(() => {
+    if (!fontsHref || typeof document === 'undefined') return;
+    const nodes: HTMLLinkElement[] = [];
+    const add = (rel: string, href: string, crossOrigin?: boolean) => {
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = href;
+      if (crossOrigin) link.crossOrigin = 'anonymous';
+      link.setAttribute('data-blog-reader-font', '');
+      document.head.appendChild(link);
+      nodes.push(link);
+    };
+    add('preconnect', 'https://fonts.googleapis.com');
+    add('preconnect', 'https://fonts.gstatic.com', true);
+    add('stylesheet', fontsHref);
+    return () => {
+      for (const n of nodes) n.remove();
+    };
+  }, [fontsHref]);
+}
+
 // ── Reading progress (tiny hook, rAF-throttled, no lib) ────────────────────
 
 function useReadingProgress(): number {
@@ -192,20 +220,31 @@ function fireViewBeacon(slug: string): void {
 
 function AuthorChip({ author }: { author: BlogPublicPost['author'] }) {
   const { t } = useTranslation('blog');
-  const name = author?.username?.trim() || t('anonymous', { defaultValue: 'Anonymous' });
+  const username = author?.username?.trim() || null;
+  const name = username || t('anonymous', { defaultValue: 'Anonymous' });
   const initial = name.slice(0, 1).toUpperCase();
+  const avatar = author?.avatarUrl ? (
+    <img src={author.avatarUrl} alt="" width={24} height={24} loading="lazy" className="h-6 w-6 rounded-full object-cover" />
+  ) : (
+    <span
+      aria-hidden="true"
+      className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary"
+    >
+      {initial}
+    </span>
+  );
+  // Link to the author page when we have a username; otherwise a plain chip.
+  if (username) {
+    return (
+      <Link to={`/blog/author/${username}`} className="inline-flex items-center gap-2 hover:text-foreground">
+        {avatar}
+        <span className="text-sm font-medium underline-offset-2 hover:underline">{name}</span>
+      </Link>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-2">
-      {author?.avatarUrl ? (
-        <img src={author.avatarUrl} alt="" width={24} height={24} loading="lazy" className="h-6 w-6 rounded-full object-cover" />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary"
-        >
-          {initial}
-        </span>
-      )}
+      {avatar}
       <span className="text-sm font-medium">{name}</span>
     </span>
   );
@@ -253,6 +292,7 @@ export default function BlogPublicPage() {
   const seoTitle = post ? (post.seo?.title?.trim() || `${post.title} · Fyxel Blog`) : null;
   const seoDescription = post ? (post.seo?.description?.trim() || post.excerpt || null) : null;
   useSeoHead(seoTitle, seoDescription, post?.seo?.canonicalUrl?.trim() || canonicalUrl);
+  useReaderFonts(post?.fontsHref ?? null);
 
   useEffect(() => {
     if (!post) return;

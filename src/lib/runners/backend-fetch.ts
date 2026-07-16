@@ -32,6 +32,12 @@ export interface BackendFetchInit {
   method: string;
   /** JSON-serialized into the body; sets Content-Type automatically. */
   jsonBody?: unknown;
+  /**
+   * Raw body (e.g. FormData for multipart uploads) forwarded verbatim. When a
+   * FormData is passed, Content-Type is intentionally NOT set so the browser
+   * adds the correct multipart boundary. Ignored when `jsonBody` is present.
+   */
+  body?: BodyInit;
   signal?: AbortSignal;
 }
 
@@ -45,10 +51,12 @@ export async function backendFetch(path: string, init: BackendFetchInit): Promis
   if (init.jsonBody !== undefined) headers['Content-Type'] = 'application/json';
   const token = await clerkToken();
   if (token) headers.Authorization = `Bearer ${token}`;
+  const body: BodyInit | undefined =
+    init.jsonBody !== undefined ? JSON.stringify(init.jsonBody) : init.body;
   return fetch(backendUrl(path), {
     method: init.method,
     headers,
-    body: init.jsonBody === undefined ? undefined : JSON.stringify(init.jsonBody),
+    body,
     signal: init.signal,
   });
 }

@@ -30,6 +30,7 @@ import { getBlogTheme, type BlogThemeMode } from '@/lib/themes/blog-theme-regist
 import { useBlogWriter } from './BlogWriterContext';
 import { ThemePicker } from './ThemePicker';
 import { LayoutPicker } from './LayoutPicker';
+import { TypographyPicker } from './TypographyPicker';
 
 const READER_MODES: BlogPresentationMode[] = ['auto', 'light', 'dark'];
 
@@ -108,6 +109,9 @@ export function AppearancePanel() {
             onChange={(themeId) => dispatch({ type: 'SET_PRESENTATION', presentation: { themeId } })}
           />
         </section>
+
+        {/* Typography — Google Fonts override (free). Lazy-loads preview fonts. */}
+        <TypographyPicker />
 
         {/* Reader color mode */}
         <section className="space-y-2">
