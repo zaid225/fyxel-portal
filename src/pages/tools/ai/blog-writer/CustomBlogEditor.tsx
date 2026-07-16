@@ -14,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { BLOG_TOPIC_MAX } from '@/lib/schemas/blog';
-import { BlogMarkdownPreview } from './BlogMarkdownPreview';
+import { BlogPreviewShell } from './BlogPreviewShell';
 import { MentionTextarea } from './MentionTextarea';
 
 interface CustomBlogEditorProps {
@@ -88,7 +88,7 @@ export function CustomBlogEditor({
               {t('blog_writer.custom_preview_label', { defaultValue: 'Preview' })}
             </span>
             {previewMarkdown.trim() ? (
-              <BlogMarkdownPreview markdown={previewMarkdown} />
+              <BlogPreviewShell markdown={previewMarkdown} />
             ) : (
               <div className="flex min-h-[10rem] items-center justify-center rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
                 {t('blog_writer.custom_empty_preview', { defaultValue: 'Your formatted post will appear here.' })}

@@ -104,7 +104,7 @@ import {
 } from './BlogWriterContext';
 import { GenerationTimeline } from './GenerationTimeline';
 import { BlogImageStudio } from './BlogImageStudio';
-import { BlogMarkdownPreview } from './BlogMarkdownPreview';
+import { BlogPreviewShell } from './BlogPreviewShell';
 import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
 import { LiveDraftPreview } from './LiveDraftPreview';
 import { AppearancePanel } from './AppearancePanel';
@@ -959,7 +959,7 @@ function DraftPanel({ markdown, title, busy, draftId, onBackToOutline, onAudit, 
       </CardHeader>
       <CardContent className="space-y-4">
         {showPreview ? (
-          <BlogMarkdownPreview markdown={markdown} />
+          <BlogPreviewShell markdown={markdown} />
         ) : (
           <Textarea readOnly rows={20} value={markdown} className="font-mono text-xs" data-testid="blog-draft-md" />
         )}

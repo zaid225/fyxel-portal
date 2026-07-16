@@ -4382,8 +4382,14 @@ export interface ToolsResource {
     phase_draft: string;
     phase_outline: string;
     phase_polish: string;
+    preview_anonymous: string;
+    preview_eyebrow: string;
     preview_markdown: string;
+    preview_min_read: string;
+    preview_region_aria: string;
     preview_show: string;
+    preview_untitled: string;
+    preview_word_count: string;
     pro_badge: string;
     publish_action: string;
     publish_description: string;
@@ -10583,8 +10589,14 @@ export type ToolsKey =
   | "blog_writer.phase_draft"
   | "blog_writer.phase_outline"
   | "blog_writer.phase_polish"
+  | "blog_writer.preview_anonymous"
+  | "blog_writer.preview_eyebrow"
   | "blog_writer.preview_markdown"
+  | "blog_writer.preview_min_read"
+  | "blog_writer.preview_region_aria"
   | "blog_writer.preview_show"
+  | "blog_writer.preview_untitled"
+  | "blog_writer.preview_word_count"
   | "blog_writer.pro_badge"
   | "blog_writer.publish_action"
   | "blog_writer.publish_description"

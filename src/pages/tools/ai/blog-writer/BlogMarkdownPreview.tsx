@@ -1,14 +1,26 @@
-// Rendered preview of the assembled blog draft.
+// Rendered blog-body preview.
 //
 // Same sanctioned marked@18 → DOMPurify@3 pipeline the humanizer's
 // MarkdownInputPreview uses (import-only precedent — this is the blog writer's
 // own small component so the two tools stay independently editable). The
 // markdown here is pipeline-generated (plus the user's own outline edits), and
-// it is ALWAYS sanitized before render.
+// it is ALWAYS sanitized before render. After sanitizing, image+caption pairs
+// are folded into <figure><figcaption> (blog-figure-fold) so the body reads like
+// the published reader (BlogPublicPage) rather than a bare image over a stray
+// italic line.
+//
+// This renders JUST the article body (no surface of its own); BlogPreviewShell
+// provides the themed, scoped page container it sits inside. The prose classes
+// mirror the reader's editorial treatment (tracked serif headings, accent
+// links, pull-blockquotes, chip inline code, framed images, centered
+// figcaptions) so a theme's tokens carry the whole look.
 
 import { useMemo } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+
+import { cn } from '@/lib/utils';
+import { foldBlogFigures } from './blog-figure-fold';
 
 export interface BlogMarkdownPreviewProps {
   markdown: string;
@@ -18,21 +30,40 @@ export interface BlogMarkdownPreviewProps {
    * content as the "next section is coming" affordance.
    */
   appendSkeleton?: boolean;
+  /** Extra classes for the outer wrapper (e.g. spacing from the hero). */
+  className?: string;
 }
 
-export function BlogMarkdownPreview({ markdown, appendSkeleton = false }: BlogMarkdownPreviewProps) {
+export function BlogMarkdownPreview({
+  markdown,
+  appendSkeleton = false,
+  className,
+}: BlogMarkdownPreviewProps) {
   const html = useMemo(() => {
     if (!markdown.trim()) return '';
     const rendered = marked.parse(markdown, { gfm: true, breaks: false, async: false });
-    return typeof rendered === 'string' ? DOMPurify.sanitize(rendered) : '';
+    if (typeof rendered !== 'string') return '';
+    // Sanitize BEFORE folding; the fold only restructures sanitized nodes.
+    return foldBlogFigures(DOMPurify.sanitize(rendered));
   }, [markdown]);
 
   return (
-    <div className="overflow-x-auto rounded-md border bg-muted/20 p-4">
+    <div className={cn('overflow-x-auto', className)}>
       <div
         data-testid="blog-md-preview"
-        className="prose prose-sm max-w-none dark:prose-invert prose-img:rounded-md"
-        // Sanitized with DOMPurify above before render (marked@18 + dompurify@3).
+        className={cn(
+          'prose prose-sm max-w-none dark:prose-invert',
+          'prose-headings:font-serif prose-headings:tracking-tight prose-h2:mt-10 prose-h2:scroll-mt-24',
+          'prose-a:font-medium prose-a:text-primary prose-a:underline-offset-4',
+          'prose-blockquote:rounded-r-lg prose-blockquote:border-l-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:pr-4 prose-blockquote:font-medium prose-blockquote:not-italic prose-blockquote:text-foreground',
+          'prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
+          'prose-img:rounded-xl prose-img:border prose-img:shadow-sm',
+          // Figures fold the image + its credit line; caption reads small, muted,
+          // centered — links inherit the accent color.
+          '[&_figure]:my-8 [&_figure>img]:mb-0 [&_figcaption]:mt-3 [&_figcaption]:text-center [&_figcaption]:text-xs [&_figcaption]:text-muted-foreground [&_figcaption_a]:text-primary [&_figcaption_a]:underline-offset-2',
+        )}
+        // Sanitized with DOMPurify above before render (marked@18 + dompurify@3),
+        // then figure-folded over the sanitized tree (no new markup from data).
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {appendSkeleton ? (

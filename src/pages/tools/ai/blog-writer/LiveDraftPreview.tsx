@@ -13,7 +13,7 @@ import { ArrowDownToLine } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BlogMarkdownPreview } from './BlogMarkdownPreview';
+import { BlogPreviewShell } from './BlogPreviewShell';
 
 /** How close to the bottom (px) still counts as "at the bottom". */
 const BOTTOM_EPSILON_PX = 48;
@@ -85,7 +85,7 @@ export function LiveDraftPreview({ markdown, writing }: LiveDraftPreviewProps) {
           className="max-h-[28rem] overflow-y-auto"
           data-testid="blog-live-preview-scroll"
         >
-          <BlogMarkdownPreview markdown={markdown} appendSkeleton={writing} />
+          <BlogPreviewShell markdown={markdown} appendSkeleton={writing} />
         </div>
       </CardContent>
     </Card>
