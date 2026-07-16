@@ -775,6 +775,8 @@
     "myposts_empty_title": "No posts yet",
     "myposts_empty_hint": "Write your first post with the AI Blog Writer.",
     "myposts_loading": "Loading…",
-    "myposts_load_more": "Load more"
+    "myposts_load_more": "Load more",
+    "autosave_failed_title": "Autosave is failing",
+    "autosave_failed_body": "Your latest changes are NOT saved to the server yet. Keep this tab open — do not refresh — and try a small edit to retry."
   }
 }

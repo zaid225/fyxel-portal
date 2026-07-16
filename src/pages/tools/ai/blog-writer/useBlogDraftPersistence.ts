@@ -18,6 +18,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
 import {
   isBlogEditorStateSnapshot,
@@ -117,10 +119,13 @@ export interface BlogDraftPersistence {
 
 export function useBlogDraftPersistence(): BlogDraftPersistence {
   const { state, dispatch } = useBlogWriter();
+  const { t } = useTranslation('tools');
   const [disabled, setDisabled] = useState(false);
   const [resumeDismissed, setResumeDismissed] = useState(false);
   const creatingRef = useRef(false);
   const lastSavedRef = useRef<string | null>(null);
+  /** One loud toast per consecutive-failure streak (reset on the next success). */
+  const errorToastShownRef = useRef(false);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -190,11 +195,30 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
     },
     onSuccess: (serialized) => {
       lastSavedRef.current = serialized;
+      errorToastShownRef.current = false; // streak over — next failure toasts again
       dispatch({ type: 'AUTOSAVE_STATUS', status: 'saved' });
     },
     onError: (e) => {
       if (e instanceof BlogApiUnavailableError) markDisabled();
-      else dispatch({ type: 'AUTOSAVE_STATUS', status: 'error' });
+      else {
+        // LOUD failure surface (silent-data-loss incident 2026-07-16: 18
+        // consecutive autosave 400s went unnoticed behind the status chip and
+        // the server draft stayed empty). One toast per failure streak.
+        if (!errorToastShownRef.current) {
+          errorToastShownRef.current = true;
+          toast.error(
+            t('blog_writer.autosave_failed_title', { defaultValue: 'Autosave is failing' }),
+            {
+              description: t('blog_writer.autosave_failed_body', {
+                defaultValue:
+                  'Your latest changes are NOT saved to the server yet. Keep this tab open — do not refresh — and try a small edit to retry.',
+              }),
+              duration: 10000,
+            },
+          );
+        }
+        dispatch({ type: 'AUTOSAVE_STATUS', status: 'error' });
+      }
     },
   });
   const patchMutateRef = useRef(patchMutation.mutate);

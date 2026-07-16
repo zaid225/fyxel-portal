@@ -4130,6 +4130,8 @@ export interface ToolsResource {
     audit_heading: string;
     auditing: string;
     autosave_error: string;
+    autosave_failed_body: string;
+    autosave_failed_title: string;
     autosave_saved: string;
     autosave_saving: string;
     back_to_draft: string;
@@ -10337,6 +10339,8 @@ export type ToolsKey =
   | "blog_writer.audit_heading"
   | "blog_writer.auditing"
   | "blog_writer.autosave_error"
+  | "blog_writer.autosave_failed_body"
+  | "blog_writer.autosave_failed_title"
   | "blog_writer.autosave_saved"
   | "blog_writer.autosave_saving"
   | "blog_writer.back_to_draft"
