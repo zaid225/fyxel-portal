@@ -85,24 +85,56 @@ export default function BlogIndexPage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-20">
-        <section className="py-10 md:py-14">
-          <h1 className="text-balance text-4xl font-semibold tracking-tight md:text-6xl" data-testid="blog-index-title">
-            {t('index_title', { defaultValue: 'Fyxel Blog' })}
-          </h1>
-          <p className="mt-4 max-w-[60ch] text-pretty text-lg text-muted-foreground">
-            {t('index_tagline', {
-              defaultValue: 'Ideas, guides, and field notes — written and published with Fyxel.',
-            })}
-          </p>
+        <section className="relative overflow-hidden py-12 md:py-16">
+          {/* Decorative token-driven wash — a soft brand glow behind the
+              masthead. Purely presentational; safe in every theme + dark mode. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-primary/10 to-transparent"
+          />
+          <div className="relative">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-primary to-transparent" />
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                {t('index_eyebrow', { defaultValue: 'The Fyxel Journal' })}
+              </span>
+            </div>
+            <h1
+              className="mt-4 text-balance text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl"
+              data-testid="blog-index-title"
+            >
+              {t('index_title', { defaultValue: 'Fyxel Blog' })}
+            </h1>
+            <p className="mt-5 max-w-[52ch] text-pretty text-lg text-muted-foreground md:text-xl">
+              {t('index_tagline', {
+                defaultValue: 'Ideas, guides, and field notes — written and published with Fyxel.',
+              })}
+            </p>
+          </div>
         </section>
 
         {query.isPending ? (
           <GridSkeleton />
         ) : cards.length === 0 ? (
-          <div className="rounded-2xl border border-dashed px-6 py-20 text-center" data-testid="blog-index-empty">
-            <p className="text-sm text-muted-foreground">
+          <div
+            className="flex flex-col items-center rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+            data-testid="blog-index-empty"
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
+            >
+              <PenLine className="h-6 w-6" />
+            </span>
+            <p className="mt-4 text-base font-medium">
               {t('index_empty', { defaultValue: 'No posts published yet — check back soon.' })}
             </p>
+            <Button asChild variant="outline" size="sm" className="mt-5 gap-1.5">
+              <Link to="/tools/ai/blog-writer">
+                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('cta_short', { defaultValue: 'Write a post' })}
+              </Link>
+            </Button>
           </div>
         ) : (
           <>

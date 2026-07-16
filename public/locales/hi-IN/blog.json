@@ -33,9 +33,11 @@
       "tag_hub.title",
       "tag_hub.invalid",
       "tag_hub.empty",
-      "tag_hub.browse_all"
+      "tag_hub.browse_all",
+      "faq_heading",
+      "index_eyebrow"
     ],
-    "pendingKeyCount": 28
+    "pendingKeyCount": 30
   },
   "brand": "Fyxel ब्लॉग",
   "back_to_blog": "सभी पोस्ट",
@@ -50,6 +52,8 @@
   "aria_dislikes": "{count} डिसलाइक",
   "aria_comments": "{count} टिप्पणियाँ",
   "sources_heading": "स्रोत",
+  "faq_heading": "अक्सर पूछे जाने वाले प्रश्न",
+  "index_eyebrow": "द Fyxel जर्नल",
   "powered_by": "Fyxel द्वारा संचालित",
   "cta": "Fyxel AI ब्लॉग राइटर से अपनी पोस्ट लिखें",
   "cta_short": "पोस्ट लिखें",

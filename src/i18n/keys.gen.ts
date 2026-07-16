@@ -416,8 +416,10 @@ export interface BlogResource {
   brand: string;
   cta: string;
   cta_short: string;
+  faq_heading: string;
   featured_badge: string;
   index_empty: string;
+  index_eyebrow: string;
   index_subtitle: string;
   index_tagline: string;
   index_title: string;
@@ -449,8 +451,10 @@ export type BlogKey =
   | "brand"
   | "cta"
   | "cta_short"
+  | "faq_heading"
   | "featured_badge"
   | "index_empty"
+  | "index_eyebrow"
   | "index_subtitle"
   | "index_tagline"
   | "index_title"
@@ -4211,7 +4215,24 @@ export interface ToolsResource {
     export_md: string;
     export_pdf: string;
     export_txt: string;
+    faq_add: string;
+    faq_answer_label: string;
+    faq_answer_placeholder: string;
+    faq_count_badge: string;
+    faq_editor_description: string;
+    faq_editor_heading: string;
+    faq_empty_hint: string;
+    faq_empty_title: string;
     faq_heading: string;
+    faq_incomplete: string;
+    faq_item_label: string;
+    faq_max_reached: string;
+    faq_move_down: string;
+    faq_move_up: string;
+    faq_publishing_count: string;
+    faq_question_label: string;
+    faq_question_placeholder: string;
+    faq_remove: string;
     findings_heading: string;
     follow_toggle: string;
     generate_outline: string;
@@ -10326,7 +10347,24 @@ export type ToolsKey =
   | "blog_writer.export_md"
   | "blog_writer.export_pdf"
   | "blog_writer.export_txt"
+  | "blog_writer.faq_add"
+  | "blog_writer.faq_answer_label"
+  | "blog_writer.faq_answer_placeholder"
+  | "blog_writer.faq_count_badge"
+  | "blog_writer.faq_editor_description"
+  | "blog_writer.faq_editor_heading"
+  | "blog_writer.faq_empty_hint"
+  | "blog_writer.faq_empty_title"
   | "blog_writer.faq_heading"
+  | "blog_writer.faq_incomplete"
+  | "blog_writer.faq_item_label"
+  | "blog_writer.faq_max_reached"
+  | "blog_writer.faq_move_down"
+  | "blog_writer.faq_move_up"
+  | "blog_writer.faq_publishing_count"
+  | "blog_writer.faq_question_label"
+  | "blog_writer.faq_question_placeholder"
+  | "blog_writer.faq_remove"
   | "blog_writer.findings_heading"
   | "blog_writer.follow_toggle"
   | "blog_writer.generate_outline"

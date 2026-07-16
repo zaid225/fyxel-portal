@@ -9,7 +9,9 @@
       "tag_hub.title",
       "tag_hub.invalid",
       "tag_hub.empty",
-      "tag_hub.browse_all"
+      "tag_hub.browse_all",
+      "faq_heading",
+      "index_eyebrow"
     ]
   },
   "brand": "Fyxel Blog",
@@ -25,6 +27,8 @@
   "aria_dislikes": "{count} dislikes",
   "aria_comments": "{count} comments",
   "sources_heading": "Sources",
+  "faq_heading": "Frequently asked questions",
+  "index_eyebrow": "The Fyxel Journal",
   "powered_by": "Powered by Fyxel",
   "cta": "Write your own with the Fyxel AI Blog Writer",
   "cta_short": "Write a post",

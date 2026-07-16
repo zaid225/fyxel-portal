@@ -88,6 +88,54 @@ export type BlogOutlineSection = z.infer<typeof blogOutlineSectionSchema>;
 export type BlogOutlineResult = z.infer<typeof blogOutlineResultSchema>;
 
 // ---------------------------------------------------------------------------
+// FAQ (editable Q&A pairs) — the source of the published FAQPage schema.org
+// markup. FAQ data lives on `outline.faq` (the AI generates it in the outline
+// phase; custom/block drafts seed it empty), so it round-trips through the
+// {v:1} snapshot with the outline — no separate snapshot field.
+//
+// Bounds reconcile the LIVE backend contracts (the prompt's "q≤200/a≤500"
+// matched no live schema):
+//   • PATCH wire (fyxel-backend posts.ts patchBodySchema): q 1–500, a 1–4000,
+//     ≤8 — the hard limit the autosave PATCH must satisfy.
+//   • AI generator (fyxel-backend services/ai/blog.ts): q≤300, a≤600 — the
+//     shape of the FAQ the editor is SEEDED with.
+// The editor caps at the GENERATOR bounds so any AI-seeded FAQ always fits the
+// inputs, and every saved item stays comfortably inside the PATCH wire limits.
+// ---------------------------------------------------------------------------
+
+/** Max FAQ pairs — mirrors the Worker's `.max(8)` on both faq schemas. */
+export const BLOG_FAQ_MAX = 8;
+/** Question char cap (AI-generator bound; well under the PATCH wire's 500). */
+export const BLOG_FAQ_Q_MAX = 300;
+/** Answer char cap (AI-generator bound; well under the PATCH wire's 4000). */
+export const BLOG_FAQ_A_MAX = 600;
+/** Hard wire ceilings the PATCH body enforces (defensive clamp before send). */
+export const BLOG_FAQ_Q_WIRE_MAX = 500;
+export const BLOG_FAQ_A_WIRE_MAX = 4000;
+
+/** One editable FAQ Q&A pair (mirrors outline.faq + the seo.faq projection). */
+export interface BlogFaqItem {
+  q: string;
+  a: string;
+}
+
+/**
+ * The exact wire shape the autosave PATCH sends (fyxel-backend posts.ts
+ * `patchBodySchema.faq`): only COMPLETE pairs (both sides non-empty), trimmed,
+ * clamped to the wire ceilings, capped at 8 — so a half-filled row never 400s
+ * the whole autosave. Empty result is a valid "clear the FAQ" payload.
+ */
+export function toFaqPatchPayload(faq: readonly BlogFaqItem[]): BlogFaqItem[] {
+  return faq
+    .map((f) => ({
+      q: f.q.trim().slice(0, BLOG_FAQ_Q_WIRE_MAX),
+      a: f.a.trim().slice(0, BLOG_FAQ_A_WIRE_MAX),
+    }))
+    .filter((f) => f.q.length > 0 && f.a.length > 0)
+    .slice(0, BLOG_FAQ_MAX);
+}
+
+// ---------------------------------------------------------------------------
 // write → BlogWriteResult (ONE section per call)
 // ---------------------------------------------------------------------------
 
@@ -606,6 +654,17 @@ const blogPublicPostObjectSchema = z.object({
       title: z.string().nullable().optional().default(null),
       description: z.string().nullable().optional().default(null),
       canonicalUrl: z.string().nullable().optional().default(null),
+      /**
+       * FAQPage source. The Worker's public projection (toBlogPostProjection →
+       * seo.faq) carries `{q,a}[]` (null/absent when the post has no FAQ). Zod
+       * strips unknown keys, so this MUST be declared for the reader to receive
+       * it; tolerated absent so an older/FAQ-less post degrades to no section.
+       */
+      faq: z
+        .array(z.object({ q: z.string(), a: z.string() }))
+        .nullable()
+        .optional()
+        .default(null),
     })
     .nullable()
     .optional()

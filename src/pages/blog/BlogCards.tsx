@@ -4,7 +4,7 @@
 
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Clock, MessageCircle, Sparkles, ThumbsUp } from 'lucide-react';
+import { ArrowUpRight, Clock, MessageCircle, Sparkles, ThumbsUp } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -62,11 +62,23 @@ export function MetaRow({ card, className }: { card: BlogPublicCard; className?:
   );
 }
 
-export function Badges({ card }: { card: BlogPublicCard }) {
+/**
+ * Teaser badge. On a card surface it uses the brand accent-chip motif (theme
+ * tokens); the `onImage` variant switches to the glass treatment the sibling
+ * "Featured" badge uses so it stays legible over a cover photo in any theme.
+ */
+export function Badges({ card, onImage = false }: { card: BlogPublicCard; onImage?: boolean }) {
   const { t } = useTranslation('blog');
   if (card.visibility !== 'teaser') return null;
   return (
-    <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+        onImage
+          ? 'bg-white/15 text-white ring-1 ring-inset ring-white/25 backdrop-blur'
+          : 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/20',
+      )}
+    >
       {t('teaser_badge', { defaultValue: 'Teaser' })}
     </span>
   );
@@ -80,7 +92,7 @@ export function FeatureCard({ card }: { card: BlogPublicCard }) {
   return (
     <Link
       to={`/blog/${card.slug}`}
-      className="group relative flex min-h-[20rem] flex-col justify-end overflow-hidden rounded-2xl border shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:col-span-2 lg:row-span-2"
+      className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:col-span-2 lg:row-span-2"
       style={tint ? { backgroundColor: tint } : undefined}
       data-testid="blog-index-card"
     >
@@ -89,21 +101,28 @@ export function FeatureCard({ card }: { card: BlogPublicCard }) {
           src={cover.url}
           alt=""
           loading="eager"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
       ) : (
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-primary/25 via-muted to-background" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-primary/30 via-muted to-background" />
       )}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-      <div className="relative z-10 flex flex-col gap-3 p-6 text-white">
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+      {/* Micro-interaction: a glass "open" affordance that lifts in on hover. */}
+      <span
+        aria-hidden="true"
+        className="absolute right-5 top-5 z-10 flex h-10 w-10 translate-y-1 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-inset ring-white/25 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+      >
+        <ArrowUpRight className="h-5 w-5" />
+      </span>
+      <div className="relative z-10 flex flex-col gap-3 p-6 text-white md:p-7">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide backdrop-blur">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ring-inset ring-white/25 backdrop-blur">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             {t('featured_badge', { defaultValue: 'Featured' })}
           </span>
-          <Badges card={card} />
+          <Badges card={card} onImage />
         </div>
-        <h2 className="text-balance text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
+        <h2 className="text-balance text-2xl font-bold leading-tight tracking-tight md:text-4xl">
           {card.title}
         </h2>
         {card.excerpt ? (
@@ -127,26 +146,34 @@ export function PostCard({ card }: { card: BlogPublicCard }) {
   return (
     <Link
       to={`/blog/${card.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       data-testid="blog-index-card"
     >
-      <div className="aspect-[16/9] w-full overflow-hidden" style={tint ? { backgroundColor: tint } : undefined}>
+      <div className="relative aspect-[16/9] w-full overflow-hidden" style={tint ? { backgroundColor: tint } : undefined}>
         {cover ? (
           <img
             src={cover.thumbUrl ?? cover.url}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
           />
         ) : (
-          <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-primary/15 via-muted to-muted" />
+          <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-primary/20 via-muted to-muted" />
         )}
+        {card.visibility === 'teaser' ? (
+          <div className="absolute left-3 top-3">
+            <Badges card={card} onImage={Boolean(cover)} />
+          </div>
+        ) : null}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <div className="flex items-center gap-2">
-          <Badges card={card} />
-        </div>
-        <h2 className="text-balance text-lg font-semibold leading-snug tracking-tight">{card.title}</h2>
+        <h2 className="flex items-start justify-between gap-2 text-balance text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
+          <span>{card.title}</span>
+          <ArrowUpRight
+            className="mt-0.5 h-4 w-4 shrink-0 -translate-x-1 text-primary opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+            aria-hidden="true"
+          />
+        </h2>
         {card.excerpt ? (
           <p className="line-clamp-2 text-pretty text-sm text-muted-foreground">{card.excerpt}</p>
         ) : null}
@@ -162,11 +189,11 @@ export function PostCard({ card }: { card: BlogPublicCard }) {
 export function GridSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="blog-index-skeleton">
-      <Skeleton className="h-80 rounded-2xl sm:col-span-2 lg:row-span-2" />
-      <Skeleton className="h-64 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-[22rem] rounded-3xl sm:col-span-2 lg:row-span-2" />
+      <Skeleton className="h-64 rounded-3xl" />
+      <Skeleton className="h-64 rounded-3xl" />
+      <Skeleton className="h-64 rounded-3xl" />
+      <Skeleton className="h-64 rounded-3xl" />
     </div>
   );
 }

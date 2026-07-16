@@ -53,10 +53,13 @@ export function AppearancePanel() {
   const selectedTheme = getBlogTheme(presentation.themeId);
 
   return (
-    <Card data-testid="blog-appearance-panel">
+    <Card data-testid="blog-appearance-panel" className="overflow-hidden">
+      <div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-primary via-primary/40 to-transparent" />
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <Palette className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <CardTitle className="flex items-center gap-2.5 text-lg">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
+            <Palette className="h-4 w-4" aria-hidden="true" />
+          </span>
           {t('blog_writer.appearance_heading', { defaultValue: 'Appearance' })}
         </CardTitle>
       </CardHeader>

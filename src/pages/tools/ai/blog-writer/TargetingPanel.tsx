@@ -59,10 +59,13 @@ export function TargetingPanel() {
     dispatch({ type: 'SET_TARGETING', targeting: { audience: patch } });
 
   return (
-    <Card data-testid="blog-targeting-panel">
+    <Card data-testid="blog-targeting-panel" className="overflow-hidden">
+      <div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-primary via-primary/40 to-transparent" />
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <Target className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <CardTitle className="flex items-center gap-2.5 text-lg">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
+            <Target className="h-4 w-4" aria-hidden="true" />
+          </span>
           {t('blog_writer.targeting_heading', { defaultValue: 'Targeting' })}
         </CardTitle>
         {overridden ? (

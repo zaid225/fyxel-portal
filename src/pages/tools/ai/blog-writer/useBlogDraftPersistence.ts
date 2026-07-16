@@ -22,6 +22,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   isBlogEditorStateSnapshot,
   assembleDraftMarkdown,
+  toFaqPatchPayload,
   type BlogOwnPostProjection,
 } from '@/lib/schemas/blog';
 import {
@@ -48,8 +49,8 @@ function draftTitle(state: BlogWriterState): string {
   return title.slice(0, 300);
 }
 
-/** The full PATCH body for one autosave tick. */
-function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
+/** The full PATCH body for one autosave tick. Exported for unit tests. */
+export function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
   const snapshot = serializeBlogSnapshot(state);
   const contentMd = state.outline
     ? assembleDraftMarkdown(state.outline, state.sectionsMarkdown, includedBlogImages(state))
@@ -79,6 +80,9 @@ function buildPatchBody(state: BlogWriterState): BlogDraftPatchBody {
     content_type: state.targeting.contentType,
     audience: state.targeting.audience,
     tags: state.tags.map((tg) => tg.slug),
+    // FAQ pairs (→ FAQPage markup). Only complete, trimmed, wire-clamped pairs
+    // are sent (toFaqPatchPayload) so a half-typed row never 400s the autosave.
+    faq: toFaqPatchPayload(state.outline?.faq ?? []),
   };
 }
 

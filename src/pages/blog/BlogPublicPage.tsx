@@ -19,11 +19,12 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import DOMPurify from 'dompurify';
-import { ExternalLink, PenLine } from 'lucide-react';
+import { ExternalLink, Library, PenLine } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BlogEngagement } from './engagement/BlogEngagement';
+import { BlogFaqSection } from './BlogFaqSection';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
 import { cn } from '@/lib/utils';
@@ -366,7 +367,10 @@ export default function BlogPublicPage() {
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
       >
-        <div className="h-full bg-primary transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
+        <div
+          className="h-full bg-gradient-to-r from-primary/70 to-primary transition-[width] duration-150"
+          style={{ width: `${progress * 100}%` }}
+        />
       </div>
 
       {/* Minimal masthead (chrome-free route — no app Layout) */}
@@ -382,18 +386,25 @@ export default function BlogPublicPage() {
       <main className="pb-20">
         {/* Hero */}
         <section className="mx-auto w-full max-w-4xl px-4 pt-8">
+          {/* Editorial eyebrow — accent rule + kicker for a signature masthead feel. */}
+          <div className="mb-5 flex items-center gap-3">
+            <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-primary to-transparent" />
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              {t('index_eyebrow', { defaultValue: 'The Fyxel Journal' })}
+            </span>
+          </div>
           <h1
-            className="text-balance text-4xl font-semibold leading-tight tracking-tight md:text-5xl"
+            className="text-balance text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl"
             data-testid="blog-post-title"
           >
             {post.title}
           </h1>
           {post.excerpt ? (
-            <p className="mt-4 max-w-[68ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-6 max-w-[64ch] border-l-2 border-primary/40 pl-4 text-pretty text-lg font-medium leading-relaxed text-muted-foreground md:text-xl">
               {post.excerpt}
             </p>
           ) : null}
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-5 text-sm text-muted-foreground">
             <AuthorChip author={post.author} />
             {dateLabel ? (
               <>
@@ -418,7 +429,7 @@ export default function BlogPublicPage() {
           {hero ? (
             <div
               className={cn(
-                'mt-8 overflow-hidden rounded-xl border',
+                'mt-10 overflow-hidden rounded-2xl border shadow-sm',
                 heroWide && 'md:-mx-8 lg:-mx-16',
               )}
               style={hero.color ? { backgroundColor: hero.color } : undefined}
@@ -437,7 +448,15 @@ export default function BlogPublicPage() {
         {/* Body — measure driven by the chosen layout (P3). */}
         <article
           className={cn(
-            'prose prose-neutral mx-auto mt-10 w-full px-4 dark:prose-invert prose-headings:tracking-tight prose-img:rounded-lg',
+            'prose prose-neutral mx-auto mt-12 w-full px-4 dark:prose-invert',
+            // Editorial flourishes — all theme-token driven so every theme + dark
+            // mode stays coherent: tracked headings, accent links, distinctive
+            // pull-style blockquotes, chip-style inline code, framed images.
+            'prose-headings:tracking-tight prose-h2:mt-12 prose-h2:scroll-mt-24',
+            'prose-a:font-medium prose-a:text-primary prose-a:underline-offset-4',
+            'prose-blockquote:rounded-r-lg prose-blockquote:border-l-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:pr-4 prose-blockquote:font-medium prose-blockquote:not-italic prose-blockquote:text-foreground',
+            'prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
+            'prose-img:rounded-xl prose-img:border prose-img:shadow-sm',
             measureClass,
           )}
           data-testid="blog-post-body"
@@ -445,23 +464,43 @@ export default function BlogPublicPage() {
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
 
-        {/* Sources */}
+        {/* FAQ (→ FAQPage) — styled accordion, only when the post carries one. */}
+        <BlogFaqSection faq={post.seo?.faq} />
+
+        {/* Sources — cohesive with the FAQ section (icon-chip heading + carded,
+            divided rows) so the two closing sections read as one system. */}
         {post.sources.length > 0 ? (
-          <section className="mx-auto mt-12 w-full max-w-[68ch] px-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              {t('sources_heading', { defaultValue: 'Sources' })}
-            </h2>
-            <ul className="mt-3 space-y-2" data-testid="blog-post-sources">
+          <section className="mx-auto mt-16 w-full max-w-[68ch] px-4">
+            <div className="mb-5 flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
+              >
+                <Library className="h-5 w-5" />
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {t('sources_heading', { defaultValue: 'Sources' })}
+              </h2>
+            </div>
+            <ul
+              className="divide-y overflow-hidden rounded-2xl border bg-card/40 shadow-sm"
+              data-testid="blog-post-sources"
+            >
               {post.sources.map((s) => (
                 <li key={s.url}>
                   <a
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
+                    className="group flex items-center gap-3 px-5 py-4 text-sm transition-colors hover:bg-primary/[0.04] focus-visible:bg-primary/[0.04] focus-visible:outline-none"
                   >
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {s.title || s.url}
+                    <ExternalLink
+                      className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1 truncate font-medium text-foreground transition-colors group-hover:text-primary">
+                      {s.title || s.url}
+                    </span>
                   </a>
                 </li>
               ))}

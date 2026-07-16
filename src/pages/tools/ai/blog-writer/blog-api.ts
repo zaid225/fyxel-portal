@@ -206,6 +206,13 @@ export interface BlogDraftPatchBody {
   audience?: BlogAudience | null;
   /** Tag slugs (P2). The join table is keyed by slug; ≤8 enforced server-side. */
   tags?: string[];
+  /**
+   * FAQ Q&A pairs → FAQPage schema.org markup at publish. Wire shape mirrors
+   * the Worker's `patchBodySchema.faq` EXACTLY: `{q,a}[]`, ≤8, q 1–500,
+   * a 1–4000. Only COMPLETE pairs are sent (see toFaqPatchPayload) so a
+   * half-filled row never rejects the autosave; `[]` clears the FAQ.
+   */
+  faq?: Array<{ q: string; a: string }>;
 }
 
 function extractId(data: unknown): string | null {

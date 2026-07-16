@@ -33,9 +33,11 @@
       "tag_hub.title",
       "tag_hub.invalid",
       "tag_hub.empty",
-      "tag_hub.browse_all"
+      "tag_hub.browse_all",
+      "faq_heading",
+      "index_eyebrow"
     ],
-    "pendingKeyCount": 28
+    "pendingKeyCount": 30
   },
   "brand": "Blog de Fyxel",
   "back_to_blog": "Todas las entradas",
@@ -50,6 +52,8 @@
   "aria_dislikes": "{count} no me gusta",
   "aria_comments": "{count} comentarios",
   "sources_heading": "Fuentes",
+  "faq_heading": "Preguntas frecuentes",
+  "index_eyebrow": "La revista de Fyxel",
   "powered_by": "Con la tecnología de Fyxel",
   "cta": "Escribe la tuya con el redactor de blogs con IA de Fyxel",
   "cta_short": "Escribir una entrada",

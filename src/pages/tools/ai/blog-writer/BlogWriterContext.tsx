@@ -22,6 +22,7 @@ import type {
   BlogAudience,
   BlogAuditResult,
   BlogEditorStateSnapshot,
+  BlogFaqItem,
   BlogImageSlot,
   BlogOutlineResult,
   BlogPresentation,
@@ -33,6 +34,7 @@ import type {
 } from '@/lib/schemas/blog';
 import {
   BLOG_EDITOR_SNAPSHOT_VERSION,
+  BLOG_FAQ_MAX,
   BLOG_TAGS_MAX,
   BLOG_TARGET_WORDS_DEFAULT,
   DEFAULT_BLOG_TARGETING,
@@ -270,6 +272,13 @@ export type BlogWriterAction =
   /** Replace the tag chips (P2). The page validates + caps at 8 before dispatch. */
   | { type: 'SET_TAGS'; tags: BlogTag[] }
   /**
+   * Replace the editable FAQ pairs. FAQ lives ON `outline.faq` (so it already
+   * serializes/hydrates with the outline — no snapshot change); this is a
+   * thin, named writer that the FaqEditor dispatches instead of reconstructing
+   * the whole outline. No-op when there is no outline to attach FAQ to.
+   */
+  | { type: 'SET_FAQ'; faq: BlogFaqItem[] }
+  /**
    * Rebuild the pipeline state from a server `editor_state` snapshot (resume
    * UX). Version-guarded: any snapshot whose `v` is not the current version is
    * IGNORED (state unchanged) instead of half-hydrating a future shape.
@@ -492,6 +501,13 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       // Defensive cap — the page dedupes/validates, but never let the reducer
       // hold more than the storage limit.
       return { ...state, tags: action.tags.slice(0, BLOG_TAGS_MAX) };
+    case 'SET_FAQ':
+      // FAQ rides on the outline; without one there is nowhere to store it.
+      if (!state.outline) return state;
+      return {
+        ...state,
+        outline: { ...state.outline, faq: action.faq.slice(0, BLOG_FAQ_MAX) },
+      };
     case 'HYDRATE_FROM_SERVER': {
       const snap = action.snapshot;
       // Version guard — an unknown snapshot version is ignored wholesale.

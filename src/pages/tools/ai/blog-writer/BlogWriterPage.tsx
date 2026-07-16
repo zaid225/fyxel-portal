@@ -107,6 +107,7 @@ import { LiveDraftPreview } from './LiveDraftPreview';
 import { AppearancePanel } from './AppearancePanel';
 import { TargetingPanel } from './TargetingPanel';
 import { AeoGeoPreview } from './AeoGeoPreview';
+import { FaqEditor } from './FaqEditor';
 import { PublishPanel } from './PublishPanel';
 import { BlogEntryChoice } from './BlogEntryChoice';
 import { CustomBlogEditor } from './CustomBlogEditor';
@@ -696,19 +697,9 @@ function OutlineEditor({ outline, onEdit, onBack, onWrite }: OutlineEditorProps)
           </p>
         </div>
 
-        {outline.faq.length > 0 ? (
-          <div className="space-y-2">
-            <h3 className="text-sm font-semibold">{t('blog_writer.faq_heading', { defaultValue: 'FAQ' })}</h3>
-            <ul className="space-y-2 text-sm">
-              {outline.faq.map((f) => (
-                <li key={f.q}>
-                  <p className="font-medium">{f.q}</p>
-                  <p className="text-muted-foreground">{f.a}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        {/* FAQ is edited in its own first-class FaqEditor panel on the
+            draft/audit/custom steps (works in all entry modes) — not shown
+            read-only here. It rides on outline.faq the same way. */}
 
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={onBack} className="gap-2" data-testid="blog-back-research">
@@ -1803,6 +1794,15 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
       state.outline &&
       state.draftId !== null ? (
         <AppearancePanel />
+      ) : null}
+
+      {/* FAQ (→ FAQPage markup): editable Q&A, works in all entry modes. Same
+          gate as the sibling publish-time panels — a bound draft with an
+          outline; the FaqEditor reads/writes outline.faq itself. */}
+      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
+      state.outline &&
+      state.draftId !== null ? (
+        <FaqEditor />
       ) : null}
 
       {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
