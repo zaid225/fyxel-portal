@@ -21,6 +21,7 @@ import {
   type BlogAudience,
   type BlogEditorStateSnapshot,
   type BlogImageSource,
+  type BlogMonthlyQuota,
   type BlogOwnPostCounts,
   type BlogOwnPostProjection,
   type BlogPublicAuthorProfile,
@@ -280,7 +281,12 @@ export async function getBlogPost(
   };
 }
 
-/** POST /api/blog/posts/:id/publish {slug} → projection incl. publicUrl. */
+/**
+ * POST /api/blog/posts/:id/publish {slug} → projection incl. publicUrl.
+ * Idempotent republish: re-posting the SAME slug keeps published_at and
+ * consumes NO monthly quota (the Worker treats it as a re-bake of the live
+ * version), so this doubles as the "Save & republish" action for a live post.
+ */
 export async function publishBlogPost(id: string, slug: string): Promise<BlogOwnPostProjection | null> {
   const data = await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/publish`, {
     method: 'POST',
@@ -289,9 +295,56 @@ export async function publishBlogPost(id: string, slug: string): Promise<BlogOwn
   return parseBlogOwnPostProjection(data);
 }
 
+/** The Worker's acknowledgement of a scheduled publish (FROZEN contract). */
+export interface BlogScheduleResult {
+  scheduled: true;
+  /** ISO timestamp the post is queued to go live at. */
+  scheduledAt: string;
+  slug: string;
+}
+
+/**
+ * POST /api/blog/posts/:id/publish {slug, schedule_at} → schedule a future
+ * publish. `scheduleAtIso` must be ≥5min in the future (the Worker rejects
+ * anything sooner). Returns the `{ scheduled, scheduledAt, slug }` ack; falls
+ * back to the requested values when the Worker echoes a partial body.
+ */
+export async function scheduleBlogPost(
+  id: string,
+  slug: string,
+  scheduleAtIso: string,
+): Promise<BlogScheduleResult> {
+  const data = await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/publish`, {
+    method: 'POST',
+    jsonBody: { slug, schedule_at: scheduleAtIso },
+  });
+  const o = (data ?? {}) as Record<string, unknown>;
+  return {
+    scheduled: true,
+    scheduledAt: typeof o.scheduledAt === 'string' ? o.scheduledAt : scheduleAtIso,
+    slug: typeof o.slug === 'string' && o.slug.length > 0 ? o.slug : slug,
+  };
+}
+
+/** POST /api/blog/posts/:id/unschedule → cancel a queued publish (back to draft). */
+export async function unscheduleBlogPost(id: string): Promise<void> {
+  await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/unschedule`, { method: 'POST' });
+}
+
 /** POST /api/blog/posts/:id/unpublish. */
 export async function unpublishBlogPost(id: string): Promise<void> {
   await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/unpublish`, { method: 'POST' });
+}
+
+/**
+ * The author's monthly publish usage (own-list GET → counts.monthly). Returns
+ * null when the backend doesn't report it (older Worker / route absent) so the
+ * quota meter self-hides. A missing platform surfaces as BlogApiUnavailableError
+ * from the underlying request — callers treat that as "no meter", never an error.
+ */
+export async function getBlogMonthlyQuota(): Promise<BlogMonthlyQuota | null> {
+  const page = await listOwnBlogPosts(null, 1);
+  return page.counts.monthly ?? null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -468,7 +521,7 @@ export async function listOwnBlogPosts(cursor: string | null, limit = 12): Promi
   return {
     items,
     nextCursor: readNextCursor(o),
-    counts: counts.success ? counts.data : { total: 0, published: 0, drafts: 0 },
+    counts: counts.success ? counts.data : { total: 0, published: 0, drafts: 0, monthly: null },
   };
 }
 

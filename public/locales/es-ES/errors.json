@@ -86,6 +86,7 @@
   "BLOG_POST_NOT_FOUND": "No se pudo encontrar esta entrada del blog.",
   "BLOG_NOT_OWNER": "No tienes acceso a esta entrada del blog.",
   "BLOG_NOT_PUBLISHABLE": "Esta entrada aún no se puede publicar — termina primero el borrador.",
+  "BLOG_MONTHLY_LIMIT_REACHED": "Has alcanzado tu límite de publicaciones de este mes. Mejora tu plan para publicar más o inténtalo de nuevo el próximo mes.",
   "REALTIME_UNAVAILABLE": "Las actualizaciones en vivo no están disponibles ahora — las notificaciones se actualizarán periódicamente.",
   "USERNAME_TAKEN": "Ese nombre de usuario ya está en uso — elige otro.",
   "USERNAME_INVALID": "Ese nombre de usuario no es válido — usa 3–30 minúsculas, números, guiones o guiones bajos.",

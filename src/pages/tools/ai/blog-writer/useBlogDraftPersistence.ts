@@ -104,6 +104,18 @@ function publishedFromProjection(p: BlogOwnPostProjection | null): { slug: strin
   return { slug: p.slug, publicUrl };
 }
 
+/** Scheduled info from an own-post projection (null when not scheduled). */
+function scheduledFromProjection(
+  p: BlogOwnPostProjection | null,
+): { slug: string; scheduledAt: string } | null {
+  if (!p || !p.scheduledAt) return null;
+  // A row is "scheduled" when it carries a future go-live time and isn't already
+  // published. `status === 'scheduled'` is the canonical marker; fall back to the
+  // presence of scheduledAt for backends that only set the timestamp.
+  if (p.status === 'published') return null;
+  return { slug: p.slug ?? '', scheduledAt: p.scheduledAt };
+}
+
 export interface BlogDraftPersistence {
   /** False once the backend feature-detected as missing (sticky). */
   enabled: boolean;
@@ -261,6 +273,7 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
         draftId: id,
         snapshot: editorState,
         published: publishedFromProjection(projection),
+        scheduled: scheduledFromProjection(projection),
       });
       dispatch({ type: 'AUTOSAVE_STATUS', status: 'saved' });
     },

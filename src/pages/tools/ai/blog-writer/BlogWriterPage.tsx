@@ -823,7 +823,6 @@ interface DraftPanelProps {
 
 function DraftPanel({ markdown, title, busy, draftId, onBackToOutline, onAudit, onUse }: DraftPanelProps) {
   const { t } = useTranslation('tools');
-  const [showPreview, setShowPreview] = useState(true);
   const [copied, setCopied] = useState(false);
 
   // Server export must go through backendFetch — a plain <a href> download
@@ -878,18 +877,6 @@ function DraftPanel({ markdown, title, busy, draftId, onBackToOutline, onAudit, 
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="text-lg">{t('blog_writer.results_heading', { defaultValue: 'Draft' })}</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowPreview((p) => !p)}
-            className="gap-1.5"
-            data-testid="blog-preview-toggle"
-          >
-            {showPreview ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            {showPreview
-              ? t('blog_writer.preview_markdown', { defaultValue: 'Markdown' })
-              : t('blog_writer.preview_show', { defaultValue: 'Preview' })}
-          </Button>
           <Button variant="outline" size="sm" onClick={copy} className="gap-1.5" data-testid="blog-copy">
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied
@@ -958,11 +945,12 @@ function DraftPanel({ markdown, title, busy, draftId, onBackToOutline, onAudit, 
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {showPreview ? (
-          <BlogPreviewShell markdown={markdown} />
-        ) : (
-          <Textarea readOnly rows={20} value={markdown} className="font-mono text-xs" data-testid="blog-draft-md" />
-        )}
+        <p className="text-sm text-muted-foreground" data-testid="blog-draft-note">
+          {t('blog_writer.draft_ready_note', {
+            defaultValue:
+              'Your draft is ready. Refine the sections and settings below — the full preview is at the bottom.',
+          })}
+        </p>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={onBackToOutline} className="gap-2" data-testid="blog-back-outline">
             <ArrowLeft className="h-4 w-4" />
@@ -975,6 +963,61 @@ function DraftPanel({ markdown, title, busy, draftId, onBackToOutline, onAudit, 
               : t('blog_writer.run_audit', { defaultValue: 'Run audit' })}
           </Button>
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── Bottom preview (Track: writer clarity) ─────────────────────────────────────
+// The draft preview lives at the BOTTOM of the draft/audit flow, below every
+// editing field, so the surface reads top-to-bottom (fields first, preview last).
+// Keeps the themed reader-parity shell + a Markdown toggle for the raw source.
+
+interface DraftPreviewSectionProps {
+  markdown: string;
+}
+
+function DraftPreviewSection({ markdown }: DraftPreviewSectionProps) {
+  const { t } = useTranslation('tools');
+  const [showMarkdown, setShowMarkdown] = useState(false);
+  return (
+    <Card data-testid="blog-draft-preview">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <CardTitle className="text-lg">
+              {t('blog_writer.preview_section_heading', { defaultValue: 'Preview — how your post will look' })}
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">
+              {t('blog_writer.preview_section_hint', {
+                defaultValue: 'A live, themed preview of the published reader — updates as you edit above.',
+              })}
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowMarkdown((m) => !m)}
+          className="gap-1.5"
+          data-testid="blog-preview-toggle"
+          aria-pressed={showMarkdown}
+        >
+          {showMarkdown ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+          {showMarkdown
+            ? t('blog_writer.preview_show', { defaultValue: 'Preview' })
+            : t('blog_writer.preview_markdown', { defaultValue: 'Markdown' })}
+        </Button>
+      </CardHeader>
+      <CardContent>
+        {showMarkdown ? (
+          <Textarea readOnly rows={20} value={markdown} className="font-mono text-xs" data-testid="blog-draft-md" />
+        ) : (
+          <BlogPreviewShell markdown={markdown} />
+        )}
       </CardContent>
     </Card>
   );
@@ -1830,11 +1873,19 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           draftId={state.draftId}
           title={state.outline.title}
           published={state.published}
+          scheduled={state.scheduled}
           tags={state.tags}
           onTagsChange={(tags) => dispatch({ type: 'SET_TAGS', tags })}
           onPublished={({ slug, publicUrl }) => dispatch({ type: 'PUBLISH_SUCCESS', slug, publicUrl })}
           onUnpublished={() => dispatch({ type: 'UNPUBLISHED' })}
+          onScheduled={({ slug, scheduledAt }) => dispatch({ type: 'SCHEDULE_SUCCESS', slug, scheduledAt })}
+          onUnscheduled={() => dispatch({ type: 'UNSCHEDULED' })}
         />
+      ) : null}
+
+      {/* Full draft preview — LAST, below every editing field (writer clarity). */}
+      {(phase === 'draft_ready' || phase === 'auditing') && state.outline ? (
+        <DraftPreviewSection markdown={draftMarkdown} />
       ) : null}
 
       {phase === 'idle' ? (

@@ -719,6 +719,17 @@ export const blogOwnPostProjectionSchema = z.object({
   publicUrl: z.string().nullable().optional().default(null),
   updatedAt: z.string().nullable().optional().default(null),
   /**
+   * When the post first went live (published posts). Tolerated absent — the
+   * calendar/list views fall back to `updatedAt` for placement when it's null.
+   */
+  publishedAt: z.string().nullable().optional().default(null),
+  /**
+   * Scheduled publish time (ISO) for posts queued to go live later. Non-null →
+   * the post is in the `scheduled` state; the workflow map places its chip on
+   * this day. Tolerated absent on backends that don't support scheduling yet.
+   */
+  scheduledAt: z.string().nullable().optional().default(null),
+  /**
    * "My posts" card metadata (additive — tolerated absent on older backends).
    * `readMinutes` / `wordCount` drive the card meta; the card falls back to
    * computing read time from `wordCount` when only that is present.
@@ -734,11 +745,25 @@ export function parseBlogOwnPostProjection(v: unknown): BlogOwnPostProjection | 
   return r.success ? r.data : null;
 }
 
+/**
+ * Monthly publish quota (own-list GET → counts.monthly). `used` is the count of
+ * posts published in the current calendar month; `limit` is the plan cap
+ * (free 5 / starter 20 / pro 100) or null for unlimited (team). Tolerated
+ * absent so the meter self-hides on backends that don't report it yet.
+ */
+export const blogMonthlyQuotaSchema = z.object({
+  used: z.number().optional().default(0),
+  limit: z.number().nullable().optional().default(null),
+});
+export type BlogMonthlyQuota = z.infer<typeof blogMonthlyQuotaSchema>;
+
 /** Draft-list counts header (GET /api/blog/posts → counts). */
 export const blogOwnPostCountsSchema = z.object({
   total: z.number().optional().default(0),
   published: z.number().optional().default(0),
   drafts: z.number().optional().default(0),
+  /** Monthly publish usage (additive — null/absent = the meter self-hides). */
+  monthly: blogMonthlyQuotaSchema.nullable().optional().default(null),
 });
 export type BlogOwnPostCounts = z.infer<typeof blogOwnPostCountsSchema>;
 
@@ -796,6 +821,20 @@ const blogPublicPostObjectSchema = z.object({
    * Tolerate absence: null hides the meta-line segment.
    */
   viewCount: z.number().nullable().optional().default(null),
+  /**
+   * Post visibility (`public` | `unlisted` | `teaser` | `members` | `private`).
+   * Tolerated absent so posts without the field render without a badge. Drives
+   * the reader's "Members" badge + the locked-teaser sign-in CTA.
+   */
+  visibility: z.string().nullable().optional().default(null),
+  /**
+   * Members gate. `true` when the Worker returned the TEASER to an anonymous
+   * reader of a members-only post (full content withheld); `false`/absent when
+   * the reader is entitled to the full post. Feature-detected — when the Worker
+   * doesn't send it yet, the reader infers the lock from `visibility` + the
+   * Clerk session, degrading to today's teaser without errors.
+   */
+  locked: z.boolean().nullable().optional().default(null),
   seo: z
     .object({
       title: z.string().nullable().optional().default(null),

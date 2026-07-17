@@ -428,6 +428,8 @@ export interface BlogResource {
   featured_badge: string;
   feed_all: string;
   feed_latest: string;
+  feed_tabs_label: string;
+  feed_top: string;
   index_empty: string;
   index_eyebrow: string;
   index_subtitle: string;
@@ -435,13 +437,22 @@ export interface BlogResource {
   index_title: string;
   load_more: string;
   loading_more: string;
+  members_badge: string;
+  members_gate_body: string;
+  members_gate_signin: string;
+  members_gate_title: string;
+  members_gate_upgrade_body: string;
+  members_gate_upgrade_cta: string;
   more_from_author: string;
   post_error: string;
   powered_by: string;
   progress_aria: string;
+  rail_featured_heading: string;
+  rail_personal_heading: string;
   rail_tags_heading: string;
   rail_write_body: string;
   rail_write_title: string;
+  rail_your_posts: string;
   reactions_summary_aria: string;
   read_time: string;
   retry: string;
@@ -476,6 +487,8 @@ export type BlogKey =
   | "featured_badge"
   | "feed_all"
   | "feed_latest"
+  | "feed_tabs_label"
+  | "feed_top"
   | "index_empty"
   | "index_eyebrow"
   | "index_subtitle"
@@ -483,13 +496,22 @@ export type BlogKey =
   | "index_title"
   | "load_more"
   | "loading_more"
+  | "members_badge"
+  | "members_gate_body"
+  | "members_gate_signin"
+  | "members_gate_title"
+  | "members_gate_upgrade_body"
+  | "members_gate_upgrade_cta"
   | "more_from_author"
   | "post_error"
   | "powered_by"
   | "progress_aria"
+  | "rail_featured_heading"
+  | "rail_personal_heading"
   | "rail_tags_heading"
   | "rail_write_body"
   | "rail_write_title"
+  | "rail_your_posts"
   | "reactions_summary_aria"
   | "read_time"
   | "retry"
@@ -1571,6 +1593,7 @@ export interface ErrorsResource {
   BLOG_IMAGE_IMPORT_FAILED: string;
   BLOG_IMAGE_INVALID: string;
   BLOG_INVALID_SLUG: string;
+  BLOG_MONTHLY_LIMIT_REACHED: string;
   BLOG_NOT_OWNER: string;
   BLOG_NOT_PUBLISHABLE: string;
   BLOG_POST_NOT_FOUND: string;
@@ -1658,6 +1681,7 @@ export type ErrorsKey =
   | "BLOG_IMAGE_IMPORT_FAILED"
   | "BLOG_IMAGE_INVALID"
   | "BLOG_INVALID_SLUG"
+  | "BLOG_MONTHLY_LIMIT_REACHED"
   | "BLOG_NOT_OWNER"
   | "BLOG_NOT_PUBLISHABLE"
   | "BLOG_POST_NOT_FOUND"
@@ -4161,6 +4185,12 @@ export interface ToolsResource {
     block_load_error_title: string;
     block_loading: string;
     block_switch_markdown: string;
+    calendar_legend_published: string;
+    calendar_legend_scheduled: string;
+    calendar_next: string;
+    calendar_prev: string;
+    calendar_today: string;
+    calendar_upcoming_heading: string;
     cancel_writing: string;
     chip_done: string;
     chip_failed: string;
@@ -4230,6 +4260,7 @@ export interface ToolsResource {
     detector_heading: string;
     detector_unavailable: string;
     dismiss_error: string;
+    draft_ready_note: string;
     entry_ai_action: string;
     entry_ai_desc: string;
     entry_ai_title: string;
@@ -4368,7 +4399,10 @@ export interface ToolsResource {
     layout_upgrade_cta: string;
     layout_zine_desc: string;
     layout_zine_name: string;
+    live_edit_hint: string;
+    live_label: string;
     live_preview_heading: string;
+    live_updated: string;
     mention_hint: string;
     meta_description_label: string;
     move_down: string;
@@ -4384,11 +4418,16 @@ export interface ToolsResource {
     myposts_new: string;
     myposts_read_time: string;
     myposts_resume: string;
+    myposts_scheduled_for: string;
     myposts_status_draft: string;
     myposts_status_published: string;
+    myposts_status_scheduled: string;
     myposts_untitled: string;
     myposts_updated: string;
     myposts_view: string;
+    myposts_view_calendar: string;
+    myposts_view_label: string;
+    myposts_view_list: string;
     myposts_words: string;
     new_section_heading: string;
     outline_help: string;
@@ -4403,6 +4442,8 @@ export interface ToolsResource {
     preview_markdown: string;
     preview_min_read: string;
     preview_region_aria: string;
+    preview_section_heading: string;
+    preview_section_hint: string;
     preview_show: string;
     preview_untitled: string;
     preview_word_count: string;
@@ -4411,15 +4452,21 @@ export interface ToolsResource {
     publish_description: string;
     publish_failed: string;
     publish_heading: string;
+    publish_now: string;
     published_title: string;
     publishing: string;
     queries_heading: string;
+    quota_heading: string;
+    quota_meter: string;
     reader_mode_auto: string;
     reader_mode_dark: string;
     reader_mode_hint: string;
     reader_mode_label: string;
     reader_mode_light: string;
     remove_section: string;
+    republish: string;
+    republish_failed: string;
+    republishing: string;
     researching: string;
     results_heading: string;
     resume_continue: string;
@@ -4428,6 +4475,16 @@ export interface ToolsResource {
     resume_untitled: string;
     resume_updated: string;
     run_audit: string;
+    schedule: string;
+    schedule_action: string;
+    schedule_action_failed: string;
+    schedule_confirm: string;
+    schedule_invalid: string;
+    schedule_time_label: string;
+    schedule_tz: string;
+    scheduled_for: string;
+    scheduled_hint: string;
+    scheduling: string;
     section_bullets_label: string;
     section_dirty_note: string;
     section_edit: string;
@@ -4491,6 +4548,7 @@ export interface ToolsResource {
     timeline_status_done: string;
     timeline_status_failed: string;
     timeline_status_running: string;
+    timing_label: string;
     title: string;
     tone_label: string;
     tone_placeholder: string;
@@ -4503,6 +4561,7 @@ export interface ToolsResource {
     unpublish: string;
     unpublish_failed: string;
     unpublishing: string;
+    unschedule: string;
     upgrade_cta: string;
     validation_audience_too_long: string;
     validation_required: string;
@@ -10370,6 +10429,12 @@ export type ToolsKey =
   | "blog_writer.block_load_error_title"
   | "blog_writer.block_loading"
   | "blog_writer.block_switch_markdown"
+  | "blog_writer.calendar_legend_published"
+  | "blog_writer.calendar_legend_scheduled"
+  | "blog_writer.calendar_next"
+  | "blog_writer.calendar_prev"
+  | "blog_writer.calendar_today"
+  | "blog_writer.calendar_upcoming_heading"
   | "blog_writer.cancel_writing"
   | "blog_writer.chip_done"
   | "blog_writer.chip_failed"
@@ -10439,6 +10504,7 @@ export type ToolsKey =
   | "blog_writer.detector_heading"
   | "blog_writer.detector_unavailable"
   | "blog_writer.dismiss_error"
+  | "blog_writer.draft_ready_note"
   | "blog_writer.entry_ai_action"
   | "blog_writer.entry_ai_desc"
   | "blog_writer.entry_ai_title"
@@ -10577,7 +10643,10 @@ export type ToolsKey =
   | "blog_writer.layout_upgrade_cta"
   | "blog_writer.layout_zine_desc"
   | "blog_writer.layout_zine_name"
+  | "blog_writer.live_edit_hint"
+  | "blog_writer.live_label"
   | "blog_writer.live_preview_heading"
+  | "blog_writer.live_updated"
   | "blog_writer.mention_hint"
   | "blog_writer.meta_description_label"
   | "blog_writer.move_down"
@@ -10593,11 +10662,16 @@ export type ToolsKey =
   | "blog_writer.myposts_new"
   | "blog_writer.myposts_read_time"
   | "blog_writer.myposts_resume"
+  | "blog_writer.myposts_scheduled_for"
   | "blog_writer.myposts_status_draft"
   | "blog_writer.myposts_status_published"
+  | "blog_writer.myposts_status_scheduled"
   | "blog_writer.myposts_untitled"
   | "blog_writer.myposts_updated"
   | "blog_writer.myposts_view"
+  | "blog_writer.myposts_view_calendar"
+  | "blog_writer.myposts_view_label"
+  | "blog_writer.myposts_view_list"
   | "blog_writer.myposts_words"
   | "blog_writer.new_section_heading"
   | "blog_writer.outline_help"
@@ -10612,6 +10686,8 @@ export type ToolsKey =
   | "blog_writer.preview_markdown"
   | "blog_writer.preview_min_read"
   | "blog_writer.preview_region_aria"
+  | "blog_writer.preview_section_heading"
+  | "blog_writer.preview_section_hint"
   | "blog_writer.preview_show"
   | "blog_writer.preview_untitled"
   | "blog_writer.preview_word_count"
@@ -10620,15 +10696,21 @@ export type ToolsKey =
   | "blog_writer.publish_description"
   | "blog_writer.publish_failed"
   | "blog_writer.publish_heading"
+  | "blog_writer.publish_now"
   | "blog_writer.published_title"
   | "blog_writer.publishing"
   | "blog_writer.queries_heading"
+  | "blog_writer.quota_heading"
+  | "blog_writer.quota_meter"
   | "blog_writer.reader_mode_auto"
   | "blog_writer.reader_mode_dark"
   | "blog_writer.reader_mode_hint"
   | "blog_writer.reader_mode_label"
   | "blog_writer.reader_mode_light"
   | "blog_writer.remove_section"
+  | "blog_writer.republish"
+  | "blog_writer.republish_failed"
+  | "blog_writer.republishing"
   | "blog_writer.researching"
   | "blog_writer.results_heading"
   | "blog_writer.resume_continue"
@@ -10637,6 +10719,16 @@ export type ToolsKey =
   | "blog_writer.resume_untitled"
   | "blog_writer.resume_updated"
   | "blog_writer.run_audit"
+  | "blog_writer.schedule"
+  | "blog_writer.schedule_action"
+  | "blog_writer.schedule_action_failed"
+  | "blog_writer.schedule_confirm"
+  | "blog_writer.schedule_invalid"
+  | "blog_writer.schedule_time_label"
+  | "blog_writer.schedule_tz"
+  | "blog_writer.scheduled_for"
+  | "blog_writer.scheduled_hint"
+  | "blog_writer.scheduling"
   | "blog_writer.section_bullets_label"
   | "blog_writer.section_dirty_note"
   | "blog_writer.section_edit"
@@ -10700,6 +10792,7 @@ export type ToolsKey =
   | "blog_writer.timeline_status_done"
   | "blog_writer.timeline_status_failed"
   | "blog_writer.timeline_status_running"
+  | "blog_writer.timing_label"
   | "blog_writer.title"
   | "blog_writer.tone_label"
   | "blog_writer.tone_placeholder"
@@ -10712,6 +10805,7 @@ export type ToolsKey =
   | "blog_writer.unpublish"
   | "blog_writer.unpublish_failed"
   | "blog_writer.unpublishing"
+  | "blog_writer.unschedule"
   | "blog_writer.upgrade_cta"
   | "blog_writer.validation_audience_too_long"
   | "blog_writer.validation_required"

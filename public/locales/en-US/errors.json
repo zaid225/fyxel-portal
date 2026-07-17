@@ -81,6 +81,7 @@
   "BLOG_POST_NOT_FOUND": "This blog post could not be found.",
   "BLOG_NOT_OWNER": "You don't have access to this blog post.",
   "BLOG_NOT_PUBLISHABLE": "This post can't be published yet — finish the draft first.",
+  "BLOG_MONTHLY_LIMIT_REACHED": "You've reached your monthly publishing limit. Upgrade for more, or try again next month.",
   "REALTIME_UNAVAILABLE": "Live updates aren't available right now — notifications will refresh periodically instead.",
   "USERNAME_TAKEN": "That username is already taken — please choose another.",
   "USERNAME_INVALID": "That username isn't valid — use 3–30 lowercase letters, numbers, hyphens or underscores.",

@@ -1,28 +1,45 @@
-// PublishPanel — publish the bound server draft to a public /blog/:slug URL
-// (Track C §4). Rendered on the draft/audit steps ONLY when persistence has
-// bound a draftId (no backend → no panel, the tool degrades to pre-Track-B
-// behavior).
+// PublishPanel — publish (now or scheduled) the bound server draft to a public
+// /blog/:slug URL (Track C §4 + scheduling). Rendered on the draft/audit steps
+// ONLY when persistence has bound a draftId (no backend → no panel, the tool
+// degrades to pre-Track-B behavior).
 //
-//   • Slug input auto-derives from the post title (slugifyBlogTitle — same
-//     lowercase/diacritics/collapse-dash rules as text.text_to_slug) until
-//     the user edits it; a live validity hint mirrors BLOG_SLUG_REGEX.
-//   • Visibility: public | unlisted (PATCHed just before publishing).
-//   • Publish → POST /:id/publish {slug}. A 409 BLOG_SLUG_TAKEN (and a 4xx
-//     BLOG_INVALID_SLUG) render INLINE under the slug field via the errors
-//     namespace; other failures show a generic retry alert.
-//   • Success → banner with the public URL: Copy, View live (new tab),
-//     Unpublish.
+// Three exclusive states:
+//   • Unpublished — slug + visibility + tags + a monthly-quota meter, then two
+//     actions: "Publish now" and "Schedule" (a datetime-local picker, min
+//     now+10min, the reader's timezone shown, a "Will publish …" confirmation).
+//   • Scheduled — a prominent "Scheduled for …" banner + Unschedule + Publish
+//     now.
+//   • Live — a "Live" banner whose PRIMARY action is "Save & republish"
+//     (idempotent: same slug + published_at, consumes NO quota — so editing a
+//     published post never forces an unpublish/draft dance). Copy + View live +
+//     Unpublish stay as secondary actions.
+//
+// A 409 BLOG_SLUG_TAKEN / a 4xx BLOG_INVALID_SLUG render INLINE under the slug
+// field; other failures show a generic retry alert. The Worker is being built
+// in parallel — missing endpoints degrade via BlogApiUnavailableError, never an
+// error at the user.
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
-import { Check, Copy, ExternalLink, Globe, Loader2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  CalendarClock,
+  Check,
+  Copy,
+  ExternalLink,
+  Globe,
+  Loader2,
+  RefreshCw,
+  Send,
+  X,
+} from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
 import {
   Select,
   SelectContent,
@@ -31,12 +48,23 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { isValidBlogSlug, slugifyBlogTitle, BLOG_SLUG_MAX, type BlogTag } from '@/lib/schemas/blog';
-import type { BlogPublishedInfo } from './BlogWriterContext';
-import { BlogApiError, patchBlogPost, publishBlogPost, unpublishBlogPost } from './blog-api';
+import type { BlogPublishedInfo, BlogScheduledInfo } from './BlogWriterContext';
+import {
+  BlogApiError,
+  getBlogMonthlyQuota,
+  patchBlogPost,
+  publishBlogPost,
+  scheduleBlogPost,
+  unpublishBlogPost,
+  unscheduleBlogPost,
+} from './blog-api';
 import { TagsInput } from './TagsInput';
 
 /** Error codes rendered inline under the slug input (not as a page alert). */
 const SLUG_ERROR_CODES = new Set(['BLOG_SLUG_TAKEN', 'BLOG_INVALID_SLUG']);
+
+/** The Worker rejects a schedule sooner than +5min; we require +10min of headroom. */
+const MIN_SCHEDULE_LEAD_MS = 10 * 60 * 1000;
 
 export type BlogVisibility = 'public' | 'unlisted' | 'teaser' | 'members' | 'private';
 
@@ -89,13 +117,25 @@ const VISIBILITY_MODES: {
   },
 ];
 
+/** A `datetime-local` value string (`YYYY-MM-DDTHH:mm`) in LOCAL wall-clock time. */
+export function toLocalInputValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`;
+}
+
 export interface PublishPanelProps {
   draftId: string;
   /** Current post title — the slug auto-derives from it until user-edited. */
   title: string;
   published: BlogPublishedInfo | null;
+  /** Non-null when the draft is queued to publish later. */
+  scheduled: BlogScheduledInfo | null;
   onPublished: (info: BlogPublishedInfo) => void;
   onUnpublished: () => void;
+  onScheduled: (info: BlogScheduledInfo) => void;
+  onUnscheduled: () => void;
   /** Tag chips (P2). When omitted, the tags field is not rendered. */
   tags?: BlogTag[];
   onTagsChange?: (tags: BlogTag[]) => void;
@@ -105,49 +145,120 @@ export function PublishPanel({
   draftId,
   title,
   published,
+  scheduled,
   onPublished,
   onUnpublished,
+  onScheduled,
+  onUnscheduled,
   tags,
   onTagsChange,
 }: PublishPanelProps) {
-  const { t } = useTranslation('tools');
+  const { t, i18n } = useTranslation('tools');
   const { t: tErrors } = useTranslation('errors');
+  const queryClient = useQueryClient();
   // null = untouched → auto-derive from the title on every render.
   const [slugOverride, setSlugOverride] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<BlogVisibility>('public');
   const [slugErrorCode, setSlugErrorCode] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [timing, setTiming] = useState<'now' | 'schedule'>('now');
+  const [scheduleValue, setScheduleValue] = useState(() =>
+    toLocalInputValue(new Date(Date.now() + 60 * 60 * 1000)),
+  );
+  // Set on a live-post "Save & republish" so we can show "Updated {time}".
+  const [republishedAt, setRepublishedAt] = useState<number | null>(null);
 
   const slug = slugOverride ?? slugifyBlogTitle(title);
   const slugValid = isValidBlogSlug(slug);
+  const minScheduleValue = toLocalInputValue(new Date(Date.now() + MIN_SCHEDULE_LEAD_MS));
+  const timeZone = useMemo(() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch {
+      return '';
+    }
+  }, []);
+
+  const scheduleDate = useMemo(() => {
+    if (!scheduleValue) return null;
+    const d = new Date(scheduleValue);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }, [scheduleValue]);
+  const scheduleValid =
+    scheduleDate !== null && scheduleDate.getTime() >= Date.now() + MIN_SCHEDULE_LEAD_MS - 1000;
+
+  // Monthly publish usage (own-list counts.monthly) — self-hides when the
+  // backend doesn't report it. Only relevant while unpublished/unscheduled.
+  const quotaQuery = useQuery({
+    queryKey: ['blog', 'posts', 'monthly-quota'],
+    enabled: published === null && scheduled === null,
+    retry: false,
+    staleTime: 30_000,
+    queryFn: async () => {
+      try {
+        return await getBlogMonthlyQuota();
+      } catch {
+        // Missing endpoint / transient failure → hide the meter, never error.
+        return null;
+      }
+    },
+  });
+  const quota = quotaQuery.data ?? null;
+  const showQuota = quota !== null && quota.limit !== null;
+  const overLimit = showQuota && quota!.limit !== null && quota!.used >= quota!.limit;
+
+  const branchError = (e: unknown) => {
+    if (e instanceof BlogApiError && SLUG_ERROR_CODES.has(e.code)) {
+      setSlugErrorCode(e.code);
+      setGeneralError(false);
+      return;
+    }
+    setSlugErrorCode(null);
+    setGeneralError(true);
+  };
+
+  const refreshQuota = () => {
+    void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'monthly-quota'] });
+    void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] });
+  };
 
   const publishMutation = useMutation({
-    mutationFn: async () => {
-      // Visibility rides on PATCH (the publish endpoint only takes the slug).
-      await patchBlogPost(draftId, { visibility });
-      return publishBlogPost(draftId, slug);
+    // withVisibility PATCHes the chosen visibility first (a fresh publish);
+    // a republish of a live post keeps its existing visibility/slug.
+    mutationFn: async (opts: { slug: string; withVisibility: boolean; republish: boolean }) => {
+      if (opts.withVisibility) await patchBlogPost(draftId, { visibility });
+      return publishBlogPost(draftId, opts.slug);
     },
-    onSuccess: (projection) => {
+    onSuccess: (projection, vars) => {
       setSlugErrorCode(null);
       setGeneralError(false);
-      const finalSlug = projection?.slug ?? slug;
+      if (vars.republish) setRepublishedAt(Date.now());
+      const finalSlug = projection?.slug ?? vars.slug;
       const publicUrl =
         projection?.publicUrl ??
         (typeof window !== 'undefined'
           ? `${window.location.origin}/blog/${finalSlug}`
           : `/blog/${finalSlug}`);
       onPublished({ slug: finalSlug, publicUrl });
+      refreshQuota();
     },
-    onError: (e) => {
-      if (e instanceof BlogApiError && SLUG_ERROR_CODES.has(e.code)) {
-        setSlugErrorCode(e.code);
-        setGeneralError(false);
-        return;
-      }
+    onError: branchError,
+  });
+
+  const scheduleMutation = useMutation({
+    mutationFn: async () => {
+      await patchBlogPost(draftId, { visibility });
+      const iso = new Date(scheduleValue).toISOString();
+      return scheduleBlogPost(draftId, slug, iso);
+    },
+    onSuccess: (res) => {
       setSlugErrorCode(null);
-      setGeneralError(true);
+      setGeneralError(false);
+      onScheduled({ slug: res.slug, scheduledAt: res.scheduledAt });
+      refreshQuota();
     },
+    onError: branchError,
   });
 
   const unpublishMutation = useMutation({
@@ -155,9 +266,26 @@ export function PublishPanel({
     onSuccess: () => {
       setGeneralError(false);
       onUnpublished();
+      refreshQuota();
     },
     onError: () => setGeneralError(true),
   });
+
+  const unscheduleMutation = useMutation({
+    mutationFn: () => unscheduleBlogPost(draftId),
+    onSuccess: () => {
+      setGeneralError(false);
+      onUnscheduled();
+      refreshQuota();
+    },
+    onError: () => setGeneralError(true),
+  });
+
+  const busy =
+    publishMutation.isPending ||
+    scheduleMutation.isPending ||
+    unpublishMutation.isPending ||
+    unscheduleMutation.isPending;
 
   const copyUrl = async (url: string) => {
     try {
@@ -169,20 +297,118 @@ export function PublishPanel({
     }
   };
 
+  const formatDateTime = (value: Date | string) => {
+    const d = typeof value === 'string' ? new Date(value) : value;
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  };
+
+  // ── Scheduled state ────────────────────────────────────────────────────────
+  if (scheduled) {
+    return (
+      <Card className="border-primary/40 bg-primary/5" data-testid="blog-scheduled-banner">
+        <CardContent className="space-y-3 py-4">
+          <div className="flex items-center gap-2">
+            <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
+            <p className="text-sm font-semibold" data-testid="blog-scheduled-title">
+              {t('blog_writer.scheduled_for', {
+                datetime: formatDateTime(scheduled.scheduledAt),
+                defaultValue: 'Scheduled for {datetime}',
+              })}
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t('blog_writer.scheduled_hint', {
+              defaultValue:
+                'This post goes live automatically at the time above. You can publish it now or cancel the schedule.',
+            })}
+          </p>
+          <p className="break-all font-mono text-xs text-muted-foreground">/blog/{scheduled.slug}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              className="gap-1.5"
+              onClick={() => publishMutation.mutate({ slug: scheduled.slug, withVisibility: false, republish: false })}
+              disabled={busy}
+              data-testid="blog-publish-now"
+            >
+              {publishMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              {t('blog_writer.publish_now', { defaultValue: 'Publish now' })}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => unscheduleMutation.mutate()}
+              disabled={busy}
+              data-testid="blog-unschedule"
+            >
+              {unscheduleMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+              {t('blog_writer.unschedule', { defaultValue: 'Cancel schedule' })}
+            </Button>
+          </div>
+          {generalError ? (
+            <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-schedule-action-error">
+              {t('blog_writer.schedule_action_failed', { defaultValue: "That didn't work. Please try again." })}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // ── Live state (published) ──────────────────────────────────────────────────
   if (published) {
     return (
       <Card className="border-primary/40 bg-primary/5" data-testid="blog-published-banner">
         <CardContent className="space-y-3 py-4">
-          <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
-            <p className="text-sm font-semibold">
-              {t('blog_writer.published_title', { defaultValue: 'Your post is live' })}
-            </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20">
+              <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-primary/60 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+              </span>
+              {t('blog_writer.live_label', { defaultValue: 'Live' })}
+            </span>
+            {republishedAt !== null ? (
+              <span className="text-xs text-muted-foreground" data-testid="blog-live-updated">
+                {t('blog_writer.live_updated', {
+                  time: formatDateTime(new Date(republishedAt)),
+                  defaultValue: 'Updated {time}',
+                })}
+              </span>
+            ) : null}
           </div>
+          <p className="text-xs text-muted-foreground">
+            {t('blog_writer.live_edit_hint', {
+              defaultValue:
+                'Keep editing below — your changes autosave. Republish to push them to the live post (same link, no extra publish used).',
+            })}
+          </p>
           <p className="break-all font-mono text-xs text-muted-foreground" data-testid="blog-published-url">
             {published.publicUrl}
           </p>
           <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              className="gap-1.5"
+              onClick={() => publishMutation.mutate({ slug: published.slug, withVisibility: false, republish: true })}
+              disabled={busy}
+              data-testid="blog-republish"
+            >
+              {publishMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" />
+              )}
+              {publishMutation.isPending
+                ? t('blog_writer.republishing', { defaultValue: 'Republishing…' })
+                : t('blog_writer.republish', { defaultValue: 'Save & republish' })}
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -206,7 +432,7 @@ export function PublishPanel({
               size="sm"
               className="gap-1.5"
               onClick={() => unpublishMutation.mutate()}
-              disabled={unpublishMutation.isPending}
+              disabled={busy}
               data-testid="blog-unpublish"
             >
               {unpublishMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
@@ -217,13 +443,22 @@ export function PublishPanel({
           </div>
           {generalError ? (
             <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-unpublish-error">
-              {t('blog_writer.unpublish_failed', { defaultValue: 'Could not unpublish. Please try again.' })}
+              {t('blog_writer.republish_failed', { defaultValue: "That didn't work. Please try again." })}
             </p>
           ) : null}
         </CardContent>
       </Card>
     );
   }
+
+  // ── Unpublished form ────────────────────────────────────────────────────────
+  // Over-limit blocks "Publish now" (it would consume this month's quota);
+  // scheduling stays allowed since the go-live time may land in a fresh month.
+  const primaryDisabled =
+    busy ||
+    !slugValid ||
+    (timing === 'now' && overLimit) ||
+    (timing === 'schedule' && !scheduleValid);
 
   return (
     <Card data-testid="blog-publish-panel" className="overflow-hidden">
@@ -305,6 +540,108 @@ export function PublishPanel({
         {/* Tags (P2) — chip create/select, validated + capped before publish. */}
         {onTagsChange ? <TagsInput value={tags ?? []} onChange={onTagsChange} /> : null}
 
+        {/* Monthly quota meter — self-hides when the backend doesn't report it. */}
+        {showQuota ? (
+          <div className="space-y-1.5" data-testid="blog-quota-meter">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-foreground">
+                {t('blog_writer.quota_heading', { defaultValue: 'Monthly posts' })}
+              </span>
+              <span className="tabular-nums text-muted-foreground" data-testid="blog-quota-count">
+                {t('blog_writer.quota_meter', {
+                  used: quota!.used,
+                  limit: quota!.limit,
+                  defaultValue: '{used} of {limit} posts this month',
+                })}
+              </span>
+            </div>
+            <Progress value={Math.min(100, (quota!.used / (quota!.limit || 1)) * 100)} />
+            {overLimit ? (
+              <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-quota-over">
+                {tErrors('BLOG_MONTHLY_LIMIT_REACHED', {
+                  defaultValue: "You've reached your monthly publishing limit. Upgrade for more, or try again next month.",
+                })}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Timing: publish now vs schedule for later. */}
+        <div className="space-y-3">
+          <div
+            className="inline-flex rounded-lg border bg-muted/40 p-0.5"
+            role="group"
+            aria-label={t('blog_writer.timing_label', { defaultValue: 'When to publish' })}
+            data-testid="blog-timing-toggle"
+          >
+            <button
+              type="button"
+              onClick={() => setTiming('now')}
+              aria-pressed={timing === 'now'}
+              className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                timing === 'now' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              }`}
+              data-testid="blog-timing-now"
+            >
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('blog_writer.publish_now', { defaultValue: 'Publish now' })}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTiming('schedule')}
+              aria-pressed={timing === 'schedule'}
+              className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                timing === 'schedule' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              }`}
+              data-testid="blog-timing-schedule"
+            >
+              <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('blog_writer.schedule', { defaultValue: 'Schedule' })}
+            </button>
+          </div>
+
+          {timing === 'schedule' ? (
+            <div className="space-y-2 rounded-lg border border-dashed p-3">
+              <Label htmlFor="blog-schedule-input">
+                {t('blog_writer.schedule_time_label', { defaultValue: 'Publish date & time' })}
+              </Label>
+              <Input
+                id="blog-schedule-input"
+                data-testid="blog-schedule-input"
+                type="datetime-local"
+                value={scheduleValue}
+                min={minScheduleValue}
+                onChange={(e) => setScheduleValue(e.target.value)}
+                className="w-full sm:w-auto"
+              />
+              {timeZone ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('blog_writer.schedule_tz', { tz: timeZone, defaultValue: 'Times shown in {tz}' })}
+                </p>
+              ) : null}
+              {scheduleValid && scheduleDate ? (
+                <p className="text-xs font-medium text-foreground" data-testid="blog-schedule-confirm">
+                  {t('blog_writer.schedule_confirm', {
+                    date: scheduleDate.toLocaleDateString(i18n.language, {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    }),
+                    time: scheduleDate.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }),
+                    defaultValue: 'Will publish {date} at {time}',
+                  })}
+                </p>
+              ) : (
+                <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-schedule-invalid">
+                  {t('blog_writer.schedule_invalid', {
+                    defaultValue: 'Pick a time at least 10 minutes from now.',
+                  })}
+                </p>
+              )}
+            </div>
+          ) : null}
+        </div>
+
         {generalError ? (
           <Alert variant="destructive" data-testid="blog-publish-error">
             <AlertTitle>
@@ -314,17 +651,31 @@ export function PublishPanel({
           </Alert>
         ) : null}
 
-        <Button
-          className="gap-2"
-          onClick={() => publishMutation.mutate()}
-          disabled={!slugValid || publishMutation.isPending}
-          data-testid="blog-publish-run"
-        >
-          {publishMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe className="h-4 w-4" />}
-          {publishMutation.isPending
-            ? t('blog_writer.publishing', { defaultValue: 'Publishing…' })
-            : t('blog_writer.publish_action', { defaultValue: 'Publish' })}
-        </Button>
+        {timing === 'now' ? (
+          <Button
+            className="gap-2"
+            onClick={() => publishMutation.mutate({ slug, withVisibility: true, republish: false })}
+            disabled={primaryDisabled}
+            data-testid="blog-publish-run"
+          >
+            {publishMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe className="h-4 w-4" />}
+            {publishMutation.isPending
+              ? t('blog_writer.publishing', { defaultValue: 'Publishing…' })
+              : t('blog_writer.publish_action', { defaultValue: 'Publish' })}
+          </Button>
+        ) : (
+          <Button
+            className="gap-2"
+            onClick={() => scheduleMutation.mutate()}
+            disabled={primaryDisabled}
+            data-testid="blog-schedule-run"
+          >
+            {scheduleMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarClock className="h-4 w-4" />}
+            {scheduleMutation.isPending
+              ? t('blog_writer.scheduling', { defaultValue: 'Scheduling…' })
+              : t('blog_writer.schedule_action', { defaultValue: 'Schedule publish' })}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

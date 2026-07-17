@@ -18,8 +18,9 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { SignInButton, useAuth } from '@clerk/clerk-react';
 import DOMPurify from 'dompurify';
-import { ExternalLink, Library, MessageCircle, PenLine, ThumbsUp } from 'lucide-react';
+import { ExternalLink, Library, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -275,9 +276,14 @@ export default function BlogPublicPage() {
   const { t, i18n } = useTranslation('blog');
   const progress = useReadingProgress();
   const prefersDark = usePrefersDark();
+  // Optional auth: backendFetch already attaches the Clerk token when signed in,
+  // so a member's request returns FULL content for a `members` post. The userId
+  // rides in the query key so signing in (e.g. via the CTA below) refetches the
+  // full post instead of serving the cached anonymous teaser.
+  const { userId, isSignedIn } = useAuth();
 
   const query = useQuery({
-    queryKey: ['blog', 'public', 'post', slug],
+    queryKey: ['blog', 'public', 'post', slug, userId ?? 'anon'],
     enabled: typeof slug === 'string' && slug.length > 0,
     retry: false,
     staleTime: 60_000,
@@ -389,6 +395,15 @@ export default function BlogPublicPage() {
   const hero = layout?.hero === 'none' ? null : (post.images[0] ?? null);
   const heroWide = layout?.hero === 'full-bleed';
 
+  // ── Members visibility (item 5) ────────────────────────────────────────────
+  // Members badge shows on both the teaser and the full post. Lock state: trust
+  // the Worker's explicit `locked` flag when present, else infer from the
+  // members gate + the Clerk session (frozen contract: any signed-in request
+  // gets the full post). Feature-detects — a Worker that doesn't honor the token
+  // yet still degrades to today's teaser without errors.
+  const isMembersOnly = post.visibility === 'members';
+  const isLocked = typeof post.locked === 'boolean' ? post.locked : isMembersOnly && !isSignedIn;
+
   return (
     <div
       className={cn(
@@ -439,11 +454,20 @@ export default function BlogPublicPage() {
         {/* Hero */}
         <section className="mx-auto w-full max-w-4xl px-4 pt-8">
           {/* Editorial eyebrow — accent rule + kicker for a signature masthead feel. */}
-          <div className="mb-5 flex items-center gap-3">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
             <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-primary to-transparent" />
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
               {t('index_eyebrow', { defaultValue: 'The Fyxel Journal' })}
             </span>
+            {isMembersOnly ? (
+              <span
+                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary ring-1 ring-inset ring-primary/20"
+                data-testid="blog-members-badge"
+              >
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                {t('members_badge', { defaultValue: 'Members' })}
+              </span>
+            ) : null}
           </div>
           <h1
             className="text-balance text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl"
@@ -516,8 +540,49 @@ export default function BlogPublicPage() {
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
 
-        {/* FAQ (→ FAQPage) — styled accordion, only when the post carries one. */}
-        <BlogFaqSection faq={post.seo?.faq} />
+        {/* Members gate — a locked members post shows the teaser body above, then
+            this sign-in/upgrade CTA instead of the full closing sections. */}
+        {isLocked ? (
+          <section className="mx-auto mt-8 w-full max-w-[68ch] px-4" data-testid="blog-members-gate">
+            <div className="rounded-2xl border border-primary/30 bg-primary/[0.04] p-6 text-center sm:p-8">
+              <span
+                aria-hidden="true"
+                className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
+              >
+                <Lock className="h-5 w-5" />
+              </span>
+              <h2 className="mt-4 text-lg font-semibold tracking-tight">
+                {t('members_gate_title', { defaultValue: 'This is a members-only post' })}
+              </h2>
+              <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
+                {isSignedIn
+                  ? t('members_gate_upgrade_body', { defaultValue: 'Upgrade your plan to read the full story.' })
+                  : t('members_gate_body', { defaultValue: 'Sign in with your membership to read the full story.' })}
+              </p>
+              <div className="mt-5 flex justify-center">
+                {isSignedIn ? (
+                  <Button asChild>
+                    <Link to="/pricing" data-testid="blog-members-upgrade">
+                      {t('members_gate_upgrade_cta', { defaultValue: 'See plans' })}
+                    </Link>
+                  </Button>
+                ) : (
+                  <SignInButton mode="modal">
+                    <Button data-testid="blog-members-signin">
+                      {t('members_gate_signin', { defaultValue: 'Sign in to read' })}
+                    </Button>
+                  </SignInButton>
+                )}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {/* Full-post closing sections — hidden on a locked teaser. */}
+        {!isLocked ? (
+          <>
+            {/* FAQ (→ FAQPage) — styled accordion, only when the post carries one. */}
+            <BlogFaqSection faq={post.seo?.faq} />
 
         {/* Sources — cohesive with the FAQ section (icon-chip heading + carded,
             divided rows) so the two closing sections read as one system. */}
@@ -579,6 +644,8 @@ export default function BlogPublicPage() {
             />
           </Suspense>
         </div>
+          </>
+        ) : null}
 
         {/* Reader end-cap — more posts by this author (fail-soft). */}
         <MoreFromAuthor username={post.author?.username?.trim() || null} excludeSlug={slug} />

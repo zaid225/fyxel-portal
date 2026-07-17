@@ -125,6 +125,13 @@ export interface BlogPublishedInfo {
   publicUrl: string;
 }
 
+/** Set when the draft is queued to publish later: the slug + ISO go-live time. */
+export interface BlogScheduledInfo {
+  slug: string;
+  /** ISO timestamp the post is scheduled to go live at. */
+  scheduledAt: string;
+}
+
 // ── Stage log (generation timeline — blog-pillars §4 "Generation timeline
 // panel"). The PAGE appends an entry on each phase call and closes it on the
 // result; the reducer stays pure (timestamps ride in on the action). The log
@@ -171,6 +178,8 @@ export interface BlogWriterState {
   autosave: BlogAutosaveStatus;
   /** Published slug + public URL when the draft is live (null = unpublished). */
   published: BlogPublishedInfo | null;
+  /** Slug + ISO go-live time when the draft is SCHEDULED (null = not scheduled). */
+  scheduled: BlogScheduledInfo | null;
   /** Chosen theme + layout (P3) — autosaved + sent on PATCH; server bakes tokens. */
   presentation: BlogPresentation;
   /** Content-type + audience targeting (P2) — autosaved + sent on PATCH. */
@@ -203,6 +212,7 @@ export const INITIAL_BLOG_STATE: BlogWriterState = {
   draftId: null,
   autosave: 'idle',
   published: null,
+  scheduled: null,
   presentation: DEFAULT_BLOG_PRESENTATION,
   targeting: DEFAULT_BLOG_TARGETING,
   tags: [],
@@ -306,9 +316,15 @@ export type BlogWriterAction =
       draftId: string;
       snapshot: BlogEditorStateSnapshot;
       published: BlogPublishedInfo | null;
+      /** Optional (additive) — a resumed scheduled draft carries its go-live time. */
+      scheduled?: BlogScheduledInfo | null;
     }
   | { type: 'PUBLISH_SUCCESS'; slug: string; publicUrl: string }
   | { type: 'UNPUBLISHED' }
+  /** Draft queued to publish later (slug + ISO go-live time). Clears published. */
+  | { type: 'SCHEDULE_SUCCESS'; slug: string; scheduledAt: string }
+  /** Cancel a queued publish → back to an unpublished draft. */
+  | { type: 'UNSCHEDULED' }
   /** Append a 'running' timeline row (dispatched by the page pre-call). */
   | { type: 'STAGE_LOG_START'; phase: BlogStagePhase; sectionId?: string | null; at: number }
   /** Close the newest matching 'running' row with done/failed + duration. */
@@ -347,6 +363,7 @@ function seedBlankEditor(state: BlogWriterState, mode: BlogBlankEditorMode): Blo
     draftId: state.draftId,
     autosave: state.autosave,
     published: state.published,
+    scheduled: state.scheduled,
     presentation: state.presentation,
     targeting: state.targeting,
     tags: state.tags,
@@ -396,6 +413,7 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         draftId: state.draftId,
         autosave: state.autosave,
         published: state.published,
+        scheduled: state.scheduled,
         presentation: state.presentation,
         targeting: state.targeting,
         tags: state.tags,
@@ -585,6 +603,7 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
         draftId: action.draftId,
         autosave: state.autosave,
         published: action.published,
+        scheduled: action.scheduled ?? null,
         // Pre-P3 snapshots carry no `presentation` → default appearance.
         presentation: snap.presentation ?? DEFAULT_BLOG_PRESENTATION,
         // Pre-P2 snapshots carry no targeting/tags → auto targeting + no tags.
@@ -615,9 +634,22 @@ export function blogWriterReducer(state: BlogWriterState, action: BlogWriterActi
       return { ...hydrated, entryMode: 'ai', phase: resumePhase(hydrated) };
     }
     case 'PUBLISH_SUCCESS':
-      return { ...state, published: { slug: action.slug, publicUrl: action.publicUrl } };
+      // Publishing now supersedes any pending schedule.
+      return {
+        ...state,
+        published: { slug: action.slug, publicUrl: action.publicUrl },
+        scheduled: null,
+      };
     case 'UNPUBLISHED':
       return { ...state, published: null };
+    case 'SCHEDULE_SUCCESS':
+      return {
+        ...state,
+        scheduled: { slug: action.slug, scheduledAt: action.scheduledAt },
+        published: null,
+      };
+    case 'UNSCHEDULED':
+      return { ...state, scheduled: null };
     case 'STAGE_LOG_START':
       return {
         ...state,

@@ -103,6 +103,36 @@ describe('reducer — persistence + publish actions', () => {
     expect(s.published).toBeNull();
   });
 
+  it('SCHEDULE_SUCCESS / UNSCHEDULED toggle the scheduled info (and clear published)', () => {
+    const live: BlogWriterState = {
+      ...INITIAL_BLOG_STATE,
+      published: { slug: 'my-post', publicUrl: 'https://app.fyxel.com/blog/my-post' },
+    };
+    let s = blogWriterReducer(live, {
+      type: 'SCHEDULE_SUCCESS',
+      slug: 'my-post',
+      scheduledAt: '2099-01-01T00:00:00.000Z',
+    });
+    expect(s.scheduled).toEqual({ slug: 'my-post', scheduledAt: '2099-01-01T00:00:00.000Z' });
+    expect(s.published).toBeNull(); // scheduling supersedes a live post
+    s = blogWriterReducer(s, { type: 'UNSCHEDULED' });
+    expect(s.scheduled).toBeNull();
+  });
+
+  it('PUBLISH_SUCCESS clears a pending schedule (publishing now wins)', () => {
+    const queued: BlogWriterState = {
+      ...INITIAL_BLOG_STATE,
+      scheduled: { slug: 'my-post', scheduledAt: '2099-01-01T00:00:00.000Z' },
+    };
+    const s = blogWriterReducer(queued, {
+      type: 'PUBLISH_SUCCESS',
+      slug: 'my-post',
+      publicUrl: 'https://app.fyxel.com/blog/my-post',
+    });
+    expect(s.scheduled).toBeNull();
+    expect(s.published).toEqual({ slug: 'my-post', publicUrl: 'https://app.fyxel.com/blog/my-post' });
+  });
+
   it('RESEARCH_START keeps the server binding (same draft, new run) but clears artifacts', () => {
     const bound: BlogWriterState = {
       ...fullState(),
@@ -221,5 +251,24 @@ describe('snapshot — serialize → validate → hydrate round-trip', () => {
       published: { slug: 'live', publicUrl: 'https://x/blog/live' },
     });
     expect(s.published).toEqual({ slug: 'live', publicUrl: 'https://x/blog/live' });
+  });
+
+  it('hydrate carries the scheduled info through (and defaults to null when omitted)', () => {
+    const snap = serializeBlogSnapshot(fullState());
+    const scheduled = blogWriterReducer(INITIAL_BLOG_STATE, {
+      type: 'HYDRATE_FROM_SERVER',
+      draftId: 'post-9',
+      snapshot: snap,
+      published: null,
+      scheduled: { slug: 'soon', scheduledAt: '2099-01-01T00:00:00.000Z' },
+    });
+    expect(scheduled.scheduled).toEqual({ slug: 'soon', scheduledAt: '2099-01-01T00:00:00.000Z' });
+    const noSchedule = blogWriterReducer(INITIAL_BLOG_STATE, {
+      type: 'HYDRATE_FROM_SERVER',
+      draftId: 'post-9',
+      snapshot: snap,
+      published: null,
+    });
+    expect(noSchedule.scheduled).toBeNull();
   });
 });
