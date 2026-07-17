@@ -147,7 +147,12 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
     const out: React.ReactNode[] = [];
     let cursor = 0;
     guide.spans.forEach((s) => {
-      if (s.start > cursor) out.push(<span key={`gap-${s.index}`}>{draft.slice(cursor, s.start)}</span>);
+      // Multi-line deliberately: the single-line form trips lint-i18n's parser, which reads the
+      // `) out.push(` fragment as a JSX text literal. There is no display string here — the child
+      // is an expression — but the rule is worth keeping loud, so give it something it can parse.
+      if (s.start > cursor) {
+        out.push(<span key={`gap-${s.index}`}>{draft.slice(cursor, s.start)}</span>);
+      }
       const done = accepted.has(s.index);
       out.push(
         s.flagged ? (
