@@ -203,12 +203,18 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
 
 // ── Calendar view ──────────────────────────────────────────────────────────────
 
-/** Localized short weekday names, Sunday-first (Jan 1 2023 was a Sunday). */
+/**
+ * Localized short weekday names, Sunday-first (Jan 1 2023 was a Sunday).
+ * The seed dates are UTC instants, so they MUST be formatted in UTC — without
+ * `timeZone: 'UTC'` a runtime west of UTC renders Jan 1 00:00Z as Dec 31
+ * locally, shifting the whole header to `[Sat, Sun, Mon, …]` while the grid
+ * still aligns column 0 to the local Sunday (off-by-one header mislabel).
+ */
 function useWeekdayNames(lang: string): string[] {
   return useMemo(
     () =>
       Array.from({ length: 7 }, (_, i) =>
-        new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(lang, { weekday: 'short' }),
+        new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(lang, { weekday: 'short', timeZone: 'UTC' }),
       ),
     [lang],
   );
