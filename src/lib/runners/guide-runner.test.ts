@@ -58,3 +58,46 @@ describe('ownWordsPct', () => {
     expect(ownWordsPct(spans, new Map())).toBe(0);
   });
 });
+
+// The finished text is what the student actually leaves with — and it had no coverage, which is how
+// it went unnoticed that nothing surfaced it at all. assemble() lives in the panel; this mirrors its
+// contract so the offset arithmetic is pinned independently of the component.
+describe('assembling the finished rewrite (offset substitution)', () => {
+  const assemble = (draft: string, spans: GuidedSpan[], accepted: Map<number, string>): string => {
+    let out = '';
+    let cursor = 0;
+    for (const s of spans) {
+      const replacement = accepted.get(s.index);
+      if (replacement === undefined) continue;
+      out += draft.slice(cursor, s.start) + replacement;
+      cursor = s.end;
+    }
+    return out + draft.slice(cursor);
+  };
+
+  const DRAFT = 'One two three. Four five six. Seven eight nine.';
+  const at = (index: number, text: string): GuidedSpan => ({
+    ...span(index, text, true),
+    start: DRAFT.indexOf(text),
+    end: DRAFT.indexOf(text) + text.length,
+  });
+  const SPANS = [at(0, 'One two three.'), at(1, 'Four five six.'), at(2, 'Seven eight nine.')];
+
+  it('returns the draft untouched when nothing is rewritten', () => {
+    expect(assemble(DRAFT, SPANS, new Map())).toBe(DRAFT);
+  });
+
+  it('substitutes one span and preserves the surrounding text exactly', () => {
+    expect(assemble(DRAFT, SPANS, new Map([[1, 'MINE.']]))).toBe('One two three. MINE. Seven eight nine.');
+  });
+
+  it('substitutes every span in order', () => {
+    const all = new Map([[0, 'A.'], [1, 'B.'], [2, 'C.']]);
+    expect(assemble(DRAFT, SPANS, all)).toBe('A. B. C.');
+  });
+
+  it('never drops the tail after the last replaced span', () => {
+    // Regression: an off-by-one on `cursor` silently truncates the student's final sentence.
+    expect(assemble(DRAFT, SPANS, new Map([[0, 'A.']]))).toContain('Seven eight nine.');
+  });
+});

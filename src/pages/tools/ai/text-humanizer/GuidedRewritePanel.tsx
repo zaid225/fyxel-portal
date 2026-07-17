@@ -18,7 +18,7 @@
 
 import { useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Check, ArrowRight } from 'lucide-react';
+import { Loader2, Check, ArrowRight, Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
+import { downloadBlob } from '@/lib/tools/export-text';
 import { cn } from '@/lib/utils';
 import {
   checkGuideEdit,
@@ -182,6 +183,16 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
 
   const allDone = flagged.length > 0 && flagged.every((s) => accepted.has(s.index));
 
+  // THE POINT OF THE WHOLE SCREEN. assemble() already existed, but its output went to an optional
+  // onTextChange that nobody passed — so a student could rewrite every sentence, be told "all done",
+  // and have no way to get their text out except retyping it from the marked-up draft. The work
+  // happened and they got nothing: the same failure as the PDF panel discarding its extracted text.
+  const finished = useMemo(() => assemble(draft, guide.spans, accepted), [draft, guide.spans, accepted]);
+  const copyFinished = useCallback(() => {
+    void navigator.clipboard.writeText(finished);
+    toast.success(t('text_humanizer.guided_copied', { defaultValue: "Copied — that's your text now." }));
+  }, [finished, t]);
+
   return (
     <div className="flex flex-col gap-5">
       {/* PROGRESS — deliberately NOT a big percentage.
@@ -206,6 +217,23 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
           </span>
         </div>
         <Progress value={pct} className="h-1" />
+        {accepted.size > 0 ? (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Button size="sm" variant="outline" onClick={copyFinished} data-testid="hm-guide-copy">
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              {t('text_humanizer.guided_copy', { defaultValue: 'Copy your version' })}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => downloadBlob('my-rewrite.txt', finished, 'text/plain;charset=utf-8')}
+              data-testid="hm-guide-download"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {t('text_humanizer.guided_download', { defaultValue: 'Download .txt' })}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
@@ -304,6 +332,12 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
                       defaultValue: 'Nothing in this draft reads as machine-written. Nice.',
                     })}
               </p>
+              {allDone ? (
+                <Button className="mt-2 self-start" onClick={copyFinished} data-testid="hm-guide-copy-done">
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  {t('text_humanizer.guided_copy', { defaultValue: 'Copy your version' })}
+                </Button>
+              ) : null}
             </div>
           )}
         </div>

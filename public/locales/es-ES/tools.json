@@ -98,7 +98,10 @@
     "doc_text_only": "A PDF's layout is fixed, so we can't rebuild the file itself — here's the extracted text instead. Copy it into the humanizer, or download it.",
     "doc_text_copy": "Copy text",
     "doc_text_copied": "Text copied.",
-    "doc_text_download": "Download .txt"
+    "doc_text_download": "Download .txt",
+    "guided_copy": "Copy your version",
+    "guided_copied": "Copied — that's your text now.",
+    "guided_download": "Download .txt"
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",
