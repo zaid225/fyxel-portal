@@ -17,6 +17,7 @@
 // and a wrong number costs them a misconduct hearing, not a refund.
 
 import { useMemo, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, Check, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -56,6 +57,7 @@ function assemble(draft: string, spans: GuidedSpan[], accepted: Map<number, stri
 }
 
 export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewritePanelProps) {
+  const { t } = useTranslation('tools');
   const [accepted, setAccepted] = useState<Map<number, string>>(new Map());
   const [activeIndex, setActiveIndex] = useState<number | null>(
     guide.spans.find((s) => s.flagged)?.index ?? null,
@@ -91,7 +93,15 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
       const verdict = await checkGuideEdit(active.text, entry);
       if (!verdict.ok) {
         // Always say WHAT broke. A bare rejection teaches a student nothing.
-        setFailure(verdict.message ?? 'That version did not keep the original meaning.');
+        // The server's message is already plain-language and specific ("drops the number 24.3").
+        // It is generated per-edit from the student's own text, so it cannot be a static i18n key;
+        // the fallback is translated. Localizing the dynamic text is tracked for the backend.
+        setFailure(
+          verdict.message ??
+            t('text_humanizer.guided_gate_generic', {
+              defaultValue: 'That version did not keep the original meaning.',
+            }),
+        );
         return;
       }
       const next = new Map(accepted).set(active.index, entry.trim());
@@ -101,18 +111,31 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
       if (verdict.remainingTells.length > 0) {
         // Soft note, never a block — their sentence, their call.
         setSoftNote(
-          `Accepted. Heads up: "${verdict.remainingTells.join('", "')}" ${
-            verdict.remainingTells.length > 1 ? 'are phrases' : 'is a phrase'
-          } AI leans on — worth a second look, but it's your call.`,
+          t(
+            verdict.remainingTells.length > 1
+              ? 'text_humanizer.guided_soft_tell_other'
+              : 'text_humanizer.guided_soft_tell_one',
+            {
+              tells: verdict.remainingTells.join('", "'),
+              defaultValue:
+                "Accepted. Heads up: \"{{tells}}\" is a phrase AI leans on — worth a second look, but it's your call.",
+            },
+          ),
         );
       }
-      toast.success('Saved — that sentence is yours now.');
+      toast.success(
+        t('text_humanizer.guided_saved', { defaultValue: 'Saved — that sentence is yours now.' }),
+      );
 
       const nextSpan = flagged.find((s) => !next.has(s.index));
       if (nextSpan) selectSpan(nextSpan);
       else setActiveIndex(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not check that edit.');
+      toast.error(
+        e instanceof Error
+          ? e.message
+          : t('text_humanizer.guided_check_failed', { defaultValue: 'Could not check that edit.' }),
+      );
     } finally {
       setChecking(false);
     }
@@ -161,10 +184,17 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
         <CardContent className="flex flex-col gap-3 pt-6">
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-sm font-medium">
-              {pct}% of the flagged text is now in your own words
+              {t('text_humanizer.guided_meter', {
+                pct,
+                defaultValue: '{{pct}}% of the flagged text is now in your own words',
+              })}
             </span>
             <span className="text-xs text-muted-foreground">
-              {accepted.size}/{flagged.length} sentences rewritten
+              {t('text_humanizer.guided_progress', {
+                done: accepted.size,
+                total: flagged.length,
+                defaultValue: '{{done}}/{{total}} sentences rewritten',
+              })}
             </span>
           </div>
           <Progress value={pct} />
@@ -174,7 +204,9 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
 
       {guide.docNotes.length > 0 && (
         <Alert>
-          <AlertTitle className="text-sm">About this draft</AlertTitle>
+          <AlertTitle className="text-sm">
+            {t('text_humanizer.guided_docnotes_title', { defaultValue: 'About this draft' })}
+          </AlertTitle>
           <AlertDescription>
             <ul className="flex flex-col gap-1 text-xs">
               {guide.docNotes.map((n) => (
@@ -189,7 +221,9 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
         {/* Left: the draft, marked in place. */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Your draft</CardTitle>
+            <CardTitle className="text-sm">
+              {t('text_humanizer.guided_draft_title', { defaultValue: 'Your draft' })}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="whitespace-pre-wrap text-sm leading-7">{rendered}</p>
@@ -200,7 +234,11 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
         <Card>
           <CardHeader>
             <CardTitle className="text-sm">
-              {active ? 'Make this one yours' : allDone ? 'All done' : 'Nothing to rewrite'}
+              {active
+                ? t('text_humanizer.guided_active_title', { defaultValue: 'Make this one yours' })
+                : allDone
+                  ? t('text_humanizer.guided_done_title', { defaultValue: 'All done' })
+                  : t('text_humanizer.guided_none_title', { defaultValue: 'Nothing to rewrite' })}
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -223,7 +261,9 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
                 <Textarea
                   value={entry}
                   onChange={(e) => setEntry(e.target.value)}
-                  placeholder="Write it the way you'd actually say it…"
+                  placeholder={t('text_humanizer.guided_placeholder', {
+                    defaultValue: "Write it the way you'd actually say it…",
+                  })}
                   rows={5}
                 />
 
@@ -241,7 +281,7 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
                 <div className="flex items-center gap-2">
                   <Button onClick={onCheck} disabled={checking || entry.trim() === ''}>
                     {checking ? <Loader2 className="animate-spin" /> : <Check />}
-                    Check my version
+                    {t('text_humanizer.guided_check', { defaultValue: 'Check my version' })}
                   </Button>
                   {flagged.length > 1 && (
                     <Button
@@ -251,7 +291,7 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
                         if (rest[0]) selectSpan(rest[0]);
                       }}
                     >
-                      Skip <ArrowRight />
+                      {t('text_humanizer.guided_skip', { defaultValue: 'Skip' })} <ArrowRight />
                     </Button>
                   )}
                 </div>
@@ -259,8 +299,13 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
             ) : (
               <p className="text-sm text-muted-foreground">
                 {allDone
-                  ? "Every flagged sentence is now in your own words. That is what makes it genuinely yours — and it is the one thing no rewriting tool can do for you."
-                  : "Nothing in this draft reads as machine-written. Nice."}
+                  ? t('text_humanizer.guided_all_done_body', {
+                      defaultValue:
+                        'Every flagged sentence is now in your own words. That is what makes it genuinely yours — and it is the one thing no rewriting tool can do for you.',
+                    })
+                  : t('text_humanizer.guided_none_body', {
+                      defaultValue: 'Nothing in this draft reads as machine-written. Nice.',
+                    })}
               </p>
             )}
           </CardContent>

@@ -14,7 +14,7 @@
 //   • No inline components defined inside render (rerender-no-inline-components).
 
 import { useTranslation } from 'react-i18next';
-import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers } from 'lucide-react';
+import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers, ChevronDown } from 'lucide-react';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,6 +29,7 @@ import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -85,11 +86,16 @@ const PURPOSES: Purpose[] = [
 type Strength = 'light' | 'balanced' | 'enhanced';
 const STRENGTHS: Strength[] = ['light', 'balanced', 'enhanced'];
 
-// OUTPUT MODE — 'natural' (default) is the polished, best-quality rewrite. 'stealth' is the flat,
+// OUTPUT MODE — RETIRED 2026-07-17. The "Max stealth" chip promised a detector bypass we proved we
+// cannot deliver: its one 0% result sat inside GPTZero's own variance band (the SAME Finnish text
+// scored 17% and 100% on separate scans), and the controlled NiuTrans run the same week returned
+// 100% AI on faithful English. The engine's `flatten` path still exists and is reachable by API; we
+// simply stop advertising stealth to students, who pay for a wrong promise with a misconduct
+// hearing rather than a refund. Do not re-add without a measured, repeated result.
+//
+// (former) OUTPUT MODE — 'natural' (default) is the polished, best-quality rewrite. 'stealth' is the flat,
 // plain, repetitive rewrite that reads like a basic textbook — it trades writing polish for maximum
 // pass-through on AI detectors. Sent as the optional `flatten` input when 'stealth'.
-type StealthMode = 'natural' | 'stealth';
-const STEALTH_MODES: StealthMode[] = ['natural', 'stealth'];
 
 // English dialect for the grammar polish. 'auto' → the backend auto-detects from the
 // text's spellings. Dialect only affects deterministic grammar fixes (colour vs color);
@@ -835,8 +841,6 @@ interface HumanizerKnobsProps {
   onPurpose: (p: Purpose) => void;
   strength: Strength;
   onStrength: (s: Strength) => void;
-  stealth: StealthMode;
-  onStealth: (s: StealthMode) => void;
   dialect: Dialect;
   onDialect: (d: Dialect) => void;
   styleOpen: boolean;
@@ -845,78 +849,16 @@ interface HumanizerKnobsProps {
   onStyleSample: (v: string) => void;
   /** zod message KEY for the style sample (e.g. 'style_too_long'), or undefined when valid. */
   styleError?: string;
+  advancedOpen: boolean;
+  onToggleAdvanced: (open: boolean) => void;
 }
 
 function HumanizerKnobs({
-  editMode, onEditMode, register, onRegister, tone, onTone, purpose, onPurpose, strength, onStrength, stealth, onStealth, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError,
+  editMode, onEditMode, register, onRegister, tone, onTone, purpose, onPurpose, strength, onStrength, dialect, onDialect, styleOpen, onToggleStyle, styleSample, onStyleSample, styleError, advancedOpen, onToggleAdvanced,
 }: HumanizerKnobsProps) {
   const { t } = useTranslation('tools');
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-1.5">
-        <ChipGroup
-          label={t('text_humanizer.editmode_label', { defaultValue: 'Mode' })}
-          value={editMode}
-          onChange={onEditMode}
-          options={EDIT_MODES}
-          testidPrefix="hm-editmode"
-          renderLabel={(m) =>
-            t(`text_humanizer.editmode_${m}`, {
-              defaultValue: m === 'humanize' ? 'Full rewrite' : m === 'polish' ? 'Precision Polish' : 'Auto',
-            })
-          }
-        />
-        <p className="text-xs text-muted-foreground">
-          {editMode === 'auto'
-            ? t('text_humanizer.editmode_auto_help', {
-                defaultValue:
-                  'Default. Detects how AI your text reads and picks the engine for you — a pasted AI draft gets a full rewrite, your own writing gets a light polish.',
-              })
-            : editMode === 'polish'
-              ? t('text_humanizer.editmode_polish_help', {
-                  defaultValue:
-                    'Rewrites only the most AI-typical sentences and keeps the rest — best for polishing writing that is already mostly your own (it barely changes a pure-AI paste).',
-                })
-              : t('text_humanizer.editmode_humanize_help', {
-                  defaultValue:
-                    'Rewrites the whole text into a fully transformed version — best for turning AI-written text into something that reads differently.',
-                })}
-        </p>
-      </div>
-
-      <ChipGroup
-        label={t('text_humanizer.register_label', { defaultValue: 'Style register' })}
-        value={register}
-        onChange={onRegister}
-        options={REGISTERS}
-        testidPrefix="hm-register"
-        renderLabel={(r) =>
-          t(`text_humanizer.register_${r}`, {
-            defaultValue: r === 'auto' ? 'Auto' : r.charAt(0).toUpperCase() + r.slice(1),
-          })
-        }
-      />
-
-      <div className="flex flex-col gap-1.5">
-        <ChipGroup
-          label={t('text_humanizer.tone_label', { defaultValue: 'Rewrite for…' })}
-          value={tone}
-          onChange={onTone}
-          options={TONES}
-          testidPrefix="hm-tone"
-          renderLabel={(tn) =>
-            t(`text_humanizer.tone_${tn}`, {
-              defaultValue: tn === 'auto' ? 'Auto' : tn.charAt(0).toUpperCase() + tn.slice(1),
-            })
-          }
-        />
-        <p className="text-[11px] text-muted-foreground">
-          {t('text_humanizer.tone_help', {
-            defaultValue: 'Auto detects your content’s style and picks the best tone. Or choose one — it overrides the source tone; facts and meaning are always kept.',
-          })}
-        </p>
-      </div>
-
       <div className="flex flex-col gap-1.5">
         <ChipGroup
           label={t('text_humanizer.purpose_label', { defaultValue: 'What are you writing?' })}
@@ -941,72 +883,135 @@ function HumanizerKnobs({
         </p>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <ChipGroup
-          label={t('text_humanizer.strength_label', { defaultValue: 'Rewrite strength' })}
-          value={strength}
-          onChange={onStrength}
-          options={STRENGTHS}
-          testidPrefix="hm-strength"
-          renderLabel={(s) =>
-            t(`text_humanizer.strength_${s}`, {
-              defaultValue: s.charAt(0).toUpperCase() + s.slice(1),
-            })
-          }
-        />
-        <p className="text-[11px] text-muted-foreground">
-          {t('text_humanizer.strength_help', {
-            defaultValue: 'Light stays closest to your text, Balanced is the default, Enhanced restructures the most. Meaning is preserved at every level.',
-          })}
-        </p>
-      </div>
+      {/* ADVANCED — collapsed by default (2026-07-17).
+          The page showed SEVEN option groups: 31,104 combinations, seven decisions before a
+          student could press one button. Our own measurements say almost none of them change the
+          outcome — register/dialect only touch spelling, tone and purpose are the same prompt
+          guidance twice, and strength trades fidelity rather than detectability. Every visible
+          dropdown is an implicit promise that tuning it will help; when the result disappoints,
+          that promise quietly blames the student ("you picked the wrong strength"). Purpose stays
+          visible because it genuinely reshapes the output. Nothing is deleted — power users keep
+          every control, one click away. */}
+      <Collapsible open={advancedOpen} onOpenChange={onToggleAdvanced}>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground" data-testid="hm-advanced-toggle">
+            <ChevronDown className={cn('transition-transform', advancedOpen ? 'rotate-180' : '')} />
+            {t('text_humanizer.advanced_label', { defaultValue: 'Advanced settings' })}
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="space-y-3 pt-3">
+          <div className="flex flex-col gap-1.5">
+            <ChipGroup
+              label={t('text_humanizer.editmode_label', { defaultValue: 'Mode' })}
+              value={editMode}
+              onChange={onEditMode}
+              options={EDIT_MODES}
+              testidPrefix="hm-editmode"
+              renderLabel={(m) =>
+                t(`text_humanizer.editmode_${m}`, {
+                  defaultValue: m === 'humanize' ? 'Full rewrite' : m === 'polish' ? 'Precision Polish' : 'Auto',
+                })
+              }
+            />
+            <p className="text-xs text-muted-foreground">
+              {editMode === 'auto'
+                ? t('text_humanizer.editmode_auto_help', {
+                    defaultValue:
+                      'Default. Detects how AI your text reads and picks the engine for you — a pasted AI draft gets a full rewrite, your own writing gets a light polish.',
+                  })
+                : editMode === 'polish'
+                  ? t('text_humanizer.editmode_polish_help', {
+                      defaultValue:
+                        'Rewrites only the most AI-typical sentences and keeps the rest — best for polishing writing that is already mostly your own (it barely changes a pure-AI paste).',
+                    })
+                  : t('text_humanizer.editmode_humanize_help', {
+                      defaultValue:
+                        'Rewrites the whole text into a fully transformed version — best for turning AI-written text into something that reads differently.',
+                    })}
+            </p>
+          </div>
 
-      <div className="flex flex-col gap-1.5">
-        <ChipGroup
-          label={t('text_humanizer.stealth_label', { defaultValue: 'Output mode' })}
-          value={stealth}
-          onChange={onStealth}
-          options={STEALTH_MODES}
-          testidPrefix="hm-stealth"
-          renderLabel={(s) =>
-            t(`text_humanizer.stealth_${s}`, {
-              defaultValue: s === 'stealth' ? 'Max stealth' : 'Natural',
-            })
-          }
-        />
-        <p className="text-[11px] text-muted-foreground">
-          {t('text_humanizer.stealth_help', {
-            defaultValue: 'Natural gives the best-quality rewrite. Max stealth rewrites your text in a deliberately plain, simple style that reads like a basic textbook — it trades polish for the strongest pass-through on AI detectors. Facts are always kept.',
-          })}
-        </p>
-      </div>
+          <ChipGroup
+            label={t('text_humanizer.register_label', { defaultValue: 'Style register' })}
+            value={register}
+            onChange={onRegister}
+            options={REGISTERS}
+            testidPrefix="hm-register"
+            renderLabel={(r) =>
+              t(`text_humanizer.register_${r}`, {
+                defaultValue: r === 'auto' ? 'Auto' : r.charAt(0).toUpperCase() + r.slice(1),
+              })
+            }
+          />
 
-      <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground" htmlFor="hm-dialect-trigger">
-          {t('text_humanizer.dialect_label', { defaultValue: 'English dialect' })}
-        </Label>
-        <Select value={dialect} onValueChange={(v) => onDialect(v as Dialect)}>
-          <SelectTrigger
-            id="hm-dialect-trigger"
-            className="h-8 w-full max-w-[220px] text-xs"
-            data-testid="hm-dialect"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {DIALECTS.map((d) => (
-              <SelectItem key={d.value} value={d.value} className="text-xs">
-                {t(`text_humanizer.dialect_${d.value}`, { defaultValue: d.label })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-xs text-muted-foreground">
-          {t('text_humanizer.dialect_help', {
-            defaultValue: 'Only affects grammar polish — never changes the humanized meaning.',
-          })}
-        </p>
-      </div>
+          <div className="flex flex-col gap-1.5">
+            <ChipGroup
+              label={t('text_humanizer.tone_label', { defaultValue: 'Rewrite for…' })}
+              value={tone}
+              onChange={onTone}
+              options={TONES}
+              testidPrefix="hm-tone"
+              renderLabel={(tn) =>
+                t(`text_humanizer.tone_${tn}`, {
+                  defaultValue: tn === 'auto' ? 'Auto' : tn.charAt(0).toUpperCase() + tn.slice(1),
+                })
+              }
+            />
+            <p className="text-[11px] text-muted-foreground">
+              {t('text_humanizer.tone_help', {
+                defaultValue: 'Auto detects your content’s style and picks the best tone. Or choose one — it overrides the source tone; facts and meaning are always kept.',
+              })}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <ChipGroup
+              label={t('text_humanizer.strength_label', { defaultValue: 'Rewrite strength' })}
+              value={strength}
+              onChange={onStrength}
+              options={STRENGTHS}
+              testidPrefix="hm-strength"
+              renderLabel={(s) =>
+                t(`text_humanizer.strength_${s}`, {
+                  defaultValue: s.charAt(0).toUpperCase() + s.slice(1),
+                })
+              }
+            />
+            <p className="text-[11px] text-muted-foreground">
+              {t('text_humanizer.strength_help', {
+                defaultValue: 'Light stays closest to your text, Balanced is the default, Enhanced restructures the most. Meaning is preserved at every level.',
+              })}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground" htmlFor="hm-dialect-trigger">
+              {t('text_humanizer.dialect_label', { defaultValue: 'English dialect' })}
+            </Label>
+            <Select value={dialect} onValueChange={(v) => onDialect(v as Dialect)}>
+              <SelectTrigger
+                id="hm-dialect-trigger"
+                className="h-8 w-full max-w-[220px] text-xs"
+                data-testid="hm-dialect"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DIALECTS.map((d) => (
+                  <SelectItem key={d.value} value={d.value} className="text-xs">
+                    {t(`text_humanizer.dialect_${d.value}`, { defaultValue: d.label })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              {t('text_humanizer.dialect_help', {
+                defaultValue: 'Only affects grammar polish — never changes the humanized meaning.',
+              })}
+            </p>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <div className="space-y-1.5">
         <Button
@@ -1120,7 +1125,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   const [tone, setTone] = useState<Tone>('auto');
   const [purpose, setPurpose] = useState<Purpose>('general');
   const [strength, setStrength] = useState<Strength>('balanced');
-  const [stealth, setStealth] = useState<StealthMode>('natural');
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [dialect, setDialect] = useState<Dialect>('auto');
   const [styleOpen, setStyleOpen] = useState(false);
 
@@ -1169,7 +1174,6 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   else extraInputs.auto_tone = true;
   if (purpose !== 'general') extraInputs.purpose = purpose;
   if (strength !== 'balanced') extraInputs.strength = strength;
-  if (stealth === 'stealth') extraInputs.flatten = true;
   if (dialect !== 'auto') extraInputs.dialect = dialect;
   if (styleSample.trim()) extraInputs.style_sample = styleSample.trim();
 
@@ -1219,8 +1223,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
             onPurpose={setPurpose}
             strength={strength}
             onStrength={setStrength}
-            stealth={stealth}
-            onStealth={setStealth}
+            advancedOpen={advancedOpen}
+            onToggleAdvanced={setAdvancedOpen}
             dialect={dialect}
             onDialect={setDialect}
             styleOpen={styleOpen}
