@@ -799,6 +799,7 @@
     "republish": "Guardar y volver a publicar",
     "republishing": "Volviendo a publicar…",
     "republish_failed": "No se pudo completar. Inténtalo de nuevo.",
+    "publish_waiting_autosave": "Guardando tus últimos cambios — un momento…",
     "draft_ready_note": "Tu borrador está listo. Ajusta las secciones y los ajustes de abajo — la vista previa completa está al final.",
     "preview_section_heading": "Vista previa — cómo se verá tu entrada",
     "preview_section_hint": "Una vista previa en vivo y con tema del lector publicado — se actualiza mientras editas arriba.",

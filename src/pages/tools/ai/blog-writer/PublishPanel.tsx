@@ -139,6 +139,13 @@ export interface PublishPanelProps {
   /** Tag chips (P2). When omitted, the tags field is not rendered. */
   tags?: BlogTag[];
   onTagsChange?: (tags: BlogTag[]) => void;
+  /**
+   * True while autosave has NOT yet flushed the latest edits to the server.
+   * Publishing/republishing bakes the last-SAVED server copy, so every
+   * content-baking action (Publish now, Schedule, Save & republish) is blocked
+   * until this clears — otherwise a fast click would push STALE content.
+   */
+  saving?: boolean;
 }
 
 export function PublishPanel({
@@ -152,6 +159,7 @@ export function PublishPanel({
   onUnscheduled,
   tags,
   onTagsChange,
+  saving = false,
 }: PublishPanelProps) {
   const { t, i18n } = useTranslation('tools');
   const { t: tErrors } = useTranslation('errors');
@@ -287,6 +295,17 @@ export function PublishPanel({
     unpublishMutation.isPending ||
     unscheduleMutation.isPending;
 
+  // Shown under any content-baking action while autosave hasn't flushed the
+  // latest edits — explains why the button is momentarily disabled.
+  const savingHint =
+    saving && !busy ? (
+      <p className="text-xs text-muted-foreground" data-testid="blog-publish-saving-hint">
+        {t('blog_writer.publish_waiting_autosave', {
+          defaultValue: 'Saving your latest edits — one moment…',
+        })}
+      </p>
+    ) : null;
+
   const copyUrl = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
@@ -329,7 +348,7 @@ export function PublishPanel({
               size="sm"
               className="gap-1.5"
               onClick={() => publishMutation.mutate({ slug: scheduled.slug, withVisibility: false, republish: false })}
-              disabled={busy}
+              disabled={busy || saving}
               data-testid="blog-publish-now"
             >
               {publishMutation.isPending ? (
@@ -351,6 +370,7 @@ export function PublishPanel({
               {t('blog_writer.unschedule', { defaultValue: 'Cancel schedule' })}
             </Button>
           </div>
+          {savingHint}
           {generalError ? (
             <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-schedule-action-error">
               {t('blog_writer.schedule_action_failed', { defaultValue: "That didn't work. Please try again." })}
@@ -397,7 +417,7 @@ export function PublishPanel({
               size="sm"
               className="gap-1.5"
               onClick={() => publishMutation.mutate({ slug: published.slug, withVisibility: false, republish: true })}
-              disabled={busy}
+              disabled={busy || saving}
               data-testid="blog-republish"
             >
               {publishMutation.isPending ? (
@@ -441,6 +461,7 @@ export function PublishPanel({
                 : t('blog_writer.unpublish', { defaultValue: 'Unpublish' })}
             </Button>
           </div>
+          {savingHint}
           {generalError ? (
             <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-unpublish-error">
               {t('blog_writer.republish_failed', { defaultValue: "That didn't work. Please try again." })}
@@ -456,6 +477,7 @@ export function PublishPanel({
   // scheduling stays allowed since the go-live time may land in a fresh month.
   const primaryDisabled =
     busy ||
+    saving ||
     !slugValid ||
     (timing === 'now' && overLimit) ||
     (timing === 'schedule' && !scheduleValid);
@@ -676,6 +698,7 @@ export function PublishPanel({
               : t('blog_writer.schedule_action', { defaultValue: 'Schedule publish' })}
           </Button>
         )}
+        {savingHint}
       </CardContent>
     </Card>
   );

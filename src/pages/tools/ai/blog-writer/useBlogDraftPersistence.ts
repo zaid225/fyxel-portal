@@ -119,6 +119,14 @@ function scheduledFromProjection(
 export interface BlogDraftPersistence {
   /** False once the backend feature-detected as missing (sticky). */
   enabled: boolean;
+  /**
+   * True while the latest editor edits are NOT yet saved to the server — a
+   * pending debounce, an in-flight PATCH, or a failed autosave. Publish /
+   * republish must wait on this: the Worker bakes the LAST-SAVED server copy,
+   * so publishing while this is true would push STALE content (silent-data-loss
+   * incident 2026-07-16). False when persistence is off (nothing to wait for).
+   */
+  pendingSave: boolean;
   /** Newest own draft to offer in the Resume card (idle + unbound only). */
   resumeCandidate: BlogOwnPostProjection | null;
   /** True while the resume hydration GET is in flight. */
@@ -317,8 +325,20 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
       ? (draftsQuery.data?.[0] ?? null)
       : null;
 
+  // Unsaved-work signal for the publish gate. `serializedSnapshot` (reactive)
+  // differs from `lastSavedRef` whenever the editor has changes the server
+  // hasn't acknowledged; the mutation success handlers both update the ref AND
+  // dispatch an AUTOSAVE_STATUS that re-renders, so reading the ref here is
+  // consistent. When persistence is off there is nothing to flush → false.
+  const pendingSave =
+    !disabled &&
+    ((serializedSnapshot !== null && serializedSnapshot !== lastSavedRef.current) ||
+      patchMutation.isPending ||
+      createMutation.isPending);
+
   return {
     enabled: !disabled,
+    pendingSave,
     resumeCandidate,
     resuming: resumeMutation.isPending,
     resumeDraft,

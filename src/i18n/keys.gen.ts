@@ -4453,6 +4453,7 @@ export interface ToolsResource {
     publish_failed: string;
     publish_heading: string;
     publish_now: string;
+    publish_waiting_autosave: string;
     published_title: string;
     publishing: string;
     queries_heading: string;
@@ -10697,6 +10698,7 @@ export type ToolsKey =
   | "blog_writer.publish_failed"
   | "blog_writer.publish_heading"
   | "blog_writer.publish_now"
+  | "blog_writer.publish_waiting_autosave"
   | "blog_writer.published_title"
   | "blog_writer.publishing"
   | "blog_writer.queries_heading"

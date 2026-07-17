@@ -1874,6 +1874,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           title={state.outline.title}
           published={state.published}
           scheduled={state.scheduled}
+          saving={persistence.pendingSave}
           tags={state.tags}
           onTagsChange={(tags) => dispatch({ type: 'SET_TAGS', tags })}
           onPublished={({ slug, publicUrl }) => dispatch({ type: 'PUBLISH_SUCCESS', slug, publicUrl })}

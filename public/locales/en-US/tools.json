@@ -6585,6 +6585,7 @@
     "republish": "Save & republish",
     "republishing": "Republishing…",
     "republish_failed": "That didn't work. Please try again.",
+    "publish_waiting_autosave": "Saving your latest edits — one moment…",
     "draft_ready_note": "Your draft is ready. Refine the sections and settings below — the full preview is at the bottom.",
     "preview_section_heading": "Preview — how your post will look",
     "preview_section_hint": "A live, themed preview of the published reader — updates as you edit above.",

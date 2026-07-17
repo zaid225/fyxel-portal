@@ -204,6 +204,37 @@ describe('PublishPanel — live (published) state', () => {
   });
 });
 
+describe('PublishPanel — autosave gate (never bakes stale content)', () => {
+  it('unpublished: a pending autosave disables Publish and shows the waiting hint', () => {
+    renderPanel({ saving: true });
+    expect(screen.getByTestId('blog-publish-run')).toBeDisabled();
+    expect(screen.getByTestId('blog-publish-saving-hint')).toBeInTheDocument();
+  });
+
+  it('live: a pending autosave disables Save & republish (would push stale content)', () => {
+    renderPanel({
+      saving: true,
+      published: { slug: 'live-post', publicUrl: 'https://app.fyxel.dev/blog/live-post' },
+    });
+    expect(screen.getByTestId('blog-republish')).toBeDisabled();
+    expect(screen.getByTestId('blog-publish-saving-hint')).toBeInTheDocument();
+  });
+
+  it('scheduled: a pending autosave disables Publish now', () => {
+    renderPanel({
+      saving: true,
+      scheduled: { slug: 'live-post', scheduledAt: '2099-01-01T00:00:00.000Z' },
+    });
+    expect(screen.getByTestId('blog-publish-now')).toBeDisabled();
+  });
+
+  it('once autosave settles (saving=false) the primary action re-enables', () => {
+    renderPanel({ saving: false });
+    expect(screen.getByTestId('blog-publish-run')).not.toBeDisabled();
+    expect(screen.queryByTestId('blog-publish-saving-hint')).not.toBeInTheDocument();
+  });
+});
+
 describe('PublishPanel — monthly quota meter', () => {
   it('renders the meter when the backend reports a limit', async () => {
     mockQuota.mockResolvedValue({ used: 2, limit: 5 });
