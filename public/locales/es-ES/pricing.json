@@ -70,6 +70,11 @@
     "batch": "Batch up to {n} files",
     "drafts": "{n} saved drafts",
     "drafts_unlimited": "Unlimited saved drafts",
+    "blog_posts": "{n} blog posts per month",
+    "blog_unlimited": "Unlimited blog posts",
+    "blog_pro_themes": "Premium blog themes & layouts",
+    "blog_ai_images": "{n} AI blog images per day",
+    "blog_scheduling": "Schedule posts to publish later",
     "no_watermark": "No watermark on exports",
     "sharing": "Share with data",
     "priority": "Priority processing"

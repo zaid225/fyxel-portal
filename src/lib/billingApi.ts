@@ -29,6 +29,21 @@ export interface PlanLimits {
   watermarkExports: boolean;
   teamSeats: number;
   apiAccess: boolean;
+  /**
+   * Blog entitlements (PRD blog surfacing). Optional because the backend adds
+   * these to the plan-limits projection in a parallel Worker deploy — older
+   * cached `/api/billing/plans` payloads omit them, so the pricing page
+   * feature-detects each field and simply drops the bullet when absent.
+   *   - `blogPostsPerMonth`: -1 = unlimited, 0/absent = no blog bullet.
+   *   - `blogProPresentation`: pro layouts + pro themes (custom Google Fonts
+   *     are FREE for every tier and are NOT gated by this flag).
+   *   - `blogAiImagesPerDay`: 0/absent = AI blog images not included.
+   *   - `blogScheduling`: schedule posts to publish later.
+   */
+  blogPostsPerMonth?: number;
+  blogProPresentation?: boolean;
+  blogAiImagesPerDay?: number;
+  blogScheduling?: boolean;
 }
 
 export interface CatalogPlan {

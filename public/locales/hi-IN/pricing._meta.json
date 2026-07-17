@@ -50,6 +50,11 @@
     "feat.batch",
     "feat.drafts",
     "feat.drafts_unlimited",
+    "feat.blog_posts",
+    "feat.blog_unlimited",
+    "feat.blog_pro_themes",
+    "feat.blog_ai_images",
+    "feat.blog_scheduling",
     "feat.no_watermark",
     "feat.sharing",
     "feat.priority",
@@ -68,5 +73,5 @@
     "checkout.cancel",
     "checkout.confirm"
   ],
-  "pendingKeyCount": 59
+  "pendingKeyCount": 64
 }

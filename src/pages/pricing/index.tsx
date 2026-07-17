@@ -354,6 +354,18 @@ function buildFeatures(plan: CatalogPlan, t: TFn): string[] {
   if (L.draftsMax < 0) out.push(t('feat.drafts_unlimited'));
   else if (L.draftsMax > 0) out.push(t('feat.drafts', { n: L.draftsMax }));
 
+  // Blog entitlements — feature-detected: the backend adds these to the plan
+  // projection in a parallel deploy, so an absent field simply omits its bullet
+  // (never renders "undefined") until the Worker ships.
+  if (L.blogPostsPerMonth != null) {
+    if (L.blogPostsPerMonth < 0) out.push(t('feat.blog_unlimited'));
+    else if (L.blogPostsPerMonth > 0) out.push(t('feat.blog_posts', { n: L.blogPostsPerMonth }));
+  }
+  if (L.blogProPresentation) out.push(t('feat.blog_pro_themes'));
+  if ((L.blogAiImagesPerDay ?? 0) > 0)
+    out.push(t('feat.blog_ai_images', { n: L.blogAiImagesPerDay }));
+  if (L.blogScheduling) out.push(t('feat.blog_scheduling'));
+
   if (!L.watermarkExports && plan.slug !== 'free') out.push(t('feat.no_watermark'));
   if (L.sharingEnabled) out.push(t('feat.sharing'));
   if (L.priorityQueue) out.push(t('feat.priority'));
