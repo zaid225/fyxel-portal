@@ -4195,9 +4195,11 @@ export interface ToolsResource {
     block_load_error_title: string;
     block_loading: string;
     block_switch_markdown: string;
+    calendar_day_empty: string;
     calendar_legend_published: string;
     calendar_legend_scheduled: string;
     calendar_next: string;
+    calendar_pick_hint: string;
     calendar_prev: string;
     calendar_today: string;
     calendar_upcoming_heading: string;
@@ -9119,7 +9121,10 @@ export interface ToolsResource {
     guided_analyze: string;
     guided_check: string;
     guided_check_failed: string;
+    guided_copied: string;
+    guided_copy: string;
     guided_done_title: string;
+    guided_download: string;
     guided_draft_title: string;
     guided_gate_generic: string;
     guided_input_help: string;
@@ -10469,9 +10474,11 @@ export type ToolsKey =
   | "blog_writer.block_load_error_title"
   | "blog_writer.block_loading"
   | "blog_writer.block_switch_markdown"
+  | "blog_writer.calendar_day_empty"
   | "blog_writer.calendar_legend_published"
   | "blog_writer.calendar_legend_scheduled"
   | "blog_writer.calendar_next"
+  | "blog_writer.calendar_pick_hint"
   | "blog_writer.calendar_prev"
   | "blog_writer.calendar_today"
   | "blog_writer.calendar_upcoming_heading"
@@ -14469,7 +14476,10 @@ export type ToolsKey =
   | "text_humanizer.guided_analyze"
   | "text_humanizer.guided_check"
   | "text_humanizer.guided_check_failed"
+  | "text_humanizer.guided_copied"
+  | "text_humanizer.guided_copy"
   | "text_humanizer.guided_done_title"
+  | "text_humanizer.guided_download"
   | "text_humanizer.guided_draft_title"
   | "text_humanizer.guided_gate_generic"
   | "text_humanizer.guided_input_help"

@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BlogApiError, BlogApiUnavailableError, getBlogAuthorPage, type BlogAuthorPage as AuthorPageData } from '@/pages/tools/ai/blog-writer/blog-api';
 import { coverGradient, GridSkeleton, PostCard } from './BlogCards';
+import { FollowButton } from './FollowButton';
+import { useFollow } from './useFollow';
 
 const PAGE_SIZE = 12;
 
@@ -37,6 +39,10 @@ export default function BlogAuthorPage() {
 
   const author = query.data?.pages[0]?.author ?? null;
   const cards = useMemo(() => (query.data ? query.data.pages.flatMap((p) => p.items) : []), [query.data]);
+
+  // Follow relationship (shared cache with the header's <FollowButton>). Counts
+  // self-hide when the follow routes aren't live (feature-detected).
+  const follow = useFollow(username);
 
   // A deployed-but-unknown username surfaces as BlogApiError('NOT_FOUND'); a
   // missing route surfaces as BlogApiUnavailableError (→ empty state below).
@@ -118,16 +124,46 @@ export default function BlogAuthorPage() {
                     {initial}
                   </span>
                 )}
-                <div className="pb-1">
-                  <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="blog-author-name">
-                    {displayName}
-                  </h1>
-                  <p className="mt-0.5 text-sm text-muted-foreground" data-testid="blog-author-count">
-                    {t('author.published_count', {
-                      count: author?.publishedCount ?? cards.length,
-                      defaultValue: '{count, plural, one {# published post} other {# published posts}}',
-                    })}
-                  </p>
+                <div className="flex flex-1 flex-wrap items-end justify-between gap-3 pb-1">
+                  <div className="min-w-0">
+                    <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="blog-author-name">
+                      {displayName}
+                    </h1>
+                    <p
+                      className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"
+                      data-testid="blog-author-count"
+                    >
+                      <span>
+                        {t('author.published_count', {
+                          count: author?.publishedCount ?? cards.length,
+                          defaultValue: '{count, plural, one {# published post} other {# published posts}}',
+                        })}
+                      </span>
+                      {!follow.unavailable && !follow.isLoading ? (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span data-testid="blog-author-followers">
+                            {t('follow.followers', {
+                              count: follow.followerCount,
+                              defaultValue: '{count, plural, one {# follower} other {# followers}}',
+                            })}
+                          </span>
+                          {typeof follow.followingCount === 'number' ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span data-testid="blog-author-following">
+                                {t('follow.following_count', {
+                                  count: follow.followingCount,
+                                  defaultValue: '{count} following',
+                                })}
+                              </span>
+                            </>
+                          ) : null}
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
+                  <FollowButton username={username} size="default" />
                 </div>
               </div>
             </section>

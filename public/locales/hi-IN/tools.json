@@ -845,6 +845,8 @@
     "calendar_today": "आज",
     "calendar_legend_published": "प्रकाशित",
     "calendar_legend_scheduled": "शेड्यूल्ड",
-    "calendar_upcoming_heading": "आगामी"
+    "calendar_upcoming_heading": "आगामी",
+    "calendar_day_empty": "No posts on this day.",
+    "calendar_pick_hint": "Pick a day to see its posts. Dotted days have posts."
   }
 }

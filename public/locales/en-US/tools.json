@@ -6631,6 +6631,8 @@
     "calendar_today": "Today",
     "calendar_legend_published": "Published",
     "calendar_legend_scheduled": "Scheduled",
-    "calendar_upcoming_heading": "Upcoming"
+    "calendar_upcoming_heading": "Upcoming",
+    "calendar_day_empty": "No posts on this day.",
+    "calendar_pick_hint": "Pick a day to see its posts. Dotted days have posts."
   }
 }

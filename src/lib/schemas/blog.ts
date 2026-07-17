@@ -754,6 +754,14 @@ export function parseBlogOwnPostProjection(v: unknown): BlogOwnPostProjection | 
 export const blogMonthlyQuotaSchema = z.object({
   used: z.number().optional().default(0),
   limit: z.number().nullable().optional().default(null),
+  /**
+   * Credits-overflow (deployed contract): once `used >= limit`, publishing/
+   * scheduling one more post over quota costs `overflowCost` credits, charged
+   * against `creditBalance`. Both tolerated absent (older Worker) → default 0,
+   * which reads as "no overflow offered" so the confirm flow self-disables.
+   */
+  overflowCost: z.number().optional().default(0),
+  creditBalance: z.number().optional().default(0),
 });
 export type BlogMonthlyQuota = z.infer<typeof blogMonthlyQuotaSchema>;
 

@@ -2,8 +2,9 @@
 // are mocked at the module boundary (the REAL BlogApiError class is kept so
 // instanceof branching stays honest); react-i18next's t echoes the key so
 // assertions don't couple to English copy. No live API calls.
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const mockPatch = vi.fn();
@@ -144,8 +145,9 @@ describe('PublishPanel — scheduling', () => {
   it('rejects a too-soon schedule (disabled Schedule button + hint)', () => {
     renderPanel();
     fireEvent.click(screen.getByTestId('blog-timing-schedule'));
-    // A time in the past is invalid.
-    fireEvent.change(screen.getByTestId('blog-schedule-input'), { target: { value: '2000-01-01T00:00' } });
+    // The date defaults to today; forcing the TIME to 00:00 puts the combined
+    // date-time in the past (any run after 00:10) → too-soon → invalid.
+    fireEvent.change(screen.getByTestId('blog-schedule-time'), { target: { value: '00:00' } });
     expect(screen.getByTestId('blog-schedule-invalid')).toBeInTheDocument();
     expect(screen.getByTestId('blog-schedule-run')).toBeDisabled();
   });

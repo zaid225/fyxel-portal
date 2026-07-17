@@ -1,0 +1,121 @@
+// <FollowButton username> — the reusable follow/unfollow control used on the
+// author page header, the reader byline, and anywhere an author is surfaced.
+//
+// Behavior:
+//   • Anonymous click → the existing Clerk sign-in modal (no follow attempt
+//     until they're in), matching the reader's members-gate SignInButton.
+//   • Signed-in → optimistic toggle via useFollow (shared cache, rollback on
+//     error + a single error toast).
+//   • Following state reads "Following" (Check) and reveals "Unfollow" on
+//     hover/focus so the destructive action is discoverable without a menu.
+//   • Missing backend (feature-detected) → the button renders nothing.
+
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SignInButton } from '@clerk/clerk-react';
+import { Check, Loader2, UserMinus, UserPlus } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { useFollow } from './useFollow';
+
+export interface FollowButtonProps {
+  username: string | null | undefined;
+  /** Button height: 'sm' for inline bylines, 'default' for the author header. */
+  size?: 'sm' | 'default';
+  className?: string;
+}
+
+export function FollowButton({ username, size = 'sm', className }: FollowButtonProps) {
+  const { t } = useTranslation('blog');
+  const { following, isLoading, unavailable, isPending, isSignedIn, toggle } = useFollow(username, {
+    onError: () => toast.error(t('follow.error', { defaultValue: "Couldn't update — please try again." })),
+  });
+  const [hovering, setHovering] = useState(false);
+
+  // No author identity, or the platform routes aren't live → render nothing.
+  if (!username || unavailable) return null;
+
+  // Anonymous: the button opens the Clerk sign-in modal; the follow itself
+  // happens on the next signed-in click (state hydrates from the status GET).
+  if (!isSignedIn) {
+    return (
+      <SignInButton mode="modal">
+        <Button
+          type="button"
+          size={size}
+          variant="default"
+          className={cn('gap-1.5', className)}
+          data-testid="blog-follow-button"
+        >
+          <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('follow.follow', { defaultValue: 'Follow' })}
+        </Button>
+      </SignInButton>
+    );
+  }
+
+  // Signed-in but the initial status is still loading → a quiet placeholder so
+  // an already-followed author never flashes "Follow" first.
+  if (isLoading) {
+    return (
+      <Button
+        type="button"
+        size={size}
+        variant="outline"
+        disabled
+        className={cn('gap-1.5', className)}
+        data-testid="blog-follow-loading"
+      >
+        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+        {t('follow.follow', { defaultValue: 'Follow' })}
+      </Button>
+    );
+  }
+
+  const showUnfollow = following && hovering;
+  const label = following
+    ? showUnfollow
+      ? t('follow.unfollow', { defaultValue: 'Unfollow' })
+      : t('follow.following', { defaultValue: 'Following' })
+    : t('follow.follow', { defaultValue: 'Follow' });
+  const ariaLabel = following
+    ? t('follow.unfollow_aria', { username, defaultValue: 'Unfollow {username}' })
+    : t('follow.follow_aria', { username, defaultValue: 'Follow {username}' });
+
+  return (
+    <Button
+      type="button"
+      size={size}
+      variant={following ? 'outline' : 'default'}
+      onClick={toggle}
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+      onFocus={() => setHovering(true)}
+      onBlur={() => setHovering(false)}
+      disabled={isPending}
+      aria-pressed={following}
+      aria-label={ariaLabel}
+      className={cn(
+        'gap-1.5',
+        following && showUnfollow && 'border-destructive/40 text-destructive hover:bg-destructive/10',
+        className,
+      )}
+      data-testid="blog-follow-button"
+    >
+      {isPending ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+      ) : following ? (
+        showUnfollow ? (
+          <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
+        ) : (
+          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+        )
+      ) : (
+        <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
+      {label}
+    </Button>
+  );
+}

@@ -20,13 +20,15 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { SignInButton, useAuth } from '@clerk/clerk-react';
 import DOMPurify from 'dompurify';
-import { ExternalLink, Library, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
+import { ExternalLink, Eye, Library, Link2, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BlogEngagement } from './engagement/BlogEngagement';
 import { BlogFaqSection } from './BlogFaqSection';
 import { MoreFromAuthor } from './MoreFromAuthor';
+import { FollowButton } from './FollowButton';
+import { useMyUsername } from './engagement/useBlogEngagement';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
 import { cn } from '@/lib/utils';
@@ -252,6 +254,40 @@ function AuthorChip({ author }: { author: BlogPublicPost['author'] }) {
   );
 }
 
+/**
+ * Owner-only visibility badge (item 5). Shown ONLY when the signed-in viewer is
+ * the post's author (username match) so they can see at a glance that a post is
+ * unlisted / a teaser / private — a reader never sees these. The `members` case
+ * is handled separately (that badge is public). Renders nothing for public
+ * posts or non-owners.
+ */
+function OwnerVisibilityBadge({ visibility }: { visibility: string | null | undefined }) {
+  const { t } = useTranslation('blog');
+  const config =
+    visibility === 'unlisted'
+      ? { icon: Link2, label: t('owner_visibility.unlisted', { defaultValue: 'Unlisted' }) }
+      : visibility === 'teaser'
+        ? { icon: Eye, label: t('owner_visibility.teaser', { defaultValue: 'Teaser' }) }
+        : visibility === 'private'
+          ? { icon: Lock, label: t('owner_visibility.private', { defaultValue: 'Private' }) }
+          : null;
+  if (!config) return null;
+  const Icon = config.icon;
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground ring-1 ring-inset ring-border"
+      title={t('owner_visibility.note', { defaultValue: "Only you can see this — you're the author." })}
+      data-testid="blog-owner-visibility-badge"
+    >
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      {config.label}
+      <span className="sr-only">
+        {t('owner_visibility.note', { defaultValue: "Only you can see this — you're the author." })}
+      </span>
+    </span>
+  );
+}
+
 function PostSkeleton() {
   return (
     <div className="mx-auto w-full max-w-[68ch] px-4 py-16" data-testid="blog-post-skeleton">
@@ -281,6 +317,10 @@ export default function BlogPublicPage() {
   // rides in the query key so signing in (e.g. via the CTA below) refetches the
   // full post instead of serving the cached anonymous teaser.
   const { userId, isSignedIn } = useAuth();
+  // The viewer's own claimed blog username (off the shared /api/me cache) — used
+  // to feature-detect the OWNER so the private/unlisted/teaser badges only ever
+  // show to the author, never to a reader.
+  const { username: myUsername } = useMyUsername();
 
   const query = useQuery({
     queryKey: ['blog', 'public', 'post', slug, userId ?? 'anon'],
@@ -404,6 +444,15 @@ export default function BlogPublicPage() {
   const isMembersOnly = post.visibility === 'members';
   const isLocked = typeof post.locked === 'boolean' ? post.locked : isMembersOnly && !isSignedIn;
 
+  // Owner = the signed-in viewer's claimed username matches the post author's
+  // (case-insensitive). Drives the owner-only visibility badges below.
+  const authorUsername = post.author?.username?.trim() || null;
+  const isOwner =
+    isSignedIn &&
+    myUsername !== null &&
+    authorUsername !== null &&
+    myUsername.toLowerCase() === authorUsername.toLowerCase();
+
   return (
     <div
       className={cn(
@@ -468,6 +517,9 @@ export default function BlogPublicPage() {
                 {t('members_badge', { defaultValue: 'Members' })}
               </span>
             ) : null}
+            {/* Owner-only badges — unlisted/teaser/private are invisible to
+                readers, so only surface them to the post's author. */}
+            {isOwner ? <OwnerVisibilityBadge visibility={post.visibility} /> : null}
           </div>
           <h1
             className="text-balance text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl"
@@ -482,6 +534,9 @@ export default function BlogPublicPage() {
           ) : null}
           <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-5 text-sm text-muted-foreground">
             <AuthorChip author={post.author} />
+            {/* Small inline Follow — hidden for your own post (can't follow
+                yourself) and when the follow routes aren't live. */}
+            {authorUsername && !isOwner ? <FollowButton username={authorUsername} size="sm" /> : null}
             {dateLabel ? (
               <>
                 <span aria-hidden="true">·</span>

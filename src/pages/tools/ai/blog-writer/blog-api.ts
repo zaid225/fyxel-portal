@@ -287,10 +287,19 @@ export async function getBlogPost(
  * consumes NO monthly quota (the Worker treats it as a re-bake of the live
  * version), so this doubles as the "Save & republish" action for a live post.
  */
-export async function publishBlogPost(id: string, slug: string): Promise<BlogOwnPostProjection | null> {
+export async function publishBlogPost(
+  id: string,
+  slug: string,
+  /**
+   * Pass true to authorize spending credits when the author is over their
+   * monthly quota (deployed credits-overflow contract). Omitted → the Worker
+   * rejects an over-quota publish with BLOG_MONTHLY_LIMIT_REACHED.
+   */
+  allowCreditOverflow?: boolean,
+): Promise<BlogOwnPostProjection | null> {
   const data = await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/publish`, {
     method: 'POST',
-    jsonBody: { slug },
+    jsonBody: allowCreditOverflow ? { slug, allow_credit_overflow: true } : { slug },
   });
   return parseBlogOwnPostProjection(data);
 }
@@ -313,10 +322,14 @@ export async function scheduleBlogPost(
   id: string,
   slug: string,
   scheduleAtIso: string,
+  /** See publishBlogPost — authorizes credit spend on an over-quota schedule. */
+  allowCreditOverflow?: boolean,
 ): Promise<BlogScheduleResult> {
   const data = await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/publish`, {
     method: 'POST',
-    jsonBody: { slug, schedule_at: scheduleAtIso },
+    jsonBody: allowCreditOverflow
+      ? { slug, schedule_at: scheduleAtIso, allow_credit_overflow: true }
+      : { slug, schedule_at: scheduleAtIso },
   });
   const o = (data ?? {}) as Record<string, unknown>;
   return {

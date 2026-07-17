@@ -16,7 +16,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useUser } from '@clerk/clerk-react';
-import { Flame, Loader2, MessageCircle, PenLine, Sparkles, Tag as TagIcon, ThumbsUp } from 'lucide-react';
+import { Flame, Loader2, MessageCircle, PenLine, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,6 +25,10 @@ import { parseBlogPublicCard, type BlogPublicCard } from '@/lib/schemas/blog';
 import { NewsletterBox } from './engagement/NewsletterBox';
 import { GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
 import { TagChipRow, useBlogTags } from './BlogTagChips';
+import { FollowingFeed } from './FollowingFeed';
+
+/** Feed sort/scope: keyset-newest, engagement re-sort, or the follow graph. */
+type BlogFeed = 'latest' | 'top' | 'following';
 
 const PAGE_SIZE = 12;
 
@@ -68,7 +72,8 @@ export default function BlogIndexPage() {
   const tagsQuery = useBlogTags();
   const tags = tagsQuery.data ?? [];
   const { isSignedIn, user } = useUser();
-  const [feed, setFeed] = useState<'latest' | 'top'>('latest');
+  const [feed, setFeed] = useState<BlogFeed>('latest');
+  const isFollowingFeed = feed === 'following';
 
   const query = useInfiniteQuery({
     queryKey: ['blog', 'public', 'index'],
@@ -179,13 +184,31 @@ export default function BlogIndexPage() {
               <Flame className="h-3.5 w-3.5" aria-hidden="true" />
               {t('feed_top', { defaultValue: 'Top' })}
             </button>
+            {/* Following — signed-in only; hidden entirely when anonymous. */}
+            {isSignedIn ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={feed === 'following'}
+                onClick={() => setFeed('following')}
+                className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  feed === 'following' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+                data-testid="blog-feed-following"
+              >
+                <UserRoundCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('feed_following', { defaultValue: 'Following' })}
+              </button>
+            ) : null}
           </div>
           <TagChipRow tags={tags} className="min-w-0 xl:hidden" />
         </div>
       </div>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-8">
-        {query.isPending ? (
+        {isFollowingFeed ? (
+          <FollowingFeed />
+        ) : query.isPending ? (
           <div className="space-y-8">
             <LeadSkeleton />
             <GridSkeleton />

@@ -845,6 +845,8 @@
     "calendar_today": "Hoy",
     "calendar_legend_published": "Publicada",
     "calendar_legend_scheduled": "Programada",
-    "calendar_upcoming_heading": "Próximas"
+    "calendar_upcoming_heading": "Próximas",
+    "calendar_day_empty": "No posts on this day.",
+    "calendar_pick_hint": "Pick a day to see its posts. Dotted days have posts."
   }
 }

@@ -22,8 +22,6 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import {
   CalendarClock,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   ExternalLink,
   FileText,
@@ -36,6 +34,7 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import { CoverArt } from '@/pages/blog/BlogCards';
@@ -203,22 +202,6 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
 
 // ── Calendar view ──────────────────────────────────────────────────────────────
 
-/**
- * Localized short weekday names, Sunday-first (Jan 1 2023 was a Sunday).
- * The seed dates are UTC instants, so they MUST be formatted in UTC — without
- * `timeZone: 'UTC'` a runtime west of UTC renders Jan 1 00:00Z as Dec 31
- * locally, shifting the whole header to `[Sat, Sun, Mon, …]` while the grid
- * still aligns column 0 to the local Sunday (off-by-one header mislabel).
- */
-function useWeekdayNames(lang: string): string[] {
-  return useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) =>
-        new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(lang, { weekday: 'short', timeZone: 'UTC' }),
-      ),
-    [lang],
-  );
-}
 
 function DayChip({ post, onOpen }: { post: BlogOwnPostProjection; onOpen: (p: BlogOwnPostProjection) => void }) {
   const { t } = useTranslation('tools');
@@ -246,11 +229,11 @@ function CalendarView({ posts }: { posts: BlogOwnPostProjection[] }) {
   const { t, i18n } = useTranslation('tools');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const weekdays = useWeekdayNames(i18n.language);
   const [viewMonth, setViewMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [selectedDay, setSelectedDay] = useState<Date | undefined>(undefined);
 
   const unschedule = useMutation({
     mutationFn: (id: string) => unscheduleBlogPost(id),
@@ -262,27 +245,35 @@ function CalendarView({ posts }: { posts: BlogOwnPostProjection[] }) {
     else navigate(`${WRITER_PATH}?post=${encodeURIComponent(post.id)}`);
   };
 
-  const year = viewMonth.getFullYear();
-  const month = viewMonth.getMonth();
-  const firstWeekday = new Date(year, month, 1).getDay(); // 0 = Sunday
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const todayKey = (() => {
-    const n = new Date();
-    return `${n.getFullYear()}-${n.getMonth()}-${n.getDate()}`;
-  })();
+  // A stable local-day key so a post lands on the day the author SEES it
+  // (local time), consistent with the datetime shown elsewhere.
+  const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
-  // Bucket loaded posts by day-of-month within the viewed month.
-  const byDay = useMemo(() => {
-    const map = new Map<number, BlogOwnPostProjection[]>();
+  // Bucket every loaded post by its local day, and collect the day Dates that
+  // carry a published / scheduled post to drive the calendar's modifiers.
+  const { byDayKey, publishedDays, scheduledDays } = useMemo(() => {
+    const map = new Map<string, BlogOwnPostProjection[]>();
+    const published: Date[] = [];
+    const scheduled: Date[] = [];
+    const seenPub = new Set<string>();
+    const seenSch = new Set<string>();
     for (const post of posts) {
       const d = calendarDate(post);
-      if (!d || d.getFullYear() !== year || d.getMonth() !== month) continue;
-      const arr = map.get(d.getDate());
+      if (!d) continue;
+      const k = dayKey(d);
+      const arr = map.get(k);
       if (arr) arr.push(post);
-      else map.set(d.getDate(), [post]);
+      else map.set(k, [post]);
+      const dayDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if (postState(post) === 'scheduled') {
+        if (!seenSch.has(k)) { seenSch.add(k); scheduled.push(dayDate); }
+      } else if (!seenPub.has(k)) {
+        seenPub.add(k);
+        published.push(dayDate);
+      }
     }
-    return map;
-  }, [posts, year, month]);
+    return { byDayKey: map, publishedDays: published, scheduledDays: scheduled };
+  }, [posts]);
 
   // Upcoming: all scheduled posts (any month), soonest first.
   const upcoming = useMemo(
@@ -293,102 +284,71 @@ function CalendarView({ posts }: { posts: BlogOwnPostProjection[] }) {
     [posts],
   );
 
-  const cells: (number | null)[] = [
-    ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-  const monthLabel = viewMonth.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' });
+  const selectedPosts = selectedDay ? (byDayKey.get(dayKey(selectedDay)) ?? []) : [];
 
   return (
     <div className="space-y-6">
       <div className="rounded-3xl border bg-card p-4 sm:p-6">
-        {/* Month nav */}
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight" data-testid="blog-calendar-month">
-            {monthLabel}
-          </h2>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => setViewMonth(new Date(year, month - 1, 1))}
-              aria-label={t('blog_writer.calendar_prev', { defaultValue: 'Previous month' })}
-              data-testid="blog-calendar-prev"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8"
-              onClick={() => {
-                const n = new Date();
-                setViewMonth(new Date(n.getFullYear(), n.getMonth(), 1));
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          {/* Themed shadcn calendar (react-day-picker) — published/scheduled
+              days carry a modifier dot; picking a day lists its posts. */}
+          <div className="mx-auto lg:mx-0">
+            <Calendar
+              mode="single"
+              month={viewMonth}
+              onMonthChange={setViewMonth}
+              selected={selectedDay}
+              onSelect={setSelectedDay}
+              showOutsideDays={false}
+              modifiers={{ published: publishedDays, scheduled: scheduledDays }}
+              modifiersClassNames={{
+                published:
+                  "font-semibold text-primary after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']",
+                scheduled:
+                  "font-semibold after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:border after:border-primary after:content-['']",
               }}
-              data-testid="blog-calendar-today"
-            >
-              {t('blog_writer.calendar_today', { defaultValue: 'Today' })}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => setViewMonth(new Date(year, month + 1, 1))}
-              aria-label={t('blog_writer.calendar_next', { defaultValue: 'Next month' })}
-              data-testid="blog-calendar-next"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+              className="rounded-2xl border p-3"
+              data-testid="blog-calendar"
+            />
           </div>
-        </div>
 
-        <div className="overflow-x-auto">
-          <div className="min-w-[34rem]">
-            {/* Weekday header */}
-            <div className="grid grid-cols-7 gap-1 pb-1">
-              {weekdays.map((w) => (
-                <div key={w} className="px-1 text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  {w}
-                </div>
-              ))}
+          {/* Selected-day posts + legend */}
+          <div className="min-w-0 flex-1">
+            <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-primary" />
+                {t('blog_writer.calendar_legend_published', { defaultValue: 'Published' })}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-primary" />
+                {t('blog_writer.calendar_legend_scheduled', { defaultValue: 'Scheduled' })}
+              </span>
             </div>
-            {/* Day cells */}
-            <div className="grid grid-cols-7 gap-1" data-testid="blog-calendar-grid">
-              {cells.map((day, idx) => {
-                if (day === null) return <div key={`blank-${idx}`} className="min-h-[4.5rem] rounded-lg" />;
-                const dayPosts = byDay.get(day) ?? [];
-                const isToday = `${year}-${month}-${day}` === todayKey;
-                return (
-                  <div
-                    key={day}
-                    className={`min-h-[4.5rem] rounded-lg border p-1 ${isToday ? 'border-primary/50 bg-primary/[0.04]' : 'border-border/60'}`}
-                  >
-                    <div className={`px-1 text-[11px] tabular-nums ${isToday ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
-                      {day}
-                    </div>
-                    <div className="mt-0.5 space-y-0.5">
-                      {dayPosts.map((post) => (
-                        <DayChip key={post.id} post={post} onOpen={openPost} />
-                      ))}
-                    </div>
+            {selectedDay ? (
+              <div data-testid="blog-calendar-day-posts">
+                <h3 className="text-sm font-semibold tracking-tight">
+                  {selectedDay.toLocaleDateString(i18n.language, { dateStyle: 'full' })}
+                </h3>
+                {selectedPosts.length > 0 ? (
+                  <div className="mt-2 space-y-1.5">
+                    {selectedPosts.map((post) => (
+                      <DayChip key={post.id} post={post} onOpen={openPost} />
+                    ))}
                   </div>
-                );
-              })}
-            </div>
+                ) : (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {t('blog_writer.calendar_day_empty', { defaultValue: 'No posts on this day.' })}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t('blog_writer.calendar_pick_hint', {
+                  defaultValue: 'Pick a day to see its posts. Dotted days have posts.',
+                })}
+              </p>
+            )}
           </div>
-        </div>
-
-        {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="h-3 w-3 rounded bg-primary" />
-            {t('blog_writer.calendar_legend_published', { defaultValue: 'Published' })}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="h-3 w-3 rounded border border-primary/60" />
-            {t('blog_writer.calendar_legend_scheduled', { defaultValue: 'Scheduled' })}
-          </span>
         </div>
       </div>
 

@@ -20,25 +20,45 @@
 // error at the user.
 
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Calendar as CalendarIcon,
   CalendarClock,
   Check,
+  Coins,
   Copy,
   ExternalLink,
+  Eye,
   Globe,
+  Link2,
   Loader2,
+  Lock,
   RefreshCw,
   Send,
+  Users,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Progress } from '@/components/ui/progress';
 import {
   Select,
@@ -75,6 +95,7 @@ export type BlogVisibility = 'public' | 'unlisted' | 'teaser' | 'members' | 'pri
  */
 const VISIBILITY_MODES: {
   value: BlogVisibility;
+  icon: LucideIcon;
   labelKey: string;
   defaultLabel: string;
   hintKey: string;
@@ -82,6 +103,7 @@ const VISIBILITY_MODES: {
 }[] = [
   {
     value: 'public',
+    icon: Globe,
     labelKey: 'blog_writer.visibility_public',
     defaultLabel: 'Public',
     hintKey: 'blog_writer.visibility_public_hint',
@@ -89,27 +111,31 @@ const VISIBILITY_MODES: {
   },
   {
     value: 'unlisted',
+    icon: Link2,
     labelKey: 'blog_writer.visibility_unlisted',
     defaultLabel: 'Unlisted',
     hintKey: 'blog_writer.visibility_unlisted_hint',
     defaultHint: 'Only people with the link can read it — hidden from the blog index and search.',
   },
   {
-    value: 'teaser',
-    labelKey: 'blog_writer.visibility_teaser',
-    defaultLabel: 'Teaser',
-    hintKey: 'blog_writer.visibility_teaser_hint',
-    defaultHint: 'Everyone sees the intro, then hits a sign-up prompt to read the rest.',
-  },
-  {
     value: 'members',
+    icon: Users,
     labelKey: 'blog_writer.visibility_members',
     defaultLabel: 'Members only',
     hintKey: 'blog_writer.visibility_members_hint',
     defaultHint: 'Only signed-in members can read the full post; visitors see a sign-in prompt.',
   },
   {
+    value: 'teaser',
+    icon: Eye,
+    labelKey: 'blog_writer.visibility_teaser',
+    defaultLabel: 'Teaser',
+    hintKey: 'blog_writer.visibility_teaser_hint',
+    defaultHint: 'Everyone sees the intro, then hits a sign-up prompt to read the rest.',
+  },
+  {
     value: 'private',
+    icon: Lock,
     labelKey: 'blog_writer.visibility_private',
     defaultLabel: 'Private',
     hintKey: 'blog_writer.visibility_private_hint',
@@ -123,6 +149,28 @@ export function toLocalInputValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
     date.getHours(),
   )}:${pad(date.getMinutes())}`;
+}
+
+const LOCAL_INPUT_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+/** Split a local `YYYY-MM-DDTHH:mm` string into its day (local midnight) + `HH:mm`. */
+function splitLocalInput(value: string): { day: Date | null; time: string } {
+  const m = LOCAL_INPUT_RE.exec(value);
+  if (!m) return { day: null, time: '' };
+  const [, y, mo, d, hh, mm] = m;
+  return { day: new Date(Number(y), Number(mo) - 1, Number(d)), time: `${hh}:${mm}` };
+}
+
+/** Recompose a local `YYYY-MM-DDTHH:mm` string from a day + `HH:mm` (round-trip safe). */
+function composeLocalInput(day: Date, time: string): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const [hh = '00', mm = '00'] = (time || '00:00').split(':');
+  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}T${hh}:${mm}`;
+}
+
+/** Local midnight of the given day (used as the schedule-picker's "no past days" floor). */
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
 export interface PublishPanelProps {
@@ -176,10 +224,35 @@ export function PublishPanel({
   );
   // Set on a live-post "Save & republish" so we can show "Updated {time}".
   const [republishedAt, setRepublishedAt] = useState<number | null>(null);
+  // Credits-overflow confirm dialog (opens when publishing/scheduling over quota).
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const slug = slugOverride ?? slugifyBlogTitle(title);
   const slugValid = isValidBlogSlug(slug);
-  const minScheduleValue = toLocalInputValue(new Date(Date.now() + MIN_SCHEDULE_LEAD_MS));
+
+  // Schedule picker: the canonical value stays the local `YYYY-MM-DDTHH:mm`
+  // string (so the toISOString round-trip is unchanged) — the calendar + time
+  // input just decompose/recompose it. Past days are disabled at local midnight.
+  const { day: scheduleDay, time: scheduleTime } = splitLocalInput(scheduleValue);
+  const [calMonth, setCalMonth] = useState<Date>(() => scheduleDay ?? new Date());
+  const todayFloor = useMemo(() => startOfDay(new Date()), []);
+  const setScheduleDay = (day: Date | undefined) => {
+    if (!day) return;
+    setCalMonth(day);
+    setScheduleValue(composeLocalInput(day, scheduleTime || '09:00'));
+  };
+  const setScheduleTime = (time: string) => {
+    if (!time) return;
+    setScheduleValue(composeLocalInput(scheduleDay ?? todayFloor, time));
+  };
+  const applySchedulePreset = (offsetDays: number) => {
+    const base = startOfDay(new Date());
+    base.setDate(base.getDate() + offsetDays);
+    setCalMonth(base);
+    // Keep the chosen time-of-day; default to a sensible mid-morning slot.
+    setScheduleValue(composeLocalInput(base, scheduleTime || '09:00'));
+  };
+
   const timeZone = useMemo(() => {
     try {
       return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -215,6 +288,13 @@ export function PublishPanel({
   const quota = quotaQuery.data ?? null;
   const showQuota = quota !== null && quota.limit !== null;
   const overLimit = showQuota && quota!.limit !== null && quota!.used >= quota!.limit;
+  // Credits-overflow: once over limit, one more post costs `overflowCost` credits
+  // (charged against `creditBalance`). Both default 0 on backends that don't
+  // report them → no overflow offered (the primary action stays hard-blocked).
+  const overflowCost = quota?.overflowCost ?? 0;
+  const creditBalance = quota?.creditBalance ?? 0;
+  const overflowAvailable = overLimit && overflowCost > 0;
+  const canAffordOverflow = creditBalance >= overflowCost;
 
   const branchError = (e: unknown) => {
     if (e instanceof BlogApiError && SLUG_ERROR_CODES.has(e.code)) {
@@ -234,9 +314,16 @@ export function PublishPanel({
   const publishMutation = useMutation({
     // withVisibility PATCHes the chosen visibility first (a fresh publish);
     // a republish of a live post keeps its existing visibility/slug.
-    mutationFn: async (opts: { slug: string; withVisibility: boolean; republish: boolean }) => {
+    mutationFn: async (opts: {
+      slug: string;
+      withVisibility: boolean;
+      republish: boolean;
+      allowCreditOverflow?: boolean;
+    }) => {
       if (opts.withVisibility) await patchBlogPost(draftId, { visibility });
-      return publishBlogPost(draftId, opts.slug);
+      return opts.allowCreditOverflow
+        ? publishBlogPost(draftId, opts.slug, true)
+        : publishBlogPost(draftId, opts.slug);
     },
     onSuccess: (projection, vars) => {
       setSlugErrorCode(null);
@@ -255,10 +342,12 @@ export function PublishPanel({
   });
 
   const scheduleMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (opts: { allowCreditOverflow?: boolean }) => {
       await patchBlogPost(draftId, { visibility });
       const iso = new Date(scheduleValue).toISOString();
-      return scheduleBlogPost(draftId, slug, iso);
+      return opts.allowCreditOverflow
+        ? scheduleBlogPost(draftId, slug, iso, true)
+        : scheduleBlogPost(draftId, slug, iso);
     },
     onSuccess: (res) => {
       setSlugErrorCode(null);
@@ -473,14 +562,36 @@ export function PublishPanel({
   }
 
   // ── Unpublished form ────────────────────────────────────────────────────────
-  // Over-limit blocks "Publish now" (it would consume this month's quota);
-  // scheduling stays allowed since the go-live time may land in a fresh month.
+  // With credits-overflow live, being over limit no longer hard-blocks the
+  // primary action — it routes through a confirm dialog that charges credits.
+  // It only stays disabled when over limit AND no overflow is offered (older
+  // backend that doesn't report a cost).
   const primaryDisabled =
     busy ||
     saving ||
     !slugValid ||
-    (timing === 'now' && overLimit) ||
-    (timing === 'schedule' && !scheduleValid);
+    (timing === 'schedule' && !scheduleValid) ||
+    (timing === 'now' && overLimit && !overflowAvailable);
+
+  const runPublish = (allowCreditOverflow: boolean) =>
+    publishMutation.mutate({ slug, withVisibility: true, republish: false, allowCreditOverflow });
+  const runSchedule = (allowCreditOverflow: boolean) => scheduleMutation.mutate({ allowCreditOverflow });
+
+  // Primary action: over quota (with an overflow offer) → confirm the credit
+  // spend first; otherwise publish/schedule straight away.
+  const onPrimary = () => {
+    if (overflowAvailable) {
+      setConfirmOpen(true);
+      return;
+    }
+    if (timing === 'now') runPublish(false);
+    else runSchedule(false);
+  };
+  const confirmOverflow = () => {
+    setConfirmOpen(false);
+    if (timing === 'now') runPublish(true);
+    else runSchedule(true);
+  };
 
   return (
     <Card data-testid="blog-publish-panel" className="overflow-hidden">
@@ -579,11 +690,23 @@ export function PublishPanel({
             </div>
             <Progress value={Math.min(100, (quota!.used / (quota!.limit || 1)) * 100)} />
             {overLimit ? (
-              <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-quota-over">
-                {tErrors('BLOG_MONTHLY_LIMIT_REACHED', {
-                  defaultValue: "You've reached your monthly publishing limit. Upgrade for more, or try again next month.",
-                })}
-              </p>
+              overflowAvailable ? (
+                <p className="text-xs font-medium text-primary" data-testid="blog-quota-over">
+                  {t('blog_writer.quota_over_credits', {
+                    limit: quota!.limit,
+                    cost: overflowCost,
+                    defaultValue:
+                      "You've used all {limit} posts this month — publishing now spends {cost} credits.",
+                  })}
+                </p>
+              ) : (
+                <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-quota-over">
+                  {tErrors('BLOG_MONTHLY_LIMIT_REACHED', {
+                    defaultValue:
+                      "You've reached your monthly publishing limit. Upgrade for more, or try again next month.",
+                  })}
+                </p>
+              )
             ) : null}
           </div>
         ) : null}
@@ -624,18 +747,80 @@ export function PublishPanel({
 
           {timing === 'schedule' ? (
             <div className="space-y-2 rounded-lg border border-dashed p-3">
-              <Label htmlFor="blog-schedule-input">
+              <Label htmlFor="blog-schedule-date-trigger">
                 {t('blog_writer.schedule_time_label', { defaultValue: 'Publish date & time' })}
               </Label>
-              <Input
-                id="blog-schedule-input"
-                data-testid="blog-schedule-input"
-                type="datetime-local"
-                value={scheduleValue}
-                min={minScheduleValue}
-                onChange={(e) => setScheduleValue(e.target.value)}
-                className="w-full sm:w-auto"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="blog-schedule-date-trigger"
+                      type="button"
+                      variant="outline"
+                      className="min-w-[12rem] justify-start gap-2 font-normal"
+                      data-testid="blog-schedule-date-trigger"
+                    >
+                      <CalendarIcon className="h-4 w-4 opacity-70" aria-hidden="true" />
+                      {scheduleDay
+                        ? scheduleDay.toLocaleDateString(i18n.language, {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })
+                        : t('blog_writer.schedule_pick_date', { defaultValue: 'Pick a date' })}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <div className="border-b p-2">
+                      <Select value="" onValueChange={(v) => applySchedulePreset(Number(v))}>
+                        <SelectTrigger
+                          className="h-8 text-xs"
+                          data-testid="blog-schedule-preset"
+                          aria-label={t('blog_writer.schedule_preset_label', { defaultValue: 'Quick date' })}
+                        >
+                          <SelectValue
+                            placeholder={t('blog_writer.schedule_preset_placeholder', {
+                              defaultValue: 'Quick pick…',
+                            })}
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="0">
+                            {t('blog_writer.schedule_preset_today', { defaultValue: 'Today' })}
+                          </SelectItem>
+                          <SelectItem value="1">
+                            {t('blog_writer.schedule_preset_tomorrow', { defaultValue: 'Tomorrow' })}
+                          </SelectItem>
+                          <SelectItem value="3">
+                            {t('blog_writer.schedule_preset_in3', { defaultValue: 'In 3 days' })}
+                          </SelectItem>
+                          <SelectItem value="7">
+                            {t('blog_writer.schedule_preset_nextweek', { defaultValue: 'Next week' })}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Calendar
+                      mode="single"
+                      selected={scheduleDay ?? undefined}
+                      onSelect={setScheduleDay}
+                      month={calMonth}
+                      onMonthChange={setCalMonth}
+                      disabled={{ before: todayFloor }}
+                      autoFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                <Input
+                  id="blog-schedule-time"
+                  data-testid="blog-schedule-time"
+                  type="time"
+                  value={scheduleTime}
+                  onChange={(e) => setScheduleTime(e.target.value)}
+                  className="w-32"
+                  aria-label={t('blog_writer.schedule_time_only_label', { defaultValue: 'Publish time' })}
+                />
+              </div>
               {timeZone ? (
                 <p className="text-xs text-muted-foreground">
                   {t('blog_writer.schedule_tz', { tz: timeZone, defaultValue: 'Times shown in {tz}' })}
@@ -676,7 +861,7 @@ export function PublishPanel({
         {timing === 'now' ? (
           <Button
             className="gap-2"
-            onClick={() => publishMutation.mutate({ slug, withVisibility: true, republish: false })}
+            onClick={onPrimary}
             disabled={primaryDisabled}
             data-testid="blog-publish-run"
           >
@@ -688,7 +873,7 @@ export function PublishPanel({
         ) : (
           <Button
             className="gap-2"
-            onClick={() => scheduleMutation.mutate()}
+            onClick={onPrimary}
             disabled={primaryDisabled}
             data-testid="blog-schedule-run"
           >
@@ -699,6 +884,80 @@ export function PublishPanel({
           </Button>
         )}
         {savingHint}
+
+        {/* Credits-overflow confirm — opened by the primary action when the
+            author is over their monthly quota and the backend offers an
+            overflow. Confirm re-issues the same publish/schedule with credits. */}
+        <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <AlertDialogContent data-testid="blog-credits-confirm">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                <Coins className="h-4 w-4 text-primary" aria-hidden="true" />
+                {t('blog_writer.credits_confirm_title', {
+                  defaultValue: 'Publish over your monthly limit?',
+                })}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {t('blog_writer.credits_confirm_body', {
+                  limit: quota?.limit ?? 0,
+                  cost: overflowCost,
+                  balance: creditBalance,
+                  defaultValue:
+                    "You've used all {limit} posts this month. This one costs {cost} credits. Balance: {balance}.",
+                })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            {!canAffordOverflow ? (
+              <div
+                className="rounded-lg border border-destructive/40 bg-destructive/5 p-3"
+                data-testid="blog-credits-insufficient"
+              >
+                <p className="text-sm font-medium text-destructive">
+                  {t('blog_writer.credits_insufficient', { defaultValue: 'Not enough credits' })}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t('blog_writer.credits_insufficient_hint', {
+                    cost: overflowCost,
+                    balance: creditBalance,
+                    defaultValue: 'This publish needs {cost} credits but you have {balance}.',
+                  })}
+                </p>
+              </div>
+            ) : null}
+
+            <AlertDialogFooter>
+              <AlertDialogCancel data-testid="blog-credits-cancel">
+                {t('blog_writer.credits_confirm_cancel', { defaultValue: 'Cancel' })}
+              </AlertDialogCancel>
+              {canAffordOverflow ? (
+                <AlertDialogAction
+                  className="gap-1.5"
+                  onClick={confirmOverflow}
+                  data-testid="blog-credits-approve"
+                >
+                  <Coins className="h-4 w-4" aria-hidden="true" />
+                  {timing === 'now'
+                    ? t('blog_writer.credits_confirm_approve', {
+                        cost: overflowCost,
+                        defaultValue: 'Publish for {cost} credits',
+                      })
+                    : t('blog_writer.credits_confirm_approve_schedule', {
+                        cost: overflowCost,
+                        defaultValue: 'Schedule for {cost} credits',
+                      })}
+                </AlertDialogAction>
+              ) : (
+                <Button asChild className="gap-1.5" data-testid="blog-credits-buy">
+                  <Link to="/billing">
+                    <Coins className="h-4 w-4" aria-hidden="true" />
+                    {t('blog_writer.credits_buy', { defaultValue: 'Buy credits' })}
+                  </Link>
+                </Button>
+              )}
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );
