@@ -5968,7 +5968,15 @@
     "guided_soft_tell_other": "Accepted. Heads up: \"{{tells}}\" are phrases AI leans on — worth a second look, but it's your call.",
     "guided_all_done_body": "Every flagged sentence is now in your own words. That is what makes it genuinely yours — and it is the one thing no rewriting tool can do for you.",
     "guided_none_body": "Nothing in this draft reads as machine-written. Nice.",
-    "advanced_label": "Advanced settings"
+    "advanced_label": "Advanced settings",
+    "pagemode_guide": "Guide me",
+    "guided_unavailable": "Guided Rewrite is not enabled on this deployment yet.",
+    "guided_restart": "Start over with a new draft",
+    "guided_input_label": "Paste your draft",
+    "guided_input_placeholder": "Paste the text you want to make your own…",
+    "guided_input_help": "We mark the sentences that read as machine-written and tell you why. You rewrite them — we check you kept the facts. That is what makes the text genuinely yours.",
+    "guided_analyze": "Show me what to fix",
+    "guided_too_short": "Paste at least {{count}} words."
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",

@@ -273,7 +273,15 @@
     "text_humanizer.guided_soft_tell_other",
     "text_humanizer.guided_all_done_body",
     "text_humanizer.guided_none_body",
-    "text_humanizer.advanced_label"
+    "text_humanizer.advanced_label",
+    "text_humanizer.pagemode_guide",
+    "text_humanizer.guided_unavailable",
+    "text_humanizer.guided_restart",
+    "text_humanizer.guided_input_label",
+    "text_humanizer.guided_input_placeholder",
+    "text_humanizer.guided_input_help",
+    "text_humanizer.guided_analyze",
+    "text_humanizer.guided_too_short"
   ],
   "pendingKeyCount": 247
 }
