@@ -94,7 +94,11 @@
     "guided_input_help": "We mark the sentences that read as machine-written and tell you why. You rewrite them — we check you kept the facts. That is what makes the text genuinely yours.",
     "guided_analyze": "Show me what to fix",
     "guided_too_short": "Paste at least {{count}} words.",
-    "guided_meter_label": "{{pct}}% in your own words"
+    "guided_meter_label": "{{pct}}% in your own words",
+    "doc_text_only": "A PDF's layout is fixed, so we can't rebuild the file itself — here's the extracted text instead. Copy it into the humanizer, or download it.",
+    "doc_text_copy": "Copy text",
+    "doc_text_copied": "Text copied.",
+    "doc_text_download": "Download .txt"
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",

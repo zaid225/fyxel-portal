@@ -15,7 +15,8 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, FileText, Loader2, Sparkles, Upload, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { Copy, Download, FileText, Loader2, Sparkles, Upload, X } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -221,6 +222,9 @@ function DocResultCard({ result, kind, onDownload }: DocResultCardProps) {
   const { t } = useTranslation('tools');
   const pct = coveragePercent(result.coverage);
   const canDownload = typeof result.output_base64 === 'string' && result.output_base64.length > 0;
+  // The processor returns extracted TEXT for kinds it cannot rebuild (PDF). Surfacing it turns a
+  // dead end into a usable result instead of discarding work the pipeline already did.
+  const extractedText = typeof result.text === 'string' && result.text.trim() !== '' ? result.text : null;
 
   return (
     <div className="space-y-4">
@@ -259,6 +263,48 @@ function DocResultCard({ result, kind, onDownload }: DocResultCardProps) {
             kind: kind.toUpperCase(),
           })}
         </Button>
+      ) : extractedText ? (
+        // PDF lands here BY DESIGN — a PDF's geometry is fixed, so rewritten text cannot be poured
+        // back into it without reflowing the page (see the processor's pdf.ts rationale). The
+        // processor still returns the extracted TEXT, and an earlier build simply threw it away and
+        // showed "No rebuilt file was returned" — the work happened and the user got nothing. Give
+        // them the text: it is the whole input to the humanizer anyway.
+        <div className="flex flex-col gap-2" data-testid="doc-text-output">
+          <p className="text-sm text-muted-foreground">
+            {t('text_humanizer.doc_text_only', {
+              defaultValue:
+                "A PDF's layout is fixed, so we can't rebuild the file itself — here's the extracted text instead. Copy it into the humanizer, or download it.",
+            })}
+          </p>
+          <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/30 p-3 text-xs leading-6">
+            {extractedText}
+          </pre>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                void navigator.clipboard.writeText(extractedText);
+                toast.success(
+                  t('text_humanizer.doc_text_copied', { defaultValue: 'Text copied.' }),
+                );
+              }}
+              data-testid="doc-text-copy"
+            >
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              {t('text_humanizer.doc_text_copy', { defaultValue: 'Copy text' })}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                downloadBlob('extracted-text.txt', extractedText, 'text/plain;charset=utf-8')
+              }
+              data-testid="doc-text-download"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {t('text_humanizer.doc_text_download', { defaultValue: 'Download .txt' })}
+            </Button>
+          </div>
+        </div>
       ) : (
         <p className="text-sm text-muted-foreground" data-testid="doc-nofile">
           {t('text_humanizer.doc_no_output', {

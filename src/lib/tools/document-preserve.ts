@@ -24,7 +24,25 @@ export const DOC_UPLOAD_ACCEPT = [
 ].join(',');
 
 /** Upload cap — mirrors the text-extraction path (25 MB). */
-export const DOC_MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+/**
+ * Largest RAW file we accept. 18 MB, not 25 — and the difference is a real bug, not caution.
+ *
+ * The upload is JSON with the file base64-encoded, so what every downstream limit actually measures
+ * is the base64 CHAR count, which is ~4/3 of the raw bytes. The three tiers were each written in a
+ * different unit and never reconciled:
+ *
+ *   FE 25 MB raw  ->  33.3 MB of base64 chars
+ *   Worker MAX_BASE64_CHARS = 40 MB  -> passes
+ *   node DOC_BODY_LIMIT_BYTES = 25 MB -> REJECTS (Fastify 413)
+ *      -> documentHumanize() sees !res.ok -> returns null -> Worker MODEL_UNAVAILABLE
+ *      -> the user is told the service is down, for a file we told them was fine.
+ *
+ * So anything over ~18.8 MB failed opaquely and blamed the server. Capping here converts that into
+ * an honest, immediate "too large" at the only point where the user can still do something about it.
+ * Raising node's bodyLimit instead would push a 33 MB body onto the box that is already our RAM
+ * ceiling. If this cap ever rises, node's DOC_BODY_LIMIT_BYTES must rise to (cap * 4/3) FIRST.
+ */
+export const DOC_MAX_UPLOAD_BYTES = 18 * 1024 * 1024;
 
 /**
  * Resolve a file to one of the supported document kinds by extension (primary)
