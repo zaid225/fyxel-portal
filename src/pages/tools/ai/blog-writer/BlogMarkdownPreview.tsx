@@ -41,10 +41,31 @@ export function BlogMarkdownPreview({
 }: BlogMarkdownPreviewProps) {
   const html = useMemo(() => {
     if (!markdown.trim()) return '';
-    const rendered = marked.parse(markdown, { gfm: true, breaks: false, async: false });
-    if (typeof rendered !== 'string') return '';
-    // Sanitize BEFORE folding; the fold only restructures sanitized nodes.
-    return foldBlogFigures(DOMPurify.sanitize(rendered));
+    // Defensive: marked/DOMPurify/foldBlogFigures each touch the DOM and CAN
+    // throw on pathological input. A throw here happens DURING render, which
+    // would unmount the whole editor tree ("preview breaks / stops working").
+    // Degrade gracefully instead: try the full pipeline, fall back to the
+    // sanitized-but-unfolded HTML, then to escaped plaintext — the preview
+    // never crashes the page.
+    try {
+      const rendered = marked.parse(markdown, { gfm: true, breaks: false, async: false });
+      if (typeof rendered !== 'string') return '';
+      // Sanitize BEFORE folding; the fold only restructures sanitized nodes.
+      const sanitized = DOMPurify.sanitize(rendered);
+      try {
+        return foldBlogFigures(sanitized);
+      } catch {
+        return sanitized; // folding failed → still show the sanitized body
+      }
+    } catch {
+      // Even marked/sanitize failed — show the raw text, HTML-escaped, so the
+      // author still sees their content rather than a blank/broken panel.
+      const escaped = markdown
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return `<pre style="white-space:pre-wrap">${escaped}</pre>`;
+    }
   }, [markdown]);
 
   return (

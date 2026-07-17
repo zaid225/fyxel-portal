@@ -49,6 +49,7 @@ import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { DetectionResult } from '@/components/tools/detection/DetectionResult';
 import type { DetectorV2Result } from '@/components/tools/detection/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -1016,7 +1017,21 @@ function DraftPreviewSection({ markdown }: DraftPreviewSectionProps) {
         {showMarkdown ? (
           <Textarea readOnly rows={20} value={markdown} className="font-mono text-xs" data-testid="blog-draft-md" />
         ) : (
-          <BlogPreviewShell markdown={markdown} />
+          // Backstop: a render error in the themed shell (theme/font application)
+          // must never take down the editor page — fall back to the raw markdown.
+          <ErrorBoundary
+            fallback={
+              <Textarea
+                readOnly
+                rows={20}
+                value={markdown}
+                className="font-mono text-xs"
+                data-testid="blog-draft-md-fallback"
+              />
+            }
+          >
+            <BlogPreviewShell markdown={markdown} />
+          </ErrorBoundary>
         )}
       </CardContent>
     </Card>

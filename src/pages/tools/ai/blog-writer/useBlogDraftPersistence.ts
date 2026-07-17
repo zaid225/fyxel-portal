@@ -250,9 +250,23 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
     return JSON.stringify(serializeBlogSnapshot(state));
   }, [disabled, state]);
 
+  // While the PIPELINE is actively generating (research/outline/write/audit),
+  // every streamed section changes the snapshot and would fire an autosave —
+  // a burst of PATCHes competing with the phase model calls for the isolate's
+  // CPU budget (the Free-plan 10ms ceiling made this a 503 cascade that lost
+  // the written content). Pause autosave during generation; one save fires
+  // when the pipeline settles into a resting phase (the snapshot is still
+  // dirty, so the effect below runs as soon as `activelyGenerating` clears).
+  const activelyGenerating =
+    state.phase === 'researching' ||
+    state.phase === 'outlining' ||
+    state.phase === 'writing' ||
+    state.phase === 'auditing';
+
   useEffect(() => {
     if (serializedSnapshot === null || state.draftId === null) return;
     if (serializedSnapshot === lastSavedRef.current) return;
+    if (activelyGenerating) return; // defer the save until generation settles
     const draftId = state.draftId;
     const timer = window.setTimeout(() => {
       dispatch({ type: 'AUTOSAVE_STATUS', status: 'saving' });
@@ -263,7 +277,7 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
       });
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [dispatch, serializedSnapshot, state.draftId]);
+  }, [dispatch, serializedSnapshot, state.draftId, activelyGenerating]);
 
   // ── Resume hydration ────────────────────────────────────────────────────────
   const resumeMutation = useMutation({
