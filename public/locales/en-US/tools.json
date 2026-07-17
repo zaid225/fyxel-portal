@@ -5951,9 +5951,7 @@
     "metric_perplexity": "Perplexity",
     "reverted_title": "Kept your original — rewriting would change the meaning",
     "reverted_note": "Greyed spans were kept as your original — rewriting them would change the meaning.",
-    "guided_meter": "{{pct}}% of the flagged text is now in your own words",
     "guided_progress": "{{done}}/{{total}} sentences rewritten",
-    "guided_docnotes_title": "About this draft",
     "guided_draft_title": "Your draft",
     "guided_active_title": "Make this one yours",
     "guided_done_title": "All done",
@@ -5976,7 +5974,8 @@
     "guided_input_placeholder": "Paste the text you want to make your own…",
     "guided_input_help": "We mark the sentences that read as machine-written and tell you why. You rewrite them — we check you kept the facts. That is what makes the text genuinely yours.",
     "guided_analyze": "Show me what to fix",
-    "guided_too_short": "Paste at least {{count}} words."
+    "guided_too_short": "Paste at least {{count}} words.",
+    "guided_meter_label": "{{pct}}% in your own words"
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",

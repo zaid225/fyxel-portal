@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, Check, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -158,9 +158,9 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
             className={cn(
               'rounded-sm text-left underline decoration-2 underline-offset-4 transition-colors',
               done
-                ? 'decoration-emerald-500/70 text-muted-foreground'
-                : 'decoration-amber-500/70 hover:bg-amber-500/10',
-              activeIndex === s.index && 'bg-amber-500/15',
+                ? 'text-muted-foreground decoration-muted-foreground/40'
+                : 'decoration-primary/60 hover:bg-primary/10',
+              activeIndex === s.index ? 'bg-primary/10 decoration-primary' : '',
             )}
           >
             {done ? accepted.get(s.index) : s.text}
@@ -178,125 +178,117 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
   const allDone = flagged.length > 0 && flagged.every((s) => accepted.has(s.index));
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* The meter. A real number about OUR analysis — not a guess about anyone's detector. */}
-      <Card>
-        <CardContent className="flex flex-col gap-3 pt-6">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="text-sm font-medium">
-              {t('text_humanizer.guided_meter', {
-                pct,
-                defaultValue: '{{pct}}% of the flagged text is now in your own words',
-              })}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {t('text_humanizer.guided_progress', {
-                done: accepted.size,
-                total: flagged.length,
-                defaultValue: '{{done}}/{{total}} sentences rewritten',
-              })}
-            </span>
-          </div>
-          <Progress value={pct} />
-          <p className="text-xs text-muted-foreground">{guide.caveat}</p>
-        </CardContent>
-      </Card>
+    <div className="flex flex-col gap-5">
+      {/* PROGRESS — deliberately NOT a big percentage.
+          A large "71%" at the top of an AI humanizer reads as a detector score, which is exactly the
+          confusion this product refuses to create. Lead with the COUNT (work done); let the bar carry
+          the word-weighted share. Every number a student sees here describes their own effort, never
+          a prediction about anyone's classifier. */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-4">
+          <span className="text-sm font-medium">
+            {t('text_humanizer.guided_progress', {
+              done: accepted.size,
+              total: flagged.length,
+              defaultValue: '{{done}}/{{total}} sentences rewritten',
+            })}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {t('text_humanizer.guided_meter_label', {
+              pct,
+              defaultValue: '{{pct}}% in your own words',
+            })}
+          </span>
+        </div>
+        <Progress value={pct} className="h-1" />
+      </div>
 
-      {guide.docNotes.length > 0 && (
-        <Alert>
-          <AlertTitle className="text-sm">
-            {t('text_humanizer.guided_docnotes_title', { defaultValue: 'About this draft' })}
-          </AlertTitle>
-          <AlertDescription>
-            <ul className="flex flex-col gap-1 text-xs">
-              {guide.docNotes.map((n) => (
-                <li key={n.kind}>{n.explain}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Left: the draft, marked in place. */}
+      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+        {/* THE HERO — their draft, marked in place. Their work is the subject of this screen, so it
+            gets the space and the reading typography; everything else is apparatus around it. */}
         <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {t('text_humanizer.guided_draft_title', { defaultValue: 'Your draft' })}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="whitespace-pre-wrap text-sm leading-7">{rendered}</p>
+            <p className="whitespace-pre-wrap text-[15px] leading-8">{rendered}</p>
           </CardContent>
         </Card>
 
-        {/* Right: the active sentence — why it is marked, and the question only they can answer. */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">
-              {active
-                ? t('text_humanizer.guided_active_title', { defaultValue: 'Make this one yours' })
-                : allDone
+        {/* THE MARGIN NOTE — tethered to the active mark by the shared primary accent, so the question
+            reads as attached to that sentence rather than as a separate widget in a grid. */}
+        <div className="lg:sticky lg:top-6 lg:self-start">
+          {active ? (
+            <div className="flex flex-col gap-4 border-l-2 border-primary pl-4">
+              <div className="flex flex-wrap gap-1.5">
+                {active.reasons.map((r, i) => (
+                  <Badge key={`${r.kind}-${i}`} variant="secondary" className="font-normal">
+                    {r.explain}
+                  </Badge>
+                ))}
+              </div>
+
+              <p className="text-sm font-medium leading-6">{active.question}</p>
+
+              <Textarea
+                value={entry}
+                onChange={(e) => setEntry(e.target.value)}
+                placeholder={t('text_humanizer.guided_placeholder', {
+                  defaultValue: "Write it the way you'd actually say it…",
+                })}
+                rows={6}
+                data-testid="hm-guide-entry"
+              />
+
+              {failure ? (
+                <Alert variant="destructive">
+                  <AlertDescription className="text-xs">{failure}</AlertDescription>
+                </Alert>
+              ) : null}
+              {softNote ? (
+                <Alert>
+                  <AlertDescription className="text-xs">{softNote}</AlertDescription>
+                </Alert>
+              ) : null}
+
+              <div className="flex items-center gap-1">
+                <Button
+                  onClick={onCheck}
+                  disabled={checking || entry.trim() === ''}
+                  data-testid="hm-guide-check"
+                >
+                  {checking ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Check className="h-4 w-4" />
+                  )}
+                  {t('text_humanizer.guided_check', { defaultValue: 'Check my version' })}
+                </Button>
+                {flagged.length > 1 ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      const rest = flagged.filter(
+                        (s) => s.index !== active.index && !accepted.has(s.index),
+                      );
+                      if (rest[0]) selectSpan(rest[0]);
+                    }}
+                  >
+                    {t('text_humanizer.guided_skip', { defaultValue: 'Skip' })}
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2 border-l-2 border-border pl-4">
+              <p className="text-sm font-medium">
+                {allDone
                   ? t('text_humanizer.guided_done_title', { defaultValue: 'All done' })
                   : t('text_humanizer.guided_none_title', { defaultValue: 'Nothing to rewrite' })}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            {active ? (
-              <>
-                <div className="flex flex-wrap gap-1.5">
-                  {active.reasons.map((r, i) => (
-                    <Badge key={`${r.kind}-${i}`} variant="secondary" className="font-normal">
-                      {r.explain}
-                    </Badge>
-                  ))}
-                </div>
-
-                <blockquote className="border-l-2 border-amber-500/60 pl-3 text-sm italic text-muted-foreground">
-                  {active.text}
-                </blockquote>
-
-                <p className="text-sm font-medium">{active.question}</p>
-
-                <Textarea
-                  value={entry}
-                  onChange={(e) => setEntry(e.target.value)}
-                  placeholder={t('text_humanizer.guided_placeholder', {
-                    defaultValue: "Write it the way you'd actually say it…",
-                  })}
-                  rows={5}
-                />
-
-                {failure && (
-                  <Alert variant="destructive">
-                    <AlertDescription className="text-xs">{failure}</AlertDescription>
-                  </Alert>
-                )}
-                {softNote && (
-                  <Alert>
-                    <AlertDescription className="text-xs">{softNote}</AlertDescription>
-                  </Alert>
-                )}
-
-                <div className="flex items-center gap-2">
-                  <Button onClick={onCheck} disabled={checking || entry.trim() === ''}>
-                    {checking ? <Loader2 className="animate-spin" /> : <Check />}
-                    {t('text_humanizer.guided_check', { defaultValue: 'Check my version' })}
-                  </Button>
-                  {flagged.length > 1 && (
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        const rest = flagged.filter((s) => s.index !== active.index && !accepted.has(s.index));
-                        if (rest[0]) selectSpan(rest[0]);
-                      }}
-                    >
-                      {t('text_humanizer.guided_skip', { defaultValue: 'Skip' })} <ArrowRight />
-                    </Button>
-                  )}
-                </div>
-              </>
-            ) : (
+              </p>
               <p className="text-sm text-muted-foreground">
                 {allDone
                   ? t('text_humanizer.guided_all_done_body', {
@@ -307,9 +299,20 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
                       defaultValue: 'Nothing in this draft reads as machine-written. Nice.',
                     })}
               </p>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Document-level observations + the honesty contract. Last, quiet, always present: it is what
+          separates this from a padlocked "99% Human" badge, but it is apparatus, not the subject. */}
+      <div className="flex flex-col gap-2 border-t pt-4">
+        {guide.docNotes.map((n) => (
+          <p key={n.kind} className="text-xs text-muted-foreground">
+            {n.explain}
+          </p>
+        ))}
+        <p className="text-xs text-muted-foreground">{guide.caveat}</p>
       </div>
     </div>
   );
