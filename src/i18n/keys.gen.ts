@@ -2894,6 +2894,11 @@ export interface PricingResource {
     ai: string;
     ai_unlimited: string;
     batch: string;
+    blog_ai_images: string;
+    blog_posts: string;
+    blog_pro_themes: string;
+    blog_scheduling: string;
+    blog_unlimited: string;
     drafts: string;
     drafts_unlimited: string;
     file: string;
@@ -2979,6 +2984,11 @@ export type PricingKey =
   | "feat.ai"
   | "feat.ai_unlimited"
   | "feat.batch"
+  | "feat.blog_ai_images"
+  | "feat.blog_posts"
+  | "feat.blog_pro_themes"
+  | "feat.blog_scheduling"
+  | "feat.blog_unlimited"
   | "feat.drafts"
   | "feat.drafts_unlimited"
   | "feat.file"
@@ -9081,6 +9091,7 @@ export interface ToolsResource {
     title: string;
   };
   text_humanizer: {
+    advanced_label: string;
     already_human_message: string;
     caveats_heading: string;
     char_counter: string;
@@ -9091,6 +9102,10 @@ export interface ToolsResource {
     copied: string;
     copy_aria: string;
     copy_cta: string;
+    doc_text_copied: string;
+    doc_text_copy: string;
+    doc_text_download: string;
+    doc_text_only: string;
     editmode_auto: string;
     editmode_auto_help: string;
     editmode_humanize: string;
@@ -9099,6 +9114,29 @@ export interface ToolsResource {
     editmode_polish: string;
     editmode_polish_help: string;
     flagged_title: string;
+    guided_active_title: string;
+    guided_all_done_body: string;
+    guided_analyze: string;
+    guided_check: string;
+    guided_check_failed: string;
+    guided_done_title: string;
+    guided_draft_title: string;
+    guided_gate_generic: string;
+    guided_input_help: string;
+    guided_input_label: string;
+    guided_input_placeholder: string;
+    guided_meter_label: string;
+    guided_none_body: string;
+    guided_none_title: string;
+    guided_placeholder: string;
+    guided_progress: string;
+    guided_restart: string;
+    guided_saved: string;
+    guided_skip: string;
+    guided_soft_tell_one: string;
+    guided_soft_tell_other: string;
+    guided_too_short: string;
+    guided_unavailable: string;
     humanized_heading: string;
     humanized_status_note: string;
     inconclusive_message: string;
@@ -9121,6 +9159,7 @@ export interface ToolsResource {
     metrics_delta_heading: string;
     metrics_proof_heading: string;
     original_heading: string;
+    pagemode_guide: string;
     reverted_note: string;
     reverted_title: string;
     short_hint: string;
@@ -14402,6 +14441,7 @@ export type ToolsKey =
   | "text_diff.text_b_label"
   | "text_diff.text_b_placeholder"
   | "text_diff.title"
+  | "text_humanizer.advanced_label"
   | "text_humanizer.already_human_message"
   | "text_humanizer.caveats_heading"
   | "text_humanizer.char_counter"
@@ -14412,6 +14452,10 @@ export type ToolsKey =
   | "text_humanizer.copied"
   | "text_humanizer.copy_aria"
   | "text_humanizer.copy_cta"
+  | "text_humanizer.doc_text_copied"
+  | "text_humanizer.doc_text_copy"
+  | "text_humanizer.doc_text_download"
+  | "text_humanizer.doc_text_only"
   | "text_humanizer.editmode_auto"
   | "text_humanizer.editmode_auto_help"
   | "text_humanizer.editmode_humanize"
@@ -14420,6 +14464,29 @@ export type ToolsKey =
   | "text_humanizer.editmode_polish"
   | "text_humanizer.editmode_polish_help"
   | "text_humanizer.flagged_title"
+  | "text_humanizer.guided_active_title"
+  | "text_humanizer.guided_all_done_body"
+  | "text_humanizer.guided_analyze"
+  | "text_humanizer.guided_check"
+  | "text_humanizer.guided_check_failed"
+  | "text_humanizer.guided_done_title"
+  | "text_humanizer.guided_draft_title"
+  | "text_humanizer.guided_gate_generic"
+  | "text_humanizer.guided_input_help"
+  | "text_humanizer.guided_input_label"
+  | "text_humanizer.guided_input_placeholder"
+  | "text_humanizer.guided_meter_label"
+  | "text_humanizer.guided_none_body"
+  | "text_humanizer.guided_none_title"
+  | "text_humanizer.guided_placeholder"
+  | "text_humanizer.guided_progress"
+  | "text_humanizer.guided_restart"
+  | "text_humanizer.guided_saved"
+  | "text_humanizer.guided_skip"
+  | "text_humanizer.guided_soft_tell_one"
+  | "text_humanizer.guided_soft_tell_other"
+  | "text_humanizer.guided_too_short"
+  | "text_humanizer.guided_unavailable"
   | "text_humanizer.humanized_heading"
   | "text_humanizer.humanized_status_note"
   | "text_humanizer.inconclusive_message"
@@ -14442,6 +14509,7 @@ export type ToolsKey =
   | "text_humanizer.metrics_delta_heading"
   | "text_humanizer.metrics_proof_heading"
   | "text_humanizer.original_heading"
+  | "text_humanizer.pagemode_guide"
   | "text_humanizer.reverted_note"
   | "text_humanizer.reverted_title"
   | "text_humanizer.short_hint"
