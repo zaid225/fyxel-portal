@@ -54,6 +54,23 @@
   "reactions_summary_aria": "Jump to reactions and comments",
   "feed_tabs_label": "Sort posts",
   "feed_top": "Top",
+  "feed_following": "Following",
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "unfollow": "Unfollow",
+    "error": "Couldn't update — please try again.",
+    "follow_aria": "Follow {username}",
+    "unfollow_aria": "Unfollow {username}"
+  },
+  "following": {
+    "signin_title": "Follow your favorite authors",
+    "signin_body": "Sign in to build a feed from the writers you follow.",
+    "signin_cta": "Sign in",
+    "empty_title": "Your feed is empty",
+    "empty_body": "Follow authors to build your feed.",
+    "empty_cta": "Discover posts"
+  },
   "rail_featured_heading": "Featured",
   "rail_personal_heading": "Your writing",
   "rail_your_posts": "Your posts",

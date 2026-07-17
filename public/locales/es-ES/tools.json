@@ -847,6 +847,23 @@
     "calendar_legend_scheduled": "Programada",
     "calendar_upcoming_heading": "Próximas",
     "calendar_day_empty": "No posts on this day.",
-    "calendar_pick_hint": "Pick a day to see its posts. Dotted days have posts."
+    "calendar_pick_hint": "Pick a day to see its posts. Dotted days have posts.",
+    "quota_over_credits": "You've used all {limit} posts this month — publishing now spends {cost} credits.",
+    "credits_confirm_title": "Publish over your monthly limit?",
+    "credits_confirm_body": "You've used all {limit} posts this month. This one costs {cost} credits. Balance: {balance}.",
+    "credits_insufficient": "Not enough credits",
+    "credits_insufficient_hint": "This publish needs {cost} credits but you have {balance}.",
+    "credits_confirm_cancel": "Cancel",
+    "credits_confirm_approve": "Publish for {cost} credits",
+    "credits_confirm_approve_schedule": "Schedule for {cost} credits",
+    "credits_buy": "Buy credits",
+    "schedule_pick_date": "Pick a date",
+    "schedule_preset_label": "Quick date",
+    "schedule_preset_placeholder": "Quick pick…",
+    "schedule_preset_today": "Today",
+    "schedule_preset_tomorrow": "Tomorrow",
+    "schedule_preset_in3": "In 3 days",
+    "schedule_preset_nextweek": "Next week",
+    "schedule_time_only_label": "Publish time"
   }
 }

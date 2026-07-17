@@ -13,6 +13,7 @@
 
 import { backendFetch } from '@/lib/runners/backend-fetch';
 import {
+  blogMonthlyQuotaSchema,
   blogOwnPostCountsSchema,
   blogPublicAuthorProfileSchema,
   parseBlogOwnPostProjection,
@@ -128,7 +129,20 @@ export class BlogApiError extends Error {
  * non-JSON responses → BlogApiUnavailableError (missing backend, NOT a user
  * error); any `{ success:false }` → BlogApiError with the backend code.
  */
-async function blogApiRequest(path: string, init: { method: string; jsonBody?: unknown }): Promise<unknown> {
+async function blogApiRequest(
+  path: string,
+  init: {
+    method: string;
+    jsonBody?: unknown;
+    /**
+     * Return the WHOLE parsed body instead of unwrapping `body.data`. List
+     * endpoints (own-list) return `{ success, data:[...], nextCursor, counts,
+     * monthly }` — the sibling fields are lost if we unwrap to `data`. Object
+     * endpoints keep the default (unwrap) behavior.
+     */
+    rawBody?: boolean;
+  },
+): Promise<unknown> {
   let res: Response;
   try {
     res = await backendFetch(path, init);
@@ -179,6 +193,7 @@ async function blogApiRequest(path: string, init: { method: string; jsonBody?: u
       code;
     throw new BlogApiError(code, res.status, message);
   }
+  if (init.rawBody) return body;
   return body.data ?? body;
 }
 
@@ -524,17 +539,38 @@ function readNextCursor(o: Record<string, unknown>): string | null {
 export async function listOwnBlogPosts(cursor: string | null, limit = 12): Promise<BlogOwnPostsPage> {
   const qs = new URLSearchParams({ limit: String(limit) });
   if (cursor) qs.set('cursor', cursor);
-  const data = await blogApiRequest(`/api/blog/posts?${qs.toString()}`, { method: 'GET' });
-  const o = (data && typeof data === 'object' && !Array.isArray(data) ? data : {}) as Record<string, unknown>;
-  const rawItems = Array.isArray(o.items) ? o.items : Array.isArray(data) ? (data as unknown[]) : [];
+  // rawBody: the own-list envelope carries `nextCursor`, `counts`, and `monthly`
+  // as SIBLINGS of `data` (the row array). Unwrapping to `data` would drop them
+  // (breaking the counts header, keyset pagination, and the whole monthly-quota
+  // / credits-overflow flow), so we keep the full body and read the siblings.
+  const body = await blogApiRequest(`/api/blog/posts?${qs.toString()}`, { method: 'GET', rawBody: true });
+  const o = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+  // Items live under `data` (array). Tolerate an `items` key or a bare array too.
+  const rawItems = Array.isArray(o.data)
+    ? o.data
+    : Array.isArray(o.items)
+      ? o.items
+      : Array.isArray(body)
+        ? (body as unknown[])
+        : [];
   const items = rawItems
     .map((item) => parseBlogOwnPostProjection(item))
     .filter((p): p is BlogOwnPostProjection => p !== null);
-  const counts = blogOwnPostCountsSchema.safeParse(o.counts);
+  const countsParsed = blogOwnPostCountsSchema.safeParse(o.counts);
+  const counts: BlogOwnPostCounts = countsParsed.success
+    ? countsParsed.data
+    : { total: 0, published: 0, drafts: 0, monthly: null };
+  // `monthly` is a top-level sibling on this endpoint (not nested in counts);
+  // fold it into counts.monthly so getBlogMonthlyQuota() surfaces it. Only
+  // override when the sibling is present (older backends nest it under counts).
+  if (o.monthly != null) {
+    const monthlyParsed = blogMonthlyQuotaSchema.safeParse(o.monthly);
+    if (monthlyParsed.success) counts.monthly = monthlyParsed.data;
+  }
   return {
     items,
     nextCursor: readNextCursor(o),
-    counts: counts.success ? counts.data : { total: 0, published: 0, drafts: 0, monthly: null },
+    counts,
   };
 }
 

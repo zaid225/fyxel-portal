@@ -427,9 +427,26 @@ export interface BlogResource {
   faq_heading: string;
   featured_badge: string;
   feed_all: string;
+  feed_following: string;
   feed_latest: string;
   feed_tabs_label: string;
   feed_top: string;
+  follow: {
+    error: string;
+    follow: string;
+    follow_aria: string;
+    following: string;
+    unfollow: string;
+    unfollow_aria: string;
+  };
+  following: {
+    empty_body: string;
+    empty_cta: string;
+    empty_title: string;
+    signin_body: string;
+    signin_cta: string;
+    signin_title: string;
+  };
   index_empty: string;
   index_eyebrow: string;
   index_subtitle: string;
@@ -486,9 +503,22 @@ export type BlogKey =
   | "faq_heading"
   | "featured_badge"
   | "feed_all"
+  | "feed_following"
   | "feed_latest"
   | "feed_tabs_label"
   | "feed_top"
+  | "follow.error"
+  | "follow.follow"
+  | "follow.follow_aria"
+  | "follow.following"
+  | "follow.unfollow"
+  | "follow.unfollow_aria"
+  | "following.empty_body"
+  | "following.empty_cta"
+  | "following.empty_title"
+  | "following.signin_body"
+  | "following.signin_cta"
+  | "following.signin_title"
   | "index_empty"
   | "index_eyebrow"
   | "index_subtitle"
@@ -4221,6 +4251,14 @@ export interface ToolsResource {
     coverage_heading: string;
     coverage_none: string;
     coverage_summary: string;
+    credits_buy: string;
+    credits_confirm_approve: string;
+    credits_confirm_approve_schedule: string;
+    credits_confirm_body: string;
+    credits_confirm_cancel: string;
+    credits_confirm_title: string;
+    credits_insufficient: string;
+    credits_insufficient_hint: string;
     ct_case_study_hint: string;
     ct_case_study_name: string;
     ct_checklist_hint: string;
@@ -4471,6 +4509,7 @@ export interface ToolsResource {
     queries_heading: string;
     quota_heading: string;
     quota_meter: string;
+    quota_over_credits: string;
     reader_mode_auto: string;
     reader_mode_dark: string;
     reader_mode_hint: string;
@@ -4493,7 +4532,15 @@ export interface ToolsResource {
     schedule_action_failed: string;
     schedule_confirm: string;
     schedule_invalid: string;
+    schedule_pick_date: string;
+    schedule_preset_in3: string;
+    schedule_preset_label: string;
+    schedule_preset_nextweek: string;
+    schedule_preset_placeholder: string;
+    schedule_preset_today: string;
+    schedule_preset_tomorrow: string;
     schedule_time_label: string;
+    schedule_time_only_label: string;
     schedule_tz: string;
     scheduled_for: string;
     scheduled_hint: string;
@@ -10500,6 +10547,14 @@ export type ToolsKey =
   | "blog_writer.coverage_heading"
   | "blog_writer.coverage_none"
   | "blog_writer.coverage_summary"
+  | "blog_writer.credits_buy"
+  | "blog_writer.credits_confirm_approve"
+  | "blog_writer.credits_confirm_approve_schedule"
+  | "blog_writer.credits_confirm_body"
+  | "blog_writer.credits_confirm_cancel"
+  | "blog_writer.credits_confirm_title"
+  | "blog_writer.credits_insufficient"
+  | "blog_writer.credits_insufficient_hint"
   | "blog_writer.ct_case_study_hint"
   | "blog_writer.ct_case_study_name"
   | "blog_writer.ct_checklist_hint"
@@ -10750,6 +10805,7 @@ export type ToolsKey =
   | "blog_writer.queries_heading"
   | "blog_writer.quota_heading"
   | "blog_writer.quota_meter"
+  | "blog_writer.quota_over_credits"
   | "blog_writer.reader_mode_auto"
   | "blog_writer.reader_mode_dark"
   | "blog_writer.reader_mode_hint"
@@ -10772,7 +10828,15 @@ export type ToolsKey =
   | "blog_writer.schedule_action_failed"
   | "blog_writer.schedule_confirm"
   | "blog_writer.schedule_invalid"
+  | "blog_writer.schedule_pick_date"
+  | "blog_writer.schedule_preset_in3"
+  | "blog_writer.schedule_preset_label"
+  | "blog_writer.schedule_preset_nextweek"
+  | "blog_writer.schedule_preset_placeholder"
+  | "blog_writer.schedule_preset_today"
+  | "blog_writer.schedule_preset_tomorrow"
   | "blog_writer.schedule_time_label"
+  | "blog_writer.schedule_time_only_label"
   | "blog_writer.schedule_tz"
   | "blog_writer.scheduled_for"
   | "blog_writer.scheduled_hint"
