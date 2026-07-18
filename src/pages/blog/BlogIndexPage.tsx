@@ -16,7 +16,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useUser } from '@clerk/clerk-react';
-import { Flame, Loader2, MessageCircle, PenLine, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck } from 'lucide-react';
+import { Flame, Home, Loader2, MessageCircle, PenLine, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -64,6 +64,83 @@ async function fetchPublicList(after: string | null): Promise<BlogListPage> {
     items: rawItems.map(parseBlogPublicCard).filter((c): c is BlogPublicCard => c !== null),
     nextCursor: typeof payload.nextCursor === 'string' && payload.nextCursor !== '' ? payload.nextCursor : null,
   };
+}
+
+// ── Left navigation rail (Medium 3-column: nav · feed · rail) ───────────────────
+
+/**
+ * The persistent left nav (xl+ only). Mirrors the Medium/dev.to home column:
+ * primary feed navigation (Latest · Top · Following) that drives the same `feed`
+ * state as the sticky sub-header tabs, a Write CTA, and a Topics list sourced
+ * from the tag directory (links to the tag hubs). Hidden below xl, where the
+ * sticky sub-header tabs carry navigation instead — so no capability is lost on
+ * narrow screens.
+ */
+function BlogLeftNav({
+  feed,
+  setFeed,
+  isSignedIn,
+  tags,
+}: {
+  feed: BlogFeed;
+  setFeed: (feed: BlogFeed) => void;
+  isSignedIn: boolean | undefined;
+  tags: { slug: string; name: string }[];
+}) {
+  const { t } = useTranslation('blog');
+  const itemClass = (active: boolean) =>
+    `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+      active
+        ? 'bg-primary/10 text-foreground'
+        : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+    }`;
+  return (
+    <aside className="hidden xl:block" aria-label={t('nav_label', { defaultValue: 'Blog navigation' })}>
+      <nav className="sticky top-20 flex flex-col gap-0.5" data-testid="blog-left-nav">
+        <button type="button" onClick={() => setFeed('latest')} className={itemClass(feed === 'latest')} aria-current={feed === 'latest' ? 'page' : undefined}>
+          <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t('feed_latest', { defaultValue: 'Latest' })}
+        </button>
+        <button type="button" onClick={() => setFeed('top')} className={itemClass(feed === 'top')} aria-current={feed === 'top' ? 'page' : undefined}>
+          <Flame className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t('feed_top', { defaultValue: 'Top' })}
+        </button>
+        {isSignedIn ? (
+          <button type="button" onClick={() => setFeed('following')} className={itemClass(feed === 'following')} aria-current={feed === 'following' ? 'page' : undefined}>
+            <UserRoundCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {t('feed_following', { defaultValue: 'Following' })}
+          </button>
+        ) : null}
+
+        <Button asChild size="sm" className="mt-4 justify-start gap-2" data-testid="blog-left-nav-write">
+          <Link to="/tools/ai/ai-blog-writer">
+            <PenLine className="h-4 w-4" aria-hidden="true" />
+            {t('cta_short', { defaultValue: 'Write a post' })}
+          </Link>
+        </Button>
+
+        {tags.length > 0 ? (
+          <div className="mt-6">
+            <p className="mb-2 flex items-center gap-1.5 px-3 text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">
+              <TagIcon className="h-3 w-3" aria-hidden="true" />
+              {t('nav_topics', { defaultValue: 'Topics' })}
+            </p>
+            <div className="flex flex-col">
+              {tags.slice(0, 8).map((tag) => (
+                <Link
+                  key={tag.slug}
+                  to={`/blog/tag/${tag.slug}`}
+                  className="truncate rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                >
+                  {tag.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </nav>
+    </aside>
+  );
 }
 
 // ── Page ───────────────────────────────────────────────────────────────────────
@@ -162,7 +239,7 @@ export default function BlogIndexPage() {
       {/* Sticky feed sub-header — Latest | Top tabs + tag-nav chips. The chip row
           hides on xl where the right rail carries the tag list instead. */}
       <div className="sticky top-0 z-30 border-y bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-        <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 py-3">
           <div
             className="inline-flex shrink-0 items-center gap-1 rounded-lg border bg-muted/40 p-0.5"
             role="tablist"
@@ -221,7 +298,10 @@ export default function BlogIndexPage() {
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-8">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-8 xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10">
+        <BlogLeftNav feed={feed} setFeed={setFeed} isSignedIn={isSignedIn} tags={tags} />
+
+        <div className="min-w-0">
         {isFollowingFeed ? (
           <FollowingFeed />
         ) : query.isPending ? (
@@ -438,6 +518,7 @@ export default function BlogIndexPage() {
             </div>
           </>
         )}
+        </div>
       </main>
 
       <footer className="border-t bg-muted/30">
