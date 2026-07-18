@@ -56,6 +56,19 @@ function monogramOf(title: string): string {
 }
 
 /**
+ * Pick a post's cover image: the HERO (sectionId null) when present, else the
+ * first stored image, else null.
+ *
+ * Mirrors the Worker's own `coverUrlOf` so a card and its published page agree
+ * on which photo represents the post — picking `images[0]` blindly shows a
+ * mid-article image whenever the hero is not stored first.
+ */
+export function coverOf(images: readonly CoverImageLike[] | null | undefined): CoverImageLike | null {
+  if (!images || images.length === 0) return null;
+  return images.find((i) => (i as { sectionId?: string | null }).sectionId == null) ?? images[0] ?? null;
+}
+
+/**
  * Cover art for a card: the post's image when present, otherwise a generated
  * typographic cover (gradient + monogram). Always decorative (empty alt / aria
  * hidden) — the title is the accessible label via the card's stretched link.
@@ -231,7 +244,7 @@ export function Badges({ card, onImage = false }: { card: BlogPublicCard; onImag
  */
 export function LeadCard({ card }: { card: BlogPublicCard }) {
   const { t } = useTranslation('blog');
-  const cover = card.images[0] ?? null;
+  const cover = coverOf(card.images);
   return (
     <div
       className="blog-card-hover group relative grid overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background md:grid-cols-2"
@@ -277,7 +290,7 @@ export function LeadCard({ card }: { card: BlogPublicCard }) {
 
 /** Standard feed card. */
 export function PostCard({ card, eager = false }: { card: BlogPublicCard; eager?: boolean }) {
-  const cover = card.images[0] ?? null;
+  const cover = coverOf(card.images);
   return (
     <article
       className="blog-card-hover group relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"

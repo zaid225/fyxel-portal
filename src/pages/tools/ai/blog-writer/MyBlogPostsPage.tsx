@@ -37,7 +37,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
-import { CoverArt } from '@/pages/blog/BlogCards';
+import { CoverArt, coverOf } from '@/pages/blog/BlogCards';
 import { listOwnBlogPosts, unscheduleBlogPost, type BlogOwnPostsPage } from './blog-api';
 import type { BlogOwnPostProjection } from '@/lib/schemas/blog';
 
@@ -122,7 +122,12 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
       data-testid="blog-myposts-card"
     >
       <div className="relative aspect-[16/9] w-full [container-type:inline-size]">
-        <CoverArt seed={post.slug || post.id} title={title} image={null} className="absolute inset-0 h-full w-full" />
+        <CoverArt
+          seed={post.slug || post.id}
+          title={title}
+          image={coverOf(post.images)}
+          className="absolute inset-0 h-full w-full"
+        />
         <div className="absolute left-3 top-3">
           <StatusChip state={state} />
         </div>

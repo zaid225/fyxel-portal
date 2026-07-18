@@ -708,6 +708,26 @@ export function isBlogEditorStateSnapshot(v: unknown): v is BlogEditorStateSnaps
   return blogEditorStateSnapshotSchema.safeParse(v).success;
 }
 
+// ── Shared image shape ─────────────────────────────────────────────────────
+
+/**
+ * A stored blog image as the public + owner projections expose it.
+ *
+ * Defined ABOVE the projections that reference it — a `const` referenced before
+ * its initializer runs is a TDZ ReferenceError at module load, not a type error.
+ *
+ * `sectionId` is null for the HERO image and a section id otherwise; cover
+ * selection prefers the hero (see coverOf in BlogCards). Tolerated absent so
+ * older payloads still parse.
+ */
+export const blogPublicImageSchema = z.object({
+  url: z.string().min(1),
+  alt: z.string().optional().default(''),
+  color: z.string().nullable().optional().default(null),
+  thumbUrl: z.string().nullable().optional().default(null),
+  sectionId: z.string().nullable().optional().default(null),
+});
+
 // ── Own-post projections (draft list / publish responses) ─────────────────
 
 export const blogOwnPostProjectionSchema = z.object({
@@ -736,6 +756,13 @@ export const blogOwnPostProjectionSchema = z.object({
    */
   readMinutes: z.number().nullable().optional().default(null),
   wordCount: z.number().nullable().optional().default(null),
+  /**
+   * Stored images. The owner list projection (light) carries these, but the
+   * schema previously omitted the field so zod STRIPPED it — which is why the
+   * "My posts" cards hardcoded `image={null}` and every card showed a generated
+   * letter-gradient even for posts with real photos.
+   */
+  images: z.array(blogPublicImageSchema).optional().default([]),
 });
 
 export type BlogOwnPostProjection = z.infer<typeof blogOwnPostProjectionSchema>;
@@ -789,13 +816,6 @@ export type BlogPublicAuthorProfile = z.infer<typeof blogPublicAuthorProfileSche
 export const blogPublicAuthorSchema = z.object({
   username: z.string(),
   avatarUrl: z.string().nullable().optional().default(null),
-});
-
-export const blogPublicImageSchema = z.object({
-  url: z.string().min(1),
-  alt: z.string().optional().default(''),
-  color: z.string().nullable().optional().default(null),
-  thumbUrl: z.string().nullable().optional().default(null),
 });
 
 export const blogPublicCountsSchema = z.object({
