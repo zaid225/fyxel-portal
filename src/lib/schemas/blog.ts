@@ -957,15 +957,17 @@ export function unwrapBlogList(body: unknown): { items: unknown[]; nextCursor: s
   const data = root.data;
   const nested = (data && !Array.isArray(data) && typeof data === 'object' ? data : {}) as Record<string, unknown>;
 
-  const items = Array.isArray(data)
-    ? data
-    : Array.isArray(nested.items)
-      ? nested.items
-      : Array.isArray(root.items)
-        ? root.items
-        : Array.isArray(body)
-          ? (body as unknown[])
-          : [];
+  // Three list key names are in play across the public endpoints:
+  //   /api/blog/public          → { data: Card[],                nextCursor }
+  //   /api/blog/public/tag/:slug→ { data: { tag, posts: Card[] }, nextCursor }
+  //   (nested legacy)           → { data: { items, nextCursor } }
+  // Accept all of them plus a bare top-level array.
+  const firstArray = (...cands: unknown[]): unknown[] | null => {
+    for (const c of cands) if (Array.isArray(c)) return c;
+    return null;
+  };
+  const items =
+    firstArray(data, nested.items, nested.posts, root.items, root.posts, body) ?? [];
 
   // Cursor may sit beside `data` (current) or inside it (nested shape).
   const cursor = [root.nextCursor, nested.nextCursor].find(
