@@ -464,8 +464,11 @@ export interface BlogResource {
   post_error: string;
   powered_by: string;
   progress_aria: string;
+  rail_drafts_summary: string;
   rail_featured_heading: string;
+  rail_new_post: string;
   rail_personal_heading: string;
+  rail_published_summary: string;
   rail_tags_heading: string;
   rail_write_body: string;
   rail_write_title: string;
@@ -536,8 +539,11 @@ export type BlogKey =
   | "post_error"
   | "powered_by"
   | "progress_aria"
+  | "rail_drafts_summary"
   | "rail_featured_heading"
+  | "rail_new_post"
   | "rail_personal_heading"
+  | "rail_published_summary"
   | "rail_tags_heading"
   | "rail_write_body"
   | "rail_write_title"

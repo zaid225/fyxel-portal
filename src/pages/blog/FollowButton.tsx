@@ -99,6 +99,9 @@ export function FollowButton({ username, size = 'sm', className }: FollowButtonP
       aria-label={ariaLabel}
       className={cn(
         'gap-1.5',
+        // Warm "Following" state; the destructive unfollow affordance still wins
+        // on hover/focus (mutually exclusive with blog-follow-active).
+        following && !showUnfollow && 'blog-follow-active',
         following && showUnfollow && 'border-destructive/40 text-destructive hover:bg-destructive/10',
         className,
       )}

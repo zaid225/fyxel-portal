@@ -82,7 +82,7 @@ export function LiveDraftPreview({ markdown, writing }: LiveDraftPreviewProps) {
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="max-h-[28rem] overflow-y-auto"
+          className="blog-scroll max-h-[28rem] overflow-y-auto"
           data-testid="blog-live-preview-scroll"
         >
           <BlogPreviewShell markdown={markdown} appendSkeleton={writing} />

@@ -319,6 +319,185 @@ body {
 }
 
 /* ===========================================================================
+   Blog surfaces — warm professional accent system (blog only).
+   ---------------------------------------------------------------------------
+   A scoped palette woven into the blog writer panels and the public /blog
+   reader/hub/cards/author/tag pages. The custom properties live ONLY under
+   [data-blog-surface] (plus the reusable .blog-scroll / .blog-tooltip
+   utilities), so the warm identity never leaks into the cool-blue app chrome.
+
+     #AD8B73  warm brown  — accents, active states, scrollbar thumb, tooltip bg
+     #CEAB93  tan         — borders, muted accents, dark-mode scrollbar thumb
+     #E3CAA5  light tan   — secondary / hover
+     #FFFBE9  cream       — soft backgrounds, scrollbar track
+
+   Dark mode uses the browns as warm accents against the dark surface and keeps
+   cream to text/thumbs (never large fills). The semantic --blog-accent* vars
+   are container-overridable so /blog can tint the hub to a signed-in user's
+   saved blog theme (feature-detected — the warm palette is the default).
+
+   These rules are intentionally UNLAYERED so they out-rank Tailwind's layered
+   utilities (e.g. .blog-chip beats bg-background) without !important.
+   =========================================================================== */
+
+[data-blog-surface] {
+  --blog-brown: #ad8b73;
+  --blog-brown-strong: #7a5e49;
+  --blog-tan: #ceab93;
+  --blog-tan-light: #e3caa5;
+  --blog-cream: #fffbe9;
+
+  --blog-accent: var(--blog-brown);
+  --blog-accent-strong: var(--blog-brown-strong);
+  --blog-accent-contrast: var(--blog-cream);
+
+  --blog-chip-bg: #f4eadb;
+  --blog-chip-fg: #6f5844;
+  --blog-chip-border: var(--blog-tan);
+  --blog-soft: var(--blog-cream);
+}
+
+.dark [data-blog-surface],
+[data-blog-surface].dark {
+  --blog-accent: #c9a488;
+  --blog-accent-strong: #d8b89b;
+  --blog-accent-contrast: #241c15;
+
+  --blog-chip-bg: color-mix(in srgb, var(--blog-tan) 15%, transparent);
+  --blog-chip-fg: #e3caa5;
+  --blog-chip-border: color-mix(in srgb, var(--blog-tan) 34%, transparent);
+  --blog-soft: color-mix(in srgb, var(--blog-tan) 6%, transparent);
+}
+
+/* Small accent helpers. */
+.blog-accent-icon {
+  color: var(--blog-accent);
+}
+.blog-soft-bg {
+  background-color: var(--blog-soft);
+}
+
+/* Tag / topic chips — tan bg, brown text, tan border; warm hover + active. */
+.blog-chip {
+  background-color: var(--blog-chip-bg);
+  color: var(--blog-chip-fg);
+  border-color: var(--blog-chip-border);
+}
+.blog-chip:hover {
+  background-color: color-mix(in srgb, var(--blog-tan-light) 50%, var(--blog-chip-bg));
+  color: var(--blog-accent-strong);
+  border-color: color-mix(in srgb, var(--blog-accent) 55%, var(--blog-chip-border));
+}
+.blog-chip-active {
+  background-color: var(--blog-accent-strong);
+  color: var(--blog-accent-contrast);
+  border-color: var(--blog-accent-strong);
+}
+
+/* Warm card hover border (feed + author cards). */
+.blog-card-hover:hover,
+.blog-card-hover:focus-within {
+  border-color: color-mix(in srgb, var(--blog-accent) 45%, transparent);
+}
+
+/* "Following" (active follow) state — warm border + deep-brown label. Applied
+   only when NOT hovering the unfollow affordance, so the destructive hover
+   styling from FollowButton still wins on hover/focus. */
+.blog-follow-active {
+  border-color: color-mix(in srgb, var(--blog-accent) 55%, transparent);
+  color: var(--blog-accent-strong);
+}
+.blog-follow-active:hover {
+  background-color: color-mix(in srgb, var(--blog-accent) 12%, transparent);
+}
+
+/* Reading-progress fill (reader) + generic warm accent fill. */
+.blog-accent-fill {
+  background-color: var(--blog-accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Reusable warm scrollbar (.blog-scroll) + reader code/table scroll surfaces.
+   Self-contained (literal palette) so it themes containers OUTSIDE a
+   [data-blog-surface] too (the writer's preview / theme-swatch panels) and the
+   document scrollbar on the public hub (class toggled on <html> while mounted).
+   --------------------------------------------------------------------------- */
+.blog-scroll,
+[data-blog-surface] pre {
+  scrollbar-width: thin;
+  scrollbar-color: #ad8b73 #fffbe9;
+}
+.blog-scroll::-webkit-scrollbar,
+[data-blog-surface] pre::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.blog-scroll::-webkit-scrollbar-track,
+[data-blog-surface] pre::-webkit-scrollbar-track {
+  background: #fffbe9;
+  border-radius: 9999px;
+}
+.blog-scroll::-webkit-scrollbar-thumb,
+[data-blog-surface] pre::-webkit-scrollbar-thumb {
+  background: #ad8b73;
+  border: 2px solid #fffbe9;
+  border-radius: 9999px;
+}
+.blog-scroll::-webkit-scrollbar-thumb:hover,
+[data-blog-surface] pre::-webkit-scrollbar-thumb:hover {
+  background: #7a5e49;
+}
+.blog-scroll::-webkit-scrollbar-corner,
+[data-blog-surface] pre::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Dark variants — cover same-element (.dark on <html>/reader root) and
+   ancestor (.dark on <html> above a blog surface). */
+.dark .blog-scroll,
+.dark.blog-scroll,
+.dark [data-blog-surface] pre,
+[data-blog-surface].dark pre {
+  scrollbar-color: #ceab93 rgba(206, 171, 147, 0.08);
+}
+.dark .blog-scroll::-webkit-scrollbar-track,
+.dark.blog-scroll::-webkit-scrollbar-track,
+.dark [data-blog-surface] pre::-webkit-scrollbar-track,
+[data-blog-surface].dark pre::-webkit-scrollbar-track {
+  background: rgba(206, 171, 147, 0.08);
+}
+.dark .blog-scroll::-webkit-scrollbar-thumb,
+.dark.blog-scroll::-webkit-scrollbar-thumb,
+.dark [data-blog-surface] pre::-webkit-scrollbar-thumb,
+[data-blog-surface].dark pre::-webkit-scrollbar-thumb {
+  background: #ceab93;
+  border-color: transparent;
+}
+.dark .blog-scroll::-webkit-scrollbar-thumb:hover,
+.dark.blog-scroll::-webkit-scrollbar-thumb:hover,
+.dark [data-blog-surface] pre::-webkit-scrollbar-thumb:hover,
+[data-blog-surface].dark pre::-webkit-scrollbar-thumb:hover {
+  background: #dcc0a4;
+}
+
+/* ---------------------------------------------------------------------------
+   Blog tooltip variant — a deep warm brown with cream text (AA: ~8.5:1). Used
+   by <TruncateWithTooltip> (a blog-only primitive), so app-wide shadcn tooltips
+   are untouched. Unlayered → overrides the utility bg/text/border.
+   --------------------------------------------------------------------------- */
+.blog-tooltip {
+  background-color: #5c4636;
+  color: #fffbe9;
+  border-color: #7a5e49;
+  box-shadow: 0 6px 18px rgba(60, 45, 34, 0.28);
+}
+.dark .blog-tooltip {
+  background-color: #3a2e24;
+  color: #fffbe9;
+  border-color: #55463a;
+}
+
+/* ===========================================================================
    Animations — standard set (shadcn-compatible). Sketch canvas animations
    removed.
    =========================================================================== */

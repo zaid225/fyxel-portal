@@ -20,12 +20,14 @@ import { BlogApiError, BlogApiUnavailableError, getBlogAuthorPage, type BlogAuth
 import { coverGradient, GridSkeleton, PostCard } from './BlogCards';
 import { FollowButton } from './FollowButton';
 import { useFollow } from './useFollow';
+import { useBlogWindowScrollbar } from './useBlogHubPersonalization';
 
 const PAGE_SIZE = 12;
 
 export default function BlogAuthorPage() {
   const { username } = useParams<{ username: string }>();
   const { t } = useTranslation('blog');
+  useBlogWindowScrollbar();
 
   const query = useInfiniteQuery<AuthorPageData, Error>({
     queryKey: ['blog', 'public', 'author', username],
@@ -53,7 +55,7 @@ export default function BlogAuthorPage() {
   const initial = (displayName || '?').replace(/^@/, '').slice(0, 1).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground" data-blog-surface="">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-2 pt-6">
         <Link to="/blog" className="text-sm font-semibold tracking-tight hover:text-primary">
           {t('brand', { defaultValue: 'Fyxel Blog' })}

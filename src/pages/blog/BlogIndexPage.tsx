@@ -26,6 +26,7 @@ import { NewsletterBox } from './engagement/NewsletterBox';
 import { GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
 import { TagChipRow, useBlogTags } from './BlogTagChips';
 import { FollowingFeed } from './FollowingFeed';
+import { useBlogWindowScrollbar, useMyBlogCounts, useUserBlogAccent } from './useBlogHubPersonalization';
 
 /** Feed sort/scope: keyset-newest, engagement re-sort, or the follow graph. */
 type BlogFeed = 'latest' | 'top' | 'following';
@@ -75,6 +76,13 @@ export default function BlogIndexPage() {
   const [feed, setFeed] = useState<BlogFeed>('latest');
   const isFollowingFeed = feed === 'following';
 
+  // Warm document scrollbar while the hub is mounted + signed-in personalization
+  // (post counts for the rail, and an optional per-user blog-theme accent tint —
+  // both feature-detected + fail-soft; anonymous users get the warm default).
+  useBlogWindowScrollbar();
+  const myCounts = useMyBlogCounts();
+  const userAccent = useUserBlogAccent();
+
   const query = useInfiniteQuery({
     queryKey: ['blog', 'public', 'index'],
     initialPageParam: null as string | null,
@@ -104,7 +112,15 @@ export default function BlogIndexPage() {
   const displayName = (isSignedIn && (user?.firstName || user?.username)) || null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div
+      className="min-h-screen bg-background text-foreground"
+      data-blog-surface=""
+      // Per-user tint: when a signed-in user has a saved blog theme, override the
+      // --blog-accent* vars so the hub's warm accents adopt their theme; absent →
+      // no style, so the CSS warm-palette default applies.
+      style={userAccent.style ?? undefined}
+      data-blog-accent-source={userAccent.style ? 'user' : 'default'}
+    >
       {/* Minimal masthead (chrome-free route — no app Layout) */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-2 pt-6">
         <p className="text-sm font-semibold tracking-tight">{t('brand', { defaultValue: 'Fyxel Blog' })}</p>
@@ -274,7 +290,7 @@ export default function BlogIndexPage() {
                 <div className="sticky top-20 flex flex-col gap-5">
                   {/* Personal block when signed in; write CTA otherwise. */}
                   {isSignedIn ? (
-                    <div className="rounded-2xl border p-5" data-testid="blog-rail-personal">
+                    <div className="blog-soft-bg rounded-2xl border p-5" data-testid="blog-rail-personal">
                       <div className="flex items-center gap-3">
                         {user?.imageUrl ? (
                           <img
@@ -305,15 +321,41 @@ export default function BlogIndexPage() {
                           </Link>
                         </div>
                       </div>
+                      {/* Blog count — fail-soft: hidden until the owner projection
+                          resolves (or if the route is unavailable). */}
+                      {typeof myCounts.published === 'number' ? (
+                        <p
+                          className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+                          data-testid="blog-rail-post-count"
+                        >
+                          <span className="font-medium text-foreground">
+                            {t('rail_published_summary', {
+                              count: myCounts.published,
+                              defaultValue: '{count, plural, one {# published post} other {# published posts}}',
+                            })}
+                          </span>
+                          {typeof myCounts.drafts === 'number' && myCounts.drafts > 0 ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {t('rail_drafts_summary', {
+                                  count: myCounts.drafts,
+                                  defaultValue: '{count, plural, one {# draft} other {# drafts}}',
+                                })}
+                              </span>
+                            </>
+                          ) : null}
+                        </p>
+                      ) : null}
                       <Button asChild size="sm" className="mt-4 w-full gap-1.5">
-                        <Link to="/tools/ai/ai-blog-writer">
+                        <Link to="/tools/ai/ai-blog-writer" data-testid="blog-rail-new-post">
                           <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                          {t('cta_short', { defaultValue: 'Write a post' })}
+                          {t('rail_new_post', { defaultValue: 'New post' })}
                         </Link>
                       </Button>
                     </div>
                   ) : (
-                    <div className="rounded-2xl border bg-gradient-to-br from-primary/10 to-primary/[0.03] p-5">
+                    <div className="blog-soft-bg rounded-2xl border p-5">
                       <h2 className="text-sm font-semibold tracking-tight">
                         {t('rail_write_title', { defaultValue: 'Write with Fyxel' })}
                       </h2>
@@ -335,7 +377,7 @@ export default function BlogIndexPage() {
                   {featured.length > 0 ? (
                     <div className="rounded-2xl border p-5" data-testid="blog-rail-featured">
                       <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                        <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                        <Sparkles className="blog-accent-icon h-4 w-4" aria-hidden="true" />
                         {t('rail_featured_heading', { defaultValue: 'Featured' })}
                       </h2>
                       <ol className="mt-4 space-y-3.5">
@@ -375,7 +417,7 @@ export default function BlogIndexPage() {
                   {tags.length > 0 ? (
                     <div className="rounded-2xl border p-5">
                       <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                        <TagIcon className="h-4 w-4 text-primary" aria-hidden="true" />
+                        <TagIcon className="blog-accent-icon h-4 w-4" aria-hidden="true" />
                         {t('rail_tags_heading', { defaultValue: 'Recommended topics' })}
                       </h2>
                       <div className="mt-4 flex flex-wrap gap-2">
@@ -383,7 +425,7 @@ export default function BlogIndexPage() {
                           <Link
                             key={tag.slug}
                             to={`/blog/tag/${tag.slug}`}
-                            className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                            className="blog-chip inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors"
                           >
                             {tag.name}
                           </Link>

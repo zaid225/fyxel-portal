@@ -17,7 +17,10 @@
       "author.not_found_hint",
       "author.browse_all",
       "author.published_count",
-      "author.empty"
+      "author.empty",
+      "rail_new_post",
+      "rail_published_summary",
+      "rail_drafts_summary"
     ]
   },
   "brand": "Fyxel Blog",
@@ -74,6 +77,9 @@
   "rail_featured_heading": "Featured",
   "rail_personal_heading": "Your writing",
   "rail_your_posts": "Your posts",
+  "rail_new_post": "New post",
+  "rail_published_summary": "{count, plural, one {# published post} other {# published posts}}",
+  "rail_drafts_summary": "{count, plural, one {# draft} other {# drafts}}",
   "members_badge": "Members",
   "members_gate_title": "This is a members-only post",
   "members_gate_body": "Sign in with your membership to read the full story.",

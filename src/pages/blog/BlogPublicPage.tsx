@@ -461,6 +461,7 @@ export default function BlogPublicPage() {
         bodyFontClass,
       )}
       data-blog-reader-scope=""
+      data-blog-surface=""
       data-blog-theme={presentation?.themeId ?? undefined}
       data-blog-layout={presentation?.layoutId ?? undefined}
       data-blog-mode={presentation ? effectiveMode : undefined}
@@ -484,7 +485,7 @@ export default function BlogPublicPage() {
         aria-valuenow={Math.round(progress * 100)}
       >
         <div
-          className="h-full bg-primary transition-[width] duration-150"
+          className="blog-accent-fill h-full transition-[width] duration-150"
           style={{ width: `${progress * 100}%` }}
         />
       </div>

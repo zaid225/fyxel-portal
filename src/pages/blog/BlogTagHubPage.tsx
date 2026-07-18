@@ -21,6 +21,7 @@ import { isValidTagSlug, parseBlogPublicCard, type BlogPublicCard } from '@/lib/
 import { NewsletterBox } from './engagement/NewsletterBox';
 import { coverGradient, GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
 import { TagChipRow, useBlogTags } from './BlogTagChips';
+import { useBlogWindowScrollbar } from './useBlogHubPersonalization';
 
 const PAGE_SIZE = 12;
 
@@ -61,6 +62,7 @@ async function fetchTagPosts(slug: string, after: string | null): Promise<TagPag
 export default function BlogTagHubPage() {
   const { t } = useTranslation('blog');
   const { slug = '' } = useParams<{ slug: string }>();
+  useBlogWindowScrollbar();
   const validSlug = isValidTagSlug(slug);
   const tagsQuery = useBlogTags();
   const tags = tagsQuery.data ?? [];
@@ -80,7 +82,7 @@ export default function BlogTagHubPage() {
   const [feature, ...rest] = cards;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground" data-blog-surface="">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-2 pt-6">
         <Button asChild variant="ghost" size="sm" className="gap-1.5">
           <Link to="/blog">

@@ -27,9 +27,9 @@ export function useBlogTags(limit = 30) {
 function chipClass(active: boolean): string {
   return cn(
     'inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-    active
-      ? 'border-primary bg-primary text-primary-foreground'
-      : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
+    // Warm palette: inactive chips read tan bg / brown text / tan border; the
+    // active (current) chip fills with the deep-brown accent (see index.css).
+    active ? 'blog-chip-active' : 'blog-chip',
   );
 }
 

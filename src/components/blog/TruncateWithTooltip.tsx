@@ -76,7 +76,9 @@ export function TruncateWithTooltip({
     <TooltipProvider delayDuration={200}>
       <Tooltip>
         <TooltipTrigger asChild>{content}</TooltipTrigger>
-        <TooltipContent className="max-w-xs break-words">{tooltip ?? text}</TooltipContent>
+        {/* `blog-tooltip` = the warm blog variant (deep brown + cream text).
+            This primitive is blog-only, so the variant is inherently scoped. */}
+        <TooltipContent className="blog-tooltip max-w-xs break-words">{tooltip ?? text}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

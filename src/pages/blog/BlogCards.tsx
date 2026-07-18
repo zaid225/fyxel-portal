@@ -170,7 +170,7 @@ export function MetaRow({
             <span
               className={cn(
                 'rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
-                onDark ? 'bg-white/15 ring-1 ring-inset ring-white/25' : 'bg-primary/10 text-primary',
+                onDark ? 'bg-white/15 ring-1 ring-inset ring-white/25' : 'blog-chip',
               )}
             >
               {t('author_post_count', { count: postCount, defaultValue: '{count, plural, one {# post} other {# posts}}' })}
@@ -234,7 +234,7 @@ export function LeadCard({ card }: { card: BlogPublicCard }) {
   const cover = card.images[0] ?? null;
   return (
     <div
-      className="group relative grid overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background md:grid-cols-2"
+      className="blog-card-hover group relative grid overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background md:grid-cols-2"
       data-testid="blog-index-card"
     >
       {/* Stretched overlay link — whole card navigates; nested author chip opts
@@ -280,7 +280,7 @@ export function PostCard({ card, eager = false }: { card: BlogPublicCard; eager?
   const cover = card.images[0] ?? null;
   return (
     <article
-      className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-lg focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+      className="blog-card-hover group relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
       data-testid="blog-index-card"
     >
       {/* Stretched overlay link (see LeadCard). */}
@@ -299,7 +299,7 @@ export function PostCard({ card, eager = false }: { card: BlogPublicCard; eager?
         <h2 className="flex items-start justify-between gap-2 text-balance text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
           <TruncateWithTooltip as="span" lines={2} className="min-w-0" text={card.title} />
           <ArrowUpRight
-            className="mt-0.5 h-4 w-4 shrink-0 -translate-x-1 text-primary opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+            className="blog-accent-icon mt-0.5 h-4 w-4 shrink-0 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
             aria-hidden="true"
           />
         </h2>

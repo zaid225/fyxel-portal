@@ -147,7 +147,7 @@ export function ThemePicker({ value, mode, onChange }: ThemePickerProps) {
           <div
             role="radiogroup"
             aria-label={t('blog_writer.theme_grid_label', { defaultValue: 'Themes' })}
-            className="grid max-h-72 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5"
+            className="blog-scroll grid max-h-72 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5"
             data-testid="blog-theme-grid"
           >
             {visible.map((theme) => (
