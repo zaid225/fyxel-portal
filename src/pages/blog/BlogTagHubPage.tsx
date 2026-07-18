@@ -17,7 +17,7 @@ import { ArrowLeft, Loader2, PenLine, Tag as TagIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { backendFetch } from '@/lib/runners/backend-fetch';
-import { isValidTagSlug, parseBlogPublicCard, type BlogPublicCard } from '@/lib/schemas/blog';
+import { isValidTagSlug, parseBlogPublicCard, unwrapBlogList, type BlogPublicCard } from '@/lib/schemas/blog';
 import { NewsletterBox } from './engagement/NewsletterBox';
 import { coverGradient, GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
 import { TagChipRow, useBlogTags } from './BlogTagChips';
@@ -48,14 +48,11 @@ async function fetchTagPosts(slug: string, after: string | null): Promise<TagPag
   if (res.status === 404 || !ct.includes('application/json') || !res.ok) {
     return { items: [], nextCursor: null, tagName: null };
   }
-  const body = (await res.json()) as { data?: unknown; items?: unknown; nextCursor?: unknown; tag?: unknown };
-  const payload = (body.data ?? body) as { items?: unknown; nextCursor?: unknown; tag?: unknown };
-  const rawItems = Array.isArray(payload.items) ? payload.items : [];
-  const tag = payload.tag as { name?: unknown } | undefined;
+  const { items: rawItems, nextCursor, tagName } = unwrapBlogList(await res.json());
   return {
     items: rawItems.map(parseBlogPublicCard).filter((c): c is BlogPublicCard => c !== null),
-    nextCursor: typeof payload.nextCursor === 'string' && payload.nextCursor !== '' ? payload.nextCursor : null,
-    tagName: tag && typeof tag.name === 'string' ? tag.name : null,
+    nextCursor,
+    tagName,
   };
 }
 

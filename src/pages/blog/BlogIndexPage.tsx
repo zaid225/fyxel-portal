@@ -21,7 +21,7 @@ import { Flame, Home, Loader2, MessageCircle, PenLine, Sparkles, Tag as TagIcon,
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { backendFetch } from '@/lib/runners/backend-fetch';
-import { parseBlogPublicCard, type BlogPublicCard } from '@/lib/schemas/blog';
+import { parseBlogPublicCard, unwrapBlogList, type BlogPublicCard } from '@/lib/schemas/blog';
 import { NewsletterBox } from './engagement/NewsletterBox';
 import { GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
 import { TagChipRow, useBlogTags } from './BlogTagChips';
@@ -57,12 +57,10 @@ async function fetchPublicList(after: string | null): Promise<BlogListPage> {
   if (res.status === 404 || !ct.includes('application/json') || !res.ok) {
     return { items: [], nextCursor: null };
   }
-  const body = (await res.json()) as { data?: unknown; items?: unknown; nextCursor?: unknown };
-  const payload = (body.data ?? body) as { items?: unknown; nextCursor?: unknown };
-  const rawItems = Array.isArray(payload.items) ? payload.items : [];
+  const { items: rawItems, nextCursor } = unwrapBlogList(await res.json());
   return {
     items: rawItems.map(parseBlogPublicCard).filter((c): c is BlogPublicCard => c !== null),
-    nextCursor: typeof payload.nextCursor === 'string' && payload.nextCursor !== '' ? payload.nextCursor : null,
+    nextCursor,
   };
 }
 

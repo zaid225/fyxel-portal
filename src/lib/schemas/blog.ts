@@ -941,3 +941,39 @@ export function parseBlogPublicCard(v: unknown): BlogPublicCard | null {
   const r = blogPublicCardSchema.safeParse(v);
   return r.success ? r.data : null;
 }
+
+/**
+ * Unwrap a public blog LIST envelope, tolerating both server shapes.
+ *
+ * The Worker returns the keyset list as `{ success, data: Card[], nextCursor }`
+ * — the cursor is a SIBLING of `data`, not inside it. An earlier reader assumed
+ * `{ data: { items, nextCursor } }` and read `.items` off the array, which is
+ * always `undefined` → every hub and tag page rendered "No posts published yet"
+ * while the API was returning posts correctly. Accept either shape (and a bare
+ * top-level array) so the reader can't silently swallow a live list again.
+ */
+export function unwrapBlogList(body: unknown): { items: unknown[]; nextCursor: string | null; tagName: string | null } {
+  const root = (body ?? {}) as Record<string, unknown>;
+  const data = root.data;
+  const nested = (data && !Array.isArray(data) && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+
+  const items = Array.isArray(data)
+    ? data
+    : Array.isArray(nested.items)
+      ? nested.items
+      : Array.isArray(root.items)
+        ? root.items
+        : Array.isArray(body)
+          ? (body as unknown[])
+          : [];
+
+  // Cursor may sit beside `data` (current) or inside it (nested shape).
+  const cursor = [root.nextCursor, nested.nextCursor].find(
+    (c): c is string => typeof c === 'string' && c !== '',
+  );
+
+  const tagSource = (nested.tag ?? root.tag) as { name?: unknown } | undefined;
+  const tagName = typeof tagSource?.name === 'string' ? tagSource.name : null;
+
+  return { items, nextCursor: cursor ?? null, tagName };
+}
