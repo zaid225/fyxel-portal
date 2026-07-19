@@ -545,3 +545,36 @@ body {
   .safe-top { padding-top: max(1rem, env(safe-area-inset-top)); }
   .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 }
+
+/* ===========================================================================
+   Blog Answer Capsule (site-audit batch) — the TL;DR summary card the write
+   phase opens a post with. The Worker bakes class="answer-capsule" into
+   content_html (blog-renderer markAnswerCapsule); BlogMarkdownPreview applies
+   the same marking client-side. Styled here once for BOTH surfaces: the SPA
+   reader ([data-blog-reader-scope]) and the writer preview
+   ([data-blog-preview-scope]). Token-driven so blog themes restyle it.
+   =========================================================================== */
+
+[data-blog-reader-scope] blockquote.answer-capsule,
+[data-blog-preview-scope] blockquote.answer-capsule {
+  margin: 0 0 2rem;
+  padding: 1.05rem 1.2rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  font-style: normal;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+[data-blog-reader-scope] blockquote.answer-capsule p,
+[data-blog-preview-scope] blockquote.answer-capsule p {
+  margin: 0;
+  font-weight: 400;
+}
+[data-blog-reader-scope] blockquote.answer-capsule strong,
+[data-blog-preview-scope] blockquote.answer-capsule strong {
+  color: var(--primary);
+  letter-spacing: 0.02em;
+}

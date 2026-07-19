@@ -22,6 +22,24 @@ import DOMPurify from 'dompurify';
 import { cn } from '@/lib/utils';
 import { foldBlogFigures } from './blog-figure-fold';
 
+/**
+ * Answer-Capsule marking — the PORTAL TWIN of the Worker renderer's
+ * markAnswerCapsule (blog-renderer.ts): the FIRST opening `> **TL;DR:** …`
+ * blockquote gains class="answer-capsule" so the preview shows the same
+ * summary-card treatment the published page bakes in. Anchored to the
+ * article's opening (~600 chars) so a mid-article TL;DR quote is untouched.
+ * Runs on the ALREADY-SANITIZED html (adds one class, no new markup).
+ */
+function markAnswerCapsule(html: string): string {
+  const re = /<blockquote>\s*<p>\s*<strong>\s*TL;?DR:?\s*<\/strong>/i;
+  const m = re.exec(html);
+  if (!m || m.index > 600) return html;
+  return (
+    html.slice(0, m.index) +
+    html.slice(m.index).replace('<blockquote>', '<blockquote class="answer-capsule">')
+  );
+}
+
 export interface BlogMarkdownPreviewProps {
   markdown: string;
   /**
@@ -51,7 +69,7 @@ export function BlogMarkdownPreview({
       const rendered = marked.parse(markdown, { gfm: true, breaks: false, async: false });
       if (typeof rendered !== 'string') return '';
       // Sanitize BEFORE folding; the fold only restructures sanitized nodes.
-      const sanitized = DOMPurify.sanitize(rendered);
+      const sanitized = markAnswerCapsule(DOMPurify.sanitize(rendered));
       try {
         return foldBlogFigures(sanitized);
       } catch {

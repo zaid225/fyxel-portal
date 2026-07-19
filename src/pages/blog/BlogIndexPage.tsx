@@ -14,7 +14,7 @@
 import { Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useUser } from '@clerk/clerk-react';
 import { Flame, Home, Loader2, MessageCircle, PenLine, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck } from 'lucide-react';
 
@@ -62,6 +62,26 @@ async function fetchPublicList(after: string | null): Promise<BlogListPage> {
     items: rawItems.map(parseBlogPublicCard).filter((c): c is BlogPublicCard => c !== null),
     nextCursor,
   };
+}
+
+/**
+ * Server-ranked "Top" feed (?sort=top): decayed engagement computed in SQL, so
+ * the ranking is stable and covers ALL posts — the old client-side re-sort
+ * only ranked the pages already loaded. Single page by design (no cursor).
+ * Fail-soft → [] (the tab then falls back to the client-side sort).
+ */
+async function fetchTopList(): Promise<BlogPublicCard[]> {
+  const qs = new URLSearchParams({ limit: String(PAGE_SIZE * 2), sort: 'top' });
+  let res: Response;
+  try {
+    res = await backendFetch(`/api/blog/public?${qs.toString()}`, { method: 'GET' });
+  } catch {
+    return [];
+  }
+  const ct = res.headers.get('content-type') ?? '';
+  if (res.status === 404 || !ct.includes('application/json') || !res.ok) return [];
+  const { items } = unwrapBlogList(await res.json());
+  return items.map(parseBlogPublicCard).filter((c): c is BlogPublicCard => c !== null);
 }
 
 // ── Left navigation rail (Medium 3-column: nav · feed · rail) ───────────────────
@@ -169,12 +189,24 @@ export default function BlogIndexPage() {
 
   const cards = useMemo(() => (query.data ? query.data.pages.flatMap((p) => p.items) : []), [query.data]);
 
-  // "Top" re-orders the LOADED pages client-side by engagement; "Latest" keeps
-  // the keyset (newest-first) order the backend returns.
+  // Server-ranked Top (?sort=top, decayed engagement over ALL posts). Fetched
+  // only while the tab is active; empty/failed → the client-side fallback below.
+  const topQuery = useQuery({
+    queryKey: ['blog', 'public', 'top'],
+    queryFn: fetchTopList,
+    enabled: feed === 'top',
+    retry: false,
+    staleTime: 60_000,
+  });
+  const serverTop = feed === 'top' && (topQuery.data?.length ?? 0) > 0 ? topQuery.data! : null;
+
+  // "Latest" keeps the keyset (newest-first) order; "Top" prefers the server
+  // ranking and degrades to re-sorting the loaded pages by raw engagement.
   const orderedCards = useMemo(() => {
     if (feed === 'latest') return cards;
+    if (serverTop) return serverTop;
     return [...cards].sort((a, b) => cardEngagement(b) - cardEngagement(a));
-  }, [cards, feed]);
+  }, [cards, feed, serverTop]);
   const [feature, ...rest] = orderedCards;
 
   // Featured rail — the most-engaged loaded posts. Only shown once at least one
@@ -345,7 +377,9 @@ export default function BlogIndexPage() {
                     <PostCard key={card.slug} card={card} />
                   ))}
                 </div>
-                {query.hasNextPage ? (
+                {/* Load-more pages the keyset feed; the server Top ranking is a
+                    single page by design (a decayed rank isn't keyset-stable). */}
+                {query.hasNextPage && !serverTop ? (
                   <div className="mt-10 flex justify-center">
                     <Button
                       variant="outline"
