@@ -1,0 +1,231 @@
+/* SPA-reader layout fidelity (site-audit batch).
+ *
+ * The Worker page (/b/:slug) is the canonical render of the 12 layouts
+ * (layouts.ts); this file carries the same signatures onto the PORTAL reader
+ * (/blog/:slug) — the surface the teaser sign-in flow lands on — which
+ * previously approximated only measure/body-font/hero. The root stamps
+ * data-blog-layout (BlogPublicPage), so everything here keys off it.
+ *
+ * Selector contracts (pinned by tests): [data-testid="blog-post-title"] (hero
+ * h1), [data-blog-article] (prose body), [data-testid="blog-post-hero"].
+ * Answer capsules are excluded from decorative blockquote treatments — their
+ * summary-card styling (index.css) must survive every layout.
+ */
+
+/* ── classic / longform — serif reading column (mirrors STRUCTURES) ──────── */
+[data-blog-layout='classic'] [data-blog-article],
+[data-blog-layout='longform'] [data-blog-article] {
+  font-family: var(--font-serif);
+}
+
+/* ── minimal — quiet, type-only ──────────────────────────────────────────── */
+[data-blog-layout='minimal'] [data-testid='blog-post-title'] {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── editorial — serif display + drop-cap ────────────────────────────────── */
+[data-blog-layout='editorial'] [data-testid='blog-post-title'],
+[data-blog-layout='editorial'] [data-blog-article] {
+  font-family: var(--font-serif);
+}
+[data-blog-layout='editorial'] [data-blog-article] > p:first-of-type::first-letter,
+[data-blog-layout='magazine'] [data-blog-article] > p:first-of-type::first-letter,
+[data-blog-layout='zine'] [data-blog-article] > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 3.1rem;
+  line-height: 0.8;
+  padding: 0.3rem 0.45rem 0 0;
+  color: var(--primary);
+}
+
+/* ── magazine — display headline + centered pull-quotes ──────────────────── */
+[data-blog-layout='magazine'] [data-testid='blog-post-title'] {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 1.05;
+}
+[data-blog-layout='magazine'] [data-blog-article] {
+  font-family: var(--font-serif);
+}
+[data-blog-layout='magazine'] [data-blog-article] blockquote:not(.answer-capsule) {
+  border-left: 0;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-style: italic;
+  text-align: center;
+  color: var(--primary);
+}
+
+/* ── split — bold masthead + accent byline rail ──────────────────────────── */
+[data-blog-layout='split'] [data-testid='blog-post-title'] {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+[data-blog-layout='split'] [data-testid='blog-post-title'] + div {
+  border-left: 3px solid var(--primary);
+  padding-left: 0.8rem;
+}
+
+/* ── feature — accent-bar hero + standfirst lead ─────────────────────────── */
+[data-blog-layout='feature'] [data-testid='blog-post-title'] {
+  font-weight: 800;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+[data-blog-layout='feature'] [data-testid='blog-post-title']::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 0.35rem;
+  margin-top: 1rem;
+  background: var(--primary);
+  border-radius: 999px;
+}
+[data-blog-layout='feature'] [data-blog-article] > p:first-of-type {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+/* ── gallery — image-forward ─────────────────────────────────────────────── */
+[data-blog-layout='gallery'] [data-testid='blog-post-title'] {
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+[data-blog-layout='gallery'] [data-blog-article] figure {
+  margin-top: 2.2rem;
+  margin-bottom: 2.2rem;
+}
+
+/* ── brutalist — hard edges, shouting title ──────────────────────────────── */
+[data-blog-layout='brutalist'] [data-testid='blog-post-title'] {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+[data-blog-layout='brutalist'] [data-blog-article] h2 {
+  border-bottom: 3px solid var(--foreground);
+  padding-bottom: 0.3rem;
+}
+[data-blog-layout='brutalist'] [data-blog-article] img,
+[data-blog-layout='brutalist'] [data-blog-article] pre,
+[data-blog-layout='brutalist'] [data-testid='blog-post-hero'] {
+  border: 2px solid var(--foreground);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ── terminal — real monospace + prompt glyphs + caret ───────────────────── */
+[data-blog-layout='terminal'] [data-testid='blog-post-title'],
+[data-blog-layout='terminal'] [data-blog-article],
+[data-blog-layout='terminal'] [data-blog-article] h2,
+[data-blog-layout='terminal'] [data-blog-article] h3 {
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+[data-blog-layout='terminal'] [data-testid='blog-post-title'] {
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+}
+[data-blog-layout='terminal'] [data-testid='blog-post-title']::before {
+  content: '$ ';
+  color: var(--primary);
+}
+[data-blog-layout='terminal'] [data-testid='blog-post-title']::after {
+  content: '▌';
+  margin-left: 0.15em;
+  color: var(--primary);
+  animation: blog-reader-caret 1.1s steps(1) infinite;
+}
+@keyframes blog-reader-caret {
+  50% { opacity: 0; }
+}
+[data-blog-layout='terminal'] [data-blog-article] h2::before {
+  content: '# ';
+  color: var(--muted-foreground);
+}
+[data-blog-layout='terminal'] [data-blog-article] img {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* ── zine — pasted-up clippings ──────────────────────────────────────────── */
+[data-blog-layout='zine'] [data-testid='blog-post-title'] {
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(-1.5deg);
+  color: var(--primary);
+}
+[data-blog-layout='zine'] [data-blog-article] h2 {
+  display: inline;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.1rem 0.4rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[data-blog-layout='zine'] [data-blog-article] figure {
+  transform: rotate(-0.7deg);
+}
+[data-blog-layout='zine'] [data-blog-article] figure:nth-of-type(even) {
+  transform: rotate(0.7deg);
+}
+[data-blog-layout='zine'] [data-blog-article] figure img {
+  border: 3px solid var(--foreground);
+  border-radius: 0;
+  box-shadow: 0.45rem 0.45rem 0 var(--primary);
+}
+[data-blog-layout='zine'] [data-blog-article] blockquote:not(.answer-capsule) {
+  border: 2px dashed var(--primary);
+  border-radius: 0;
+  background: transparent;
+  transform: rotate(0.4deg);
+}
+
+/* ── serif — book page: numbered sections, generous leading ──────────────── */
+[data-blog-layout='serif'] [data-testid='blog-post-title'] {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4.5vw, 2.7rem);
+  line-height: 1.1;
+}
+[data-blog-layout='serif'] [data-blog-article] {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.75;
+  counter-reset: blog-reader-sec;
+}
+[data-blog-layout='serif'] [data-blog-article] h2 {
+  counter-increment: blog-reader-sec;
+  display: flow-root;
+  margin-top: 2.6rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+[data-blog-layout='serif'] [data-blog-article] h2::before {
+  content: counter(blog-reader-sec, decimal-leading-zero);
+  float: left;
+  margin: 0.3rem 0.9rem 0 0;
+  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+}
+
+/* Motion hygiene — tilts and the caret sit still for reduced-motion readers. */
+@media (prefers-reduced-motion: reduce) {
+  [data-blog-layout='terminal'] [data-testid='blog-post-title']::after {
+    animation: none;
+  }
+  [data-blog-layout='zine'] [data-testid='blog-post-title'],
+  [data-blog-layout='zine'] [data-blog-article] figure,
+  [data-blog-layout='zine'] [data-blog-article] blockquote:not(.answer-capsule) {
+    transform: none;
+  }
+}

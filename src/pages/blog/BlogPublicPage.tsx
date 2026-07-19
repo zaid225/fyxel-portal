@@ -29,6 +29,9 @@ import { BlogFaqSection } from './BlogFaqSection';
 import { MoreFromAuthor } from './MoreFromAuthor';
 import { FollowButton } from './FollowButton';
 import { ListenToArticle } from './ListenToArticle';
+// Per-layout reader signatures (the Worker /b render is canonical; this carries
+// the same look onto the SPA route, keyed off the root's data-blog-layout).
+import './blog-reader-layouts.css';
 import { useMyUsername } from './engagement/useBlogEngagement';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
