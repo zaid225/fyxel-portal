@@ -72,6 +72,7 @@ import type { BlogPublishedInfo, BlogScheduledInfo } from './BlogWriterContext';
 import {
   BlogApiError,
   getBlogMonthlyQuota,
+  getBlogPost,
   patchBlogPost,
   publishBlogPost,
   scheduleBlogPost,
@@ -306,6 +307,40 @@ export function PublishPanel({
     setGeneralError(true);
   };
 
+  // Live-post visibility (site-audit batch): the published state previously had
+  // NO way to change Public/Private — the selector only existed pre-publish
+  // (user-reported "visibility options completely missing"). The server value
+  // seeds the select; changes PATCH immediately (the Worker accepts the full
+  // union on live posts). Fail-soft: a failed load just hides the control.
+  const liveVisQuery = useQuery({
+    queryKey: ['blog', 'post-visibility', draftId],
+    enabled: published !== null && !!draftId,
+    retry: false,
+    staleTime: 30_000,
+    queryFn: async () => {
+      try {
+        const { projection } = await getBlogPost(draftId!);
+        const v = projection?.visibility;
+        return v && VISIBILITY_MODES.some((o) => o.value === v) ? (v as BlogVisibility) : null;
+      } catch {
+        return null;
+      }
+    },
+  });
+  const [liveVisOverride, setLiveVisOverride] = useState<BlogVisibility | null>(null);
+  const liveVisibility = liveVisOverride ?? liveVisQuery.data ?? null;
+  const liveVisMutation = useMutation({
+    mutationFn: async (next: BlogVisibility) => {
+      await patchBlogPost(draftId!, { visibility: next });
+      return next;
+    },
+    onSuccess: (next) => {
+      setLiveVisOverride(next);
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'post-visibility', draftId] });
+    },
+    onError: () => setGeneralError(true),
+  });
+
   const refreshQuota = () => {
     void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'monthly-quota'] });
     void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] });
@@ -501,6 +536,39 @@ export function PublishPanel({
           <p className="break-all font-mono text-xs text-muted-foreground" data-testid="blog-published-url">
             {published.publicUrl}
           </p>
+          {/* Visibility on a LIVE post (site-audit batch): PATCHes immediately;
+              the public page picks it up within the ~5-minute edge cache. */}
+          {liveVisibility !== null ? (
+            <div className="flex flex-wrap items-center gap-2" data-testid="blog-live-visibility">
+              <span className="text-xs font-medium text-muted-foreground">
+                {t('blog_writer.visibility_label', { defaultValue: 'Visibility' })}
+              </span>
+              <Select
+                value={liveVisibility}
+                onValueChange={(v) => liveVisMutation.mutate(v as BlogVisibility)}
+                disabled={liveVisMutation.isPending}
+              >
+                <SelectTrigger className="h-8 w-44 text-xs" data-testid="blog-live-visibility-select">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {VISIBILITY_MODES.map((o) => (
+                    <SelectItem key={o.value} value={o.value} className="text-xs">
+                      {t(o.labelKey, { defaultValue: o.defaultLabel })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {liveVisMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+              ) : liveVisMutation.isSuccess ? (
+                <span className="inline-flex items-center gap-1 text-xs text-primary" data-testid="blog-live-visibility-saved">
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                  {t('blog_writer.visibility_saved', { defaultValue: 'Saved — live within ~5 min' })}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"

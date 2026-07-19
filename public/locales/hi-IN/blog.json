@@ -118,5 +118,9 @@
     "browse_all": "Browse all posts",
     "published_count": "{count, plural, one {# published post} other {# published posts}}",
     "empty": "This author has not published any posts yet."
-  }
+  },
+  "listen": "सुनें",
+  "listen_pause": "रोकें",
+  "listen_resume": "जारी रखें",
+  "listen_stop": "सुनना बंद करें"
 }

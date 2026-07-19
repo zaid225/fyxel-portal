@@ -28,6 +28,7 @@ import { BlogEngagement } from './engagement/BlogEngagement';
 import { BlogFaqSection } from './BlogFaqSection';
 import { MoreFromAuthor } from './MoreFromAuthor';
 import { FollowButton } from './FollowButton';
+import { ListenToArticle } from './ListenToArticle';
 import { useMyUsername } from './engagement/useBlogEngagement';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
@@ -558,6 +559,10 @@ export default function BlogPublicPage() {
               </>
             ) : null}
           </div>
+          {/* Listen to this article — native Web Speech; self-hides without TTS. */}
+          <div className="mt-5">
+            <ListenToArticle />
+          </div>
           {hero ? (
             <div
               className={cn(
@@ -592,6 +597,7 @@ export default function BlogPublicPage() {
             measureClass,
           )}
           data-testid="blog-post-body"
+          data-blog-article=""
           // Server-assembled + DOMPurify-sanitized above.
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />

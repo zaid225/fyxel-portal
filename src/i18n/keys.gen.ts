@@ -452,6 +452,10 @@ export interface BlogResource {
   index_subtitle: string;
   index_tagline: string;
   index_title: string;
+  listen: string;
+  listen_pause: string;
+  listen_resume: string;
+  listen_stop: string;
   load_more: string;
   loading_more: string;
   members_badge: string;
@@ -461,6 +465,8 @@ export interface BlogResource {
   members_gate_upgrade_body: string;
   members_gate_upgrade_cta: string;
   more_from_author: string;
+  nav_label: string;
+  nav_topics: string;
   post_error: string;
   powered_by: string;
   progress_aria: string;
@@ -527,6 +533,10 @@ export type BlogKey =
   | "index_subtitle"
   | "index_tagline"
   | "index_title"
+  | "listen"
+  | "listen_pause"
+  | "listen_resume"
+  | "listen_stop"
   | "load_more"
   | "loading_more"
   | "members_badge"
@@ -536,6 +546,8 @@ export type BlogKey =
   | "members_gate_upgrade_body"
   | "members_gate_upgrade_cta"
   | "more_from_author"
+  | "nav_label"
+  | "nav_topics"
   | "post_error"
   | "powered_by"
   | "progress_aria"
@@ -4642,6 +4654,7 @@ export interface ToolsResource {
     visibility_private_hint: string;
     visibility_public: string;
     visibility_public_hint: string;
+    visibility_saved: string;
     visibility_teaser: string;
     visibility_teaser_hint: string;
     visibility_unlisted: string;
@@ -10938,6 +10951,7 @@ export type ToolsKey =
   | "blog_writer.visibility_private_hint"
   | "blog_writer.visibility_public"
   | "blog_writer.visibility_public_hint"
+  | "blog_writer.visibility_saved"
   | "blog_writer.visibility_teaser"
   | "blog_writer.visibility_teaser_hint"
   | "blog_writer.visibility_unlisted"

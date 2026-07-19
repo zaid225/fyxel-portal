@@ -203,6 +203,12 @@ export interface BlogDraftPatchBody {
   editor_state?: BlogEditorStateSnapshot;
   content_md?: string;
   excerpt?: string;
+  /**
+   * Site-audit batch: post visibility, PATCHable at ANY time — including on a
+   * LIVE post (the Worker accepts the full 5-value union and the public page
+   * reads the column on render). Powers the Live-state visibility select.
+   */
+  visibility?: 'public' | 'unlisted' | 'teaser' | 'members' | 'private';
   images?: Array<{
     sectionId: string | null;
     url: string;
@@ -217,7 +223,6 @@ export interface BlogDraftPatchBody {
     source: string;
   }>;
   sources?: Array<{ title: string; url: string }>;
-  visibility?: string;
   /**
    * Chosen appearance (P3). IDs only — the Worker resolves + bakes the token
    * snapshot from the shared theme registry at publish. `fonts` (heading/body

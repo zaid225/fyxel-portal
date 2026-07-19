@@ -864,6 +864,7 @@
     "schedule_preset_tomorrow": "Tomorrow",
     "schedule_preset_in3": "In 3 days",
     "schedule_preset_nextweek": "Next week",
-    "schedule_time_only_label": "Publish time"
+    "schedule_time_only_label": "Publish time",
+    "visibility_saved": "सहेजा गया — ~5 मिनट में लाइव"
   }
 }
