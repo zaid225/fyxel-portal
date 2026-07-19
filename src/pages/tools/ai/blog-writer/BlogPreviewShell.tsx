@@ -20,6 +20,7 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useThemeStore } from '@/stores/themeStore';
 import { BLOG_FAQ_MAX } from '@/lib/schemas/blog';
+import { isKnownBlogLayout, DEFAULT_BLOG_LAYOUT_ID } from '@/lib/themes/blog-layout-registry';
 import { BlogMarkdownPreview } from './BlogMarkdownPreview';
 import { useBlogWriter } from './BlogWriterContext';
 import {
@@ -27,6 +28,9 @@ import {
   resolvePreviewShellStyle,
   splitHeroTitle,
 } from './blog-preview-shell';
+// Per-layout preview approximations, scoped to [data-blog-preview-scope]
+// (layouts.ts on the Worker is canonical; this makes the picker VISIBLE here).
+import './blog-preview-layouts.css';
 
 export interface BlogPreviewShellProps {
   /** The assembled draft markdown (`# Title` then body). */
@@ -94,6 +98,13 @@ export function BlogPreviewShell({ markdown, appendSkeleton = false }: BlogPrevi
   );
   usePreviewShellFont(shell.fontsHref);
 
+  // The selected layout drives the per-layout preview CSS (data-layout).
+  // Unknown/stale ids fall back to the default, mirroring the Worker's
+  // resolveLayout so preview and published page degrade identically.
+  const layoutId = isKnownBlogLayout(presentation.layoutId)
+    ? presentation.layoutId
+    : DEFAULT_BLOG_LAYOUT_ID;
+
   const { title: splitTitle, body } = useMemo(() => splitHeroTitle(markdown), [markdown]);
   const stats = useMemo(() => estimatePreviewReadStats(markdown), [markdown]);
 
@@ -129,6 +140,7 @@ export function BlogPreviewShell({ markdown, appendSkeleton = false }: BlogPrevi
   return (
     <div
       data-blog-preview-scope=""
+      data-layout={layoutId}
       data-testid="blog-preview-shell"
       role="region"
       aria-label={t('blog_writer.preview_region_aria', { defaultValue: 'Blog post preview' })}

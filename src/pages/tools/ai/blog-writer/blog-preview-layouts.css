@@ -1,0 +1,258 @@
+/* Layout-aware preview (site-audit batch).
+ *
+ * BlogPreviewShell stamps `data-layout` on the scoped preview container; these
+ * rules approximate the Worker's 12 server-rendered layouts (layouts.ts is
+ * canonical) so flipping the LayoutPicker VISIBLY restructures the preview —
+ * before this, all 12 options rendered the same fixed editorial shell.
+ *
+ * Scope discipline: every selector starts with the double attribute
+ * [data-blog-preview-scope][data-layout=…] — (0,2,0)+ specificity beats the
+ * shell's single-class Tailwind utilities regardless of stylesheet order, and
+ * nothing can leak into the app chrome.
+ *
+ * DOM map (BlogPreviewShell): article > eyebrow · h1 · byline · tags ·
+ * [data-testid="blog-md-preview"] (the prose body; the HERO is its first
+ * figure) · FAQ section.
+ */
+
+/* ── Reading measures (mirror layouts.ts STRUCTURES) ─────────────────────── */
+[data-blog-preview-scope][data-layout='classic'] article { max-width: 68ch; }
+[data-blog-preview-scope][data-layout='minimal'] article { max-width: 60ch; }
+[data-blog-preview-scope][data-layout='editorial'] article { max-width: 66ch; }
+[data-blog-preview-scope][data-layout='magazine'] article { max-width: 72ch; }
+[data-blog-preview-scope][data-layout='split'] article { max-width: 70ch; }
+[data-blog-preview-scope][data-layout='feature'] article { max-width: 74ch; }
+[data-blog-preview-scope][data-layout='longform'] article { max-width: 62ch; }
+[data-blog-preview-scope][data-layout='gallery'] article { max-width: 76ch; }
+[data-blog-preview-scope][data-layout='brutalist'] article { max-width: 70ch; }
+[data-blog-preview-scope][data-layout='terminal'] article { max-width: 72ch; }
+[data-blog-preview-scope][data-layout='zine'] article { max-width: 70ch; }
+[data-blog-preview-scope][data-layout='serif'] article { max-width: 40rem; }
+
+/* ── Body typography family (serif-bodied layouts read serif, like /b) ───── */
+[data-blog-preview-scope][data-layout='classic'] [data-testid='blog-md-preview'],
+[data-blog-preview-scope][data-layout='editorial'] [data-testid='blog-md-preview'],
+[data-blog-preview-scope][data-layout='magazine'] [data-testid='blog-md-preview'],
+[data-blog-preview-scope][data-layout='longform'] [data-testid='blog-md-preview'],
+[data-blog-preview-scope][data-layout='serif'] [data-testid='blog-md-preview'] {
+  font-family: var(--font-serif);
+}
+
+/* ── minimal — type only: hero hidden, quiet title ───────────────────────── */
+[data-blog-preview-scope][data-layout='minimal'] [data-testid='blog-md-preview'] figure:first-of-type {
+  display: none;
+}
+[data-blog-preview-scope][data-layout='minimal'] article > h1 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── editorial / magazine / zine — drop-cap lead ─────────────────────────── */
+[data-blog-preview-scope][data-layout='editorial'] [data-testid='blog-md-preview'] > p:first-of-type::first-letter,
+[data-blog-preview-scope][data-layout='magazine'] [data-testid='blog-md-preview'] > p:first-of-type::first-letter,
+[data-blog-preview-scope][data-layout='zine'] [data-testid='blog-md-preview'] > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 3.1rem;
+  line-height: 0.8;
+  padding: 0.3rem 0.45rem 0 0;
+  color: var(--primary);
+}
+
+/* ── magazine — display headline + centered pull-quotes ──────────────────── */
+[data-blog-preview-scope][data-layout='magazine'] article > h1 {
+  font-size: 2.6rem;
+  line-height: 1.05;
+}
+[data-blog-preview-scope][data-layout='magazine'] [data-testid='blog-md-preview'] blockquote {
+  border-left: 0;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-style: italic;
+  text-align: center;
+  color: var(--primary);
+}
+
+/* ── split — bold masthead + accent byline rail ──────────────────────────── */
+[data-blog-preview-scope][data-layout='split'] article > h1 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+[data-blog-preview-scope][data-layout='split'] article > h1 + div {
+  border-top: 0;
+  border-left: 3px solid var(--primary);
+  padding-left: 0.8rem;
+}
+
+/* ── feature — accent-bar hero + standfirst lead ─────────────────────────── */
+[data-blog-preview-scope][data-layout='feature'] article > h1 {
+  font-size: 2.7rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+[data-blog-preview-scope][data-layout='feature'] article > h1::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 0.35rem;
+  margin-top: 1rem;
+  background: var(--primary);
+  border-radius: 999px;
+}
+[data-blog-preview-scope][data-layout='feature'] [data-testid='blog-md-preview'] > p:first-of-type {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+/* ── brutalist — hard edges, shouting title ──────────────────────────────── */
+[data-blog-preview-scope][data-layout='brutalist'] article > h1 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+}
+[data-blog-preview-scope][data-layout='brutalist'] [data-testid='blog-md-preview'] h2 {
+  border-bottom: 3px solid var(--foreground);
+  padding-bottom: 0.3rem;
+  font-family: var(--font-sans);
+}
+[data-blog-preview-scope][data-layout='brutalist'] [data-testid='blog-md-preview'] img,
+[data-blog-preview-scope][data-layout='brutalist'] [data-testid='blog-md-preview'] pre {
+  border: 2px solid var(--foreground);
+  border-radius: 0;
+}
+
+/* ── terminal — real monospace + prompt glyphs + caret ───────────────────── */
+[data-blog-preview-scope][data-layout='terminal'] article,
+[data-blog-preview-scope][data-layout='terminal'] article > h1,
+[data-blog-preview-scope][data-layout='terminal'] [data-testid='blog-md-preview'],
+[data-blog-preview-scope][data-layout='terminal'] [data-testid='blog-md-preview'] h2,
+[data-blog-preview-scope][data-layout='terminal'] [data-testid='blog-md-preview'] h3 {
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+[data-blog-preview-scope][data-layout='terminal'] article > h1 {
+  font-size: 1.8rem;
+}
+[data-blog-preview-scope][data-layout='terminal'] article > h1::before {
+  content: '$ ';
+  color: var(--primary);
+}
+[data-blog-preview-scope][data-layout='terminal'] article > h1::after {
+  content: '▌';
+  margin-left: 0.15em;
+  color: var(--primary);
+  animation: blog-preview-caret 1.1s steps(1) infinite;
+}
+@keyframes blog-preview-caret {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-blog-preview-scope][data-layout='terminal'] article > h1::after { animation: none; }
+}
+[data-blog-preview-scope][data-layout='terminal'] [data-testid='blog-md-preview'] h2::before {
+  content: '# ';
+  color: var(--muted-foreground);
+}
+[data-blog-preview-scope][data-layout='terminal'] [data-testid='blog-md-preview'] img {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* ── zine — pasted-up clippings ──────────────────────────────────────────── */
+[data-blog-preview-scope][data-layout='zine'] article > h1 {
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(-1.5deg);
+  color: var(--primary);
+  font-family: var(--font-sans);
+}
+[data-blog-preview-scope][data-layout='zine'] [data-testid='blog-md-preview'] h2 {
+  display: inline;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.1rem 0.4rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[data-blog-preview-scope][data-layout='zine'] [data-testid='blog-md-preview'] figure:not(:first-of-type) {
+  transform: rotate(-0.7deg);
+}
+[data-blog-preview-scope][data-layout='zine'] [data-testid='blog-md-preview'] figure:not(:first-of-type):nth-of-type(even) {
+  transform: rotate(0.7deg);
+}
+[data-blog-preview-scope][data-layout='zine'] [data-testid='blog-md-preview'] figure:not(:first-of-type) img {
+  border: 3px solid var(--foreground);
+  border-radius: 0;
+  box-shadow: 0.45rem 0.45rem 0 var(--primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-blog-preview-scope][data-layout='zine'] [data-testid='blog-md-preview'] figure:not(:first-of-type) {
+    transform: none;
+  }
+}
+
+/* ── serif — book page: numbered sections, generous leading ──────────────── */
+[data-blog-preview-scope][data-layout='serif'] [data-testid='blog-md-preview'] {
+  font-size: 1.1rem;
+  line-height: 1.75;
+  counter-reset: blog-preview-sec;
+}
+[data-blog-preview-scope][data-layout='serif'] article > h1 {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+[data-blog-preview-scope][data-layout='serif'] [data-testid='blog-md-preview'] h2 {
+  counter-increment: blog-preview-sec;
+  display: flow-root;
+  margin-top: 2.6rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+[data-blog-preview-scope][data-layout='serif'] [data-testid='blog-md-preview'] h2::before {
+  content: counter(blog-preview-sec, decimal-leading-zero);
+  float: left;
+  margin: 0.3rem 0.9rem 0 0;
+  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+}
+
+/* ── gallery — image-forward: figures dominate ───────────────────────────── */
+[data-blog-preview-scope][data-layout='gallery'] article > h1 {
+  font-size: 2.5rem;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+[data-blog-preview-scope][data-layout='gallery'] [data-testid='blog-md-preview'] figure {
+  margin-top: 2.2rem;
+  margin-bottom: 2.2rem;
+}
+[data-blog-preview-scope][data-layout='gallery'] [data-testid='blog-md-preview'] figure:first-of-type {
+  /* Full-bleed masthead approximation: stretch past the article padding. */
+  margin-left: calc(-1 * clamp(1.5rem, 4vw, 2.25rem));
+  margin-right: calc(-1 * clamp(1.5rem, 4vw, 2.25rem));
+  margin-top: 0;
+}
+[data-blog-preview-scope][data-layout='gallery'] [data-testid='blog-md-preview'] figure:first-of-type img {
+  border-radius: 0;
+  border: 0;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+}
+
+/* ── longform — contents affordance (structural TOC lives on /b only) ────── */
+[data-blog-preview-scope][data-layout='longform'] article > h1 {
+  font-size: 2.3rem;
+}
