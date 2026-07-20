@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { HUMANIZER_MIN_WORDS, wordCount } from '@/lib/schemas/humanizer';
 import { fetchGuide, GuideUnavailableError, type GuideResult } from '@/lib/runners/guide-runner';
+import { normalizeInput } from '@/lib/normalize-input';
 import { GuidedRewritePanel } from './GuidedRewritePanel';
 
 export function GuidedRewriteTab() {
@@ -37,10 +38,15 @@ export function GuidedRewriteTab() {
     setLoading(true);
     setError(null);
     setUnavailable(null);
+    // Strip invisibles ONCE, here, and use the same normalized string for both the analysis request
+    // and the frozen `analyzed` snapshot. The panel slices `analyzed` by the server's [start,end)
+    // offsets — computed on exactly this string — so a zero-width space in the paste can no longer
+    // shift every underline. (The server also normalizes; matching it here is what keeps them aligned.)
+    const normalized = normalizeInput(draft);
     try {
-      const result = await fetchGuide(draft);
+      const result = await fetchGuide(normalized);
       setGuide(result);
-      setAnalyzed(draft);
+      setAnalyzed(normalized);
     } catch (e) {
       if (e instanceof GuideUnavailableError) setUnavailable(e.message);
       else setError(e instanceof Error ? e.message : String(e));
