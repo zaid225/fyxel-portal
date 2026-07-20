@@ -582,7 +582,7 @@ export default function BlogPublicPage() {
           </div>
           {/* Listen to this article — native Web Speech; self-hides without TTS. */}
           <div className="mt-5">
-            <ListenToArticle />
+            <ListenToArticle slug={slug} />
           </div>
           {hero ? (
             <div

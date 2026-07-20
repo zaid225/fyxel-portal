@@ -453,6 +453,7 @@ export interface BlogResource {
   index_tagline: string;
   index_title: string;
   listen: string;
+  listen_download: string;
   listen_pause: string;
   listen_resume: string;
   listen_stop: string;
@@ -534,6 +535,7 @@ export type BlogKey =
   | "index_tagline"
   | "index_title"
   | "listen"
+  | "listen_download"
   | "listen_pause"
   | "listen_resume"
   | "listen_stop"

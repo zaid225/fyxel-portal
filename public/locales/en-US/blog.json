@@ -106,5 +106,6 @@
   "listen": "Listen",
   "listen_pause": "Pause",
   "listen_resume": "Resume",
-  "listen_stop": "Stop listening"
+  "listen_stop": "Stop listening",
+  "listen_download": "MP3"
 }

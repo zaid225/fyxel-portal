@@ -122,5 +122,6 @@
   "listen": "Escuchar",
   "listen_pause": "Pausar",
   "listen_resume": "Reanudar",
-  "listen_stop": "Dejar de escuchar"
+  "listen_stop": "Dejar de escuchar",
+  "listen_download": "MP3"
 }

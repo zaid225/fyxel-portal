@@ -1,55 +1,71 @@
 // ListenToArticle — "Listen to this article" via the native Web Speech API
-// (site-audit batch). SPA twin of the Worker page's listen island: zero
-// external TTS services, zero cost, works offline-ish (voices are local).
+// (site-audit batch, audio reader v2). SPA twin of the Worker page's listen
+// island: zero external TTS services for playback.
 //
 // Mechanics (mirrors the island — keep the two in sync):
 // - Renders nothing when speechSynthesis is unavailable (feature-detected).
 // - Reads PROSE blocks only from the tagged article container
 //   ([data-blog-article]): headings, paragraphs, list items, quotes — never
-//   captions, code, or chrome. Text is collected lazily on first play so the
-//   component never races the article render.
+//   captions, code, or chrome. Elements are collected lazily on first play so
+//   the component never races the article render.
 // - One utterance PER BLOCK, queued by index — long single utterances stall
-//   silently in Chrome; per-block queuing also gives a natural progress unit
-//   and makes pause/resume (cancel + continue from index) reliable everywhere.
+//   silently in Chrome; per-block queuing also gives a natural progress unit,
+//   makes pause/resume (cancel + continue from index) reliable everywhere,
+//   and is the SYNC UNIT for highlighting: the active block carries
+//   `.blog-tts-active` (theme-accent glow, styled in index.css) and scrolls
+//   into view. Block-level by design — word-level onboundary events are
+//   unreliable across browsers/voices.
+// - MP3 download: fetches the Worker's narration endpoint
+//   (GET /api/blog/public/:slug/audio). The route is DARK until the operator
+//   enables server TTS — a 501 hides the button for the session (the browser
+//   cannot capture Web Speech output, so a real MP3 is server-made only).
 // - Auto-pauses when the tab hides; cancels on unmount/navigation.
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Headphones, Pause, Play, Square } from 'lucide-react';
+import { Download, Headphones, Loader2, Pause, Play, Square } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { backendUrl } from '@/lib/runners/backend-fetch';
 
 const BLOCK_SELECTOR = 'h1,h2,h3,p,li,blockquote';
 const SKIP_CLOSEST =
   'figure,figcaption,pre,section.sources,section.comments,section.faq,.lock,.rest-outline';
 
-function collectBlocks(): string[] {
+interface SpokenBlock {
+  el: HTMLElement;
+  text: string;
+}
+
+function collectBlocks(): SpokenBlock[] {
   const root = document.querySelector('[data-blog-article]');
   if (!root) return [];
-  const out: string[] = [];
+  const out: SpokenBlock[] = [];
   root.querySelectorAll<HTMLElement>(BLOCK_SELECTOR).forEach((el) => {
     if (el.closest(SKIP_CLOSEST)) return;
     const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
-    if (text) out.push(text);
+    if (text) out.push({ el, text });
   });
   return out;
 }
 
 type ListenState = 'idle' | 'playing' | 'paused';
+type DownloadState = 'idle' | 'busy' | 'unavailable';
 
-export function ListenToArticle() {
+export function ListenToArticle({ slug }: { slug: string }) {
   const { t } = useTranslation('blog');
   const [state, setState] = useState<ListenState>('idle');
   const [progress, setProgress] = useState<{ at: number; total: number } | null>(null);
-  const blocksRef = useRef<string[]>([]);
+  const [download, setDownload] = useState<DownloadState>('idle');
+  const blocksRef = useRef<SpokenBlock[]>([]);
   const indexRef = useRef(0);
+  const activeRef = useRef<HTMLElement | null>(null);
   const stateRef = useRef<ListenState>('idle');
   stateRef.current = state;
 
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-  // Cancel any queued speech when the reader unmounts (route change) and
-  // auto-pause when the tab is hidden — background narration is disorienting.
+  // Clear highlight + cancel queued speech on unmount; auto-pause on tab hide.
   useEffect(() => {
     if (!supported) return;
     const onHide = () => {
@@ -58,12 +74,29 @@ export function ListenToArticle() {
     document.addEventListener('visibilitychange', onHide);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
+      activeRef.current?.classList.remove('blog-tts-active');
       window.speechSynthesis.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supported]);
 
   if (!supported) return null;
+
+  const mark = (el: HTMLElement | null) => {
+    activeRef.current?.classList.remove('blog-tts-active');
+    activeRef.current = el;
+    if (el) {
+      el.classList.add('blog-tts-active');
+      const calm =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try {
+        el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      } catch {
+        // scrollIntoView options unsupported — highlighting alone still works
+      }
+    }
+  };
 
   const speakFrom = (i: number) => {
     const blocks = blocksRef.current;
@@ -73,7 +106,8 @@ export function ListenToArticle() {
     }
     indexRef.current = i;
     setProgress({ at: i + 1, total: blocks.length });
-    const utterance = new SpeechSynthesisUtterance(blocks[i]!);
+    mark(blocks[i]!.el);
+    const utterance = new SpeechSynthesisUtterance(blocks[i]!.text);
     utterance.onend = () => {
       if (stateRef.current === 'playing') speakFrom(indexRef.current + 1);
     };
@@ -100,7 +134,37 @@ export function ListenToArticle() {
     stateRef.current = 'idle';
     indexRef.current = 0;
     setProgress(null);
+    mark(null);
     window.speechSynthesis.cancel();
+  };
+
+  const downloadMp3 = async () => {
+    if (download !== 'idle') return;
+    setDownload('busy');
+    try {
+      const res = await fetch(backendUrl(`/api/blog/public/${encodeURIComponent(slug)}/audio`));
+      if (res.status === 501) {
+        // Server narration not enabled — hide the button for this session.
+        setDownload('unavailable');
+        return;
+      }
+      if (!res.ok) {
+        setDownload('idle');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}.mp3`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setDownload('idle');
+    } catch {
+      setDownload('idle');
+    }
   };
 
   return (
@@ -140,6 +204,23 @@ export function ListenToArticle() {
       ) : (
         <Headphones className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
       )}
+      {download !== 'unavailable' ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground"
+          onClick={() => void downloadMp3()}
+          disabled={download === 'busy'}
+          data-testid="blog-listen-download"
+        >
+          {download === 'busy' ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          {t('listen_download', { defaultValue: 'MP3' })}
+        </Button>
+      ) : null}
       {progress ? (
         <span className="tabular-nums text-muted-foreground" data-testid="blog-listen-progress">
           {progress.at} / {progress.total}

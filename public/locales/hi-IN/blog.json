@@ -122,5 +122,6 @@
   "listen": "सुनें",
   "listen_pause": "रोकें",
   "listen_resume": "जारी रखें",
-  "listen_stop": "सुनना बंद करें"
+  "listen_stop": "सुनना बंद करें",
+  "listen_download": "MP3"
 }

@@ -578,3 +578,19 @@ body {
   color: var(--primary);
   letter-spacing: 0.02em;
 }
+
+/* ===========================================================================
+   Blog narration highlight (audio reader v2) — the block currently being
+   spoken by ListenToArticle carries .blog-tts-active. color-mix on the theme
+   primary means every blog theme (and per-post presentationCss) restyles the
+   glow automatically. scroll-margin keeps the scroll-follow clear of the
+   reading-progress bar.
+   =========================================================================== */
+
+[data-blog-reader-scope] .blog-tts-active {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 16%, transparent);
+  border-radius: 4px;
+  scroll-margin: 6rem;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
