@@ -217,6 +217,28 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
           </span>
         </div>
         <Progress value={pct} className="h-1" />
+        {/* RHYTHM (burstiness) — how much your sentence lengths/surprise vary. Craft signal, not a
+            score. Low = flat/uniform → coach the student to break the rhythm (Step B). */}
+        {typeof guide.rhythm === 'number' ? (
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground" data-testid="hm-guide-rhythm">
+            <span className="font-medium uppercase tracking-wide">
+              {t('text_humanizer.rhythm_label', { defaultValue: 'Rhythm' })}
+            </span>
+            <div className="h-1 w-16 overflow-hidden rounded bg-muted">
+              <div
+                className="h-full rounded bg-primary"
+                style={{ width: `${Math.round(Math.max(0, Math.min(1, guide.rhythm)) * 100)}%` }}
+              />
+            </div>
+            <span>
+              {guide.rhythm < 0.4
+                ? t('text_humanizer.rhythm_low', {
+                    defaultValue: 'Flat — break it up: put a short sentence next to a long one.',
+                  })
+                : t('text_humanizer.rhythm_high', { defaultValue: 'Good variation.' })}
+            </span>
+          </div>
+        ) : null}
         {accepted.size > 0 ? (
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Button size="sm" variant="outline" onClick={copyFinished} data-testid="hm-guide-copy">
@@ -262,6 +284,36 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
                   </Badge>
                 ))}
               </div>
+
+              {/* SURPRISE meter — a writing-craft signal (how unpredictable this sentence reads under a
+                  language model), NEVER a detector probability. Low surprise = predictable = coach the
+                  student to inject their own unexpected words (Step A). */}
+              {typeof active.surprise === 'number' ? (
+                <div className="flex flex-col gap-1" data-testid="hm-guide-surprise">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-medium uppercase tracking-wide text-muted-foreground">
+                      {t('text_humanizer.surprise_label', { defaultValue: 'Surprise' })}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {active.surprise < 0.35
+                        ? t('text_humanizer.surprise_low', {
+                            defaultValue: 'Predictable — swap in a word the machine would not expect.',
+                          })
+                        : active.surprise < 0.6
+                          ? t('text_humanizer.surprise_mid', {
+                              defaultValue: 'Getting there — one or two sharper, more personal words.',
+                            })
+                          : t('text_humanizer.surprise_high', { defaultValue: 'Reads like you.' })}
+                    </span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded bg-muted">
+                    <div
+                      className="h-full rounded bg-primary transition-all"
+                      style={{ width: `${Math.round(Math.max(0, Math.min(1, active.surprise)) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ) : null}
 
               <p className="text-sm font-medium leading-6">{active.question}</p>
 

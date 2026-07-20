@@ -51,6 +51,9 @@ export interface GuidedSpan {
   question: string | null;
   /** Reason COUNT, never a likelihood. */
   priority: number;
+  /** Writing-craft meter (0..1): how SURPRISING (unpredictable) this sentence reads. A craft signal
+   *  to coach the student's own edits — NEVER a detector probability. null when the scorer is off. */
+  surprise?: number | null;
 }
 
 export interface GuideResult {
@@ -65,6 +68,9 @@ export interface GuideResult {
   flaggedWordCount: number;
   /** ALWAYS present. Render it — it is the honesty contract, not decoration. */
   caveat: string;
+  /** Document RHYTHM meter (0..1): burstiness = spread of per-sentence surprise. A craft signal, not
+   *  a detector score. null when the scorer is off. */
+  rhythm?: number | null;
 }
 
 export interface GuideCheckResult {
