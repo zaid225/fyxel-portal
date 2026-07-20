@@ -608,7 +608,7 @@ body {
   position: absolute;
   inset: -0.25rem -0.5rem;
   background: var(--primary);
-  opacity: 0.16;
+  opacity: 0.28;
   border-radius: 6px;
   pointer-events: none;
   z-index: -1;
