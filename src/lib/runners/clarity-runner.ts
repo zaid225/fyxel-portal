@@ -9,6 +9,7 @@
 // pass any detector.
 
 import { backendFetch } from './backend-fetch';
+import { throwIfModerated } from './moderation';
 
 export interface ClarityResult {
   status: 'edited' | 'kept_original' | 'inconclusive';
@@ -63,6 +64,7 @@ export async function runClarity(text: string): Promise<ClarityResult> {
     if (code === 'NOT_IMPLEMENTED' || code === 'MODEL_UNAVAILABLE') {
       throw new ClarityUnavailableError(msg);
     }
+    throwIfModerated(body); // 422 INPUT_FLAGGED_PROFANITY / 403 ACCOUNT_SUSPENDED → ModerationError
     throw new Error(msg);
   }
   return body.outputs.data;

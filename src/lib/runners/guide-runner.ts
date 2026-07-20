@@ -14,6 +14,7 @@
 // flow produces, and why it does not promise a bypass.
 
 import { backendFetch } from './backend-fetch';
+import { throwIfModerated } from './moderation';
 
 export type GuideReasonKind =
   | 'ai_tell'
@@ -117,6 +118,7 @@ async function callGuide<T>(path: string, inputs: Record<string, unknown>): Prom
     if (code === 'NOT_IMPLEMENTED' || code === 'MODEL_UNAVAILABLE') {
       throw new GuideUnavailableError(msg);
     }
+    throwIfModerated(body); // 422 INPUT_FLAGGED_PROFANITY / 403 ACCOUNT_SUSPENDED → ModerationError
     throw new Error(msg);
   }
   return body.outputs.data;

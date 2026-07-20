@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { HUMANIZER_MIN_WORDS, wordCount } from '@/lib/schemas/humanizer';
 import { fetchGuide, GuideUnavailableError, type GuideResult } from '@/lib/runners/guide-runner';
+import { moderationMessage } from '@/lib/runners/moderation';
 import { normalizeInput } from '@/lib/normalize-input';
 import { GuidedRewritePanel } from './GuidedRewritePanel';
 
@@ -48,7 +49,9 @@ export function GuidedRewriteTab() {
       setGuide(result);
       setAnalyzed(normalized);
     } catch (e) {
-      if (e instanceof GuideUnavailableError) setUnavailable(e.message);
+      const mod = moderationMessage(e, t);
+      if (mod) setError(mod);
+      else if (e instanceof GuideUnavailableError) setUnavailable(e.message);
       else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);

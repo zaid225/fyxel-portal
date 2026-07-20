@@ -102,6 +102,8 @@
     "anchor_copied": "Copied — that's your text now.",
     "anchor_success_note": "This is your writing's phrasing carrying the source's facts — check it still says what you mean.",
     "anchor_unavailable": "Anchor edit is not enabled on this deployment yet.",
+    "moderation_warning": "That text was flagged as inappropriate and was not processed. You have {remaining} warning(s) left before your account is suspended.",
+    "moderation_suspended": "Your account is suspended for repeated policy violations. Contact support if you think this is a mistake.",
     "guided_unavailable": "Guided Rewrite is not enabled on this deployment yet.",
     "guided_restart": "Start over with a new draft",
     "guided_input_label": "Paste your draft",

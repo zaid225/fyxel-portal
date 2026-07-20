@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Check, Copy, Loader2, Sparkles } from 'lucide-react';
 import { runClarity, ClarityUnavailableError, type ClarityResult } from '@/lib/runners/clarity-runner';
+import { moderationMessage } from '@/lib/runners/moderation';
 
 const MIN_WORDS = 30;
 
@@ -48,7 +49,10 @@ export function ClarityQuickAction({ text }: Props) {
     try {
       setResult(await runClarity(text));
     } catch (e) {
-      if (e instanceof ClarityUnavailableError) {
+      const mod = moderationMessage(e, t);
+      if (mod) {
+        setError(mod);
+      } else if (e instanceof ClarityUnavailableError) {
         setUnavailable(true);
       } else {
         setError(e instanceof Error ? e.message : String(e));

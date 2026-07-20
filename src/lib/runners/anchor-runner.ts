@@ -8,6 +8,7 @@
 // refusal is a NORMAL result — `accepted:false` with a reason — not an error.
 
 import { backendFetch } from './backend-fetch';
+import { throwIfModerated } from './moderation';
 
 export interface AnchorResult {
   output: string;
@@ -54,6 +55,7 @@ async function callAnchor<T>(path: string, inputs: Record<string, unknown>): Pro
     if (code === 'NOT_IMPLEMENTED' || code === 'MODEL_UNAVAILABLE') {
       throw new AnchorUnavailableError(msg);
     }
+    throwIfModerated(body); // 422 INPUT_FLAGGED_PROFANITY / 403 ACCOUNT_SUSPENDED → ModerationError
     throw new Error(msg);
   }
   return body.outputs.data;

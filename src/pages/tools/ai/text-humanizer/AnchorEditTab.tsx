@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { HUMANIZER_MIN_WORDS, wordCount } from '@/lib/schemas/humanizer';
 import { fetchAnchor, AnchorUnavailableError, type AnchorResult } from '@/lib/runners/anchor-runner';
+import { moderationMessage } from '@/lib/runners/moderation';
 
 /** A seed only needs a few genuine sentences — much shorter than the content being rewritten. */
 const SEED_MIN_WORDS = 15;
@@ -48,7 +49,9 @@ export function AnchorEditTab() {
       const res = await fetchAnchor(source, anchor);
       setResult(res);
     } catch (e) {
-      if (e instanceof AnchorUnavailableError) setUnavailable(e.message);
+      const mod = moderationMessage(e, t);
+      if (mod) setError(mod);
+      else if (e instanceof AnchorUnavailableError) setUnavailable(e.message);
       else setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
