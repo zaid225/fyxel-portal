@@ -1876,58 +1876,94 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {/* Image source studio (Unsplash / AI / your image) — needs a bound draft
-          to generate/upload/import against. Same gate as the publish-time
-          panels; works in AI + blank-editor modes. */}
-      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') && state.draftId !== null ? (
-        <BlogImageStudio onFindImages={() => void fetchImages()} imagesBusy={state.imagesStatus === 'loading'} />
-      ) : null}
-
-      {(phase === 'draft_ready' || phase === 'auditing') && state.outline ? (
-        <DraftPanel
-          markdown={draftMarkdown}
-          title={state.outline.title}
-          busy={phase === 'auditing'}
-          draftId={state.draftId}
-          onBackToOutline={() => dispatch({ type: 'BACK_TO', phase: 'outline_ready' })}
-          onAudit={runAudit}
-          onUse={trackImages}
-        />
-      ) : null}
-
-      {phase === 'draft_ready' && state.outline && state.research ? (
-        <SectionTools
-          outline={state.outline}
-          research={state.research}
-          tone={state.options.tone}
-          sectionsMarkdown={state.sectionsMarkdown}
-          onReplaceSection={(sectionId, markdown) =>
-            dispatch({ type: 'SECTION_WRITTEN', sectionId, markdown })
-          }
-        />
-      ) : null}
-
-      {phase === 'audited' && state.audit ? (
-        <AuditPanel
-          audit={state.audit}
-          draftMarkdown={draftMarkdown}
-          onBackToDraft={() => dispatch({ type: 'BACK_TO', phase: 'draft_ready' })}
-        />
+      {/* No-bound-draft fallback (persistence off/unavailable): the draft
+          panels still render full-width so the tool works exactly as before
+          Track B — only the publish-time grid needs a server draft. */}
+      {state.draftId === null ? (
+        <>
+          {(phase === 'draft_ready' || phase === 'auditing') && state.outline ? (
+            <DraftPanel
+              markdown={draftMarkdown}
+              title={state.outline.title}
+              busy={phase === 'auditing'}
+              draftId={state.draftId}
+              onBackToOutline={() => dispatch({ type: 'BACK_TO', phase: 'outline_ready' })}
+              onAudit={runAudit}
+              onUse={trackImages}
+            />
+          ) : null}
+          {phase === 'draft_ready' && state.outline && state.research ? (
+            <SectionTools
+              outline={state.outline}
+              research={state.research}
+              tone={state.options.tone}
+              sectionsMarkdown={state.sectionsMarkdown}
+              onReplaceSection={(sectionId, markdown) =>
+                dispatch({ type: 'SECTION_WRITTEN', sectionId, markdown })
+              }
+            />
+          ) : null}
+          {phase === 'audited' && state.audit ? (
+            <AuditPanel
+              audit={state.audit}
+              draftMarkdown={draftMarkdown}
+              onBackToDraft={() => dispatch({ type: 'BACK_TO', phase: 'draft_ready' })}
+            />
+          ) : null}
+        </>
       ) : null}
 
       {/* ── Finalize + publish workspace ──────────────────────────────────
-          Two columns on xl: the editing panels (targeting, appearance,
-          FAQ, publish) on the LEFT, a STICKY live preview on the RIGHT so
-          the layout/theme picker and its result sit side by side (no more
-          "pick a layout, scroll down to see it"). Below xl it stacks in the
-          natural edit-then-preview order. The preview shares the panels'
-          gate (draft_ready || audited || custom), fixing the old gap where
-          `audited`/`custom` showed the Appearance picker with NO preview. */}
-      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
+          ONE two-column surface for everything after the draft lands (UI-gap
+          pass 2026-07-20: the draft/section/image panels used to stack
+          full-width ABOVE this grid, pushing the preview below the fold; and
+          the grid vanished during 'auditing', so clicking Audit made the
+          whole workspace flicker away and back). Left: every editing panel
+          in work order — draft → audit → sections → images → identity →
+          targeting → appearance → FAQ → publish. Right: the STICKY live
+          preview, beside the panels from the first scroll. Below xl it
+          stacks in the natural edit-then-preview order. */}
+      {(phase === 'draft_ready' || phase === 'auditing' || phase === 'audited' || phase === 'custom') &&
       state.outline &&
       state.draftId !== null ? (
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:items-start xl:gap-6">
           <div className="min-w-0 space-y-6">
+            {(phase === 'draft_ready' || phase === 'auditing') ? (
+              <DraftPanel
+                markdown={draftMarkdown}
+                title={state.outline.title}
+                busy={phase === 'auditing'}
+                draftId={state.draftId}
+                onBackToOutline={() => dispatch({ type: 'BACK_TO', phase: 'outline_ready' })}
+                onAudit={runAudit}
+                onUse={trackImages}
+              />
+            ) : null}
+            {phase === 'audited' && state.audit ? (
+              <AuditPanel
+                audit={state.audit}
+                draftMarkdown={draftMarkdown}
+                onBackToDraft={() => dispatch({ type: 'BACK_TO', phase: 'draft_ready' })}
+              />
+            ) : null}
+            {phase === 'draft_ready' && state.research ? (
+              <SectionTools
+                outline={state.outline}
+                research={state.research}
+                tone={state.options.tone}
+                sectionsMarkdown={state.sectionsMarkdown}
+                onReplaceSection={(sectionId, markdown) =>
+                  dispatch({ type: 'SECTION_WRITTEN', sectionId, markdown })
+                }
+              />
+            ) : null}
+            {/* Image source studio (Unsplash / AI / your image). */}
+            {phase !== 'auditing' ? (
+              <BlogImageStudio
+                onFindImages={() => void fetchImages()}
+                imagesBusy={state.imagesStatus === 'loading'}
+              />
+            ) : null}
             {/* Author-name claim (Track C2): self-hides unless the signed-in
                 user has no username yet. Own Suspense — route-lazy namespace. */}
             <Suspense fallback={null}>
