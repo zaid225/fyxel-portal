@@ -23,9 +23,18 @@ vi.mock('react-i18next', () => ({
 // The engagement block (Batch 2.5) pulls Clerk hooks — render signed-out so
 // the page mounts without a ClerkProvider (this suite only exercises the
 // beacon + views meta line; engagement behavior has its own suites).
+//
+// SignInButton MUST be mocked too: FollowButton (Batch 8) renders it on every
+// post byline, and a missing named export resolves to `undefined` — React then
+// throws "Element type is invalid" MID-RENDER and unmounts the whole page to
+// an empty root. That silent unmount broke all 8 of this suite's tests the
+// moment FollowButton landed (the live page was always fine — only the mock
+// was stale). Keep this factory in sync with every Clerk export the reader
+// tree imports.
 vi.mock('@clerk/clerk-react', () => ({
   useAuth: () => ({ isSignedIn: false, isLoaded: true, getToken: async () => null }),
   useUser: () => ({ isSignedIn: false, isLoaded: true, user: null }),
+  SignInButton: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ getAuthToken: async () => null, isAuthenticated: false, clerkLoaded: true }),
