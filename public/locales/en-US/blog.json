@@ -88,6 +88,13 @@
   "members_gate_signin": "Sign in to read",
   "members_gate_upgrade_body": "Upgrade your plan to read the full story.",
   "members_gate_upgrade_cta": "See plans",
+  "teaser_gate_title": "Keep reading with a free account",
+  "teaser_gate_body": "Sign in — or create a free Fyxel account — to read the full story.",
+  "teaser_gate_signin": "Sign in to keep reading",
+  "teaser_gate_signup": "Create a free account",
+  "unavailable_title": "This story isn't available",
+  "unavailable_body": "It may be private, unpublished, or the link may be out of date.",
+  "unavailable_cta": "Browse all posts",
   "tag_hub": {
     "eyebrow": "Tag",
     "title": "Posts tagged “{tag}”",

@@ -18,7 +18,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { SignInButton, useAuth } from '@clerk/clerk-react';
+import { SignInButton, SignUpButton, useAuth } from '@clerk/clerk-react';
 import DOMPurify from 'dompurify';
 import { ExternalLink, Eye, Library, Link2, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 
@@ -383,7 +383,33 @@ export default function BlogPublicPage() {
   }, [post]);
 
   if (!slug) return <Navigate to="/not-found" replace />;
-  if (query.isSuccess && post === null) return <Navigate to="/not-found" replace />;
+  // Unknown slug OR a private post (the backend hides existence behind one
+  // 404): a friendly in-blog panel instead of the generic site 404, so a
+  // reader who was handed a now-private link understands what happened —
+  // without confirming which of the two cases this is.
+  if (query.isSuccess && post === null) {
+    return (
+      <div className="mx-auto w-full max-w-[68ch] px-4 py-24 text-center" data-testid="blog-post-unavailable">
+        <span
+          className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+          aria-hidden="true"
+        >
+          <Lock className="h-5 w-5" />
+        </span>
+        <h1 className="mt-5 text-xl font-semibold tracking-tight">
+          {t('unavailable_title', { defaultValue: "This story isn't available" })}
+        </h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+          {t('unavailable_body', {
+            defaultValue: 'It may be private, unpublished, or the link may be out of date.',
+          })}
+        </p>
+        <Button asChild variant="outline" className="mt-6">
+          <Link to="/blog">{t('unavailable_cta', { defaultValue: 'Browse all posts' })}</Link>
+        </Button>
+      </div>
+    );
+  }
 
   if (query.isPending) return <PostSkeleton />;
 
@@ -457,14 +483,19 @@ export default function BlogPublicPage() {
   const hero = layout?.hero === 'none' ? null : (post.images[0] ?? null);
   const heroWide = layout?.hero === 'full-bleed';
 
-  // ── Members visibility (item 5) ────────────────────────────────────────────
-  // Members badge shows on both the teaser and the full post. Lock state: trust
-  // the Worker's explicit `locked` flag when present, else infer from the
-  // members gate + the Clerk session (frozen contract: any signed-in request
-  // gets the full post). Feature-detects — a Worker that doesn't honor the token
-  // yet still degrades to today's teaser without errors.
+  // ── Gated visibility (members + teaser) ────────────────────────────────────
+  // Lock state, most-trusted signal first: the Worker's explicit `teaser: true`
+  // (the body IS server-truncated), then the `locked` flag, then inference from
+  // visibility + the Clerk session (frozen contract: any signed-in request gets
+  // the full post for BOTH gated modes). Feature-detects — a Worker that
+  // doesn't honor the token yet still degrades to the teaser without errors.
   const isMembersOnly = post.visibility === 'members';
-  const isLocked = typeof post.locked === 'boolean' ? post.locked : isMembersOnly && !isSignedIn;
+  const isTeaserMode = post.visibility === 'teaser';
+  const isLocked =
+    post.teaser === true ||
+    (typeof post.locked === 'boolean'
+      ? post.locked
+      : (isMembersOnly || isTeaserMode) && !isSignedIn);
 
   // Owner = the signed-in viewer's claimed username matches the post author's
   // (case-insensitive). Drives the owner-only visibility badges below.
@@ -663,6 +694,17 @@ export default function BlogPublicPage() {
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
 
+        {/* Locked posts: the last visible lines dissolve into a blurred fade so
+            the cut reads as "there is more", not as a broken page. Pure overlay
+            (negative-margin, pointer-events-none) — the hidden remainder is
+            NEVER in the DOM; the server already truncated it. */}
+        {isLocked ? (
+          <div className="pointer-events-none relative mx-auto -mt-40 h-40 w-full" aria-hidden="true">
+            <div className="absolute inset-0 backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,transparent,black_60%)]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/70 to-background" />
+          </div>
+        ) : null}
+
         {/* Members gate — a locked members post shows the teaser body above, then
             this sign-in/upgrade CTA instead of the full closing sections. */}
         {isLocked ? (
@@ -675,26 +717,43 @@ export default function BlogPublicPage() {
                 <Lock className="h-5 w-5" />
               </span>
               <h2 className="mt-4 text-lg font-semibold tracking-tight">
-                {t('members_gate_title', { defaultValue: 'This is a members-only post' })}
+                {isTeaserMode
+                  ? t('teaser_gate_title', { defaultValue: 'Keep reading with a free account' })
+                  : t('members_gate_title', { defaultValue: 'This is a members-only post' })}
               </h2>
               <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
-                {isSignedIn
-                  ? t('members_gate_upgrade_body', { defaultValue: 'Upgrade your plan to read the full story.' })
-                  : t('members_gate_body', { defaultValue: 'Sign in with your membership to read the full story.' })}
+                {isTeaserMode
+                  ? t('teaser_gate_body', {
+                      defaultValue: 'Sign in — or create a free Fyxel account — to read the full story.',
+                    })
+                  : isSignedIn
+                    ? t('members_gate_upgrade_body', { defaultValue: 'Upgrade your plan to read the full story.' })
+                    : t('members_gate_body', { defaultValue: 'Sign in with your membership to read the full story.' })}
               </p>
-              <div className="mt-5 flex justify-center">
-                {isSignedIn ? (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                {isSignedIn && !isTeaserMode ? (
                   <Button asChild>
                     <Link to="/pricing" data-testid="blog-members-upgrade">
                       {t('members_gate_upgrade_cta', { defaultValue: 'See plans' })}
                     </Link>
                   </Button>
                 ) : (
-                  <SignInButton mode="modal">
-                    <Button data-testid="blog-members-signin">
-                      {t('members_gate_signin', { defaultValue: 'Sign in to read' })}
-                    </Button>
-                  </SignInButton>
+                  <>
+                    <SignInButton mode="modal">
+                      <Button data-testid="blog-members-signin">
+                        {isTeaserMode
+                          ? t('teaser_gate_signin', { defaultValue: 'Sign in to keep reading' })
+                          : t('members_gate_signin', { defaultValue: 'Sign in to read' })}
+                      </Button>
+                    </SignInButton>
+                    {isTeaserMode ? (
+                      <SignUpButton mode="modal">
+                        <Button variant="outline" data-testid="blog-teaser-signup">
+                          {t('teaser_gate_signup', { defaultValue: 'Create a free account' })}
+                        </Button>
+                      </SignUpButton>
+                    ) : null}
+                  </>
                 )}
               </div>
             </div>

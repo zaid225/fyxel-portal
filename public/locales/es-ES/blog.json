@@ -104,6 +104,13 @@
   "members_gate_signin": "Iniciar sesión para leer",
   "members_gate_upgrade_body": "Mejora tu plan para leer la historia completa.",
   "members_gate_upgrade_cta": "Ver planes",
+  "teaser_gate_title": "Sigue leyendo con una cuenta gratuita",
+  "teaser_gate_body": "Inicia sesión — o crea una cuenta gratuita de Fyxel — para leer la historia completa.",
+  "teaser_gate_signin": "Inicia sesión para seguir leyendo",
+  "teaser_gate_signup": "Crear una cuenta gratuita",
+  "unavailable_title": "Esta historia no está disponible",
+  "unavailable_body": "Puede ser privada, estar despublicada o el enlace puede estar desactualizado.",
+  "unavailable_cta": "Ver todas las entradas",
   "tag_hub": {
     "eyebrow": "Tag",
     "title": "Posts tagged “{tag}”",

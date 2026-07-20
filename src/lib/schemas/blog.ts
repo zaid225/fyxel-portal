@@ -874,6 +874,14 @@ const blogPublicPostObjectSchema = z.object({
    * Clerk session, degrading to today's teaser without errors.
    */
   locked: z.boolean().nullable().optional().default(null),
+  /**
+   * Server-truncated body marker (visibility-fix 2026-07-20). `true` when the
+   * Worker returned the ~22% teaser of a gated (`teaser`/`members`) post to a
+   * signed-out reader — the reader must show the sign-in gate and treat
+   * `html` as partial. Absent on full projections and older Workers (which
+   * instead surface the lock via `visibility` + session inference).
+   */
+  teaser: z.boolean().nullable().optional().default(null),
   seo: z
     .object({
       title: z.string().nullable().optional().default(null),
