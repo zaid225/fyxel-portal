@@ -4233,6 +4233,11 @@ export interface ToolsResource {
     audit_caveat: string;
     audit_heading: string;
     auditing: string;
+    auto_create: string;
+    auto_create_hint: string;
+    autopilot_hint: string;
+    autopilot_outlining: string;
+    autopilot_writing: string;
     autosave_error: string;
     autosave_failed_body: string;
     autosave_failed_title: string;
@@ -4392,6 +4397,7 @@ export interface ToolsResource {
     font_preview_title: string;
     font_theme_default: string;
     generate_outline: string;
+    guided_instead: string;
     image_added: string;
     image_ai_aspect_label: string;
     image_ai_aspect_square: string;
@@ -9169,6 +9175,20 @@ export interface ToolsResource {
   text_humanizer: {
     advanced_label: string;
     already_human_message: string;
+    anchor_copied: string;
+    anchor_copy: string;
+    anchor_error: string;
+    anchor_intro: string;
+    anchor_refused: string;
+    anchor_run: string;
+    anchor_seed_help: string;
+    anchor_seed_label: string;
+    anchor_seed_placeholder: string;
+    anchor_source_label: string;
+    anchor_source_placeholder: string;
+    anchor_success_note: string;
+    anchor_too_short: string;
+    anchor_unavailable: string;
     caveats_heading: string;
     char_counter: string;
     classification_full_ai: string;
@@ -9238,6 +9258,7 @@ export interface ToolsResource {
     metrics_delta_heading: string;
     metrics_proof_heading: string;
     original_heading: string;
+    pagemode_anchor: string;
     pagemode_guide: string;
     reverted_note: string;
     reverted_title: string;
@@ -10530,6 +10551,11 @@ export type ToolsKey =
   | "blog_writer.audit_caveat"
   | "blog_writer.audit_heading"
   | "blog_writer.auditing"
+  | "blog_writer.auto_create"
+  | "blog_writer.auto_create_hint"
+  | "blog_writer.autopilot_hint"
+  | "blog_writer.autopilot_outlining"
+  | "blog_writer.autopilot_writing"
   | "blog_writer.autosave_error"
   | "blog_writer.autosave_failed_body"
   | "blog_writer.autosave_failed_title"
@@ -10689,6 +10715,7 @@ export type ToolsKey =
   | "blog_writer.font_preview_title"
   | "blog_writer.font_theme_default"
   | "blog_writer.generate_outline"
+  | "blog_writer.guided_instead"
   | "blog_writer.image_added"
   | "blog_writer.image_ai_aspect_label"
   | "blog_writer.image_ai_aspect_square"
@@ -14542,6 +14569,20 @@ export type ToolsKey =
   | "text_diff.title"
   | "text_humanizer.advanced_label"
   | "text_humanizer.already_human_message"
+  | "text_humanizer.anchor_copied"
+  | "text_humanizer.anchor_copy"
+  | "text_humanizer.anchor_error"
+  | "text_humanizer.anchor_intro"
+  | "text_humanizer.anchor_refused"
+  | "text_humanizer.anchor_run"
+  | "text_humanizer.anchor_seed_help"
+  | "text_humanizer.anchor_seed_label"
+  | "text_humanizer.anchor_seed_placeholder"
+  | "text_humanizer.anchor_source_label"
+  | "text_humanizer.anchor_source_placeholder"
+  | "text_humanizer.anchor_success_note"
+  | "text_humanizer.anchor_too_short"
+  | "text_humanizer.anchor_unavailable"
   | "text_humanizer.caveats_heading"
   | "text_humanizer.char_counter"
   | "text_humanizer.classification_full_ai"
@@ -14611,6 +14652,7 @@ export type ToolsKey =
   | "text_humanizer.metrics_delta_heading"
   | "text_humanizer.metrics_proof_heading"
   | "text_humanizer.original_heading"
+  | "text_humanizer.pagemode_anchor"
   | "text_humanizer.pagemode_guide"
   | "text_humanizer.reverted_note"
   | "text_humanizer.reverted_title"

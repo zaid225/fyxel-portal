@@ -42,6 +42,7 @@ import {
   useBlogWriter,
   type BlogWriterState,
 } from './BlogWriterContext';
+import { loadDraftMirror, pickRicherSnapshot, saveDraftMirror } from './blog-draft-mirror';
 
 const AUTOSAVE_DEBOUNCE_MS = 2000;
 
@@ -250,34 +251,56 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
     return JSON.stringify(serializeBlogSnapshot(state));
   }, [disabled, state]);
 
-  // While the PIPELINE is actively generating (research/outline/write/audit),
-  // every streamed section changes the snapshot and would fire an autosave —
-  // a burst of PATCHes competing with the phase model calls for the isolate's
-  // CPU budget (the Free-plan 10ms ceiling made this a 503 cascade that lost
-  // the written content). Pause autosave during generation; one save fires
-  // when the pipeline settles into a resting phase (the snapshot is still
-  // dirty, so the effect below runs as soon as `activelyGenerating` clears).
+  // While a SHORT pipeline phase is in flight (research/outline/audit — one
+  // model call each), a save would race that call for the isolate's CPU budget
+  // (the Free-plan 10ms ceiling once made a PATCH burst a 503 cascade that
+  // lost the written content). Pause autosave for those; one save fires when
+  // the phase settles (the snapshot is still dirty, so the effect below runs
+  // as soon as `activelyGenerating` clears).
+  //
+  // 'writing' is deliberately NOT paused (session-expired data-loss report
+  // 2026-07-20: a tab closed mid-write resumed at the outline with every
+  // written section gone). Sections land whole every ~15-30s, so the debounce
+  // fires ONE serialized PATCH per section — never a burst — and the
+  // isPending guard below keeps saves strictly sequential.
   const activelyGenerating =
-    state.phase === 'researching' ||
-    state.phase === 'outlining' ||
-    state.phase === 'writing' ||
-    state.phase === 'auditing';
+    state.phase === 'researching' || state.phase === 'outlining' || state.phase === 'auditing';
 
+  // Crash mirror: every snapshot change lands in localStorage SYNCHRONOUSLY —
+  // including during generation and when the network save later fails. This is
+  // what survives a closed tab or an expired session; resume prefers it when
+  // it holds more written work than the server copy (pickRicherSnapshot).
+  useEffect(() => {
+    if (serializedSnapshot !== null && state.draftId !== null) {
+      saveDraftMirror(state.draftId, serializedSnapshot);
+    }
+  }, [serializedSnapshot, state.draftId]);
+
+  const patchInFlight = patchMutation.isPending;
+  const patchErrored = patchMutation.isError;
+  /** Snapshot of the last ATTEMPTED save — a failed attempt is not retried
+   *  until the snapshot changes again (no hot 2s retry loop against a dead
+   *  session; the mirror above already holds the unsaved work). */
+  const lastAttemptRef = useRef<string | null>(null);
   useEffect(() => {
     if (serializedSnapshot === null || state.draftId === null) return;
     if (serializedSnapshot === lastSavedRef.current) return;
-    if (activelyGenerating) return; // defer the save until generation settles
+    if (activelyGenerating) return; // defer the save until the phase settles
+    if (patchInFlight) return; // strictly sequential — re-arms when it lands
+    if (patchErrored && serializedSnapshot === lastAttemptRef.current) return;
     const draftId = state.draftId;
     const timer = window.setTimeout(() => {
       dispatch({ type: 'AUTOSAVE_STATUS', status: 'saving' });
+      const serialized = JSON.stringify(serializeBlogSnapshot(stateRef.current));
+      lastAttemptRef.current = serialized;
       patchMutateRef.current({
         id: draftId,
         body: buildPatchBody(stateRef.current),
-        serialized: JSON.stringify(serializeBlogSnapshot(stateRef.current)),
+        serialized,
       });
     }, AUTOSAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [dispatch, serializedSnapshot, state.draftId, activelyGenerating]);
+  }, [dispatch, serializedSnapshot, state.draftId, activelyGenerating, patchInFlight, patchErrored]);
 
   // ── Resume hydration ────────────────────────────────────────────────────────
   const resumeMutation = useMutation({
@@ -289,15 +312,21 @@ export function useBlogDraftPersistence(): BlogDraftPersistence {
         setResumeDismissed(true);
         return;
       }
+      // Crash recovery: if the local mirror of THIS draft holds more written
+      // sections than the server copy (tab closed / session expired mid-write,
+      // before the save landed), hydrate the mirror instead. lastSavedRef
+      // stays on the SERVER copy so the snapshot reads dirty and the next
+      // autosave tick pushes the recovered work up.
+      const { snapshot, fromMirror } = pickRicherSnapshot(id, editorState, loadDraftMirror());
       lastSavedRef.current = JSON.stringify(editorState);
       dispatch({
         type: 'HYDRATE_FROM_SERVER',
         draftId: id,
-        snapshot: editorState,
+        snapshot,
         published: publishedFromProjection(projection),
         scheduled: scheduledFromProjection(projection),
       });
-      dispatch({ type: 'AUTOSAVE_STATUS', status: 'saved' });
+      dispatch({ type: 'AUTOSAVE_STATUS', status: fromMirror ? 'saving' : 'saved' });
     },
     onError: (e) => {
       if (e instanceof BlogApiUnavailableError) markDisabled();

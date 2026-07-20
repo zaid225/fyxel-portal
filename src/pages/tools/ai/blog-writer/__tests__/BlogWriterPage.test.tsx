@@ -53,6 +53,12 @@ describe('BlogWriterPage registration + locale parity', () => {
     expect(block).toHaveProperty('step_research');
     expect(block).toHaveProperty('writing_progress');
     expect(block).toHaveProperty('audit_caveat');
+    // Autopilot (one-click create) keys.
+    expect(block).toHaveProperty('auto_create');
+    expect(block).toHaveProperty('guided_instead');
+    expect(block).toHaveProperty('autopilot_outlining');
+    expect(block).toHaveProperty('autopilot_writing');
+    expect(block).toHaveProperty('autopilot_hint');
   });
 });
 

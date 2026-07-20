@@ -17,7 +17,7 @@
 //   • Detector output is a probabilistic signal — rendered via the shared
 //     <DetectionResult /> (never a binary verdict).
 
-import { Suspense, useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
@@ -272,7 +272,7 @@ interface TopicFormProps {
   toolFullSlug: string;
   busy: boolean;
   defaults: { topic: string; options: BlogOptions };
-  onSubmit: (data: BlogTopicFormData) => void;
+  onSubmit: (data: BlogTopicFormData, opts: { auto: boolean }) => void;
 }
 
 function TopicForm({ toolFullSlug, busy, defaults, onSubmit }: TopicFormProps) {
@@ -312,7 +312,7 @@ function TopicForm({ toolFullSlug, busy, defaults, onSubmit }: TopicFormProps) {
         <CardTitle className="text-lg">{t('shell.input_heading', { defaultValue: 'Input' })}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+        <form className="space-y-4" onSubmit={form.handleSubmit((d) => onSubmit(d, { auto: true }))}>
           <div className="space-y-2">
             <Label htmlFor="blog-topic">{t('blog_writer.topic_label', { defaultValue: 'Topic or working title' })}</Label>
             <Textarea
@@ -413,12 +413,38 @@ function TopicForm({ toolFullSlug, busy, defaults, onSubmit }: TopicFormProps) {
             </div>
           </div>
 
-          <Button type="submit" size="lg" className="gap-2" disabled={busy} data-testid="blog-research-run">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {busy
-              ? t('blog_writer.researching', { defaultValue: 'Researching your topic on the live web…' })
-              : t('blog_writer.start_research', { defaultValue: 'Research this topic' })}
-          </Button>
+          {/* Simple-by-default (site-audit batch): the PRIMARY action runs the
+              WHOLE pipeline hands-free — research → outline → write → images —
+              landing on a finished, editable draft. The guided path survives
+              as the quiet secondary for authors who want to steer each stage.
+              Enter in any field submits the form → auto (the default). */}
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <Button type="submit" size="lg" className="gap-2" disabled={busy} data-testid="blog-auto-run">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {busy
+                  ? t('blog_writer.researching', { defaultValue: 'Researching your topic on the live web…' })
+                  : t('blog_writer.auto_create', { defaultValue: 'Create my post' })}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 text-muted-foreground"
+                disabled={busy}
+                onClick={form.handleSubmit((d) => onSubmit(d, { auto: false }))}
+                data-testid="blog-research-run"
+              >
+                {t('blog_writer.guided_instead', { defaultValue: 'Step-by-step instead' })}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t('blog_writer.auto_create_hint', {
+                defaultValue:
+                  'Researches, outlines, writes and finds images in one go — you can still edit every word after.',
+              })}
+            </p>
+          </div>
         </form>
       </CardContent>
     </Card>
@@ -1500,6 +1526,30 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     }
   }, [dispatch, fail, fetchImages, logEnd, logStart, state.options, state.outline, state.research, state.topic, toolFullSlug]);
 
+  // ── Autopilot (site-audit batch): "type a topic → get a finished post". ──────
+  // The default submit runs the WHOLE chain hands-free: each phase-success
+  // advances straight into the next phase instead of parking on a review
+  // screen. Any error, cancel, or reset drops back to manual control — the
+  // author is never trapped in the chain. The guided path sets auto:false and
+  // behaves exactly as before.
+  const [autopilot, setAutopilot] = useState(false);
+  const handleTopicSubmit = useCallback(
+    (data: BlogTopicFormData, opts: { auto: boolean }) => {
+      setAutopilot(opts.auto);
+      void runResearch(data);
+    },
+    [runResearch],
+  );
+  useEffect(() => {
+    if (!autopilot) return;
+    // Each run* dispatches its *_START synchronously, so the phase leaves the
+    // *_ready state before this effect can re-fire — no double-calls.
+    if (state.phase === 'research_ready') void runOutline();
+    else if (state.phase === 'outline_ready') void runWrite();
+    else if (state.phase === 'draft_ready' || state.phase === 'audited') setAutopilot(false);
+    else if (state.phase === 'error' || state.phase === 'idle' || state.phase === 'custom') setAutopilot(false);
+  }, [autopilot, state.phase, runOutline, runWrite]);
+
   // Timeline re-run of a FAILED write (blog-pillars §4): finish only the
   // MISSING sections — already-written work is kept (charge-on-success means
   // the retry costs nothing until a section lands). Mirrors runWrite minus
@@ -1716,7 +1766,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
           toolFullSlug={toolFullSlug}
           busy={phase === 'researching'}
           defaults={{ topic: state.topic, options: state.options }}
-          onSubmit={runResearch}
+          onSubmit={handleTopicSubmit}
         />
       ) : null}
 
@@ -1757,7 +1807,30 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {(phase === 'research_ready' || phase === 'outlining') && state.research ? (
+      {/* Autopilot progress card — replaces the review screens while the chain
+          runs so nothing flashes or asks for a click. Research/outline stay
+          fully editable afterwards in the finalize workspace. */}
+      {autopilot && (phase === 'research_ready' || phase === 'outlining' || phase === 'outline_ready') ? (
+        <Card data-testid="blog-autopilot-card">
+          <CardContent className="flex items-center gap-3 py-6">
+            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" aria-hidden="true" />
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium" aria-live="polite">
+                {phase === 'outline_ready'
+                  ? t('blog_writer.autopilot_writing', { defaultValue: 'Outline ready — writing your sections…' })
+                  : t('blog_writer.autopilot_outlining', { defaultValue: 'Research done — building the outline…' })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t('blog_writer.autopilot_hint', {
+                  defaultValue: 'Hands-free draft in progress. You can edit everything once it lands.',
+                })}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!autopilot && (phase === 'research_ready' || phase === 'outlining') && state.research ? (
         <ResearchReview
           research={state.research}
           busy={phase === 'outlining'}
@@ -1766,12 +1839,15 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {phase === 'outline_ready' && state.outline ? (
+      {/* A resumed half-written draft (tab closed / session expired mid-write)
+          keeps its landed sections: onWrite finishes the missing ones instead
+          of re-generating — and re-paying for — the lot. */}
+      {!autopilot && phase === 'outline_ready' && state.outline ? (
         <OutlineEditor
           outline={state.outline}
           onEdit={(outline) => dispatch({ type: 'OUTLINE_EDIT', outline })}
           onBack={() => dispatch({ type: 'BACK_TO', phase: 'research_ready' })}
-          onWrite={runWrite}
+          onWrite={writtenCount > 0 ? resumeWrite : runWrite}
         />
       ) : null}
 
