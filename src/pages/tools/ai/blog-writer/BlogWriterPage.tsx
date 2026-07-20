@@ -1839,69 +1839,53 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         />
       ) : null}
 
-      {/* Author-name claim (Track C2): self-hides unless the signed-in user
-          has no username yet + the feature is available. Own Suspense — it
-          pulls the route-lazy 'blog-community' namespace. */}
-      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') && state.draftId !== null ? (
-        <Suspense fallback={null}>
-          <UsernameClaim />
-        </Suspense>
-      ) : null}
-
-      {/* Targeting (P2): content-type + audience override. Same gate as
-          PublishPanel — a bound draft on the draft/audit/custom steps. Works
-          in both AI-generate and custom-writing modes. */}
+      {/* ── Finalize + publish workspace ──────────────────────────────────
+          Two columns on xl: the editing panels (targeting, appearance,
+          FAQ, publish) on the LEFT, a STICKY live preview on the RIGHT so
+          the layout/theme picker and its result sit side by side (no more
+          "pick a layout, scroll down to see it"). Below xl it stacks in the
+          natural edit-then-preview order. The preview shares the panels'
+          gate (draft_ready || audited || custom), fixing the old gap where
+          `audited`/`custom` showed the Appearance picker with NO preview. */}
       {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
       state.outline &&
       state.draftId !== null ? (
-        <TargetingPanel />
-      ) : null}
-
-      {/* AEO/GEO preview (P2): read-only "how engines see this". */}
-      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
-      state.outline &&
-      state.draftId !== null ? (
-        <AeoGeoPreview />
-      ) : null}
-
-      {/* Appearance (P3): theme + layout + reader-mode picker. Same gate as
-          PublishPanel — a bound draft on the draft/audit/custom steps. */}
-      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
-      state.outline &&
-      state.draftId !== null ? (
-        <AppearancePanel />
-      ) : null}
-
-      {/* FAQ (→ FAQPage markup): editable Q&A, works in all entry modes. Same
-          gate as the sibling publish-time panels — a bound draft with an
-          outline; the FaqEditor reads/writes outline.faq itself. */}
-      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
-      state.outline &&
-      state.draftId !== null ? (
-        <FaqEditor />
-      ) : null}
-
-      {(phase === 'draft_ready' || phase === 'audited' || phase === 'custom') &&
-      state.outline &&
-      state.draftId !== null ? (
-        <PublishPanel
-          draftId={state.draftId}
-          title={state.outline.title}
-          published={state.published}
-          scheduled={state.scheduled}
-          saving={persistence.pendingSave}
-          tags={state.tags}
-          onTagsChange={(tags) => dispatch({ type: 'SET_TAGS', tags })}
-          onPublished={({ slug, publicUrl }) => dispatch({ type: 'PUBLISH_SUCCESS', slug, publicUrl })}
-          onUnpublished={() => dispatch({ type: 'UNPUBLISHED' })}
-          onScheduled={({ slug, scheduledAt }) => dispatch({ type: 'SCHEDULE_SUCCESS', slug, scheduledAt })}
-          onUnscheduled={() => dispatch({ type: 'UNSCHEDULED' })}
-        />
-      ) : null}
-
-      {/* Full draft preview — LAST, below every editing field (writer clarity). */}
-      {(phase === 'draft_ready' || phase === 'auditing') && state.outline ? (
-        <DraftPreviewSection markdown={draftMarkdown} />
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:items-start xl:gap-6">
+          <div className="min-w-0 space-y-6">
+            {/* Author-name claim (Track C2): self-hides unless the signed-in
+                user has no username yet. Own Suspense — route-lazy namespace. */}
+            <Suspense fallback={null}>
+              <UsernameClaim />
+            </Suspense>
+            {/* Targeting (P2): content-type + audience override. */}
+            <TargetingPanel />
+            {/* AEO/GEO preview (P2): read-only "how engines see this". */}
+            <AeoGeoPreview />
+            {/* Appearance (P3): theme + layout + reader-mode picker. */}
+            <AppearancePanel />
+            {/* FAQ (→ FAQPage markup): editable Q&A, all entry modes. */}
+            <FaqEditor />
+            <PublishPanel
+              draftId={state.draftId}
+              title={state.outline.title}
+              published={state.published}
+              scheduled={state.scheduled}
+              saving={persistence.pendingSave}
+              tags={state.tags}
+              onTagsChange={(tags) => dispatch({ type: 'SET_TAGS', tags })}
+              onPublished={({ slug, publicUrl }) => dispatch({ type: 'PUBLISH_SUCCESS', slug, publicUrl })}
+              onUnpublished={() => dispatch({ type: 'UNPUBLISHED' })}
+              onScheduled={({ slug, scheduledAt }) => dispatch({ type: 'SCHEDULE_SUCCESS', slug, scheduledAt })}
+              onUnscheduled={() => dispatch({ type: 'UNSCHEDULED' })}
+            />
+          </div>
+          {/* Sticky live preview — mirrors the published reader; repaints as
+              the layout/theme/content changes. Own top offset clears the
+              tool-shell header. Below xl it drops under the panels. */}
+          <div className="mt-6 min-w-0 xl:mt-0 xl:sticky xl:top-6">
+            <DraftPreviewSection markdown={draftMarkdown} />
+          </div>
+        </div>
       ) : null}
 
       {phase === 'idle' ? (
