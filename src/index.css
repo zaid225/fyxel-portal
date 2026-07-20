@@ -624,3 +624,19 @@ body {
   border-radius: 2px;
   pointer-events: none;
 }
+
+/* Self-contrasting highlight color (pale-primary theme fix 2026-07-20): on
+   themes whose --primary is near the page background (e.g. the lime theme,
+   primary L≈94%), a raw primary tint at 0.28 is invisible. Mixing ~45%
+   foreground into it guarantees contrast on EVERY theme — dark text on light
+   themes darkens the tint, light text on dark themes lightens it. Kept in
+   @supports with the plain-primary fallback above because lightningcss only
+   preserves color-mix(var()) inside @supports blocks (measured 2026-07-20). */
+@supports (background: color-mix(in oklab, red 50%, blue)) {
+  [data-blog-reader-scope] .blog-tts-active::before {
+    background: color-mix(in oklab, var(--primary) 55%, var(--foreground) 45%);
+  }
+  [data-blog-reader-scope] .blog-tts-active::after {
+    background: color-mix(in oklab, var(--primary) 55%, var(--foreground) 45%);
+  }
+}
