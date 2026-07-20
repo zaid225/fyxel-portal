@@ -1077,6 +1077,21 @@ function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
   return (
     <div className="space-y-2">
       <div className="inline-flex flex-wrap rounded-md border p-0.5">
+        {/* Guided Rewrite leads: it is the ONLY path that produces text a detector reads as human,
+            because the student's own words go in. The one-click rewrite sits beside it as a fast
+            first pass, honestly labelled — never as a detector bypass (proven undeliverable). */}
+        <button
+          type="button"
+          onClick={() => onMode('guide')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
+            mode === 'guide' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+          data-testid="hm-pagemode-guide"
+        >
+          <PenLine className="h-3.5 w-3.5" />
+          {t('text_humanizer.pagemode_guide', { defaultValue: 'Rewrite it yourself' })}
+        </button>
         <button
           type="button"
           onClick={() => onMode('text')}
@@ -1088,18 +1103,6 @@ function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
         >
           <ClipboardType className="h-3.5 w-3.5" />
           {t('text_humanizer.pagemode_text', { defaultValue: 'Humanize text' })}
-        </button>
-        <button
-          type="button"
-          onClick={() => onMode('guide')}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
-            mode === 'guide' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-          data-testid="hm-pagemode-guide"
-        >
-          <PenLine className="h-3.5 w-3.5" />
-          {t('text_humanizer.pagemode_guide', { defaultValue: 'Guide me' })}
         </button>
         <button
           type="button"
@@ -1126,7 +1129,21 @@ function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
           {t('text_humanizer.pagemode_document', { defaultValue: 'Preserve document formatting' })}
         </button>
       </div>
-      {mode === 'document' ? (
+      {mode === 'guide' ? (
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.pagemode_guide_help', {
+            defaultValue:
+              'Recommended. We mark the sentences that read as machine-written, and you rewrite them in your own words — the only thing that reads as genuinely human, because it is.',
+          })}
+        </p>
+      ) : mode === 'text' ? (
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.pagemode_text_help', {
+            defaultValue:
+              'A fast first pass — it cleans up an AI draft, but it cannot make the text read as human to a detector. Use "Rewrite it yourself" for that.',
+          })}
+        </p>
+      ) : mode === 'document' ? (
         <p className="text-xs text-muted-foreground">
           {t('text_humanizer.pagemode_document_help', {
             defaultValue:
@@ -1149,7 +1166,10 @@ export interface TextHumanizerPageProps {
 
 export default function TextHumanizerPage({ category, tool }: TextHumanizerPageProps) {
   const { t } = useTranslation('tools');
-  const [pageMode, setPageMode] = useState<PageMode>('text');
+  // Guided Rewrite is the flagship: it opens by default because it is the only path that yields text
+  // a detector reads as human (the student's own words). Landing here shows a normal paste form — not
+  // an error — even when GUIDED_REWRITE_ENABLED is off, so no availability probe is needed.
+  const [pageMode, setPageMode] = useState<PageMode>('guide');
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
   const [editMode, setEditMode] = useState<EditMode>('auto');
   const [register, setRegister] = useState<Register>('auto');
