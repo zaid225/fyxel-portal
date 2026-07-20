@@ -588,14 +588,34 @@ body {
    =========================================================================== */
 
 [data-blog-reader-scope] .blog-tts-active {
-  /* 24% tint + a SOLID full-opacity accent bar in the left gutter — the
-     original 16% alpha wash was near-invisible on dark themes (user report:
-     "highlighting not working" — it fired, you just couldn't see it). */
-  background: color-mix(in srgb, var(--primary) 24%, transparent);
-  box-shadow:
-    -0.55rem 0 0 0 var(--primary),
-    0 0 0 6px color-mix(in srgb, var(--primary) 24%, transparent);
+  /* BUILD-PROOF highlight. The first implementation used color-mix(var()) —
+     lightningcss silently DROPPED those declarations for the browser targets,
+     so the SPA reader never painted any highlight (CSSOM-verified: only
+     border-radius/scroll-margin/transition survived). The Worker page inlines
+     raw CSS so it was unaffected. Pseudo-elements + plain opacity use no
+     modern color functions and survive any pipeline. */
+  position: relative;
   border-radius: 4px;
   scroll-margin: 6rem;
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+[data-blog-reader-scope] .blog-tts-active::before {
+  content: '';
+  position: absolute;
+  inset: -0.25rem -0.5rem;
+  background: var(--primary);
+  opacity: 0.16;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: -1;
+}
+[data-blog-reader-scope] .blog-tts-active::after {
+  content: '';
+  position: absolute;
+  left: -0.9rem;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--primary);
+  border-radius: 2px;
+  pointer-events: none;
 }
