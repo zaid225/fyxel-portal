@@ -588,8 +588,13 @@ body {
    =========================================================================== */
 
 [data-blog-reader-scope] .blog-tts-active {
-  background: color-mix(in srgb, var(--primary) 16%, transparent);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 16%, transparent);
+  /* 24% tint + a SOLID full-opacity accent bar in the left gutter — the
+     original 16% alpha wash was near-invisible on dark themes (user report:
+     "highlighting not working" — it fired, you just couldn't see it). */
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+  box-shadow:
+    -0.55rem 0 0 0 var(--primary),
+    0 0 0 6px color-mix(in srgb, var(--primary) 24%, transparent);
   border-radius: 4px;
   scroll-margin: 6rem;
   transition: background 0.25s ease, box-shadow 0.25s ease;

@@ -16,7 +16,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { SignInButton, useAuth } from '@clerk/clerk-react';
 import DOMPurify from 'dompurify';
@@ -585,21 +585,61 @@ export default function BlogPublicPage() {
             <ListenToArticle slug={slug} />
           </div>
           {hero ? (
-            <div
-              className={cn(
-                'mt-10 overflow-hidden rounded-2xl border shadow-sm',
-                heroWide && 'md:-mx-8 lg:-mx-16',
-              )}
-              style={hero.color ? { backgroundColor: hero.color } : undefined}
-              data-testid="blog-post-hero"
-            >
-              <img
-                src={hero.url}
-                alt={hero.alt}
-                loading="eager"
-                className={cn('w-full object-cover', heroWide ? 'aspect-[21/9]' : 'aspect-[16/9]')}
-              />
-            </div>
+            <figure className={cn('mt-10', heroWide && 'md:-mx-8 lg:-mx-16')} data-testid="blog-post-hero">
+              <div
+                className="overflow-hidden rounded-2xl border shadow-sm"
+                style={hero.color ? { backgroundColor: hero.color } : undefined}
+              >
+                <img
+                  src={hero.url}
+                  alt={hero.alt}
+                  loading="eager"
+                  className={cn('w-full object-cover', heroWide ? 'aspect-[21/9]' : 'aspect-[16/9]')}
+                />
+              </div>
+              {/* Caption + attribution (site-audit batch). The body's leading
+                  figure — which used to carry the baked caption — is deduped
+                  out of the article html, so the shell hero must render its
+                  own: the descriptive line, then the Unsplash credit when an
+                  author is present ('' = non-Unsplash, no credit line). */}
+              {hero.caption || hero.alt || hero.authorName ? (
+                <figcaption
+                  className="mt-3 text-center text-xs text-muted-foreground"
+                  data-testid="blog-post-hero-caption"
+                >
+                  {hero.caption || hero.alt}
+                  {hero.authorName ? (
+                    <>
+                      {(hero.caption || hero.alt) && <span aria-hidden="true"> — </span>}
+                      <Trans
+                        t={t}
+                        i18nKey="hero_credit"
+                        values={{ author: hero.authorName }}
+                        defaults="Photo by <authorLink>{{author}}</authorLink> on <sourceLink>Unsplash</sourceLink>"
+                        components={{
+                          authorLink: (
+                            <a
+                              href={hero.authorUrl || undefined}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary underline-offset-2 hover:underline"
+                            />
+                          ),
+                          sourceLink: (
+                            <a
+                              href={hero.photoUrl || undefined}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary underline-offset-2 hover:underline"
+                            />
+                          ),
+                        }}
+                      />
+                    </>
+                  ) : null}
+                </figcaption>
+              ) : null}
+            </figure>
           ) : null}
         </section>
 

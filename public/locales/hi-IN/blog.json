@@ -125,5 +125,6 @@
   "listen_stop": "सुनना बंद करें",
   "listen_download": "MP3",
   "rail_suggested_heading": "किसे फ़ॉलो करें",
-  "rail_suggested_meta": "{count, plural, one {# पोस्ट} other {# पोस्ट}}"
+  "rail_suggested_meta": "{count, plural, one {# पोस्ट} other {# पोस्ट}}",
+  "hero_credit": "<sourceLink>Unsplash</sourceLink> पर <authorLink>{{author}}</authorLink> द्वारा फ़ोटो"
 }

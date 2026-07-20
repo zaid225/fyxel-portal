@@ -109,5 +109,6 @@
   "listen_stop": "Stop listening",
   "listen_download": "MP3",
   "rail_suggested_heading": "Who to follow",
-  "rail_suggested_meta": "{count, plural, one {# post} other {# posts}}"
+  "rail_suggested_meta": "{count, plural, one {# post} other {# posts}}",
+  "hero_credit": "Photo by <authorLink>{{author}}</authorLink> on <sourceLink>Unsplash</sourceLink>"
 }

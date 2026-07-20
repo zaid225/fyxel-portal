@@ -447,6 +447,7 @@ export interface BlogResource {
     signin_cta: string;
     signin_title: string;
   };
+  hero_credit: string;
   index_empty: string;
   index_eyebrow: string;
   index_subtitle: string;
@@ -531,6 +532,7 @@ export type BlogKey =
   | "following.signin_body"
   | "following.signin_cta"
   | "following.signin_title"
+  | "hero_credit"
   | "index_empty"
   | "index_eyebrow"
   | "index_subtitle"

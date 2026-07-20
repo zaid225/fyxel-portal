@@ -726,6 +726,17 @@ export const blogPublicImageSchema = z.object({
   color: z.string().nullable().optional().default(null),
   thumbUrl: z.string().nullable().optional().default(null),
   sectionId: z.string().nullable().optional().default(null),
+  /**
+   * Attribution (site-audit batch): the Worker projection has ALWAYS sent
+   * these, but this schema silently stripped them — so when the reader began
+   * deduping the body's leading figure (which carried the baked caption), the
+   * hero lost its alt-text caption + "Photo by … on Unsplash" credit entirely
+   * (user-reported). '' = non-Unsplash image (no credit line, by convention).
+   */
+  authorName: z.string().optional().default(''),
+  authorUrl: z.string().optional().default(''),
+  photoUrl: z.string().optional().default(''),
+  caption: z.string().nullable().optional().default(null),
 });
 
 // ── Own-post projections (draft list / publish responses) ─────────────────

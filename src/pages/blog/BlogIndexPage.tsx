@@ -28,6 +28,7 @@ import { TagChipRow, useBlogTags } from './BlogTagChips';
 import { FollowButton } from './FollowButton';
 import { FollowingFeed } from './FollowingFeed';
 import { useBlogWindowScrollbar, useMyBlogCounts, useUserBlogAccent } from './useBlogHubPersonalization';
+import { useMyUsername } from './engagement/useBlogEngagement';
 
 /** Feed sort/scope: keyset-newest, engagement re-sort, or the follow graph. */
 type BlogFeed = 'latest' | 'top' | 'following';
@@ -240,7 +241,16 @@ export default function BlogIndexPage() {
     retry: false,
     staleTime: 300_000,
   });
-  const suggestedAuthors = suggestedQuery.data ?? [];
+  // Belt-and-suspenders self-exclusion: the SERVER already excludes the caller
+  // when the request carries a session, but the suggestion fetch can race
+  // Clerk's token load and go out anonymous — which showed signed-in authors
+  // THEIR OWN row with a Follow button (the API rejects self-follow with a
+  // 400, so the button just errored — user-reported). Filter by claimed
+  // username client-side so your own row never renders regardless of timing.
+  const { username: myUsername } = useMyUsername();
+  const suggestedAuthors = (suggestedQuery.data ?? []).filter(
+    (a) => !myUsername || a.username.toLowerCase() !== myUsername.toLowerCase(),
+  );
 
   // "Latest" keeps the keyset (newest-first) order; "Top" prefers the server
   // ranking and degrades to re-sorting the loaded pages by raw engagement.
