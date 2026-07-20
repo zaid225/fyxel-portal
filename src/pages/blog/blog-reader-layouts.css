@@ -12,6 +12,25 @@
  * summary-card styling (index.css) must survive every layout.
  */
 
+/* ── Reading measures — EXACT per-layout widths (mirror layouts.ts STRUCTURES
+ *    + the editor preview). The reader previously bucketed into 4 coarse
+ *    widths (60/68/76ch/none) via measureClass, so editorial/magazine/feature/
+ *    longform/terminal rendered at a DIFFERENT column width than the same post
+ *    on /b and in the editor preview. These (0,2,0) rules out-specify the
+ *    single-class Tailwind max-w-* utility, so all three surfaces now agree. */
+[data-blog-layout='classic'] [data-blog-article] { max-width: 68ch; }
+[data-blog-layout='minimal'] [data-blog-article] { max-width: 60ch; }
+[data-blog-layout='editorial'] [data-blog-article] { max-width: 66ch; }
+[data-blog-layout='magazine'] [data-blog-article] { max-width: 72ch; }
+[data-blog-layout='split'] [data-blog-article] { max-width: 70ch; }
+[data-blog-layout='feature'] [data-blog-article] { max-width: 74ch; }
+[data-blog-layout='longform'] [data-blog-article] { max-width: 62ch; }
+[data-blog-layout='gallery'] [data-blog-article] { max-width: 76ch; }
+[data-blog-layout='brutalist'] [data-blog-article] { max-width: 70ch; }
+[data-blog-layout='terminal'] [data-blog-article] { max-width: 72ch; }
+[data-blog-layout='zine'] [data-blog-article] { max-width: 70ch; }
+[data-blog-layout='serif'] [data-blog-article] { max-width: 40rem; }
+
 /* ── classic / longform — serif reading column (mirrors STRUCTURES) ──────── */
 [data-blog-layout='classic'] [data-blog-article],
 [data-blog-layout='longform'] [data-blog-article] {
