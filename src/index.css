@@ -595,6 +595,11 @@ body {
      raw CSS so it was unaffected. Pseudo-elements + plain opacity use no
      modern color functions and survive any pipeline. */
   position: relative;
+  /* z-index:0 creates a stacking context so the ::before (z-index:-1) paints
+     BETWEEN this block and the page — without it, position:relative alone is
+     no stacking context and the tint fell BEHIND the theme's solid page
+     background (invisible on every dark theme). */
+  z-index: 0;
   border-radius: 4px;
   scroll-margin: 6rem;
 }
