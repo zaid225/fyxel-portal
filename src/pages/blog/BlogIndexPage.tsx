@@ -25,6 +25,7 @@ import { parseBlogPublicCard, unwrapBlogList, type BlogPublicCard } from '@/lib/
 import { NewsletterBox } from './engagement/NewsletterBox';
 import { GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
 import { TagChipRow, useBlogTags } from './BlogTagChips';
+import { FollowButton } from './FollowButton';
 import { FollowingFeed } from './FollowingFeed';
 import { useBlogWindowScrollbar, useMyBlogCounts, useUserBlogAccent } from './useBlogHubPersonalization';
 
@@ -62,6 +63,38 @@ async function fetchPublicList(after: string | null): Promise<BlogListPage> {
     items: rawItems.map(parseBlogPublicCard).filter((c): c is BlogPublicCard => c !== null),
     nextCursor,
   };
+}
+
+/** One who-to-follow rail row (GET /api/blog/authors/suggested). */
+interface SuggestedAuthor {
+  username: string;
+  name: string;
+  avatarUrl: string | null;
+  postCount: number;
+  followerCount: number;
+}
+
+/**
+ * Who-to-follow (site-audit batch): server-ranked authors (same decayed
+ * engagement math as the Top sort). backendFetch carries the Clerk bearer, so
+ * signed-in callers never see themselves or authors they already follow.
+ * Fail-soft → [] (the rail card hides).
+ */
+async function fetchSuggestedAuthors(): Promise<SuggestedAuthor[]> {
+  let res: Response;
+  try {
+    res = await backendFetch('/api/blog/authors/suggested', { method: 'GET' });
+  } catch {
+    return [];
+  }
+  const ct = res.headers.get('content-type') ?? '';
+  if (!res.ok || !ct.includes('application/json')) return [];
+  const body = (await res.json()) as { data?: unknown };
+  const list = Array.isArray(body.data) ? body.data : [];
+  return list.filter(
+    (a): a is SuggestedAuthor =>
+      !!a && typeof (a as SuggestedAuthor).username === 'string' && typeof (a as SuggestedAuthor).name === 'string',
+  );
 }
 
 /**
@@ -199,6 +232,15 @@ export default function BlogIndexPage() {
     staleTime: 60_000,
   });
   const serverTop = feed === 'top' && (topQuery.data?.length ?? 0) > 0 ? topQuery.data! : null;
+
+  // Who-to-follow rail (xl+ only renders the rail; cheap + fail-soft-hidden).
+  const suggestedQuery = useQuery({
+    queryKey: ['blog', 'authors', 'suggested', isSignedIn ? 'me' : 'anon'],
+    queryFn: fetchSuggestedAuthors,
+    retry: false,
+    staleTime: 300_000,
+  });
+  const suggestedAuthors = suggestedQuery.data ?? [];
 
   // "Latest" keeps the keyset (newest-first) order; "Top" prefers the server
   // ranking and degrades to re-sorting the loaded pages by raw engagement.
@@ -522,6 +564,54 @@ export default function BlogIndexPage() {
                           </li>
                         ))}
                       </ol>
+                    </div>
+                  ) : null}
+
+                  {/* Who to follow — server-ranked authors (hides when empty). */}
+                  {suggestedAuthors.length > 0 ? (
+                    <div className="rounded-2xl border p-5" data-testid="blog-rail-suggested">
+                      <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+                        <UserRoundCheck className="blog-accent-icon h-4 w-4" aria-hidden="true" />
+                        {t('rail_suggested_heading', { defaultValue: 'Who to follow' })}
+                      </h2>
+                      <ul className="mt-4 space-y-3.5">
+                        {suggestedAuthors.map((a) => (
+                          <li key={a.username} className="flex items-center gap-3">
+                            {a.avatarUrl ? (
+                              <img
+                                src={a.avatarUrl}
+                                alt=""
+                                width={32}
+                                height={32}
+                                loading="lazy"
+                                className="h-8 w-8 shrink-0 rounded-full object-cover"
+                              />
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary"
+                              >
+                                {a.name.slice(0, 1).toUpperCase()}
+                              </span>
+                            )}
+                            <span className="min-w-0 flex-1">
+                              <Link
+                                to={`/blog/author/${a.username}`}
+                                className="block truncate text-sm font-medium leading-tight hover:text-primary"
+                              >
+                                {a.name}
+                              </Link>
+                              <span className="block truncate text-xs text-muted-foreground">
+                                {t('rail_suggested_meta', {
+                                  count: a.postCount,
+                                  defaultValue: '{count, plural, one {# post} other {# posts}}',
+                                })}
+                              </span>
+                            </span>
+                            <FollowButton username={a.username} size="sm" />
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   ) : null}
 

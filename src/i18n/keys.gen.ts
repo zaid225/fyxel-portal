@@ -476,6 +476,8 @@ export interface BlogResource {
   rail_new_post: string;
   rail_personal_heading: string;
   rail_published_summary: string;
+  rail_suggested_heading: string;
+  rail_suggested_meta: string;
   rail_tags_heading: string;
   rail_write_body: string;
   rail_write_title: string;
@@ -558,6 +560,8 @@ export type BlogKey =
   | "rail_new_post"
   | "rail_personal_heading"
   | "rail_published_summary"
+  | "rail_suggested_heading"
+  | "rail_suggested_meta"
   | "rail_tags_heading"
   | "rail_write_body"
   | "rail_write_title"

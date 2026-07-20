@@ -107,5 +107,7 @@
   "listen_pause": "Pause",
   "listen_resume": "Resume",
   "listen_stop": "Stop listening",
-  "listen_download": "MP3"
+  "listen_download": "MP3",
+  "rail_suggested_heading": "Who to follow",
+  "rail_suggested_meta": "{count, plural, one {# post} other {# posts}}"
 }

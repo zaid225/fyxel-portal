@@ -123,5 +123,7 @@
   "listen_pause": "Pausar",
   "listen_resume": "Reanudar",
   "listen_stop": "Dejar de escuchar",
-  "listen_download": "MP3"
+  "listen_download": "MP3",
+  "rail_suggested_heading": "A quién seguir",
+  "rail_suggested_meta": "{count, plural, one {# entrada} other {# entradas}}"
 }
