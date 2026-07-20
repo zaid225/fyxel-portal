@@ -362,7 +362,25 @@ export default function BlogPublicPage() {
   }, [post, slug]);
 
   // Sanitize even though the server assembled it (defense-in-depth vs stored XSS).
-  const safeHtml = useMemo(() => (post ? DOMPurify.sanitize(post.html) : ''), [post]);
+  //
+  // Shell-chrome dedupe (site-audit batch): content_html is baked from
+  // `# title` + hero-figure markdown, but THIS route renders its own title and
+  // hero in the shell — so every post repeated both inside the body (the zine
+  // layout's figure framing made the duplication obvious). Strip the LEADING
+  // h1 always, and the leading figure when the shell shows a hero (or the
+  // layout hides heroes entirely, matching the Worker's minimal CSS). Anchored
+  // to the document start — hand-written markdown without them is untouched.
+  const safeHtml = useMemo(() => {
+    if (!post) return '';
+    let html = DOMPurify.sanitize(post.html);
+    html = html.replace(/^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, '');
+    const lay = getBlogLayout(post.presentation?.layoutId);
+    const shellShowsHero = lay?.hero !== 'none' && (post.images[0] ?? null) !== null;
+    if (shellShowsHero || lay?.hero === 'none') {
+      html = html.replace(/^\s*<figure\b[\s\S]*?<\/figure>\s*/i, '');
+    }
+    return html;
+  }, [post]);
 
   if (!slug) return <Navigate to="/not-found" replace />;
   if (query.isSuccess && post === null) return <Navigate to="/not-found" replace />;
