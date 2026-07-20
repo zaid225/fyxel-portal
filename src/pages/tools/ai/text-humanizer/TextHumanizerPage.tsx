@@ -50,6 +50,7 @@ import {
 import { DocumentPreservePanel } from './DocumentPreservePanel';
 import { MarkdownInputPreview } from './MarkdownInputPreview';
 import { GuidedRewriteTab } from './GuidedRewriteTab';
+import { ClarityQuickAction } from './ClarityQuickAction';
 
 type Register = 'auto' | 'academic' | 'web' | 'casual';
 const REGISTERS: Register[] = ['auto', 'academic', 'web', 'casual'];
@@ -1228,6 +1229,7 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
           <>
             <HumanizerInputFooter text={text} errorKey={errors.text?.message} />
             <MarkdownInputPreview text={text} />
+            <ClarityQuickAction text={text} />
           </>
         }
         knobs={
