@@ -14,7 +14,7 @@
 //   • No inline components defined inside render (rerender-no-inline-components).
 
 import { useTranslation } from 'react-i18next';
-import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers, ChevronDown, PenLine } from 'lucide-react';
+import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers, ChevronDown, PenLine, Fingerprint } from 'lucide-react';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -50,6 +50,7 @@ import {
 import { DocumentPreservePanel } from './DocumentPreservePanel';
 import { MarkdownInputPreview } from './MarkdownInputPreview';
 import { GuidedRewriteTab } from './GuidedRewriteTab';
+import { AnchorEditTab } from './AnchorEditTab';
 import { ClarityQuickAction } from './ClarityQuickAction';
 
 type Register = 'auto' | 'academic' | 'web' | 'casual';
@@ -1064,7 +1065,7 @@ function HumanizerKnobs({
 // It sits beside the one-click path rather than replacing it — settled 2026-07-16, no automated
 // rewrite flips real GPTZero on faithful English prose, but text a student genuinely rewrites is
 // human text and passes permanently. Both doors stay open; only this one makes an honest promise.
-type PageMode = 'text' | 'guide' | 'document';
+type PageMode = 'text' | 'guide' | 'anchor' | 'document';
 
 interface PageModeTabsProps {
   mode: PageMode;
@@ -1099,6 +1100,18 @@ function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
         >
           <PenLine className="h-3.5 w-3.5" />
           {t('text_humanizer.pagemode_guide', { defaultValue: 'Guide me' })}
+        </button>
+        <button
+          type="button"
+          onClick={() => onMode('anchor')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
+            mode === 'anchor' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+          data-testid="hm-pagemode-anchor"
+        >
+          <Fingerprint className="h-3.5 w-3.5" />
+          {t('text_humanizer.pagemode_anchor', { defaultValue: 'Write like me' })}
         </button>
         <button
           type="button"
@@ -1209,6 +1222,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
       </div>
       {pageMode === 'guide' ? (
         <GuidedRewriteTab />
+      ) : pageMode === 'anchor' ? (
+        <AnchorEditTab />
       ) : pageMode === 'document' ? (
         <DocumentPreservePanel toolFullSlug={toolFullSlug} />
       ) : (
