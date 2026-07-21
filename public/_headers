@@ -1,5 +1,17 @@
 /*
   Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cache-Control: no-cache
+
+# `no-cache` on documents (+ locale JSON etc.) = always revalidate with an ETag
+# (cheap 304s), never serve a stale index.html referencing PURGED asset hashes —
+# observed live 2026-07-20: the branch alias served an old index.html minutes
+# after a deploy, whose CSS/JS 404'd (text/html fallback) → blank page / old UI.
+# Hashed build assets are immutable by construction, so they opt back into a
+# year-long cache below (the `!` detaches the inherited no-cache first).
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 
 # COOP `same-origin-allow-popups` (NOT `same-origin`) + NO COEP.
 #
