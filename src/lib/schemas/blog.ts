@@ -825,8 +825,20 @@ export type BlogPublicAuthorProfile = z.infer<typeof blogPublicAuthorProfileSche
 // ── Public projections (GET /api/blog/public/:slug + /api/blog/public) ────
 
 export const blogPublicAuthorSchema = z.object({
+  /**
+   * DISPLAY LABEL from the frozen author_display snapshot ("Zaid Ansari") —
+   * despite the historical name, this is NOT a linkable handle. Render it;
+   * never build /blog/author URLs or follow calls from it.
+   */
   username: z.string(),
   avatarUrl: z.string().nullable().optional().default(null),
+  /**
+   * The author's CLAIMED handle (users.username), resolved by the Worker at
+   * read time (additive 2026-07-20 — author links/follows built from the
+   * display label 404'd). Null/absent → unclaimed: show a non-linked byline
+   * and no follow button.
+   */
+  profileUsername: z.string().nullable().optional().default(null),
 });
 
 export const blogPublicCountsSchema = z.object({

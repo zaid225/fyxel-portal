@@ -228,8 +228,10 @@ function fireViewBeacon(slug: string): void {
 
 function AuthorChip({ author }: { author: BlogPublicPost['author'] }) {
   const { t } = useTranslation('blog');
-  const username = author?.username?.trim() || null;
-  const name = username || t('anonymous', { defaultValue: 'Anonymous' });
+  // `username` is the frozen DISPLAY LABEL ("Zaid Ansari"); links come only
+  // from the resolved claimed handle (author-link 404 fix 2026-07-20).
+  const name = author?.username?.trim() || t('anonymous', { defaultValue: 'Anonymous' });
+  const handle = author?.profileUsername?.trim() || null;
   const initial = name.slice(0, 1).toUpperCase();
   const avatar = author?.avatarUrl ? (
     <img src={author.avatarUrl} alt="" width={24} height={24} loading="lazy" className="h-6 w-6 rounded-full object-cover" />
@@ -241,10 +243,9 @@ function AuthorChip({ author }: { author: BlogPublicPost['author'] }) {
       {initial}
     </span>
   );
-  // Link to the author page when we have a username; otherwise a plain chip.
-  if (username) {
+  if (handle) {
     return (
-      <Link to={`/blog/author/${username}`} className="inline-flex items-center gap-2 hover:text-foreground">
+      <Link to={`/blog/author/${encodeURIComponent(handle)}`} className="inline-flex items-center gap-2 hover:text-foreground">
         {avatar}
         <span className="text-sm font-medium underline-offset-2 hover:underline">{name}</span>
       </Link>
@@ -498,8 +499,9 @@ export default function BlogPublicPage() {
       : (isMembersOnly || isTeaserMode) && !isSignedIn);
 
   // Owner = the signed-in viewer's claimed username matches the post author's
-  // (case-insensitive). Drives the owner-only visibility badges below.
-  const authorUsername = post.author?.username?.trim() || null;
+  // CLAIMED handle (author-link fix 2026-07-20: comparing against the display
+  // label meant owner badges never showed and Follow targeted a non-handle).
+  const authorUsername = post.author?.profileUsername?.trim() || null;
   const isOwner =
     isSignedIn &&
     myUsername !== null &&
@@ -830,7 +832,11 @@ export default function BlogPublicPage() {
         ) : null}
 
         {/* Reader end-cap — more posts by this author (fail-soft). */}
-        <MoreFromAuthor username={post.author?.username?.trim() || null} excludeSlug={slug} />
+        <MoreFromAuthor
+          username={authorUsername}
+          displayLabel={post.author?.username?.trim() || null}
+          excludeSlug={slug}
+        />
       </main>
 
       {/* Floating engagement summary — appears once the reader scrolls in. */}
