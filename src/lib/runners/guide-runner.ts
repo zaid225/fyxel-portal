@@ -34,7 +34,7 @@ export interface GuideSpanReason {
 }
 
 export interface GuideDocNote {
-  kind: 'flat_rhythm' | 'genre';
+  kind: 'flat_rhythm' | 'genre' | 'polish_penalty';
   evidence: string;
   explain: string;
 }
