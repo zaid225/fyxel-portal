@@ -608,7 +608,11 @@ body {
   position: absolute;
   inset: -0.25rem -0.5rem;
   background: var(--primary);
-  opacity: 0.28;
+  /* 0.38 (was 0.28): measured across all live themes, 0.28 painted an
+     effective tint contrast of only 0.14-0.17 oklab — a wash users read as
+     "not highlighting". 0.38 lands ~0.19-0.23: a clear marker stroke while
+     body text (foreground-colored) stays comfortably readable on it. */
+  opacity: 0.38;
   border-radius: 6px;
   pointer-events: none;
   z-index: -1;

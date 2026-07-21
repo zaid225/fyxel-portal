@@ -32,13 +32,15 @@ import {
   Copy,
   Download,
   Eye,
-  EyeOff,
   FileText,
   ImageIcon,
   ImageOff,
   Loader2,
+  Maximize2,
+  Monitor,
   Plus,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Square,
   Trash2,
@@ -106,6 +108,14 @@ import {
 import { GenerationTimeline } from './GenerationTimeline';
 import { BlogImageStudio } from './BlogImageStudio';
 import { BlogPreviewShell } from './BlogPreviewShell';
+import { ScaledPreviewCanvas } from './ScaledPreviewCanvas';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { BlogPhaseError, MODERATION_CODES, PLAN_LIMIT_CODES, postBlogPhase } from './blog-api';
 import { LiveDraftPreview } from './LiveDraftPreview';
 import { AppearancePanel } from './AppearancePanel';
@@ -1004,17 +1014,37 @@ interface DraftPreviewSectionProps {
   markdown: string;
 }
 
+/** Published-reader canvas widths the miniature preview lays out against. */
+const PREVIEW_DESKTOP_W = 1024;
+const PREVIEW_MOBILE_W = 390;
+
+type PreviewView = 'desktop' | 'mobile' | 'markdown';
+
 function DraftPreviewSection({ markdown }: DraftPreviewSectionProps) {
   const { t } = useTranslation('tools');
-  const [showMarkdown, setShowMarkdown] = useState(false);
+  // Desktop-first: the miniature is a TRUE-TO-SCALE render of the published
+  // desktop page (UI-gap pass 2026-07-20: the shell used to be squeezed into
+  // the ~27rem column — a crushed rendering matching NO real surface).
+  const [view, setView] = useState<PreviewView>('desktop');
+
+  const mdFallback = (
+    <Textarea readOnly rows={20} value={markdown} className="font-mono text-xs" data-testid="blog-draft-md-fallback" />
+  );
+
+  const views: { id: PreviewView; icon: typeof Monitor; label: string }[] = [
+    { id: 'desktop', icon: Monitor, label: t('blog_writer.preview_desktop', { defaultValue: 'Desktop' }) },
+    { id: 'mobile', icon: Smartphone, label: t('blog_writer.preview_mobile', { defaultValue: 'Mobile' }) },
+    { id: 'markdown', icon: FileText, label: t('blog_writer.preview_markdown', { defaultValue: 'Markdown' }) },
+  ];
+
   return (
     <Card data-testid="blog-draft-preview">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+      <CardHeader className="space-y-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
             <Eye className="h-4 w-4" aria-hidden="true" />
           </span>
-          <div>
+          <div className="min-w-0">
             <CardTitle className="text-lg">
               {t('blog_writer.preview_section_heading', { defaultValue: 'Preview — how your post will look' })}
             </CardTitle>
@@ -1025,38 +1055,78 @@ function DraftPreviewSection({ markdown }: DraftPreviewSectionProps) {
             </p>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setShowMarkdown((m) => !m)}
-          className="gap-1.5"
-          data-testid="blog-preview-toggle"
-          aria-pressed={showMarkdown}
-        >
-          {showMarkdown ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-          {showMarkdown
-            ? t('blog_writer.preview_show', { defaultValue: 'Preview' })
-            : t('blog_writer.preview_markdown', { defaultValue: 'Markdown' })}
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Segmented device/source toggle. */}
+          <div
+            className="inline-flex items-center gap-0.5 rounded-lg border bg-muted/40 p-0.5"
+            role="tablist"
+            aria-label={t('blog_writer.preview_view_label', { defaultValue: 'Preview mode' })}
+          >
+            {views.map(({ id, icon: ViewIcon, label }) => (
+              <Button
+                key={id}
+                role="tab"
+                aria-selected={view === id}
+                variant={view === id ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-7 gap-1.5 px-2.5 text-xs"
+                onClick={() => setView(id)}
+                data-testid={`blog-preview-view-${id}`}
+              >
+                <ViewIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                {label}
+              </Button>
+            ))}
+          </div>
+          {/* Full-size preview — the 1:1 pixel check before publishing. */}
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" className="h-7 gap-1.5 px-2.5 text-xs" data-testid="blog-preview-full">
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('blog_writer.preview_full', { defaultValue: 'Full preview' })}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="h-[92vh] w-[min(1200px,96vw)] max-w-none overflow-hidden p-0 sm:max-w-none">
+              <DialogHeader className="border-b px-4 py-3">
+                <DialogTitle className="text-sm font-medium">
+                  {t('blog_writer.preview_full_title', { defaultValue: 'Full preview — actual size' })}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="h-full overflow-y-auto overscroll-contain px-0 pb-16">
+                <ErrorBoundary fallback={mdFallback}>
+                  <div className="mx-auto" style={{ maxWidth: PREVIEW_DESKTOP_W }}>
+                    <BlogPreviewShell markdown={markdown} />
+                  </div>
+                </ErrorBoundary>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       </CardHeader>
       <CardContent>
-        {showMarkdown ? (
+        {view === 'markdown' ? (
           <Textarea readOnly rows={20} value={markdown} className="font-mono text-xs" data-testid="blog-draft-md" />
         ) : (
           // Backstop: a render error in the themed shell (theme/font application)
           // must never take down the editor page — fall back to the raw markdown.
-          <ErrorBoundary
-            fallback={
-              <Textarea
-                readOnly
-                rows={20}
-                value={markdown}
-                className="font-mono text-xs"
-                data-testid="blog-draft-md-fallback"
-              />
-            }
-          >
-            <BlogPreviewShell markdown={markdown} />
+          <ErrorBoundary fallback={mdFallback}>
+            {view === 'desktop' ? (
+              <ScaledPreviewCanvas
+                width={PREVIEW_DESKTOP_W}
+                className="max-h-[70vh] overflow-y-auto rounded-xl border shadow-sm"
+              >
+                <BlogPreviewShell markdown={markdown} />
+              </ScaledPreviewCanvas>
+            ) : (
+              <div className="mx-auto w-full" style={{ maxWidth: PREVIEW_MOBILE_W }}>
+                <ScaledPreviewCanvas
+                  width={PREVIEW_MOBILE_W}
+                  className="max-h-[70vh] overflow-y-auto rounded-[1.25rem] border-4 border-foreground/10 shadow-sm"
+                >
+                  <BlogPreviewShell markdown={markdown} />
+                </ScaledPreviewCanvas>
+              </div>
+            )}
           </ErrorBoundary>
         )}
       </CardContent>
