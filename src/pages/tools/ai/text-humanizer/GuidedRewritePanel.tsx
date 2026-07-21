@@ -16,10 +16,12 @@
 // hardcoded "99% Human" beside a padlocked GPTZero badge they never call; our users are students,
 // and a wrong number costs them a misconduct hearing, not a refund.
 
-import { useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Check, ArrowRight, Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
+
+import { useDebounce } from '@/hooks/useDebounce';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +34,7 @@ import { cn } from '@/lib/utils';
 import {
   checkGuideEdit,
   ownWordsPct,
+  scoreSentence,
   type GuideResult,
   type GuidedSpan,
 } from '@/lib/runners/guide-runner';
@@ -67,6 +70,10 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
   const [checking, setChecking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [softNote, setSoftNote] = useState<string | null>(null);
+  // Phase 2 — LIVE Surprise for the student's in-progress rewrite. null until they type; once set, the
+  // Surprise meter reflects THEIR text so the bar climbs as they make the sentence less predictable.
+  const [liveSurprise, setLiveSurprise] = useState<number | null>(null);
+  const debouncedEntry = useDebounce(entry, 500);
 
   const flagged = useMemo(() => guide.spans.filter((s) => s.flagged), [guide.spans]);
   const pct = useMemo(() => ownWordsPct(guide.spans, accepted), [guide.spans, accepted]);
@@ -74,6 +81,9 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
     () => guide.spans.find((s) => s.index === activeIndex) ?? null,
     [guide.spans, activeIndex],
   );
+  // The Surprise meter shows the LIVE reading of the student's rewrite once they start typing, and the
+  // flagged sentence's analysis-time Surprise before that — so the bar visibly climbs as they work.
+  const shownSurprise = liveSurprise ?? active?.surprise ?? null;
 
   const selectSpan = useCallback(
     (span: GuidedSpan) => {
@@ -81,9 +91,28 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
       setEntry(accepted.get(span.index) ?? '');
       setFailure(null);
       setSoftNote(null);
+      setLiveSurprise(null); // drop the previous sentence's live reading immediately
     },
     [accepted],
   );
+
+  // Re-score the in-progress rewrite as the student types (debounced). Empty entry → clear the live
+  // reading so the meter falls back to the flagged sentence's analysis-time Surprise. A stale-guard
+  // ignores a slow response that resolves after the input moved on. Silent-degrade: scoreSentence
+  // never throws, so a dormant/unavailable scorer just leaves the static meter in place.
+  useEffect(() => {
+    if (debouncedEntry.trim() === '') {
+      setLiveSurprise(null);
+      return;
+    }
+    let cancelled = false;
+    void scoreSentence(debouncedEntry).then((s) => {
+      if (!cancelled) setLiveSurprise(s);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedEntry]);
 
   const onCheck = useCallback(async () => {
     if (!active || entry.trim() === '') return;
@@ -287,19 +316,20 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
 
               {/* SURPRISE meter — a writing-craft signal (how unpredictable this sentence reads under a
                   language model), NEVER a detector probability. Low surprise = predictable = coach the
-                  student to inject their own unexpected words (Step A). */}
-              {typeof active.surprise === 'number' ? (
+                  student to inject their own unexpected words (Step A). Live: reflects the student's
+                  in-progress rewrite (debounced) so the bar climbs as they write. */}
+              {typeof shownSurprise === 'number' ? (
                 <div className="flex flex-col gap-1" data-testid="hm-guide-surprise">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-medium uppercase tracking-wide text-muted-foreground">
                       {t('text_humanizer.surprise_label', { defaultValue: 'Surprise' })}
                     </span>
-                    <span className="text-muted-foreground">
-                      {active.surprise < 0.35
+                    <span className="text-muted-foreground" aria-live="polite">
+                      {shownSurprise < 0.35
                         ? t('text_humanizer.surprise_low', {
                             defaultValue: 'Predictable — swap in a word the machine would not expect.',
                           })
-                        : active.surprise < 0.6
+                        : shownSurprise < 0.6
                           ? t('text_humanizer.surprise_mid', {
                               defaultValue: 'Getting there — one or two sharper, more personal words.',
                             })
@@ -309,7 +339,7 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
                   <div className="h-1 w-full overflow-hidden rounded bg-muted">
                     <div
                       className="h-full rounded bg-primary transition-all"
-                      style={{ width: `${Math.round(Math.max(0, Math.min(1, active.surprise)) * 100)}%` }}
+                      style={{ width: `${Math.round(Math.max(0, Math.min(1, shownSurprise)) * 100)}%` }}
                     />
                   </div>
                 </div>

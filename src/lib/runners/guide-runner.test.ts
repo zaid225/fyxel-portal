@@ -1,5 +1,10 @@
-import { describe, it, expect } from 'vitest';
-import { ownWordsPct, type GuidedSpan } from './guide-runner';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+vi.mock('./backend-fetch', () => ({ backendFetch: vi.fn() }));
+vi.mock('./moderation', () => ({ throwIfModerated: vi.fn() }));
+
+import { ownWordsPct, scoreSentence, type GuidedSpan } from './guide-runner';
+import { backendFetch } from './backend-fetch';
 
 const span = (index: number, text: string, flagged: boolean): GuidedSpan => ({
   index,
@@ -99,5 +104,56 @@ describe('assembling the finished rewrite (offset substitution)', () => {
   it('never drops the tail after the last replaced span', () => {
     // Regression: an off-by-one on `cursor` silently truncates the student's final sentence.
     expect(assemble(DRAFT, SPANS, new Map([[0, 'A.']]))).toContain('Seven eight nine.');
+  });
+});
+
+// Phase 2 live meter — scoreSentence MUST silent-degrade to null on every failure path, because it
+// fires on a debounced keystroke and a thrown error would break the editing loop with a toast.
+describe('scoreSentence (live Surprise)', () => {
+  const jsonRes = (status: number, body: unknown, contentType = 'application/json') =>
+    ({
+      status,
+      headers: { get: (k: string) => (k.toLowerCase() === 'content-type' ? contentType : null) },
+      json: async () => body,
+      text: async () => JSON.stringify(body),
+    }) as unknown as Response;
+
+  beforeEach(() => vi.mocked(backendFetch).mockReset());
+
+  it('returns the number from a successful score', async () => {
+    vi.mocked(backendFetch).mockResolvedValue(
+      jsonRes(200, { success: true, outputs: { data: { surprise: 0.73 } } }),
+    );
+    expect(await scoreSentence('the afternoon chill bit through my jacket')).toBe(0.73);
+    expect(backendFetch).toHaveBeenCalledWith('/api/ai/score', expect.objectContaining({ method: 'POST' }));
+  });
+
+  it('returns null when the server surprise is null (scorer unavailable)', async () => {
+    vi.mocked(backendFetch).mockResolvedValue(
+      jsonRes(200, { success: true, outputs: { data: { surprise: null } } }),
+    );
+    expect(await scoreSentence('my rewrite')).toBeNull();
+  });
+
+  it('degrades to null when the deployment is dormant (501), never throwing', async () => {
+    vi.mocked(backendFetch).mockResolvedValue(jsonRes(501, { error: 'disabled' }));
+    await expect(scoreSentence('my rewrite')).resolves.toBeNull();
+  });
+
+  it('degrades to null on a non-JSON response (proxy down / HTML error page)', async () => {
+    // Exercises callGuide's non-JSON throw path → scoreSentence's catch → null, WITHOUT a throwing
+    // mock: vitest/tinyspy reports any error thrown inside a mock (sync throw OR mockRejectedValue) as
+    // a test failure even when app code catches it, so a genuine fetch-rejection can't be asserted
+    // cleanly. The 501 test already covers scoreSentence's catch on a GuideUnavailableError; this pins
+    // a second internal throw path funnels to the same silent null.
+    vi.mocked(backendFetch).mockResolvedValue(jsonRes(200, '<html>502</html>', 'text/html'));
+    await expect(scoreSentence('my rewrite')).resolves.toBeNull();
+  });
+
+  it('degrades to null on a malformed (non-numeric) surprise', async () => {
+    vi.mocked(backendFetch).mockResolvedValue(
+      jsonRes(200, { success: true, outputs: { data: { surprise: 'high' } } }),
+    );
+    expect(await scoreSentence('my rewrite')).toBeNull();
   });
 });

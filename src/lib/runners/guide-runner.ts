@@ -141,6 +141,21 @@ export function checkGuideEdit(original: string, rewrite: string): Promise<Guide
 }
 
 /**
+ * Live SURPRISE for ONE in-progress rewrite (make-it-human coach, Phase 2). Called on a debounced
+ * keystroke pause so the Surprise meter climbs as the student writes. A craft signal in [0,1], NEVER
+ * a detector probability. Silent-degrade: any failure (dormant deployment, network, scorer off)
+ * resolves to null so the caller simply keeps the static analysis-time meter — no toast, no throw.
+ */
+export async function scoreSentence(sentence: string): Promise<number | null> {
+  try {
+    const data = await callGuide<{ surprise: number | null }>('/api/ai/score', { sentence });
+    return typeof data.surprise === 'number' ? data.surprise : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * "% in your own words" — word-weighted over FLAGGED spans only.
  *
  * Deliberately NOT a detector prediction. It answers a question we can actually answer: how much of
