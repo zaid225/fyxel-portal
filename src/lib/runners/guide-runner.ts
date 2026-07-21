@@ -156,6 +156,30 @@ export async function scoreSentence(sentence: string): Promise<number | null> {
 }
 
 /**
+ * Doc-level SURPRISE (x) and RHYTHM (y) for the 2D "human-zone" indicator (make-it-human coach,
+ * Phase 3). Mirrors the processor's scoreSurprise math EXACTLY — mean surprise, and rhythm = clamped
+ * stddev/0.25 — but over the CURRENT draft: each accepted rewrite's re-scored surprise replaces its
+ * original span, so the dot climbs from bottom-left (AI-flat) toward the top-right as the student
+ * rewrites. Aggregates over ALL sentences (flagged + not), matching the processor's whole-doc rhythm.
+ *
+ * A craft signal, NEVER a detector score: the axes are how UNPREDICTABLE and how VARIED the writing
+ * reads under a language model, not a probability that any classifier will call it human.
+ */
+export function humanZone(
+  spans: GuidedSpan[],
+  acceptedSurprise: Map<number, number>,
+): { surprise: number | null; rhythm: number | null } {
+  const vals = spans
+    .map((s) => acceptedSurprise.get(s.index) ?? s.surprise)
+    .filter((v): v is number => typeof v === 'number');
+  if (vals.length === 0) return { surprise: null, rhythm: null };
+  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+  if (vals.length < 2) return { surprise: mean, rhythm: null };
+  const variance = vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length;
+  return { surprise: mean, rhythm: Math.min(1, Math.sqrt(variance) / 0.25) };
+}
+
+/**
  * "% in your own words" — word-weighted over FLAGGED spans only.
  *
  * Deliberately NOT a detector prediction. It answers a question we can actually answer: how much of

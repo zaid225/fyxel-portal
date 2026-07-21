@@ -118,7 +118,7 @@ export function ClarityQuickAction({ text }: Props) {
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-muted-foreground">
                 {t('text_humanizer.clarity_edited_note', {
-                  defaultValue: 'Cleaned {{count}} of {{total}} sentences. Facts unchanged.',
+                  defaultValue: 'Cleaned {count} of {total} sentences. Facts unchanged.',
                   count: result.stats?.sentencesEdited ?? 0,
                   total: result.stats?.sentencesTotal ?? 0,
                 })}

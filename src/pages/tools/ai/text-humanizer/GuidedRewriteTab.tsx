@@ -128,7 +128,7 @@ export function GuidedRewriteTab() {
         <p className="text-xs text-muted-foreground">
           {t('text_humanizer.guided_too_short', {
             count: HUMANIZER_MIN_WORDS,
-            defaultValue: 'Paste at least {{count}} words.',
+            defaultValue: 'Paste at least {count} words.',
           })}
         </p>
       ) : null}

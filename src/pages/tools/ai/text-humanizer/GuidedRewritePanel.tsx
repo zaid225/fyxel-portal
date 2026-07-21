@@ -33,11 +33,13 @@ import { downloadBlob } from '@/lib/tools/export-text';
 import { cn } from '@/lib/utils';
 import {
   checkGuideEdit,
+  humanZone,
   ownWordsPct,
   scoreSentence,
   type GuideResult,
   type GuidedSpan,
 } from '@/lib/runners/guide-runner';
+import { HumanZoneIndicator } from './HumanZoneIndicator';
 
 interface GuidedRewritePanelProps {
   /** The draft that was analyzed. Span offsets index into THIS string. */
@@ -74,6 +76,9 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
   // Surprise meter reflects THEIR text so the bar climbs as they make the sentence less predictable.
   const [liveSurprise, setLiveSurprise] = useState<number | null>(null);
   const debouncedEntry = useDebounce(entry, 500);
+  // Phase 3 — re-scored surprise of each ACCEPTED rewrite, keyed by span index. Feeds the 2D human-zone
+  // dot so it climbs as sentences become the student's own (the original spans start AI-flat).
+  const [acceptedSurprise, setAcceptedSurprise] = useState<Map<number, number>>(new Map());
 
   const flagged = useMemo(() => guide.spans.filter((s) => s.flagged), [guide.spans]);
   const pct = useMemo(() => ownWordsPct(guide.spans, accepted), [guide.spans, accepted]);
@@ -84,6 +89,8 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
   // The Surprise meter shows the LIVE reading of the student's rewrite once they start typing, and the
   // flagged sentence's analysis-time Surprise before that — so the bar visibly climbs as they work.
   const shownSurprise = liveSurprise ?? active?.surprise ?? null;
+  // Doc-level position for the 2D human-zone dot, updated as accepted rewrites are re-scored in.
+  const zone = useMemo(() => humanZone(guide.spans, acceptedSurprise), [guide.spans, acceptedSurprise]);
 
   const selectSpan = useCallback(
     (span: GuidedSpan) => {
@@ -134,9 +141,25 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
         );
         return;
       }
-      const next = new Map(accepted).set(active.index, entry.trim());
+      const acceptedText = entry.trim();
+      const next = new Map(accepted).set(active.index, acceptedText);
       setAccepted(next);
       onTextChange?.(assemble(draft, guide.spans, next));
+
+      // Re-score the accepted rewrite so the 2D human-zone dot reflects THIS sentence's new texture,
+      // not its AI-flat original. Fire-and-forget + silent-degrade: the dot is motivation, never a
+      // gate, so a scorer hiccup must not block the accept flow. Prefer the live reading if it already
+      // matches what we're committing (saves a call), else re-score.
+      const captured =
+        liveSurprise !== null && debouncedEntry.trim() === acceptedText
+          ? Promise.resolve(liveSurprise)
+          : scoreSentence(acceptedText);
+      const acceptedIndex = active.index;
+      void captured.then((s) => {
+        if (typeof s === 'number') {
+          setAcceptedSurprise((prev) => new Map(prev).set(acceptedIndex, s));
+        }
+      });
 
       if (verdict.remainingTells.length > 0) {
         // Soft note, never a block — their sentence, their call.
@@ -148,7 +171,7 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
             {
               tells: verdict.remainingTells.join('", "'),
               defaultValue:
-                "Accepted. Heads up: \"{{tells}}\" is a phrase AI leans on — worth a second look, but it's your call.",
+                "Accepted. Heads up: \"{tells}\" is a phrase AI leans on — worth a second look, but it's your call.",
             },
           ),
         );
@@ -169,7 +192,7 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
     } finally {
       setChecking(false);
     }
-  }, [active, entry, accepted, draft, guide.spans, flagged, onTextChange, selectSpan]);
+  }, [active, entry, accepted, draft, guide.spans, flagged, onTextChange, selectSpan, liveSurprise, debouncedEntry]);
 
   // Render the draft from OFFSETS, never by string-matching — a repeated sentence would
   // otherwise highlight the wrong one.
@@ -228,20 +251,21 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
           A large "71%" at the top of an AI humanizer reads as a detector score, which is exactly the
           confusion this product refuses to create. Lead with the COUNT (work done); let the bar carry
           the word-weighted share. Every number a student sees here describes their own effort, never
-          a prediction about anyone's classifier. */}
-      <div className="flex flex-col gap-2">
+          a prediction about anyone's classifier. The 2D texture map sits alongside as motivation. */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-1 flex-col gap-2">
         <div className="flex items-baseline justify-between gap-4">
           <span className="text-sm font-medium">
             {t('text_humanizer.guided_progress', {
               done: accepted.size,
               total: flagged.length,
-              defaultValue: '{{done}}/{{total}} sentences rewritten',
+              defaultValue: '{done}/{total} sentences rewritten',
             })}
           </span>
           <span className="text-xs text-muted-foreground">
             {t('text_humanizer.guided_meter_label', {
               pct,
-              defaultValue: '{{pct}}% in your own words',
+              defaultValue: '{pct}% in your own words',
             })}
           </span>
         </div>
@@ -284,6 +308,13 @@ export function GuidedRewritePanel({ draft, guide, onTextChange }: GuidedRewrite
               {t('text_humanizer.guided_download', { defaultValue: 'Download .txt' })}
             </Button>
           </div>
+        ) : null}
+      </div>
+
+        {/* 2D TEXTURE MAP — Surprise × Rhythm. Needs both axes (≥2 scored sentences), so it hides on a
+            single-sentence draft or when the scorer is off. A craft signal, never a detector score. */}
+        {typeof zone.surprise === 'number' && typeof zone.rhythm === 'number' ? (
+          <HumanZoneIndicator surprise={zone.surprise} rhythm={zone.rhythm} />
         ) : null}
       </div>
 

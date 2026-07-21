@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('./backend-fetch', () => ({ backendFetch: vi.fn() }));
 vi.mock('./moderation', () => ({ throwIfModerated: vi.fn() }));
 
-import { ownWordsPct, scoreSentence, type GuidedSpan } from './guide-runner';
+import { humanZone, ownWordsPct, scoreSentence, type GuidedSpan } from './guide-runner';
 import { backendFetch } from './backend-fetch';
 
 const span = (index: number, text: string, flagged: boolean): GuidedSpan => ({
@@ -61,6 +61,54 @@ describe('ownWordsPct', () => {
     // the gate, not the meter, is what stops a student deleting their way to 100%.
     expect(ownWordsPct(spans, new Map([[0, 'x']]))).toBe(100);
     expect(ownWordsPct(spans, new Map())).toBe(0);
+  });
+});
+
+// The 2D human-zone dot (Phase 3): its position is pure arithmetic over the current draft's per-
+// sentence surprises, so pin the math here independently of the SVG. surprise = mean, rhythm =
+// clamped stddev/0.25 — the SAME formula the processor uses, so the dot at t=0 matches guide.rhythm.
+describe('humanZone (2D indicator position)', () => {
+  const withSurprise = (index: number, surprise: number | null): GuidedSpan => ({
+    ...span(index, 'a sentence of words', true),
+    surprise,
+  });
+
+  it('is null,null with no scored sentences (scorer off) — indicator simply hides', () => {
+    expect(humanZone([withSurprise(0, null)], new Map())).toEqual({ surprise: null, rhythm: null });
+    expect(humanZone([], new Map())).toEqual({ surprise: null, rhythm: null });
+  });
+
+  it('reports surprise but null rhythm for a single sentence (variance is undefined at n=1)', () => {
+    expect(humanZone([withSurprise(0, 0.4)], new Map())).toEqual({ surprise: 0.4, rhythm: null });
+  });
+
+  it('averages surprise and derives rhythm from the spread, matching the processor formula', () => {
+    // Two sentences at 0.2 and 0.6 → mean 0.4, stddev 0.2 → rhythm 0.2/0.25 = 0.8.
+    const z = humanZone([withSurprise(0, 0.2), withSurprise(1, 0.6)], new Map());
+    expect(z.surprise).toBeCloseTo(0.4, 6);
+    expect(z.rhythm).toBeCloseTo(0.8, 6);
+  });
+
+  it('substitutes an accepted rewrite\'s surprise for its span, so the dot moves up-right', () => {
+    const spans = [withSurprise(0, 0.1), withSurprise(1, 0.1)]; // AI-flat start: mean 0.1, no spread
+    const before = humanZone(spans, new Map());
+    expect(before.surprise).toBeCloseTo(0.1, 6);
+    expect(before.rhythm).toBeCloseTo(0, 6);
+    // The student rewrites sentence 0 into something far more surprising (0.9).
+    const after = humanZone(spans, new Map([[0, 0.9]]));
+    expect(after.surprise!).toBeGreaterThan(before.surprise!); // moved RIGHT (more unpredictable)
+    expect(after.rhythm!).toBeGreaterThan(before.rhythm!); // and UP (more varied)
+  });
+
+  it('clamps rhythm to 1 when the spread exceeds the 0.25 reference', () => {
+    const z = humanZone([withSurprise(0, 0), withSurprise(1, 1)], new Map()); // stddev 0.5 → 2, clamped
+    expect(z.rhythm).toBe(1);
+  });
+
+  it('aggregates unflagged sentences too (whole-doc rhythm, like the processor)', () => {
+    const spans = [withSurprise(0, 0.2), { ...span(1, 'plain unflagged line', false), surprise: 0.6 }];
+    const z = humanZone(spans, new Map());
+    expect(z.surprise).toBeCloseTo(0.4, 6); // both counted
   });
 });
 
