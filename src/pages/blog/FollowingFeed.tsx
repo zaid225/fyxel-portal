@@ -10,16 +10,18 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { SignInButton, useAuth } from '@clerk/clerk-react';
+import { useAuth } from '@clerk/clerk-react';
 import { Compass, Loader2, UserRoundPlus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { useAuthLinks } from '@/hooks/useAuthLinks';
 import { BlogApiUnavailableError, fetchFollowingFeed } from './follow-api';
 import { GridSkeleton, PostCard } from './BlogCards';
 
 export function FollowingFeed() {
   const { t } = useTranslation('blog');
   const { isSignedIn } = useAuth();
+  const { signInHref, linkState } = useAuthLinks();
 
   const query = useInfiniteQuery({
     queryKey: ['blog', 'following', 'feed'],
@@ -56,11 +58,11 @@ export function FollowingFeed() {
             defaultValue: 'Sign in to build a feed from the writers you follow.',
           })}
         </p>
-        <SignInButton mode="modal">
-          <Button size="sm" className="mt-5">
+        <Button asChild size="sm" className="mt-5">
+          <Link to={signInHref} state={linkState}>
             {t('following.signin_cta', { defaultValue: 'Sign in' })}
-          </Button>
-        </SignInButton>
+          </Link>
+        </Button>
       </div>
     );
   }

@@ -2,8 +2,9 @@
 // author page header, the reader byline, and anywhere an author is surfaced.
 //
 // Behavior:
-//   • Anonymous click → the existing Clerk sign-in modal (no follow attempt
-//     until they're in), matching the reader's members-gate SignInButton.
+//   • Anonymous click → the app's OWN /login page (deep-link preserved via
+//     useAuthLinks), matching the reader's members/teaser gate. Never the
+//     built-in Clerk modal (product decision 2026-07-20).
 //   • Signed-in → optimistic toggle via useFollow (shared cache, rollback on
 //     error + a single error toast).
 //   • Following state reads "Following" (Check) and reveals "Unfollow" on
@@ -12,11 +13,12 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SignInButton } from '@clerk/clerk-react';
+import { Link } from 'react-router-dom';
 import { Check, Loader2, UserMinus, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { useAuthLinks } from '@/hooks/useAuthLinks';
 import { cn } from '@/lib/utils';
 import { useFollow } from './useFollow';
 
@@ -29,6 +31,7 @@ export interface FollowButtonProps {
 
 export function FollowButton({ username, size = 'sm', className }: FollowButtonProps) {
   const { t } = useTranslation('blog');
+  const { signInHref, linkState } = useAuthLinks();
   const { following, isLoading, unavailable, isPending, isSignedIn, toggle } = useFollow(username, {
     onError: () => toast.error(t('follow.error', { defaultValue: "Couldn't update — please try again." })),
   });
@@ -37,22 +40,23 @@ export function FollowButton({ username, size = 'sm', className }: FollowButtonP
   // No author identity, or the platform routes aren't live → render nothing.
   if (!username || unavailable) return null;
 
-  // Anonymous: the button opens the Clerk sign-in modal; the follow itself
-  // happens on the next signed-in click (state hydrates from the status GET).
+  // Anonymous: the button routes to OUR /login page (deep-link preserved); the
+  // follow itself happens on the next signed-in click (state hydrates from the
+  // status GET).
   if (!isSignedIn) {
     return (
-      <SignInButton mode="modal">
-        <Button
-          type="button"
-          size={size}
-          variant="default"
-          className={cn('gap-1.5', className)}
-          data-testid="blog-follow-button"
-        >
+      <Button
+        asChild
+        size={size}
+        variant="default"
+        className={cn('gap-1.5', className)}
+        data-testid="blog-follow-button"
+      >
+        <Link to={signInHref} state={linkState}>
           <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
           {t('follow.follow', { defaultValue: 'Follow' })}
-        </Button>
-      </SignInButton>
+        </Link>
+      </Button>
     );
   }
 

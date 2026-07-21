@@ -18,7 +18,9 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { SignInButton, SignUpButton, useAuth } from '@clerk/clerk-react';
+import { useAuth } from '@clerk/clerk-react';
+
+import { useAuthLinks } from '@/hooks/useAuthLinks';
 import DOMPurify from 'dompurify';
 import { ExternalLink, Eye, Library, Link2, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 
@@ -322,6 +324,8 @@ export default function BlogPublicPage() {
   // rides in the query key so signing in (e.g. via the CTA below) refetches the
   // full post instead of serving the cached anonymous teaser.
   const { userId, isSignedIn } = useAuth();
+  // Own-page auth links for the teaser/members gate (never the Clerk modal).
+  const authLinks = useAuthLinks();
   // The viewer's own claimed blog username (off the shared /api/me cache) — used
   // to feature-detect the OWNER so the private/unlisted/teaser badges only ever
   // show to the author, never to a reader.
@@ -741,19 +745,22 @@ export default function BlogPublicPage() {
                   </Button>
                 ) : (
                   <>
-                    <SignInButton mode="modal">
-                      <Button data-testid="blog-members-signin">
+                    {/* The app's OWN auth pages (deep-link preserved) — never
+                        the built-in Clerk modal. Signing in returns here and
+                        the reader refetches the full post. */}
+                    <Button asChild data-testid="blog-members-signin">
+                      <Link to={authLinks.signInHref} state={authLinks.linkState}>
                         {isTeaserMode
                           ? t('teaser_gate_signin', { defaultValue: 'Sign in to keep reading' })
                           : t('members_gate_signin', { defaultValue: 'Sign in to read' })}
-                      </Button>
-                    </SignInButton>
+                      </Link>
+                    </Button>
                     {isTeaserMode ? (
-                      <SignUpButton mode="modal">
-                        <Button variant="outline" data-testid="blog-teaser-signup">
+                      <Button asChild variant="outline" data-testid="blog-teaser-signup">
+                        <Link to={authLinks.signUpHref} state={authLinks.linkState}>
                           {t('teaser_gate_signup', { defaultValue: 'Create a free account' })}
-                        </Button>
-                      </SignUpButton>
+                        </Link>
+                      </Button>
                     ) : null}
                   </>
                 )}
