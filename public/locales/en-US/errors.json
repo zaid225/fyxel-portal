@@ -8,7 +8,13 @@
       "BLOG_IMAGE_IMPORT_FAILED",
       "BLOG_IMAGE_INVALID",
       "UPLOAD_FAILED",
-      "DAILY_LIMIT_EXCEEDED"
+      "DAILY_LIMIT_EXCEEDED",
+      "INVALID_YOUTUBE_URL",
+      "VIDEO_UNAVAILABLE",
+      "VIDEO_TOO_LONG",
+      "UNSUPPORTED_VIDEO_TYPE",
+      "VIDEO_UPLOAD_NOT_FOUND",
+      "YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD"
     ]
   },
   "UNKNOWN": "Something went wrong. Please try again.",
@@ -33,6 +39,12 @@
   "PAYLOAD_TOO_LARGE": "That file is too large. Maximum size: {max}.",
   "UNSUPPORTED_FORMAT": "We don't support that format.",
   "CONVERSION_FAILED": "We couldn't convert that file. Please try again or contact support.",
+  "INVALID_YOUTUBE_URL": "That doesn't look like a valid YouTube link. Check the URL and try again.",
+  "VIDEO_UNAVAILABLE": "That video is unavailable — it may be private, removed, or region-locked.",
+  "VIDEO_TOO_LONG": "That video is too long to analyze. Try a shorter clip.",
+  "UNSUPPORTED_VIDEO_TYPE": "We don't support that video format. Try MP4, MOV, WebM, MKV, or AVI.",
+  "VIDEO_UPLOAD_NOT_FOUND": "We couldn't find that upload. Please start the upload again.",
+  "YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD": "We couldn't download that YouTube video. Upload the file directly instead.",
   "VALIDATION_FAILED": "Some of the information you entered isn't valid. Please review and try again.",
   "MODEL_UNAVAILABLE": "The AI model is temporarily unavailable. Please try again in a moment.",
   "TOOL_RUN_FAILED": "That AI tool run didn't complete. Please try again.",

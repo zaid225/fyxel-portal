@@ -1,6 +1,7 @@
-// Smoke tests for ai.video_detection (Batch V — live page).
-// Render-only — the real flow needs the node media API (upload → job → poll),
-// so network-bearing hooks are mocked at the file level.
+// Smoke tests for ai.video_detection (dual-mode async page).
+// Render-only — the real flow needs the fyxel-backend `/api/detect/*` pipeline
+// (submit → presigned upload / youtube → poll), so we assert idle + gated chrome
+// and locale parity rather than driving the network.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -12,15 +13,6 @@ import AiVideoDetectorPage from '@/pages/tools/ai/ai-video-detector/AiVideoDetec
 import { SHIPPED_TOOL_PAGES } from '@/pages/tools/_shipped';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 import toolsEn from '../../../../../../public/locales/en-US/tools.json';
-
-// Clerk-backed auth (consumed by useVideoDetection) — never fires on render.
-vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({
-    getAuthToken: async () => 'test-token',
-    isAuthenticated: true,
-    clerkLoaded: true,
-  }),
-}));
 
 // usePlan reads the shared TanStack `['me']` cache — mock to avoid a
 // QueryClientProvider. Free plan → the pro gate panel must render.
@@ -65,44 +57,62 @@ describe('AiVideoDetectorPage', () => {
     expect(SHIPPED_TOOL_PAGES['ai.video_detection']).toBeDefined();
   });
 
-  it('locale parity — the video_detection block carries the live-page keys', () => {
+  it('locale parity — the video_detection block carries the dual-mode page keys', () => {
     const block = (toolsEn as Record<string, unknown>).video_detection as Record<string, unknown>;
     expect(block).toBeDefined();
     for (const key of [
       'title',
+      'mode_youtube',
+      'mode_upload',
+      'youtube_label',
+      'youtube_placeholder',
+      'youtube_help',
       'video_upload_label',
+      'dropzone_hint',
+      'choose_file',
       'analyze',
+      'status_submitting',
+      'status_uploading',
+      'status_queued',
+      'status_processing',
       'results_heading',
-      'frames_heading',
-      'segments_heading',
+      'anomalies_heading',
+      'no_anomalies',
+      'probability_readout',
       'verdict_likely_ai',
       'verdict_uncertain',
       'verdict_likely_real',
       'caveats_heading',
       'what_this_means',
       'pro_required_title',
+      'yt_fallback_title',
+      'yt_fallback_body',
+      'yt_fallback_cta',
       'export_cta',
     ]) {
       expect(block, `missing tools:video_detection.${key}`).toHaveProperty(key);
     }
   });
 
-  it('renders the uploader and disables the run button while gated (Free plan)', () => {
+  it('renders both ingest modes and gates the run button (Free plan)', () => {
     renderPage();
-    expect(screen.getByTestId('aivid-file')).toBeInTheDocument();
-    expect(screen.getByTestId('aivid-run')).toBeDisabled();
+    // Default mode is YouTube.
+    expect(screen.getByTestId('aivid-tab-youtube')).toBeInTheDocument();
+    expect(screen.getByTestId('aivid-tab-upload')).toBeInTheDocument();
+    expect(screen.getByTestId('aivid-url')).toBeInTheDocument();
+    expect(screen.getByTestId('aivid-run-youtube')).toBeDisabled();
     expect(screen.getByTestId('aivid-gate')).toBeInTheDocument();
     expect(screen.getByTestId('aivid-placeholder')).toBeInTheDocument();
   });
 
-  it('hides the gate and enables the uploader for a Pro plan', () => {
+  it('hides the gate and enables the URL input for a Pro plan', () => {
     usePlanMock.mockReturnValueOnce({
       name: 'Pro', planKey: 'pro', status: 'active', label: 'Pro', isPastDue: false, isLoaded: true,
     });
     renderPage();
     expect(screen.queryByTestId('aivid-gate')).not.toBeInTheDocument();
-    expect(screen.getByTestId('aivid-file')).not.toBeDisabled();
-    // Run stays disabled until a file is chosen — but not because of the gate.
-    expect(screen.getByTestId('aivid-run')).toBeDisabled();
+    expect(screen.getByTestId('aivid-url')).not.toBeDisabled();
+    // Run stays disabled until a URL is entered — but not because of the gate.
+    expect(screen.getByTestId('aivid-run-youtube')).toBeDisabled();
   });
 });

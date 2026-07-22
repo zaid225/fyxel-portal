@@ -1,25 +1,43 @@
-// AI Video Detector (ai.video_detection) — LIVE Batch V path.
+// AI Video Detector (ai.video_detection) — dual-mode async detection.
 //
-// Flow: pick a video → presigned upload to the node media platform
-// (initUpload → uploadBytesToR2 → completeUpload) → createJob 'video_detect' →
-// poll getJob until terminal (all via useVideoDetection) → render the
-// VideoDetectorResult from JobView.result: ternary verdict + pAi donut +
-// per-frame FrameTimeline with flagged segments + signals + an ALWAYS-visible
-// caveat panel + a report-JSON export.
+// ONE UI, two ingest modes (segmented via <Tabs>):
+//   MODE A — YouTube URL:  POST /api/detect/youtube → poll.
+//   MODE B — direct upload: presigned upload-url → PUT bytes to R2 (progress) →
+//            upload-complete → poll.
+// Both funnel into one async job whose terminal state is polled via
+// GET /api/detect/video/:jobId (see hooks/useAsyncVideoDetection +
+// lib/videoDetectApi). Results render the clip AI-probability on a ScoreDonut
+// plus an anomaly timeline of flagged timestamps, always beside a visible
+// caveat.
 //
-// HARD RULES:
-//   • NO binary "AI / real" verdict anywhere — ternary verdict + always-visible
-//     caveat (product invariant).
-//   • Plan-gated (tool row plan_gate=pro): free/starter users see an upgrade
-//     panel; the node API enforces the real gate at job-create time regardless.
+// KEY FALLBACK UX: a terminal `error` job carrying
+// data.error_code === 'YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD' does NOT show a scary
+// error — it shows a friendly prompt + a button that switches the UI to MODE B
+// (upload). That is the whole point of the two-mode design.
+//
+// HARD RULES (mirrored from the image/video detectors):
+//   • NO binary "AI / real" verdict — a ternary band + an always-visible caveat.
+//   • Plan-gated (tool row plan_gate=pro): free/starter users see the upsell;
+//     the backend enforces the real gate server-side regardless.
 //   • All display strings via t() (single-brace ICU). Module-level
-//     sub-components only (no inline components inside render).
+//     sub-components only. Conditionals via ternary, not &&-with-number.
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Download, RefreshCw, Rocket, ScanSearch, Info } from 'lucide-react';
+import {
+  Download,
+  Info,
+  Loader2,
+  RefreshCw,
+  Rocket,
+  ScanSearch,
+  Upload as UploadIcon,
+  Youtube,
+} from 'lucide-react';
 
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
+import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,89 +45,70 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScoreDonut } from '@/components/tools/detection/ScoreDonut';
-import { SignalBars } from '@/components/tools/detection/SignalBars';
-import { FrameTimeline } from '@/components/tools/detection/FrameTimeline';
-import {
-  type VideoDetectorResult,
-  type VideoVerdict,
-} from '@/components/tools/detection/video-types';
-import {
-  DEFAULT_VIDEO_DETECT_PARAMS,
-  useVideoDetection,
-  type VideoDetectionState,
-} from '@/hooks/useVideoDetection';
 import { usePlan } from '@/hooks/usePlan';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import {
+  useAsyncVideoDetection,
+  type DetectPhase,
+  type DetectState,
+} from '@/hooks/useAsyncVideoDetection';
+import type { VideoAnomaly } from '@/lib/videoDetectApi';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { downloadBlob } from '@/lib/tools/export-text';
+import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
-// Plans that satisfy the tool's `plan_gate: 'pro'` (slug-keyed, per usePlan's
-// "prefer planKey over name" contract).
+// ── Constants ────────────────────────────────────────────────────────────────
+
+// Plans that satisfy plan_gate:'pro' (slug-keyed, per usePlan's "prefer planKey").
 const PRO_SATISFYING_PLANS = new Set(['pro', 'pro_plus', 'team']);
+
+// Permissive client-side accept list — the backend is the source of truth for
+// UNSUPPORTED_VIDEO_TYPE, so we never hard-block here, only hint the picker.
+const VIDEO_ACCEPT = 'video/*,.mkv,.avi,.mov,.webm,.mp4';
 
 const REPORT_FILENAME = 'ai-video-detection-report.json';
 
-// ── Verdict badge (ternary; never binary) ────────────────────────────────────
+// Backend plan-economics rejections → plan-aware upsell instead of a scary error.
+const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
 
-const VERDICT_STYLES: Record<VideoVerdict, string> = {
-  'likely-ai': 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
-  uncertain: 'border-border bg-muted text-muted-foreground',
-  'likely-real': 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-};
+// The special job-error code that flips MODE A → MODE B.
+const YT_FALLBACK_CODE = 'YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD';
 
-interface VerdictBadgeProps {
-  verdict: VideoVerdict;
+const BUSY_PHASES: DetectPhase[] = ['submitting', 'uploading', 'queued', 'processing'];
+
+type Mode = 'youtube' | 'upload';
+
+// ── Value normalization (defensive: ai_probability / score may be [0,1] or [0,100]) ──
+
+function toPercent(v: number | undefined): number {
+  if (typeof v !== 'number' || Number.isNaN(v)) return 0;
+  const pct = v <= 1 ? v * 100 : v;
+  return Math.max(0, Math.min(100, Math.round(pct)));
 }
 
-function VerdictBadge({ verdict }: VerdictBadgeProps) {
-  const { t } = useTranslation('tools');
-  const label =
-    verdict === 'likely-ai'
-      ? t('video_detection.verdict_likely_ai', { defaultValue: 'Likely AI-generated' })
-      : verdict === 'likely-real'
-        ? t('video_detection.verdict_likely_real', { defaultValue: 'Likely real' })
-        : t('video_detection.verdict_uncertain', { defaultValue: 'Uncertain' });
-  return (
-    <Badge variant="outline" className={VERDICT_STYLES[verdict]} data-testid="aivid-verdict">
-      {label}
-    </Badge>
-  );
+function toFraction(v: number): number {
+  const f = v <= 1 ? v : v / 100;
+  return Math.max(0, Math.min(1, f));
 }
 
-// ── Always-visible caveat panel (video-specific wording) ─────────────────────
-
-interface VideoCaveatsPanelProps {
-  caveat: string;
+type Band = 'likely-ai' | 'uncertain' | 'likely-real';
+function bandForPercent(aiPercent: number): Band {
+  if (aiPercent >= 65) return 'likely-ai';
+  if (aiPercent <= 35) return 'likely-real';
+  return 'uncertain';
 }
 
-function VideoCaveatsPanel({ caveat }: VideoCaveatsPanelProps) {
-  const { t } = useTranslation('tools');
-  return (
-    <section
-      className="space-y-2 rounded-md border border-border bg-muted/40 p-4"
-      aria-labelledby="aivid-caveats-heading"
-      data-testid="aivid-caveats"
-    >
-      <div className="flex items-center gap-2">
-        <Info className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-        <h3 id="aivid-caveats-heading" className="text-sm font-semibold text-foreground">
-          {t('video_detection.caveats_heading', { defaultValue: 'How to read this result' })}
-        </h3>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {t('video_detection.what_this_means', {
-          defaultValue:
-            'This is a probabilistic signal, not a verdict. Frame sampling can miss short or partially generated segments — never treat this as proof that a video is or is not AI-generated.',
-        })}
-      </p>
-      {caveat ? <p className="text-sm text-muted-foreground">{caveat}</p> : null}
-    </section>
-  );
+function formatClock(s: number): string {
+  const total = Math.max(0, Math.round(s));
+  const m = Math.floor(total / 60);
+  const sec = total % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
 }
 
-// ── Plan gate (plan_gate=pro; node API enforces the real gate server-side) ──
+// ── Pro gate ─────────────────────────────────────────────────────────────────
 
 function ProGatePanel() {
   const { t } = useTranslation('tools');
@@ -141,133 +140,169 @@ function ProGatePanel() {
   );
 }
 
-// ── Flagged segments list ────────────────────────────────────────────────────
+// ── Anomaly timeline (scrubber + list; pure inline SVG, no chart lib) ─────────
 
-function formatClock(s: number): string {
-  const total = Math.max(0, Math.round(s));
-  const m = Math.floor(total / 60);
-  const sec = total % 60;
-  return `${m}:${String(sec).padStart(2, '0')}`;
+interface AnomalyTimelineProps {
+  anomalies: VideoAnomaly[];
 }
 
-interface FlaggedSegmentListProps {
-  result: VideoDetectorResult;
-}
-
-function FlaggedSegmentList({ result }: FlaggedSegmentListProps) {
+function AnomalyTimeline({ anomalies }: AnomalyTimelineProps) {
   const { t } = useTranslation('tools');
-  if (result.flaggedSegments.length === 0) {
+
+  const ordered = useMemo(
+    () => [...anomalies].sort((a, b) => a.t - b.t),
+    [anomalies],
+  );
+  const maxT = useMemo(
+    () => Math.max(1, ...ordered.map((a) => a.t)),
+    [ordered],
+  );
+
+  if (ordered.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground" data-testid="aivid-no-segments">
-        {t('video_detection.no_segments', {
-          defaultValue: 'No sustained machine-like segments were flagged in the sampled frames.',
+      <p className="text-sm text-muted-foreground" data-testid="aivid-no-anomalies">
+        {t('video_detection.no_anomalies', {
+          defaultValue: 'No individual moments were flagged in the sampled timeline.',
         })}
       </p>
     );
   }
+
+  const ariaLabel = t('video_detection.anomaly_aria', {
+    count: ordered.length,
+    defaultValue:
+      '{count} flagged moments across the video timeline. Each mark is a probabilistic signal, not a verdict.',
+  });
+
   return (
-    <ul className="space-y-2" data-testid="aivid-segments">
-      {result.flaggedSegments.map((seg, i) => (
-        <li
-          key={`${seg.startS}-${i}`}
-          className="flex flex-wrap items-baseline justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm"
-        >
-          <span className="font-medium tabular-nums">
-            {formatClock(seg.startS)} – {formatClock(seg.endS)}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {t('video_detection.segment_meta', {
-              frames: seg.frameCount,
-              pai: Math.round(seg.meanPAi * 100),
-              defaultValue: '{frames} frames · mean AI-likelihood {pai}%',
-            })}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-3" data-testid="aivid-anomalies">
+      {/* Scrubber: a track with a mark per flagged moment (opacity ∝ score). */}
+      <div
+        role="img"
+        aria-label={ariaLabel}
+        className="relative h-8 w-full overflow-hidden rounded-md border border-border bg-muted/50"
+      >
+        {ordered.map((a, i) => {
+          const left = (Math.min(a.t, maxT) / maxT) * 100;
+          const opacity = 0.35 + 0.65 * toFraction(a.score);
+          return (
+            <span
+              key={`${a.t}-${i}`}
+              aria-hidden="true"
+              className="absolute top-0 h-full w-[3px] -translate-x-1/2 rounded-full bg-amber-500 dark:bg-amber-400"
+              style={{ left: `${left}%`, opacity }}
+            />
+          );
+        })}
+      </div>
+      <div className="flex justify-between text-[0.7rem] tabular-nums text-muted-foreground">
+        <span>0:00</span>
+        <span>{formatClock(maxT)}</span>
+      </div>
+
+      {/* Accessible list of the same data. */}
+      <ul className="space-y-1.5">
+        {ordered.map((a, i) => (
+          <li
+            key={`row-${a.t}-${i}`}
+            className="flex items-center justify-between gap-3 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-1.5 text-sm"
+          >
+            <span className="font-medium tabular-nums">{formatClock(a.t)}</span>
+            <span className="text-xs text-muted-foreground">
+              {t('video_detection.anomaly_score', {
+                score: toPercent(a.score),
+                defaultValue: 'AI-likelihood {score}%',
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ── Always-visible caveat ─────────────────────────────────────────────────────
+
+function CaveatPanel() {
+  const { t } = useTranslation('tools');
+  return (
+    <section
+      className="space-y-2 rounded-md border border-border bg-muted/40 p-4"
+      aria-labelledby="aivid-caveats-heading"
+      data-testid="aivid-caveats"
+    >
+      <div className="flex items-center gap-2">
+        <Info className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <h3 id="aivid-caveats-heading" className="text-sm font-semibold text-foreground">
+          {t('video_detection.caveats_heading', { defaultValue: 'How to read this result' })}
+        </h3>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {t('video_detection.what_this_means', {
+          defaultValue:
+            'This is a probabilistic signal, not a verdict. Frame sampling can miss short or partially generated segments — never treat this as proof that a video is or is not AI-generated.',
+        })}
+      </p>
+    </section>
   );
 }
 
 // ── Result dashboard ─────────────────────────────────────────────────────────
 
-interface VideoDetectionDashboardProps {
-  result: VideoDetectorResult;
-  downloadUrl?: string;
-  downloadName?: string;
+interface ResultDashboardProps {
+  result: NonNullable<DetectState['result']>;
 }
 
-function VideoDetectionDashboard({
-  result,
-  downloadUrl,
-  downloadName,
-}: VideoDetectionDashboardProps) {
+function ResultDashboard({ result }: ResultDashboardProps) {
   const { t } = useTranslation('tools');
   const reducedMotion = usePrefersReducedMotion();
 
-  const aiPercent = Math.round(result.pAi * 100);
+  const aiPercent = toPercent(result.aiProbability);
   const humanPercent = 100 - aiPercent;
+  const band = bandForPercent(aiPercent);
   const dominant: 'ai' | 'human' | null =
-    result.verdict === 'likely-ai' ? 'ai' : result.verdict === 'likely-real' ? 'human' : null;
-  const verdictLabel =
-    result.verdict === 'likely-ai'
+    band === 'likely-ai' ? 'ai' : band === 'likely-real' ? 'human' : null;
+  const bandLabel =
+    band === 'likely-ai'
       ? t('video_detection.verdict_likely_ai', { defaultValue: 'Likely AI-generated' })
-      : result.verdict === 'likely-real'
+      : band === 'likely-real'
         ? t('video_detection.verdict_likely_real', { defaultValue: 'Likely real' })
         : t('video_detection.verdict_uncertain', { defaultValue: 'Uncertain' });
 
-  // Only [0,1]-scale diagnostics feed SignalBars (its unknown-key fallback
-  // assumes a ratio); the counts are rendered as plain meta text instead.
-  const ratioSignals = useMemo(() => {
-    const out: Record<string, number> = {
-      trimmed_mean: result.aggregation.trimmedMean,
-      p80: result.aggregation.p80,
-    };
-    for (const [k, v] of Object.entries(result.signals)) {
-      if (v >= 0 && v <= 1 && !(k in out)) out[k] = v;
-    }
-    return out;
-  }, [result]);
-
   const exportReport = useCallback(() => {
-    downloadBlob(
-      downloadName ?? REPORT_FILENAME,
-      JSON.stringify(result, null, 2),
-      'application/json',
-    );
-  }, [result, downloadName]);
+    downloadBlob(REPORT_FILENAME, JSON.stringify(result, null, 2), 'application/json');
+  }, [result]);
 
   return (
     <div className="space-y-8" data-testid="aivid-result">
       <div className="flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-3">
-          <VerdictBadge verdict={result.verdict} />
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span>
-              {t('video_detection.meta_frames', {
-                count: result.aggregation.framesAnalyzed,
-                defaultValue: '{count, plural, one {# frame analysed} other {# frames analysed}}',
-              })}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {t('video_detection.meta_llm_frames', {
-                count: result.aggregation.llmFramesUsed,
-                defaultValue:
-                  '{count, plural, =0 {no vision-model review} one {# frame vision-reviewed} other {# frames vision-reviewed}}',
-              })}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.7rem] text-muted-foreground">
-              {result.version}
-            </span>
-          </div>
+          <Badge
+            variant="outline"
+            data-testid="aivid-band"
+            className={cn(
+              band === 'likely-ai' &&
+                'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+              band === 'likely-real' &&
+                'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+              band === 'uncertain' && 'border-border bg-muted text-muted-foreground',
+            )}
+          >
+            {bandLabel}
+          </Badge>
+          <p className="text-sm text-muted-foreground">
+            {t('video_detection.probability_readout', {
+              ai: aiPercent,
+              defaultValue: 'Estimated AI-likelihood: {ai}%',
+            })}
+          </p>
         </div>
 
         <ScoreDonut
           aiPercent={aiPercent}
           humanPercent={humanPercent}
           dominant={dominant}
-          bandLabel={verdictLabel}
+          bandLabel={bandLabel}
           ariaLabel={t('video_detection.donut_aria', {
             ai: aiPercent,
             human: humanPercent,
@@ -275,132 +310,332 @@ function VideoDetectionDashboard({
               'Estimated AI-likelihood {ai} percent, human-likelihood {human} percent for this video. This is a probabilistic proxy, not a verdict.',
           })}
           reducedMotion={reducedMotion}
-          inconclusive={result.verdict === 'uncertain'}
+          inconclusive={band === 'uncertain'}
         />
       </div>
 
-      <section className="space-y-3" aria-labelledby="aivid-frames-heading">
-        <h3 id="aivid-frames-heading" className="text-sm font-medium text-muted-foreground">
-          {t('video_detection.frames_heading', { defaultValue: 'Frame timeline' })}
+      <section className="space-y-3" aria-labelledby="aivid-anomalies-heading">
+        <h3 id="aivid-anomalies-heading" className="text-sm font-medium text-muted-foreground">
+          {t('video_detection.anomalies_heading', { defaultValue: 'Flagged moments' })}
         </h3>
-        <FrameTimeline frames={result.frames} segments={result.flaggedSegments} />
+        <AnomalyTimeline anomalies={result.anomalies} />
       </section>
 
-      <section className="space-y-3" aria-labelledby="aivid-segments-heading">
-        <h3 id="aivid-segments-heading" className="text-sm font-medium text-muted-foreground">
-          {t('video_detection.segments_heading', { defaultValue: 'Flagged segments' })}
-        </h3>
-        <FlaggedSegmentList result={result} />
-      </section>
-
-      {Object.keys(ratioSignals).length > 0 ? <SignalBars signals={ratioSignals} /> : null}
-
-      <VideoCaveatsPanel caveat={result.caveat} />
+      <CaveatPanel />
 
       <div className="flex flex-wrap items-center gap-2">
-        {downloadUrl ? (
-          <Button asChild variant="outline" size="sm" className="gap-1.5">
-            <a href={downloadUrl} download={downloadName ?? REPORT_FILENAME}>
-              <Download className="h-3.5 w-3.5" />
-              {t('video_detection.export_cta', { defaultValue: 'Download report (JSON)' })}
-            </a>
-          </Button>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5"
-            onClick={exportReport}
-            data-testid="aivid-export"
-          >
-            <Download className="h-3.5 w-3.5" />
-            {t('video_detection.export_cta', { defaultValue: 'Download report (JSON)' })}
-          </Button>
-        )}
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5"
+          onClick={exportReport}
+          data-testid="aivid-export"
+        >
+          <Download className="h-3.5 w-3.5" />
+          {t('video_detection.export_cta', { defaultValue: 'Download report (JSON)' })}
+        </Button>
       </div>
     </div>
   );
 }
 
-// ── Compact history snapshot (no frame arrays — 4KB heavy-string guard) ─────
+// ── Error panel (with the YouTube→upload fallback special case) ───────────────
 
-function compactSnapshot(result: VideoDetectorResult): Record<string, unknown> {
-  return {
-    version: result.version,
-    verdict: result.verdict,
-    pAi: result.pAi,
-    confidence: result.confidence,
-    framesAnalyzed: result.aggregation.framesAnalyzed,
-    llmFramesUsed: result.aggregation.llmFramesUsed,
-    flaggedSegmentCount: result.flaggedSegments.length,
-    flaggedSegments: result.flaggedSegments.slice(0, 5).map((s) => ({
-      startS: s.startS,
-      endS: s.endS,
-      meanPAi: s.meanPAi,
-    })),
-    caveat: result.caveat,
-    ...(result.cost_usd !== undefined ? { cost_usd: result.cost_usd } : {}),
-  };
+interface ErrorPanelProps {
+  state: DetectState;
+  planName: string;
+  onSwitchToUpload: () => void;
 }
 
-// ── Detector shell (upload + progress + result) ──────────────────────────────
+function ErrorPanel({ state, planName, onSwitchToUpload }: ErrorPanelProps) {
+  const { t } = useTranslation('tools');
+  const code = state.errorCode ?? 'UNKNOWN';
 
-interface VideoDetectorShellProps {
+  // ── KEY FALLBACK UX ──
+  if (state.jobErrorCode === YT_FALLBACK_CODE) {
+    return (
+      <Alert
+        data-testid="aivid-yt-fallback"
+        className="border-primary/40 bg-primary/5 text-foreground [&>svg]:text-primary"
+      >
+        <UploadIcon className="h-4 w-4" aria-hidden="true" />
+        <AlertTitle>
+          {t('video_detection.yt_fallback_title', {
+            defaultValue: "We couldn't download that YouTube video",
+          })}
+        </AlertTitle>
+        <AlertDescription className="space-y-3">
+          <p className="text-muted-foreground">
+            {t('video_detection.yt_fallback_body', {
+              defaultValue: 'Upload the file directly instead and we’ll analyze it the same way.',
+            })}
+          </p>
+          <Button size="sm" className="gap-1.5" onClick={onSwitchToUpload} data-testid="aivid-yt-fallback-cta">
+            <UploadIcon className="h-3.5 w-3.5" />
+            {t('video_detection.yt_fallback_cta', { defaultValue: 'Upload a file instead' })}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  // ── Plan-economics rejections → upsell ──
+  if (PLAN_LIMIT_CODES.has(code)) {
+    const isRateLimit = code === 'RATE_LIMIT_EXCEEDED';
+    const title =
+      code === 'PAYLOAD_TOO_LARGE'
+        ? t('video_detection.limit_payload_title', {
+            defaultValue: 'That video is a bit too large for your plan',
+          })
+        : code === 'QUOTA_EXCEEDED'
+          ? t('shell.limit_quota_title', {
+              plan: planName,
+              defaultValue: "You've used up your {plan} plan AI runs",
+            })
+          : t('shell.limit_rate_title', { defaultValue: "You're going a little fast" });
+    const body = isRateLimit
+      ? t('shell.limit_body_rate', {
+          plan: planName,
+          defaultValue:
+            "You're sending requests very quickly. Wait a few seconds and try again — or upgrade for higher limits.",
+        })
+      : t('shell.limit_body', {
+          plan: planName,
+          defaultValue:
+            'The {plan} plan has a smaller limit. Upgrade to Pro for longer inputs, more daily AI runs, and priority models.',
+        });
+    return (
+      <Alert
+        data-testid="aivid-limit"
+        className="border-primary/40 bg-primary/5 text-foreground [&>svg]:text-primary"
+      >
+        <AlertTitle>{title}</AlertTitle>
+        <AlertDescription className="space-y-3">
+          <p className="text-muted-foreground">{body}</p>
+          <QuotaUpsellActions errorCode={code} />
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  // ── Generic — render the canonical backend message via t('errors.<CODE>'). ──
+  return (
+    <Alert variant="destructive" data-testid="aivid-error">
+      <AlertTitle>{t('video_detection.failed_title', { defaultValue: 'Analysis failed' })}</AlertTitle>
+      <AlertDescription>
+        <ErrorCopy code={code} fallback={state.errorMessage} />
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+/** Renders backend-driven error copy from the shared `errors` namespace. */
+function ErrorCopy({ code, fallback }: { code: string; fallback?: string }) {
+  const { t } = useTranslation('errors');
+  return <span>{t(code, { defaultValue: fallback ?? code })}</span>;
+}
+
+// ── Busy / status panel (aria-live) ──────────────────────────────────────────
+
+interface StatusPanelProps {
+  state: DetectState;
+}
+
+function StatusPanel({ state }: StatusPanelProps) {
+  const { t } = useTranslation('tools');
+  const label =
+    state.phase === 'submitting'
+      ? t('video_detection.status_submitting', { defaultValue: 'Preparing…' })
+      : state.phase === 'uploading'
+        ? t('video_detection.status_uploading', { defaultValue: 'Uploading video…' })
+        : state.phase === 'queued'
+          ? t('video_detection.status_queued', { defaultValue: 'Queued for analysis…' })
+          : t('video_detection.status_processing', { defaultValue: 'Analyzing frames…' });
+
+  const showBar = state.phase === 'uploading';
+
+  return (
+    <Card>
+      <CardContent
+        className="space-y-2 pt-6"
+        data-testid="aivid-progress"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="flex items-center justify-between text-sm">
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+            {label}
+          </span>
+          {showBar ? (
+            <span className="tabular-nums text-muted-foreground">{state.uploadProgress}%</span>
+          ) : null}
+        </div>
+        {showBar ? <Progress value={state.uploadProgress} /> : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── Upload dropzone (drag-drop + picker) ─────────────────────────────────────
+
+interface VideoDropzoneProps {
+  file: File | null;
+  onFile: (file: File | null) => void;
+  disabled: boolean;
+}
+
+function VideoDropzone({ file, onFile, disabled }: VideoDropzoneProps) {
+  const { t } = useTranslation('tools');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragActive, setDragActive] = useState(false);
+
+  const onDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragActive(false);
+      if (disabled) return;
+      const dropped = e.dataTransfer.files?.[0];
+      if (dropped) onFile(dropped);
+    },
+    [disabled, onFile],
+  );
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="aivid-file">
+        {t('video_detection.video_upload_label', { defaultValue: 'Upload a video' })}
+      </Label>
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!disabled) setDragActive(true);
+        }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={onDrop}
+        className={cn(
+          'flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors',
+          dragActive ? 'border-primary bg-primary/5' : 'border-border bg-muted/30',
+          disabled && 'pointer-events-none opacity-60',
+        )}
+      >
+        <UploadIcon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground">
+          {t('video_detection.dropzone_hint', {
+            defaultValue: 'Drag and drop a video here, or',
+          })}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
+          data-testid="aivid-pick"
+        >
+          {t('video_detection.choose_file', { defaultValue: 'Choose file' })}
+        </Button>
+        <input
+          ref={inputRef}
+          id="aivid-file"
+          data-testid="aivid-file"
+          type="file"
+          accept={VIDEO_ACCEPT}
+          className="sr-only"
+          disabled={disabled}
+          onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+        />
+      </div>
+      {file ? (
+        <p className="text-xs text-muted-foreground" data-testid="aivid-file-meta">
+          {t('video_detection.file_meta', {
+            name: file.name,
+            size: (file.size / 1024 / 1024).toFixed(1),
+            defaultValue: '{name} · {size} MB',
+          })}
+        </p>
+      ) : null}
+      <p className="text-xs text-muted-foreground">
+        {t('video_detection.video_upload_help', {
+          defaultValue:
+            'Most video formats are accepted (MP4, MOV, WebM, MKV, AVI). Analysis runs server-side — longer videos take longer.',
+        })}
+      </p>
+    </div>
+  );
+}
+
+// ── Detector shell (modes + run + result) ────────────────────────────────────
+
+interface DetectorShellProps {
   toolFullSlug: string;
 }
 
-const BUSY_PHASES: VideoDetectionState['phase'][] = ['uploading', 'queued', 'processing'];
-
-function VideoDetectorShell({ toolFullSlug }: VideoDetectorShellProps) {
+function DetectorShell({ toolFullSlug }: DetectorShellProps) {
   const { t } = useTranslation('tools');
-  const { planKey, isLoaded: planLoaded } = usePlan();
-  const { state, run, reset } = useVideoDetection();
+  const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
+  const { state, runYoutube, runUpload, reset } = useAsyncVideoDetection();
+
+  const [mode, setMode] = useState<Mode>('youtube');
+  const [url, setUrl] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const recordedJobRef = useRef<string | null>(null);
 
   const gated = planLoaded && !PRO_SATISFYING_PLANS.has(planKey);
   const busy = BUSY_PHASES.includes(state.phase);
 
-  // History entry on completion (once per job) — compact snapshot only.
+  // Record a compact history entry once per completed job.
   useEffect(() => {
-    if (
-      state.phase === 'completed' &&
-      state.result &&
-      state.jobId &&
-      recordedJobRef.current !== state.jobId
-    ) {
+    if (state.phase === 'done' && state.result && state.jobId && recordedJobRef.current !== state.jobId) {
       recordedJobRef.current = state.jobId;
       recordToolRun(toolFullSlug, {
         inputSnapshot: {
-          filename: file?.name ?? 'video',
-          sizeBytes: file?.size ?? 0,
-          params: { ...DEFAULT_VIDEO_DETECT_PARAMS },
+          source: state.source ?? mode,
+          ...(state.source === 'upload' ? { filename: file?.name ?? 'video' } : { url }),
         },
-        outputSnapshot: { data: compactSnapshot(state.result) },
+        outputSnapshot: {
+          data: {
+            aiProbability: state.result.aiProbability,
+            anomalyCount: state.result.anomalies.length,
+          },
+        },
       });
     }
-  }, [state.phase, state.result, state.jobId, toolFullSlug, file]);
+  }, [state.phase, state.result, state.jobId, state.source, toolFullSlug, file, url, mode]);
 
-  const onSubmit = useCallback(
+  const submitYoutube = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
-      if (!file || gated) return;
-      void run(file, DEFAULT_VIDEO_DETECT_PARAMS);
+      const trimmed = url.trim();
+      if (!trimmed || gated || busy) return;
+      void runYoutube(trimmed);
     },
-    [file, gated, run],
+    [url, gated, busy, runYoutube],
   );
 
-  const onReset = useCallback(() => {
-    setFile(null);
+  const submitUpload = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!file || gated || busy) return;
+      void runUpload(file);
+    },
+    [file, gated, busy, runUpload],
+  );
+
+  const switchToUpload = useCallback(() => {
     reset();
+    setMode('upload');
   }, [reset]);
 
-  const stageLabel =
-    state.phase === 'uploading'
-      ? t('video_detection.status_uploading', { defaultValue: 'Uploading video…' })
-      : state.phase === 'queued'
-        ? t('video_detection.status_queued', { defaultValue: 'Queued for analysis…' })
-        : t('video_detection.status_processing', { defaultValue: 'Analyzing frames…' });
+  const onModeChange = useCallback(
+    (next: string) => {
+      if (busy) return; // don't let a tab switch orphan an in-flight job
+      setMode(next as Mode);
+    },
+    [busy],
+  );
+
+  const canReset = state.phase !== 'idle';
 
   return (
     <div className="space-y-6">
@@ -408,92 +643,101 @@ function VideoDetectorShell({ toolFullSlug }: VideoDetectorShellProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">
-            {t('shell.input_heading', { defaultValue: 'Input' })}
-          </CardTitle>
+          <CardTitle className="text-lg">{t('shell.input_heading', { defaultValue: 'Input' })}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={onSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="aivid-file">
-                {t('video_detection.video_upload_label', { defaultValue: 'Upload a video' })}
-              </Label>
-              <Input
-                id="aivid-file"
-                data-testid="aivid-file"
-                type="file"
-                accept="video/*"
-                disabled={busy || gated}
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-              {file ? (
-                <p className="text-xs text-muted-foreground">
-                  {t('video_detection.file_meta', {
-                    name: file.name,
-                    size: (file.size / 1024 / 1024).toFixed(1),
-                    defaultValue: '{name} · {size} MB',
-                  })}
-                </p>
-              ) : null}
-              <p className="text-xs text-muted-foreground">
-                {t('video_detection.video_upload_help', {
-                  defaultValue:
-                    'MP4, WebM, or MOV. Analysis runs server-side — longer videos take longer.',
-                })}
-              </p>
-            </div>
+        <CardContent className="space-y-4">
+          <Tabs value={mode} onValueChange={onModeChange}>
+            <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:inline-flex">
+              <TabsTrigger value="youtube" disabled={busy} data-testid="aivid-tab-youtube" className="gap-1.5">
+                <Youtube className="h-4 w-4" aria-hidden="true" />
+                {t('video_detection.mode_youtube', { defaultValue: 'YouTube URL' })}
+              </TabsTrigger>
+              <TabsTrigger value="upload" disabled={busy} data-testid="aivid-tab-upload" className="gap-1.5">
+                <UploadIcon className="h-4 w-4" aria-hidden="true" />
+                {t('video_detection.mode_upload', { defaultValue: 'Upload file' })}
+              </TabsTrigger>
+            </TabsList>
 
-            <div className="flex items-center gap-3">
-              <Button
-                type="submit"
-                size="lg"
-                className="gap-2"
-                disabled={!file || busy || gated}
-                data-testid="aivid-run"
-              >
-                <ScanSearch className="h-4 w-4" />
-                {busy
-                  ? t('video_detection.analyzing', { defaultValue: 'Analyzing frames…' })
-                  : t('video_detection.analyze', { defaultValue: 'Analyze video' })}
-              </Button>
-              {state.phase !== 'idle' ? (
+            {/* MODE A — YouTube */}
+            <TabsContent value="youtube">
+              <form onSubmit={submitYoutube} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="aivid-url">
+                    {t('video_detection.youtube_label', { defaultValue: 'YouTube video URL' })}
+                  </Label>
+                  <Input
+                    id="aivid-url"
+                    data-testid="aivid-url"
+                    type="url"
+                    inputMode="url"
+                    placeholder={t('video_detection.youtube_placeholder', {
+                      defaultValue: 'https://www.youtube.com/watch?v=…',
+                    })}
+                    value={url}
+                    disabled={busy || gated}
+                    onChange={(e) => setUrl(e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t('video_detection.youtube_help', {
+                      defaultValue:
+                        'Paste a public YouTube link. We fetch the video server-side — if the download fails, you can upload the file instead.',
+                    })}
+                  </p>
+                </div>
                 <Button
-                  type="button"
-                  variant="outline"
-                  onClick={onReset}
-                  disabled={state.phase === 'uploading'}
+                  type="submit"
+                  size="lg"
+                  className="gap-2"
+                  disabled={!url.trim() || busy || gated}
+                  data-testid="aivid-run-youtube"
                 >
-                  {t('video_detection.reset_cta', { defaultValue: 'Start over' })}
+                  <ScanSearch className="h-4 w-4" />
+                  {busy
+                    ? t('video_detection.analyzing', { defaultValue: 'Analyzing frames…' })
+                    : t('video_detection.analyze', { defaultValue: 'Analyze video' })}
                 </Button>
-              ) : null}
-            </div>
-          </form>
+              </form>
+            </TabsContent>
+
+            {/* MODE B — Upload */}
+            <TabsContent value="upload">
+              <form onSubmit={submitUpload} className="space-y-4">
+                <VideoDropzone file={file} onFile={setFile} disabled={busy || gated} />
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="gap-2"
+                  disabled={!file || busy || gated}
+                  data-testid="aivid-run-upload"
+                >
+                  <ScanSearch className="h-4 w-4" />
+                  {busy
+                    ? t('video_detection.analyzing', { defaultValue: 'Analyzing frames…' })
+                    : t('video_detection.analyze', { defaultValue: 'Analyze video' })}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
+
+          {canReset ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={reset}
+              disabled={state.phase === 'uploading'}
+              data-testid="aivid-reset"
+            >
+              {t('video_detection.reset_cta', { defaultValue: 'Start over' })}
+            </Button>
+          ) : null}
         </CardContent>
       </Card>
 
-      {busy ? (
-        <Card>
-          <CardContent className="space-y-2 pt-6" data-testid="aivid-progress">
-            <div className="flex justify-between text-sm">
-              <span>{stageLabel}</span>
-              <span className="tabular-nums text-muted-foreground">{state.progress}%</span>
-            </div>
-            <Progress value={state.progress} />
-          </CardContent>
-        </Card>
-      ) : null}
+      {busy ? <StatusPanel state={state} /> : null}
 
-      {state.phase === 'failed' ? (
-        <Alert variant="destructive" data-testid="aivid-error">
-          <AlertTitle>
-            {t('video_detection.failed_title', { defaultValue: 'Analysis failed' })}
-          </AlertTitle>
-          {state.error ? (
-            <AlertDescription className="break-words font-mono text-xs">
-              {state.error}
-            </AlertDescription>
-          ) : null}
-        </Alert>
+      {state.phase === 'error' ? (
+        <ErrorPanel state={state} planName={planName} onSwitchToUpload={switchToUpload} />
       ) : null}
 
       <Card>
@@ -501,14 +745,17 @@ function VideoDetectorShell({ toolFullSlug }: VideoDetectorShellProps) {
           <CardTitle className="text-lg">
             {t('video_detection.results_heading', { defaultValue: 'Detection result' })}
           </CardTitle>
-          {state.phase === 'completed' && file ? (
+          {state.phase === 'done' ? (
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void run(file, DEFAULT_VIDEO_DETECT_PARAMS)}
-              disabled={busy || gated}
               className="gap-2"
+              disabled={busy || gated}
               data-testid="aivid-rerun"
+              onClick={() => {
+                if (state.source === 'upload' && file) void runUpload(file);
+                else if (state.source === 'youtube' && url.trim()) void runYoutube(url.trim());
+              }}
             >
               <RefreshCw className="h-4 w-4" />
               {t('shell.regenerate', { defaultValue: 'Re-analyse' })}
@@ -516,24 +763,10 @@ function VideoDetectorShell({ toolFullSlug }: VideoDetectorShellProps) {
           ) : null}
         </CardHeader>
         <CardContent>
-          {state.phase === 'completed' && state.result ? (
-            <VideoDetectionDashboard
-              result={state.result}
-              downloadUrl={state.downloadUrl}
-              downloadName={state.downloadName}
-            />
-          ) : state.phase === 'completed' ? (
-            <Alert data-testid="aivid-no-result">
-              <AlertTitle>
-                {t('video_detection.no_result_title', { defaultValue: 'No analysis payload' })}
-              </AlertTitle>
-              <AlertDescription>
-                {t('video_detection.no_result_body', {
-                  defaultValue:
-                    'The job completed but returned no detection payload. Please try again.',
-                })}
-              </AlertDescription>
-            </Alert>
+          {state.phase === 'done' && state.result ? (
+            <div data-testid="aivid-output">
+              <ResultDashboard result={state.result} />
+            </div>
           ) : (
             <p className="text-sm text-muted-foreground" data-testid="aivid-placeholder">
               {t('shell.output_placeholder', { defaultValue: 'Your result will appear here.' })}
@@ -555,7 +788,7 @@ export interface AiVideoDetectorPageProps {
 export default function AiVideoDetectorPage({ category, tool }: AiVideoDetectorPageProps) {
   return (
     <ToolPageShell category={category} tool={tool}>
-      <VideoDetectorShell toolFullSlug={`/tools/${category.slug}/${tool.slug}`} />
+      <DetectorShell toolFullSlug={`/tools/${category.slug}/${tool.slug}`} />
     </ToolPageShell>
   );
 }
