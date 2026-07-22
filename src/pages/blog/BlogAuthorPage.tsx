@@ -13,11 +13,12 @@
 // a NON-uploader always falls back to the initials monogram (never a Clerk
 // auto-generated default). <UserAvatar> renders that monogram.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '@clerk/clerk-react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { backendFetch } from '@/lib/runners/backend-fetch';
 import { Loader2, PenLine, UserRound } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -69,6 +70,24 @@ export default function BlogAuthorPage() {
   const { user: clerkUser } = useUser();
   const isOwner =
     !!myUsername.username && !!username && myUsername.username.toLowerCase() === username.toLowerCase();
+
+  // Self-healing avatar sync (Clerk Backend API): when the OWNER views their own
+  // page, ask the backend to pull the current Clerk photo into users.avatar_url
+  // (covers dev where the Clerk webhook isn't wired). Fire-and-forget, once per
+  // mount; on success refetch so the synced photo paints for everyone.
+  const queryClient = useQueryClient();
+  const syncedRef = useRef(false);
+  useEffect(() => {
+    if (!isOwner || syncedRef.current) return;
+    syncedRef.current = true;
+    void backendFetch('/api/me/profile/avatar-sync', { method: 'POST' })
+      .then((res) => {
+        if (res.ok) void queryClient.invalidateQueries({ queryKey: ['blog', 'public', 'author'] });
+      })
+      .catch(() => {
+        // fail-soft — the initials fallback stays
+      });
+  }, [isOwner, queryClient]);
 
   // A deployed-but-unknown username surfaces as BlogApiError('NOT_FOUND'); a
   // missing route surfaces as BlogApiUnavailableError (→ empty state below).
