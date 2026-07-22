@@ -22,7 +22,7 @@ import { Loader2, PenLine, UserRound } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { UserAvatar } from '@/components/avatar/UserAvatar';
+import { getInitials } from '@/components/avatar/getInitials';
 import { BlogApiError, BlogApiUnavailableError, getBlogAuthorPage, type BlogAuthorPage as AuthorPageData } from '@/pages/tools/ai/blog-writer/blog-api';
 import { coverGradient, GridSkeleton, PostCard } from './BlogCards';
 import { FollowButton } from './FollowButton';
@@ -85,6 +85,7 @@ export default function BlogAuthorPage() {
   const clerkAvatar = clerkUser?.hasImage ? clerkUser.imageUrl : null;
   const rawAvatar = isOwner ? clerkAvatar : author?.avatarUrl;
   const avatarSrc = rawAvatar && rawAvatar.trim() !== '' ? rawAvatar : null;
+  const initials = getInitials(displayName || username, null);
 
   return (
     <div className="min-h-screen bg-background text-foreground" data-blog-surface="">
@@ -155,14 +156,29 @@ export default function BlogAuthorPage() {
                 </div>
 
                 <div className="px-5 pb-6 sm:px-8">
-                  <div className="-mt-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex items-end gap-4">
-                      <UserAvatar
-                        name={displayName || username || null}
-                        src={avatarSrc}
-                        size="xl"
-                        className="h-28 w-28 text-3xl shadow-md ring-4 ring-card"
-                      />
+                      {/* Avatar shares the banner's per-author gradient when there's
+                          no real photo — so the monogram reads as intentional and
+                          cohesive with the header, not a flat grey placeholder. */}
+                      {avatarSrc ? (
+                        <img
+                          src={avatarSrc}
+                          alt={displayName}
+                          width={112}
+                          height={112}
+                          loading="lazy"
+                          className="h-20 w-20 shrink-0 rounded-full object-cover shadow-md ring-4 ring-card sm:h-28 sm:w-28"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white shadow-md ring-4 ring-card sm:h-28 sm:w-28 sm:text-3xl"
+                          style={username ? coverGradient(username) : undefined}
+                        >
+                          {initials}
+                        </span>
+                      )}
                       <div className="min-w-0 pb-1">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
                           {t('author.eyebrow', { defaultValue: 'Author' })}
