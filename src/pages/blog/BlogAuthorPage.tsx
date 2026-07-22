@@ -1,17 +1,17 @@
 // /blog/author/:username — public author page (Pillar 2 §4).
 //
-// Chrome-free SPA route (outside Layout, like /blog + /blog/:slug): a strong
-// author identity header — a hue-accented banner (keyed off the username so it
-// matches the generated covers) with an overlapping avatar, display name,
-// @handle, and post/follower stats — then the shared card grid. Unknown
-// username → a friendly 404 (URL stays shareable); missing route → empty state.
+// Chrome-free SPA route (outside Layout, like /blog + /blog/:slug): a cohesive
+// author-profile CARD (gradient banner + overlapping avatar, @handle, a stat bar
+// with emphasized numbers, follow / owner affordances) matching the reader's
+// card design language, then the shared post grid. Unknown username → a friendly
+// 404 (URL stays shareable); missing route → empty state.
 //
 // Avatar resolution (has_image contract): the backend snapshot
 // (`author.avatarUrl`) is the source for OTHER viewers. When the viewer is the
-// author themselves, we prefer Clerk's live signal — `hasImage ? imageUrl : null`
-// — so an owner sees their real uploaded photo even before the webhook syncs the
-// DB, and a NON-uploader always falls back to the initials monogram (never a
-// Clerk auto-generated default). <UserAvatar> renders the initials fallback.
+// author, we prefer Clerk's live signal — `hasImage ? imageUrl : null` — so an
+// owner sees their real uploaded photo even before the webhook syncs the DB, and
+// a NON-uploader always falls back to the initials monogram (never a Clerk
+// auto-generated default). <UserAvatar> renders that monogram.
 
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -31,6 +31,16 @@ import { useMyUsername } from './engagement/useBlogEngagement';
 import { useBlogWindowScrollbar } from './useBlogHubPersonalization';
 
 const PAGE_SIZE = 12;
+
+/** One stat: a bold, tabular number + a muted noun. */
+function Stat({ value, noun }: { value: number; noun: string }) {
+  return (
+    <span className="inline-flex items-baseline gap-1.5">
+      <span className="text-base font-semibold tabular-nums text-foreground">{value}</span>
+      <span className="text-sm text-muted-foreground">{noun}</span>
+    </span>
+  );
+}
 
 export default function BlogAuthorPage() {
   const { username } = useParams<{ username: string }>();
@@ -67,41 +77,52 @@ export default function BlogAuthorPage() {
 
   const displayName = author?.displayName?.trim() || (username ? username : '');
   const handle = username ? `@${username}` : '';
+  const postCount = author?.publishedCount ?? cards.length;
+  const showStats = !follow.unavailable && !follow.isLoading;
 
   // has_image contract: for the owner, trust Clerk's live signal (only a real
   // upload, never the auto-generated default); otherwise the backend snapshot.
-  // Empty/whitespace URLs collapse to null so UserAvatar shows the monogram.
   const clerkAvatar = clerkUser?.hasImage ? clerkUser.imageUrl : null;
   const rawAvatar = isOwner ? clerkAvatar : author?.avatarUrl;
   const avatarSrc = rawAvatar && rawAvatar.trim() !== '' ? rawAvatar : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground" data-blog-surface="">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pb-2 pt-6">
-        <Link to="/blog" className="text-sm font-semibold tracking-tight hover:text-primary">
-          {t('brand', { defaultValue: 'Fyxel Blog' })}
-        </Link>
-        <Link to="/blog" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
-          {t('back_to_blog', { defaultValue: 'All posts' })}
-        </Link>
+      {/* Sticky masthead — a persistent way back on a long author feed. */}
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
+          <Link to="/blog" className="text-sm font-semibold tracking-tight hover:text-primary">
+            {t('brand', { defaultValue: 'Fyxel Blog' })}
+          </Link>
+          <Link to="/blog" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+            {t('back_to_blog', { defaultValue: 'All posts' })}
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-20">
         {query.isPending ? (
-          <div className="py-8">
-            <Skeleton className="h-32 w-full rounded-3xl md:h-40" />
-            <div className="-mt-12 mb-10 flex items-end gap-4 px-2 sm:px-6">
-              <Skeleton className="h-24 w-24 rounded-full ring-4 ring-background" />
-              <div className="space-y-2 pb-2">
-                <Skeleton className="h-7 w-48" />
-                <Skeleton className="h-4 w-28" />
+          <div className="pt-8">
+            <div className="overflow-hidden rounded-3xl border bg-card shadow-sm">
+              <Skeleton className="h-32 w-full rounded-none sm:h-40" />
+              <div className="px-5 pb-6 sm:px-8">
+                <div className="-mt-14 flex items-end gap-4">
+                  <Skeleton className="h-28 w-28 rounded-full ring-4 ring-card" />
+                  <div className="space-y-2 pb-2">
+                    <Skeleton className="h-7 w-48" />
+                    <Skeleton className="h-4 w-28" />
+                  </div>
+                </div>
+                <Skeleton className="mt-5 h-5 w-64" />
               </div>
             </div>
-            <GridSkeleton />
+            <div className="mt-10">
+              <GridSkeleton />
+            </div>
           </div>
         ) : notFound ? (
           <div
-            className="mx-auto mt-10 max-w-md rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+            className="mx-auto mt-16 max-w-md rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
             data-testid="blog-author-404"
           >
             <span
@@ -122,66 +143,114 @@ export default function BlogAuthorPage() {
           </div>
         ) : (
           <>
-            {/* Author identity header — hue banner + overlapping avatar card. */}
-            <section className="pt-4">
-              <div
-                aria-hidden="true"
-                className="h-32 w-full rounded-3xl ring-1 ring-inset ring-foreground/10 md:h-40"
-                style={username ? coverGradient(username) : undefined}
-              />
-              <div className="-mt-12 flex flex-col gap-4 px-2 sm:flex-row sm:items-end sm:px-6">
-                <UserAvatar
-                  name={displayName || username || null}
-                  src={avatarSrc}
-                  size="xl"
-                  className="h-24 w-24 text-2xl shadow-sm ring-4 ring-background"
-                />
-                <div className="flex flex-1 flex-wrap items-end justify-between gap-3 pb-1">
-                  <div className="min-w-0">
-                    <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="blog-author-name">
-                      {displayName}
-                    </h1>
-                    {handle && handle !== displayName ? (
-                      <p className="text-sm text-muted-foreground" data-testid="blog-author-handle">
-                        {handle}
-                      </p>
-                    ) : null}
-                    <p
-                      className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
-                      data-testid="blog-author-count"
-                    >
-                      <span className="font-medium text-foreground">
-                        {t('author.published_count', {
-                          count: author?.publishedCount ?? cards.length,
-                          defaultValue: '{count, plural, one {# published post} other {# published posts}}',
-                        })}
-                      </span>
-                      {!follow.unavailable && !follow.isLoading ? (
+            {/* Author identity — a cohesive profile card (banner + avatar + meta). */}
+            <section className="pt-8">
+              <div className="overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm">
+                <div
+                  aria-hidden="true"
+                  className="relative h-32 w-full sm:h-40"
+                  style={username ? coverGradient(username) : undefined}
+                >
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-white/10" />
+                </div>
+
+                <div className="px-5 pb-6 sm:px-8">
+                  <div className="-mt-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="flex items-end gap-4">
+                      <UserAvatar
+                        name={displayName || username || null}
+                        src={avatarSrc}
+                        size="xl"
+                        className="h-28 w-28 text-3xl shadow-md ring-4 ring-card"
+                      />
+                      <div className="min-w-0 pb-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                          {t('author.eyebrow', { defaultValue: 'Author' })}
+                        </p>
+                        <h1
+                          className="mt-0.5 truncate text-2xl font-bold tracking-tight md:text-3xl"
+                          data-testid="blog-author-name"
+                        >
+                          {displayName}
+                        </h1>
+                        {handle && handle.toLowerCase() !== displayName.toLowerCase() ? (
+                          <p className="text-sm text-muted-foreground" data-testid="blog-author-handle">
+                            {handle}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Owner sees a "this is you" chip + write CTA; others, follow. */}
+                    <div className="flex shrink-0 items-center gap-2 pb-1">
+                      {isOwner ? (
                         <>
-                          <span aria-hidden="true" className="text-muted-foreground/50">·</span>
-                          <span data-testid="blog-author-followers">
-                            {t('follow.followers', {
-                              count: follow.followerCount,
-                              defaultValue: '{count, plural, one {# follower} other {# followers}}',
-                            })}
+                          <span
+                            className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                            data-testid="blog-author-you"
+                          >
+                            {t('author.you', { defaultValue: 'This is you' })}
                           </span>
-                          {typeof follow.followingCount === 'number' ? (
-                            <>
-                              <span aria-hidden="true" className="text-muted-foreground/50">·</span>
-                              <span data-testid="blog-author-following">
-                                {t('follow.following_count', {
-                                  count: follow.followingCount,
-                                  defaultValue: '{count} following',
-                                })}
-                              </span>
-                            </>
-                          ) : null}
+                          <Button asChild size="default" className="gap-1.5">
+                            <Link to="/tools/ai/ai-blog-writer">
+                              <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t('author.write_new', { defaultValue: 'Write' })}
+                            </Link>
+                          </Button>
+                        </>
+                      ) : (
+                        <FollowButton username={username} size="default" />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Stat bar — emphasized numbers, dot separators. */}
+                  {showStats ? (
+                    <div
+                      className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4"
+                      data-testid="blog-author-stats"
+                    >
+                      <Stat
+                        value={postCount}
+                        noun={t('author.stat_posts', {
+                          count: postCount,
+                          defaultValue: '{count, plural, one {post} other {posts}}',
+                        })}
+                      />
+                      <span aria-hidden="true" className="h-4 w-px bg-border" />
+                      <span data-testid="blog-author-followers">
+                        <Stat
+                          value={follow.followerCount}
+                          noun={t('author.stat_followers', {
+                            count: follow.followerCount,
+                            defaultValue: '{count, plural, one {follower} other {followers}}',
+                          })}
+                        />
+                      </span>
+                      {typeof follow.followingCount === 'number' ? (
+                        <>
+                          <span aria-hidden="true" className="h-4 w-px bg-border" />
+                          <span data-testid="blog-author-following">
+                            <Stat
+                              value={follow.followingCount}
+                              noun={t('author.stat_following', { defaultValue: 'following' })}
+                            />
+                          </span>
                         </>
                       ) : null}
-                    </p>
-                  </div>
-                  {/* Self-guarded: FollowButton renders nothing on your own handle. */}
-                  <FollowButton username={username} size="default" />
+                    </div>
+                  ) : (
+                    /* Follow routes not live — still show the post count alone. */
+                    <div className="mt-5 border-t pt-4" data-testid="blog-author-count">
+                      <Stat
+                        value={postCount}
+                        noun={t('author.stat_posts', {
+                          count: postCount,
+                          defaultValue: '{count, plural, one {post} other {posts}}',
+                        })}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -209,9 +278,12 @@ export default function BlogAuthorPage() {
               </div>
             ) : (
               <>
-                <h2 className="mt-12 mb-6 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  {t('author.posts_heading', { defaultValue: 'Published posts' })}
-                </h2>
+                <div className="mt-12 mb-6 flex items-center gap-3">
+                  <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    {t('author.posts_heading', { defaultValue: 'Published posts' })}
+                  </h2>
+                  <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                </div>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {cards.map((card) => (
                     <PostCard key={card.slug} card={card} />

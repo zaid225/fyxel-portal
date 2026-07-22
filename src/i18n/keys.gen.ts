@@ -416,11 +416,17 @@ export interface BlogResource {
     browse_all: string;
     empty: string;
     empty_self: string;
+    eyebrow: string;
     not_found_hint: string;
     not_found_title: string;
     posts_heading: string;
     published_count: string;
+    stat_followers: string;
+    stat_following: string;
+    stat_posts: string;
     write_first: string;
+    write_new: string;
+    you: string;
   };
   author_post_count: string;
   back_to_blog: string;
@@ -521,11 +527,17 @@ export type BlogKey =
   | "author.browse_all"
   | "author.empty"
   | "author.empty_self"
+  | "author.eyebrow"
   | "author.not_found_hint"
   | "author.not_found_title"
   | "author.posts_heading"
   | "author.published_count"
+  | "author.stat_followers"
+  | "author.stat_following"
+  | "author.stat_posts"
   | "author.write_first"
+  | "author.write_new"
+  | "author.you"
   | "author_post_count"
   | "back_to_blog"
   | "brand"

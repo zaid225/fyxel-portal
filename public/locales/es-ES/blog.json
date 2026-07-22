@@ -129,7 +129,13 @@
     "empty": "This author has not published any posts yet.",
     "empty_self": "Aún no has publicado ninguna entrada.",
     "write_first": "Escribe tu primera entrada",
-    "posts_heading": "Entradas publicadas"
+    "posts_heading": "Entradas publicadas",
+    "eyebrow": "Autor",
+    "you": "Este eres tú",
+    "write_new": "Escribir",
+    "stat_posts": "{count, plural, one {entrada} other {entradas}}",
+    "stat_followers": "{count, plural, one {seguidor} other {seguidores}}",
+    "stat_following": "siguiendo"
   },
   "listen": "Escuchar",
   "listen_pause": "Pausar",

@@ -129,7 +129,13 @@
     "empty": "This author has not published any posts yet.",
     "empty_self": "आपने अभी तक कोई पोस्ट प्रकाशित नहीं की है।",
     "write_first": "अपनी पहली पोस्ट लिखें",
-    "posts_heading": "प्रकाशित पोस्ट"
+    "posts_heading": "प्रकाशित पोस्ट",
+    "eyebrow": "लेखक",
+    "you": "यह आप हैं",
+    "write_new": "लिखें",
+    "stat_posts": "{count, plural, one {पोस्ट} other {पोस्ट}}",
+    "stat_followers": "{count, plural, one {फ़ॉलोअर} other {फ़ॉलोअर}}",
+    "stat_following": "फ़ॉलो कर रहे हैं"
   },
   "listen": "सुनें",
   "listen_pause": "रोकें",

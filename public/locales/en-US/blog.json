@@ -113,7 +113,13 @@
     "empty": "This author has not published any posts yet.",
     "empty_self": "You have not published any posts yet.",
     "write_first": "Write your first post",
-    "posts_heading": "Published posts"
+    "posts_heading": "Published posts",
+    "eyebrow": "Author",
+    "you": "This is you",
+    "write_new": "Write",
+    "stat_posts": "{count, plural, one {post} other {posts}}",
+    "stat_followers": "{count, plural, one {follower} other {followers}}",
+    "stat_following": "following"
   },
   "listen": "Listen",
   "listen_pause": "Pause",
