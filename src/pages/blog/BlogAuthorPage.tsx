@@ -172,7 +172,12 @@ export default function BlogAuthorPage() {
                 <div
                   aria-hidden="true"
                   className="relative h-20 w-full sm:h-24"
-                  style={username ? coverGradient(username) : undefined}
+                  // ':banner' salt — the avatar disc (identityColor(username)) and
+                  // this gradient hashed the SAME seed, landing on the SAME hue, so
+                  // the disc's overlapping half camouflaged into the banner. A
+                  // salted seed puts the banner on a different hue family, so the
+                  // identity disc always reads as a distinct object on it.
+                  style={username ? coverGradient(`${username}:banner`) : undefined}
                 >
                   <span className="absolute inset-0 bg-[radial-gradient(120%_120%_at_15%_0%,rgba(255,255,255,0.28),transparent_55%)]" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
