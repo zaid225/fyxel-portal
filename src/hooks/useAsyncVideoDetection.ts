@@ -36,6 +36,11 @@ export type DetectPhase =
 export interface DetectResult {
   aiProbability?: number;
   anomalies: VideoAnomaly[];
+  /** Frames the ONNX model actually scored. 0 ⇒ provenance-only run → the page
+   *  shows the reduced-confidence notice. undefined ⇒ older backend (unknown). */
+  onnxScored?: number;
+  /** Total frames aggregated into the verdict. */
+  framesAnalyzed?: number;
 }
 
 export interface DetectState {
@@ -103,6 +108,8 @@ export function useAsyncVideoDetection() {
             result: {
               aiProbability: job.ai_probability,
               anomalies: job.anomalies ?? [],
+              onnxScored: job.onnx_scored,
+              framesAnalyzed: job.frames_analyzed,
             },
           });
           return;

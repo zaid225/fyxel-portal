@@ -54,6 +54,15 @@ export interface VideoJobView {
   status: VideoJobStatus;
   ai_probability?: number;
   anomalies?: VideoAnomaly[];
+  /**
+   * Frames the processor's ONNX model ACTUALLY scored. 0 ⇒ the calibrated
+   * model artifact was absent — ai_probability is a weak provenance-only
+   * signal and the UI renders a reduced-confidence state. Absent on jobs from
+   * older backend deploys (unknown → no claim either way).
+   */
+  onnx_scored?: number;
+  /** Total frames aggregated into ai_probability. */
+  frames_analyzed?: number;
   error?: string;
   error_code?: string;
 }
@@ -278,6 +287,8 @@ export async function getVideoJob(jobId: string, signal?: AbortSignal): Promise<
     status: coerceStatus(data.status),
     ai_probability: typeof data.ai_probability === 'number' ? data.ai_probability : undefined,
     anomalies: Array.isArray(data.anomalies) ? coerceAnomalies(data.anomalies) : undefined,
+    onnx_scored: typeof data.onnx_scored === 'number' ? data.onnx_scored : undefined,
+    frames_analyzed: typeof data.frames_analyzed === 'number' ? data.frames_analyzed : undefined,
     error: typeof data.error === 'string' ? data.error : undefined,
     error_code: typeof data.error_code === 'string' ? data.error_code : undefined,
   };

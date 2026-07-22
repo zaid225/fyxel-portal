@@ -83,6 +83,9 @@ describe('AiVideoDetectorPage', () => {
       'caveats_heading',
       'what_this_means',
       'pro_required_title',
+      'limited_analysis_title',
+      'limited_analysis_body',
+      'model_coverage',
       'export_cta',
     ]) {
       expect(block, `missing tools:video_detection.${key}`).toHaveProperty(key);

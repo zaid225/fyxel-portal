@@ -264,8 +264,36 @@ function ResultDashboard({ result }: ResultDashboardProps) {
     downloadBlob(REPORT_FILENAME, JSON.stringify(result, null, 2), 'application/json');
   }, [result]);
 
+  // Model-ran honesty (Bharadiya RQ1: an absent/uncalibrated model yields noise
+  // dressed as a percentage): onnxScored === 0 means the frame-analysis model
+  // was unavailable and the score is a weak provenance-only read — say so.
+  // undefined (older backend) makes no claim either way.
+  const limitedAnalysis = result.onnxScored === 0;
+
   return (
     <div className="space-y-8" data-testid="aivid-result">
+      {limitedAnalysis ? (
+        <Alert
+          data-testid="aivid-limited"
+          className="border-amber-500/40 bg-amber-500/5 text-foreground [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400"
+        >
+          <Info className="h-4 w-4" aria-hidden="true" />
+          <AlertTitle>
+            {t('video_detection.limited_analysis_title', {
+              defaultValue: 'Limited analysis for this video',
+            })}
+          </AlertTitle>
+          <AlertDescription>
+            <p className="text-muted-foreground">
+              {t('video_detection.limited_analysis_body', {
+                defaultValue:
+                  'The frame-analysis model was not available for this run, so this estimate comes from weaker file-level signals only. Treat it as a rough hint, not a reliable measurement.',
+              })}
+            </p>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       <div className="flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-3">
           <Badge
@@ -287,6 +315,17 @@ function ResultDashboard({ result }: ResultDashboardProps) {
               defaultValue: 'Estimated AI-likelihood: {ai}%',
             })}
           </p>
+          {typeof result.onnxScored === 'number' &&
+          result.onnxScored > 0 &&
+          typeof result.framesAnalyzed === 'number' ? (
+            <p className="text-xs text-muted-foreground" data-testid="aivid-model-coverage">
+              {t('video_detection.model_coverage', {
+                scored: result.onnxScored,
+                frames: result.framesAnalyzed,
+                defaultValue: '{scored} of {frames} sampled frames scored by the detection model',
+              })}
+            </p>
+          ) : null}
         </div>
 
         <ScoreDonut
