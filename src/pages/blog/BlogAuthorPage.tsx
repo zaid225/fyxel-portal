@@ -105,10 +105,10 @@ export default function BlogAuthorPage() {
         {query.isPending ? (
           <div className="pt-8">
             <div className="overflow-hidden rounded-3xl border bg-card shadow-sm">
-              <Skeleton className="h-32 w-full rounded-none sm:h-40" />
+              <Skeleton className="h-20 w-full rounded-none sm:h-24" />
               <div className="px-5 pb-6 sm:px-8">
-                <div className="-mt-14 flex items-end gap-4">
-                  <Skeleton className="h-28 w-28 rounded-full ring-4 ring-card" />
+                <div className="-mt-12 flex items-end gap-4">
+                  <Skeleton className="h-24 w-24 rounded-full ring-4 ring-card" />
                   <div className="space-y-2 pb-2">
                     <Skeleton className="h-7 w-48" />
                     <Skeleton className="h-4 w-28" />
@@ -147,21 +147,28 @@ export default function BlogAuthorPage() {
             {/* Author identity — a cohesive profile card (banner + avatar + meta). */}
             <section className="pt-8">
               <div className="overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm">
+                {/* Compact banner — a tall empty gradient slab read as dead space on
+                    wide screens; keep it a slim accent ribbon with a soft radial
+                    highlight for depth. */}
                 <div
                   aria-hidden="true"
-                  className="relative h-32 w-full sm:h-40"
+                  className="relative h-20 w-full sm:h-24"
                   style={username ? coverGradient(username) : undefined}
                 >
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-white/10" />
+                  <span className="absolute inset-0 bg-[radial-gradient(120%_120%_at_15%_0%,rgba(255,255,255,0.28),transparent_55%)]" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 </div>
 
                 <div className="px-5 pb-6 sm:px-8">
-                  <div className="-mt-8 flex flex-col gap-4 sm:-mt-10 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="pt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="flex items-end gap-4">
                       {/* Monogram: a SOLID disc in the banner's hue family (cohesive
                           but distinct from the gradient, so it never camouflages)
                           with a thick card-colored ring + shadow so it reads as a
-                          crisp disc over the banner. Real photo wins when present. */}
+                          crisp disc over the banner. Real photo wins when present.
+                          ONLY the avatar carries the negative margin — the name
+                          block stays fully on the card (it previously rode the
+                          pulled-up row and its top clipped into the banner). */}
                       {avatarSrc ? (
                         <img
                           src={avatarSrc}
@@ -169,12 +176,12 @@ export default function BlogAuthorPage() {
                           width={112}
                           height={112}
                           loading="lazy"
-                          className="h-20 w-20 shrink-0 rounded-full object-cover shadow-lg ring-4 ring-card sm:h-28 sm:w-28"
+                          className="-mt-13 h-20 w-20 shrink-0 rounded-full object-cover shadow-lg ring-4 ring-card sm:-mt-15 sm:h-24 sm:w-24"
                         />
                       ) : (
                         <span
                           aria-hidden="true"
-                          className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ring-4 ring-card sm:h-28 sm:w-28 sm:text-3xl"
+                          className="-mt-13 flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ring-4 ring-card sm:-mt-15 sm:h-24 sm:w-24"
                           style={username ? coverSolid(username) : undefined}
                         >
                           {initials}
@@ -187,7 +194,9 @@ export default function BlogAuthorPage() {
                         >
                           {displayName}
                         </h1>
-                        {handle && handle.toLowerCase() !== displayName.toLowerCase() ? (
+                        {/* Handle shown only when it adds information (a real
+                            display name differs from the @username). */}
+                        {username && displayName.toLowerCase() !== username.toLowerCase() ? (
                           <p className="text-sm text-muted-foreground" data-testid="blog-author-handle">
                             {handle}
                           </p>

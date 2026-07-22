@@ -312,6 +312,170 @@ function PostSkeleton() {
   );
 }
 
+// ── On-this-page rail (desktop xl+) ─────────────────────────────────────────
+// A sticky right rail for wide screens: a scrollspy table of contents built
+// from the rendered article's h2[id] headings, the Listen control, and a
+// compact reading-progress readout. Hidden below xl (mobile keeps the single
+// centered column). Fail-soft everywhere: no h2s → the TOC block hides.
+
+interface TocEntry {
+  id: string;
+  text: string;
+}
+
+/**
+ * Collect the article's h2[id] headings AFTER it renders. Re-queries whenever
+ * `contentKey` changes (e.g. a locked→unlocked refetch swaps the body). Returns
+ * [] when the article or its headings aren't present — the rail hides the TOC.
+ */
+function useArticleToc(contentKey: string): TocEntry[] {
+  const [entries, setEntries] = useState<TocEntry[]>([]);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const article = document.querySelector('[data-blog-article]');
+    if (!article) {
+      setEntries([]);
+      return;
+    }
+    const next = Array.from(article.querySelectorAll<HTMLHeadingElement>('h2[id]'))
+      .map((h) => ({ id: h.id, text: (h.textContent ?? '').trim() }))
+      .filter((entry) => entry.id !== '' && entry.text !== '');
+    setEntries(next);
+  }, [contentKey]);
+  return entries;
+}
+
+/**
+ * Track which TOC heading is "current" as the reader scrolls, via
+ * IntersectionObserver. The rootMargin biases the active zone to just below the
+ * sticky header so the highlight matches what the reader is looking at. The
+ * setter is returned so a click can mark its target active immediately.
+ */
+function useActiveHeading(
+  entries: TocEntry[],
+): [string | null, (id: string) => void] {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (entries.length === 0) {
+      setActive(null);
+      return;
+    }
+    if (typeof IntersectionObserver === 'undefined' || typeof document === 'undefined') return;
+    const tops = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (records) => {
+        for (const record of records) {
+          if (record.isIntersecting) tops.set(record.target.id, record.boundingClientRect.top);
+          else tops.delete(record.target.id);
+        }
+        // Highlight the topmost heading currently in the active zone; when none
+        // is in-zone (deep in a long section), keep the last one highlighted.
+        let best: string | null = null;
+        let bestTop = Infinity;
+        for (const [id, top] of tops) {
+          if (top < bestTop) {
+            bestTop = top;
+            best = id;
+          }
+        }
+        if (best !== null) setActive(best);
+      },
+      { rootMargin: '-88px 0px -66% 0px', threshold: 0 },
+    );
+    for (const entry of entries) {
+      const el = document.getElementById(entry.id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [entries]);
+  return [active, setActive];
+}
+
+/** Sticky rail content: TOC + Listen control + reading-progress readout. */
+function ArticleRail({
+  slug,
+  isLocked,
+  progress,
+  contentKey,
+}: {
+  slug: string;
+  isLocked: boolean;
+  progress: number;
+  contentKey: string;
+}) {
+  const { t } = useTranslation('blog');
+  const toc = useArticleToc(contentKey);
+  const [active, setActive] = useActiveHeading(toc);
+  const pct = Math.round(progress * 100);
+
+  const jumpTo = (id: string) => {
+    const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
+    if (!el) return;
+    const calm =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    setActive(id); // instant feedback; the observer reconciles as the scroll lands
+  };
+
+  return (
+    <div className="space-y-4 rounded-2xl border bg-card/60 p-4" data-testid="blog-article-rail">
+      {toc.length > 0 ? (
+        <nav aria-label={t('toc_heading', { defaultValue: 'On this page' })} data-testid="blog-toc">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {t('toc_heading', { defaultValue: 'On this page' })}
+          </p>
+          <ul className="max-h-[45vh] space-y-0.5 overflow-y-auto">
+            {toc.map((entry) => {
+              const current = active === entry.id;
+              return (
+                <li key={entry.id}>
+                  <a
+                    href={`#${entry.id}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      jumpTo(entry.id);
+                    }}
+                    aria-current={current ? 'true' : undefined}
+                    className={cn(
+                      'line-clamp-2 block border-l-2 py-1 pl-3 text-sm leading-snug transition-colors [overflow-wrap:anywhere] hover:text-foreground',
+                      current
+                        ? 'border-primary font-medium text-primary'
+                        : 'border-transparent text-muted-foreground',
+                    )}
+                  >
+                    {entry.text}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
+
+      {/* Listen control (rail copy — the in-article copy is xl:hidden, so only
+          one instance is ever interactive at a given breakpoint). */}
+      <ListenToArticle slug={slug} locked={isLocked} />
+
+      {/* Compact reading-progress readout (reuses the page's progress value). */}
+      <div data-testid="blog-rail-progress">
+        <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
+          <span>{t('rail_progress_label', { defaultValue: 'Reading progress' })}</span>
+          <span className="tabular-nums">
+            {t('rail_progress_pct', { pct, defaultValue: '{pct}% read' })}
+          </span>
+        </div>
+        <div className="h-0.5 w-full overflow-hidden rounded-full bg-border/50" aria-hidden="true">
+          <div
+            className="blog-accent-fill h-full transition-[width] duration-150"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Page ───────────────────────────────────────────────────────────────────
 
 export default function BlogPublicPage() {
@@ -573,6 +737,11 @@ export default function BlogPublicPage() {
       </header>
 
       <main className="pb-20">
+        {/* On xl+ the reader gains a sticky right rail alongside the article;
+            below xl every class here is inert, so the layout collapses to the
+            original single centered column with no visual change. */}
+        <div className="xl:mx-auto xl:grid xl:max-w-[80rem] xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-10 xl:px-4">
+          <div className="min-w-0">
         {/* Hero */}
         <section className="mx-auto w-full max-w-4xl px-4 pt-8">
           {/* Editorial eyebrow — accent rule + kicker for a signature masthead feel. */}
@@ -632,8 +801,10 @@ export default function BlogPublicPage() {
           </div>
           {/* Listen to this article — native Web Speech; self-hides without TTS.
               On a locked post it reads only the visible teaser (the DOM the
-              server truncated) and the full-post MP3 is withheld. */}
-          <div className="mt-5">
+              server truncated) and the full-post MP3 is withheld. Moves into the
+              sticky rail on xl+, so this placement is hidden there — only one
+              instance is interactive at a time. */}
+          <div className="mt-5 xl:hidden">
             <ListenToArticle slug={slug} locked={isLocked} />
           </div>
           {hero ? (
@@ -864,6 +1035,19 @@ export default function BlogPublicPage() {
           displayLabel={post.author?.username?.trim() || null}
           excludeSlug={slug}
         />
+          </div>
+
+          {/* Sticky right rail (xl+ only). `self-start` stops the aside from
+              stretching to the row height so position:sticky can take hold; it
+              lives in its own grid column, so it never overlaps the members
+              gate in the article column. */}
+          <aside
+            className="hidden self-start xl:sticky xl:top-20 xl:block"
+            data-testid="blog-rail-aside"
+          >
+            <ArticleRail slug={slug} isLocked={isLocked} progress={progress} contentKey={safeHtml} />
+          </aside>
+        </div>
       </main>
 
       {/* Floating engagement summary — appears once the reader scrolls in. */}

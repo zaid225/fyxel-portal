@@ -689,6 +689,7 @@
     "export_txt": "Texto sin formato (.txt)",
     "export_html": "HTML (.html)",
     "export_pdf": "PDF (.pdf)",
+    "export_pdf_hint": "Choose \"Save as PDF\" in the print dialog.",
     "run_audit": "Ejecutar auditoría",
     "auditing": "Auditando tu borrador…",
     "audit_heading": "Auditoría",

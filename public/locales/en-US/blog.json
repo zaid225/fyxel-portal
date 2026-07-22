@@ -131,5 +131,8 @@
   "listen_preview_only": "Preview only",
   "rail_suggested_heading": "Who to follow",
   "rail_suggested_meta": "{count, plural, one {# post} other {# posts}}",
+  "toc_heading": "On this page",
+  "rail_progress_label": "Reading progress",
+  "rail_progress_pct": "{pct}% read",
   "hero_credit": "Photo by <authorLink>{{author}}</authorLink> on <sourceLink>Unsplash</sourceLink>"
 }

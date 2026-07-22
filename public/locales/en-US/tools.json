@@ -6475,6 +6475,7 @@
     "export_txt": "Plain text (.txt)",
     "export_html": "HTML (.html)",
     "export_pdf": "PDF (.pdf)",
+    "export_pdf_hint": "Choose \"Save as PDF\" in the print dialog.",
     "run_audit": "Run audit",
     "auditing": "Auditing your draft…",
     "audit_heading": "Audit",

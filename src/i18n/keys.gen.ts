@@ -490,6 +490,8 @@ export interface BlogResource {
   rail_featured_heading: string;
   rail_new_post: string;
   rail_personal_heading: string;
+  rail_progress_label: string;
+  rail_progress_pct: string;
   rail_published_summary: string;
   rail_suggested_heading: string;
   rail_suggested_meta: string;
@@ -513,6 +515,7 @@ export interface BlogResource {
   teaser_gate_signin: string;
   teaser_gate_signup: string;
   teaser_gate_title: string;
+  toc_heading: string;
   unavailable_body: string;
   unavailable_cta: string;
   unavailable_title: string;
@@ -596,6 +599,8 @@ export type BlogKey =
   | "rail_featured_heading"
   | "rail_new_post"
   | "rail_personal_heading"
+  | "rail_progress_label"
+  | "rail_progress_pct"
   | "rail_published_summary"
   | "rail_suggested_heading"
   | "rail_suggested_meta"
@@ -617,6 +622,7 @@ export type BlogKey =
   | "teaser_gate_signin"
   | "teaser_gate_signup"
   | "teaser_gate_title"
+  | "toc_heading"
   | "unavailable_body"
   | "unavailable_cta"
   | "unavailable_title"
@@ -4436,6 +4442,7 @@ export interface ToolsResource {
     export_json: string;
     export_md: string;
     export_pdf: string;
+    export_pdf_hint: string;
     export_txt: string;
     faq_add: string;
     faq_answer_label: string;
@@ -10792,6 +10799,7 @@ export type ToolsKey =
   | "blog_writer.export_json"
   | "blog_writer.export_md"
   | "blog_writer.export_pdf"
+  | "blog_writer.export_pdf_hint"
   | "blog_writer.export_txt"
   | "blog_writer.faq_add"
   | "blog_writer.faq_answer_label"

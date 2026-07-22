@@ -689,6 +689,7 @@
     "export_txt": "सादा टेक्स्ट (.txt)",
     "export_html": "HTML (.html)",
     "export_pdf": "PDF (.pdf)",
+    "export_pdf_hint": "Choose \"Save as PDF\" in the print dialog.",
     "run_audit": "ऑडिट चलाएँ",
     "auditing": "आपके ड्राफ़्ट का ऑडिट हो रहा है…",
     "audit_heading": "ऑडिट",

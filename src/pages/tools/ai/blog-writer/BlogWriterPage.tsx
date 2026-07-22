@@ -69,7 +69,9 @@ import { backendFetch } from '@/lib/runners/backend-fetch';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
+import { toast } from 'sonner';
 import { downloadBlob, textToHtml, textToPdfBlob } from '@/lib/tools/export-text';
+import { printDraftAsPdf } from './blog-pdf-print';
 import {
   BLOG_AUDIENCE_MAX,
   BLOG_PRIOR_TAIL_MAX,
@@ -905,9 +907,22 @@ function DraftPanel({ markdown, title, busy, draftId, onBackToOutline, onAudit, 
 
   const exportPdf = useCallback(async () => {
     onUse?.();
-    const blob = await textToPdfBlob(markdown);
-    downloadBlob(draftFilename(title, 'pdf'), blob, 'application/pdf');
-  }, [markdown, onUse, title]);
+    try {
+      // Styled, image-bearing export: render the draft into a hidden print
+      // iframe and open the browser's "Save as PDF" dialog. Preserves headings,
+      // Unsplash images, and editorial typography with no new dependencies.
+      printDraftAsPdf(title, markdown);
+      toast.info(
+        t('blog_writer.export_pdf_hint', { defaultValue: 'Choose "Save as PDF" in the print dialog.' }),
+      );
+    } catch (e) {
+      // Fallback ONLY when the iframe/print path can't run (no DOM, blocked
+      // popup, etc.) — the old plain-text pdf-lib export still yields a PDF.
+      console.warn('[blog] styled PDF print failed; using text fallback:', e);
+      const blob = await textToPdfBlob(markdown);
+      downloadBlob(draftFilename(title, 'pdf'), blob, 'application/pdf');
+    }
+  }, [markdown, onUse, title, t]);
 
   return (
     <Card data-testid="blog-draft">

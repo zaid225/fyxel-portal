@@ -16,29 +16,9 @@
 // figcaptions) so a theme's tokens carry the whole look.
 
 import { useMemo } from 'react';
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
 
 import { cn } from '@/lib/utils';
-import { foldBlogFigures } from './blog-figure-fold';
-
-/**
- * Answer-Capsule marking — the PORTAL TWIN of the Worker renderer's
- * markAnswerCapsule (blog-renderer.ts): the FIRST opening `> **TL;DR:** …`
- * blockquote gains class="answer-capsule" so the preview shows the same
- * summary-card treatment the published page bakes in. Anchored to the
- * article's opening (~600 chars) so a mid-article TL;DR quote is untouched.
- * Runs on the ALREADY-SANITIZED html (adds one class, no new markup).
- */
-function markAnswerCapsule(html: string): string {
-  const re = /<blockquote>\s*<p>\s*<strong>\s*TL;?DR:?\s*<\/strong>/i;
-  const m = re.exec(html);
-  if (!m || m.index > 600) return html;
-  return (
-    html.slice(0, m.index) +
-    html.slice(m.index).replace('<blockquote>', '<blockquote class="answer-capsule">')
-  );
-}
+import { renderBlogMarkdownToHtml } from './blog-markdown-render';
 
 export interface BlogMarkdownPreviewProps {
   markdown: string;
@@ -57,34 +37,10 @@ export function BlogMarkdownPreview({
   appendSkeleton = false,
   className,
 }: BlogMarkdownPreviewProps) {
-  const html = useMemo(() => {
-    if (!markdown.trim()) return '';
-    // Defensive: marked/DOMPurify/foldBlogFigures each touch the DOM and CAN
-    // throw on pathological input. A throw here happens DURING render, which
-    // would unmount the whole editor tree ("preview breaks / stops working").
-    // Degrade gracefully instead: try the full pipeline, fall back to the
-    // sanitized-but-unfolded HTML, then to escaped plaintext — the preview
-    // never crashes the page.
-    try {
-      const rendered = marked.parse(markdown, { gfm: true, breaks: false, async: false });
-      if (typeof rendered !== 'string') return '';
-      // Sanitize BEFORE folding; the fold only restructures sanitized nodes.
-      const sanitized = markAnswerCapsule(DOMPurify.sanitize(rendered));
-      try {
-        return foldBlogFigures(sanitized);
-      } catch {
-        return sanitized; // folding failed → still show the sanitized body
-      }
-    } catch {
-      // Even marked/sanitize failed — show the raw text, HTML-escaped, so the
-      // author still sees their content rather than a blank/broken panel.
-      const escaped = markdown
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-      return `<pre style="white-space:pre-wrap">${escaped}</pre>`;
-    }
-  }, [markdown]);
+  // Shared marked → DOMPurify → answer-capsule → figure-fold pipeline (the same
+  // renderer the PDF export uses). It degrades gracefully on pathological input
+  // rather than throwing during render and unmounting the editor tree.
+  const html = useMemo(() => renderBlogMarkdownToHtml(markdown), [markdown]);
 
   return (
     <div className={cn('overflow-x-auto', className)}>
