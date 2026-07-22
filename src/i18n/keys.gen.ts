@@ -455,7 +455,10 @@ export interface BlogResource {
   index_title: string;
   listen: string;
   listen_download: string;
+  listen_download_error: string;
+  listen_empty: string;
   listen_pause: string;
+  listen_preview_only: string;
   listen_resume: string;
   listen_stop: string;
   load_more: string;
@@ -547,7 +550,10 @@ export type BlogKey =
   | "index_title"
   | "listen"
   | "listen_download"
+  | "listen_download_error"
+  | "listen_empty"
   | "listen_pause"
+  | "listen_preview_only"
   | "listen_resume"
   | "listen_stop"
   | "load_more"
@@ -4606,6 +4612,7 @@ export interface ToolsResource {
     section_rewrite: string;
     section_rewrite_failed: string;
     section_rewriting: string;
+    section_updated: string;
     section_words_count: string;
     section_words_label: string;
     sections_heading: string;
@@ -10944,6 +10951,7 @@ export type ToolsKey =
   | "blog_writer.section_rewrite"
   | "blog_writer.section_rewrite_failed"
   | "blog_writer.section_rewriting"
+  | "blog_writer.section_updated"
   | "blog_writer.section_words_count"
   | "blog_writer.section_words_label"
   | "blog_writer.sections_heading"
