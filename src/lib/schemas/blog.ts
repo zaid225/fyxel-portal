@@ -857,6 +857,8 @@ export const blogPublicSourceSchema = z.object({
 
 /** Full public post — BlogPostProjection-ish per the Track B contract. */
 const blogPublicPostObjectSchema = z.object({
+  /** Post uuid — used by the realtime comment channel's post_id filter. */
+  id: z.string().nullable().optional().default(null),
   slug: z.string().optional().default(''),
   title: z.string(),
   excerpt: z.string().nullable().optional().default(null),

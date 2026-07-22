@@ -16,9 +16,11 @@ interface BlogEngagementProps {
   likes: number;
   dislikes: number;
   commentCount?: number;
+  /** Post uuid — enables the realtime comment channel (absent → polling only). */
+  postId?: string | null;
 }
 
-export function BlogEngagement({ slug, likes, dislikes, commentCount }: BlogEngagementProps) {
+export function BlogEngagement({ slug, likes, dislikes, commentCount, postId }: BlogEngagementProps) {
   // Touch the namespace here so the whole region suspends together (not once
   // per child) under the caller's Suspense boundary.
   useTranslation('blog-community');
@@ -29,7 +31,7 @@ export function BlogEngagement({ slug, likes, dislikes, commentCount }: BlogEnga
         <ReactionsBar slug={slug} initialLikes={likes} initialDislikes={dislikes} />
       </div>
 
-      <CommentsSection slug={slug} totalCount={commentCount} />
+      <CommentsSection slug={slug} totalCount={commentCount} postId={postId} />
 
       <div className="mx-auto mt-14 w-full max-w-[68ch] px-4">
         <NewsletterBox />

@@ -33,6 +33,7 @@ import {
 import { BlogEngagementError, type BlogComment, type CommentSort } from './blog-engagement-api';
 import { GuestCommentDialog, GUEST_BODY_MIN, GUEST_BODY_MAX } from './GuestCommentDialog';
 import { formatRelativeTime } from './relativeTime';
+import { useRealtimeComments } from './useRealtimeComments';
 
 // ── Signed-in composer ──────────────────────────────────────────────────────────
 
@@ -288,7 +289,16 @@ function CommentRow({
 
 // ── Section ──────────────────────────────────────────────────────────────────────
 
-export function CommentsSection({ slug, totalCount }: { slug: string; totalCount?: number }) {
+export function CommentsSection({
+  slug,
+  totalCount,
+  postId,
+}: {
+  slug: string;
+  totalCount?: number;
+  /** Post uuid — enables the realtime channel; absent → plain fetch only. */
+  postId?: string | null;
+}) {
   const { t, i18n } = useTranslation(['blog-community', 'errors']);
   const { isSignedIn } = useClerkAuth();
   // Own /login (never the Clerk modal) WITH the return-to-article deep link, so
@@ -297,6 +307,8 @@ export function CommentsSection({ slug, totalCount }: { slug: string; totalCount
   const { signInHref, linkState } = useAuthLinks();
   const [sort, setSort] = useState<CommentSort>('new');
   const list = useBlogComments(slug, sort);
+  // Live comment delivery (fail-soft: no env / channel error → fetch-only).
+  useRealtimeComments(slug, postId);
   const report = useReportBlogComment();
   const vote = useVoteComment(slug);
 

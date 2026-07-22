@@ -851,6 +851,7 @@ export default function BlogPublicPage() {
               likes={post.counts.likes}
               dislikes={post.counts.dislikes}
               commentCount={post.counts.comments}
+              postId={post.id}
             />
           </Suspense>
         </div>
