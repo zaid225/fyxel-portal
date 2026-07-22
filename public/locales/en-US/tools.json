@@ -6500,6 +6500,7 @@
     "section_edit_cancel": "Cancel",
     "section_dirty_note": "Save or cancel this edit before rewriting the section.",
     "section_rewrite_failed": "Rewrite failed — your current text is untouched. Try again.",
+    "section_updated": "Updated",
     "publish_heading": "Publish",
     "publish_description": "Put this post on a public Fyxel URL — you can unpublish at any time.",
     "slug_label": "URL slug",

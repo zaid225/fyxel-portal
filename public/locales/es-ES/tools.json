@@ -714,6 +714,7 @@
     "section_edit_cancel": "Cancelar",
     "section_dirty_note": "Guarda o cancela esta edición antes de reescribir la sección.",
     "section_rewrite_failed": "La reescritura falló — tu texto actual queda intacto. Inténtalo de nuevo.",
+    "section_updated": "Actualizado",
     "publish_heading": "Publicar",
     "publish_description": "Publica esta entrada en una URL pública de Fyxel — puedes despublicarla en cualquier momento.",
     "slug_label": "Slug de la URL",

@@ -11,7 +11,7 @@
 // friendly empty state (no error wall). Tag chips + rail self-hide when the tag
 // directory endpoint is absent.
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -205,6 +205,27 @@ export default function BlogIndexPage() {
   const [feed, setFeed] = useState<BlogFeed>('latest');
   const isFollowingFeed = feed === 'following';
 
+  // Visible feed tabs, in DOM order (Following is signed-in only) — drives the
+  // tablist roving-focus keyboard model (arrow/Home/End) below.
+  const feedTabs: BlogFeed[] = isSignedIn ? ['latest', 'top', 'following'] : ['latest', 'top'];
+  const onFeedTabsKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = feedTabs.indexOf(feed);
+    if (i === -1) return;
+    let next = i;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % feedTabs.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + feedTabs.length) % feedTabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = feedTabs.length - 1;
+    else return;
+    e.preventDefault();
+    const target = feedTabs[next]!;
+    setFeed(target);
+    // Move focus with selection (roving tabindex) so keyboard + AT track the tab.
+    if (typeof document !== 'undefined') {
+      document.getElementById(`blog-feed-tab-${target}`)?.focus();
+    }
+  };
+
   // Warm document scrollbar while the hub is mounted + signed-in personalization
   // (post counts for the rail, and an optional per-user blog-theme accent tint —
   // both feature-detected + fail-soft; anonymous users get the warm default).
@@ -326,12 +347,16 @@ export default function BlogIndexPage() {
             className="inline-flex shrink-0 items-center gap-1 rounded-lg border bg-muted/40 p-0.5"
             role="tablist"
             aria-label={t('feed_tabs_label', { defaultValue: 'Sort posts' })}
+            onKeyDown={onFeedTabsKeyDown}
             data-testid="blog-feed-tabs"
           >
             <button
               type="button"
               role="tab"
+              id="blog-feed-tab-latest"
               aria-selected={feed === 'latest'}
+              aria-controls="blog-feed-panel"
+              tabIndex={feed === 'latest' ? 0 : -1}
               onClick={() => setFeed('latest')}
               className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 feed === 'latest' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
@@ -349,7 +374,10 @@ export default function BlogIndexPage() {
             <button
               type="button"
               role="tab"
+              id="blog-feed-tab-top"
               aria-selected={feed === 'top'}
+              aria-controls="blog-feed-panel"
+              tabIndex={feed === 'top' ? 0 : -1}
               onClick={() => setFeed('top')}
               className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 feed === 'top' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
@@ -364,7 +392,10 @@ export default function BlogIndexPage() {
               <button
                 type="button"
                 role="tab"
+                id="blog-feed-tab-following"
                 aria-selected={feed === 'following'}
+                aria-controls="blog-feed-panel"
+                tabIndex={feed === 'following' ? 0 : -1}
                 onClick={() => setFeed('following')}
                 className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   feed === 'following' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
@@ -383,7 +414,13 @@ export default function BlogIndexPage() {
       <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-8 xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10">
         <BlogLeftNav feed={feed} setFeed={setFeed} isSignedIn={isSignedIn} tags={tags} />
 
-        <div className="min-w-0">
+        <div
+          className="min-w-0"
+          id="blog-feed-panel"
+          role="tabpanel"
+          aria-labelledby={`blog-feed-tab-${feed}`}
+          tabIndex={0}
+        >
         {isFollowingFeed ? (
           <FollowingFeed />
         ) : query.isPending ? (

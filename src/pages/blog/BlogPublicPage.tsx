@@ -451,6 +451,12 @@ export default function BlogPublicPage() {
   // to this page container only (never the app root). Absent presentation →
   // the app's global theme.
   const presentation = post.presentation ?? null;
+  // Effective reader mode is only meaningful when the post carries a theme: a
+  // themed post forces/derives its OWN scheme (explicit mode, else OS via auto).
+  // A THEMELESS post must inherit the APP theme (the global <html>.dark set by
+  // the theme store), NOT the OS preference — otherwise a themeless article
+  // rendered dark-on-OS while the rest of the app (/blog, author, tag pages)
+  // stayed light on the same visit.
   const effectiveMode: BlogReaderMode =
     presentation?.mode === 'dark'
       ? 'dark'
@@ -516,9 +522,16 @@ export default function BlogPublicPage() {
     <div
       className={cn(
         'min-h-screen bg-background text-foreground',
-        effectiveMode === 'dark' && 'dark',
+        // Only force `dark` when the post is themed; a themeless post inherits
+        // the app's global mode (see effectiveMode note above).
+        presentation && effectiveMode === 'dark' && 'dark',
         bodyFontClass,
       )}
+      // color-scheme so the browser paints the native caret, scrollbar, and any
+      // form controls in the reader's actual scheme — a dark-themed post viewed
+      // under a light OS otherwise gets light-heuristic chrome. Only set when
+      // themed (themeless inherits the app's color-scheme).
+      style={presentation ? { colorScheme: effectiveMode } : undefined}
       data-blog-reader-scope=""
       data-blog-surface=""
       data-blog-theme={presentation?.themeId ?? undefined}
@@ -617,9 +630,11 @@ export default function BlogPublicPage() {
               </>
             ) : null}
           </div>
-          {/* Listen to this article — native Web Speech; self-hides without TTS. */}
+          {/* Listen to this article — native Web Speech; self-hides without TTS.
+              On a locked post it reads only the visible teaser (the DOM the
+              server truncated) and the full-post MP3 is withheld. */}
           <div className="mt-5">
-            <ListenToArticle slug={slug} />
+            <ListenToArticle slug={slug} locked={isLocked} />
           </div>
           {hero ? (
             <figure className={cn('mt-10', heroWide && 'md:-mx-8 lg:-mx-16')} data-testid="blog-post-hero">
@@ -692,6 +707,10 @@ export default function BlogPublicPage() {
             'prose-blockquote:rounded-r-lg prose-blockquote:border-l-primary prose-blockquote:bg-muted/40 prose-blockquote:py-1 prose-blockquote:pr-4 prose-blockquote:font-medium prose-blockquote:not-italic prose-blockquote:text-foreground',
             'prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
             'prose-img:rounded-xl prose-img:border prose-img:shadow-sm',
+            // Wide tables from authored HTML must scroll INSIDE the column, not
+            // widen the page: display:block + overflow-x lets a multi-column
+            // table scroll on mobile. Long unbreakable URLs/strings wrap too.
+            '[&_table]:block [&_table]:overflow-x-auto [overflow-wrap:anywhere]',
             measureClass,
           )}
           data-testid="blog-post-body"

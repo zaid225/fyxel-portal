@@ -115,6 +115,9 @@
   "listen_resume": "Resume",
   "listen_stop": "Stop listening",
   "listen_download": "MP3",
+  "listen_empty": "Nothing to read aloud in this article.",
+  "listen_download_error": "Couldn't prepare the audio — please try again.",
+  "listen_preview_only": "Preview only",
   "rail_suggested_heading": "Who to follow",
   "rail_suggested_meta": "{count, plural, one {# post} other {# posts}}",
   "hero_credit": "Photo by <authorLink>{{author}}</authorLink> on <sourceLink>Unsplash</sourceLink>"

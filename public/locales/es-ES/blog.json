@@ -131,6 +131,9 @@
   "listen_resume": "Reanudar",
   "listen_stop": "Dejar de escuchar",
   "listen_download": "MP3",
+  "listen_empty": "No hay nada que leer en voz alta en este artículo.",
+  "listen_download_error": "No se pudo preparar el audio; inténtalo de nuevo.",
+  "listen_preview_only": "Solo vista previa",
   "rail_suggested_heading": "A quién seguir",
   "rail_suggested_meta": "{count, plural, one {# entrada} other {# entradas}}",
   "hero_credit": "Foto de <authorLink>{{author}}</authorLink> en <sourceLink>Unsplash</sourceLink>"

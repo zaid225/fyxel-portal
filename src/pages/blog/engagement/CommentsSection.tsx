@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { useAuthLinks } from '@/hooks/useAuthLinks';
 import {
   useBlogComments,
   usePostBlogComment,
@@ -182,6 +183,10 @@ function CommentRow({
 export function CommentsSection({ slug, totalCount }: { slug: string; totalCount?: number }) {
   const { t, i18n } = useTranslation(['blog-community', 'errors']);
   const { isSignedIn } = useClerkAuth();
+  // Own /login (never the Clerk modal) WITH the return-to-article deep link, so
+  // a commenter who signs in here lands back on this post — parity with the
+  // members gate / FollowButton / FollowingFeed auth entry points.
+  const { signInHref, linkState } = useAuthLinks();
   const list = useBlogComments(slug);
   const report = useReportBlogComment();
 
@@ -247,7 +252,9 @@ export function CommentsSection({ slug, totalCount }: { slug: string; totalCount
             </span>
             <span className="ml-auto flex items-center gap-2">
               <Button asChild variant="ghost" size="sm">
-                <Link to="/login">{t('blog-community:comments.composer.sign_in', { defaultValue: 'Sign in' })}</Link>
+                <Link to={signInHref} state={linkState}>
+                  {t('blog-community:comments.composer.sign_in', { defaultValue: 'Sign in' })}
+                </Link>
               </Button>
               <Button size="sm" onClick={() => setGuestOpen(true)} data-testid="blog-comment-guest-open">
                 {t('blog-community:comments.composer.comment_as_guest', { defaultValue: 'Comment as guest' })}

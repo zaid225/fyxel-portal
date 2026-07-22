@@ -1768,7 +1768,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
     writtenCount < state.outline.sections.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-blog-writer="">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* The AI stepper is meaningless for the blank-editor (Tier A/C) drafts. */}
         {isBlankEditorMode(state.entryMode) ? <span /> : <PhaseStepper phase={phase} />}

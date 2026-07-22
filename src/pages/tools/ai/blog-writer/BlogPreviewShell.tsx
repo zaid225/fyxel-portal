@@ -144,7 +144,10 @@ export function BlogPreviewShell({ markdown, appendSkeleton = false }: BlogPrevi
       data-testid="blog-preview-shell"
       role="region"
       aria-label={t('blog_writer.preview_region_aria', { defaultValue: 'Blog post preview' })}
-      style={shell.cssVars}
+      // color-scheme matches the previewed reader mode so the browser paints the
+      // native caret, scrollbar, and selection in the right scheme — a dark
+      // theme previewed inside the light app console otherwise gets light chrome.
+      style={{ ...shell.cssVars, colorScheme: shell.effectiveMode }}
       className={cn(
         'overflow-hidden rounded-xl border bg-background text-foreground shadow-sm',
         shell.effectiveMode === 'dark' && 'dark',

@@ -47,6 +47,7 @@ export function ReactionsBar({ slug, initialLikes, initialDislikes }: ReactionsB
         type="button"
         onClick={() => handle('like')}
         aria-pressed={mine === 'like'}
+        aria-disabled={disabled || undefined}
         aria-label={t('reactions.like_aria', { count: likes, defaultValue: 'Like this post ({count} likes)' })}
         data-testid="blog-reaction-like"
         className={cn(
@@ -54,7 +55,12 @@ export function ReactionsBar({ slug, initialLikes, initialDislikes }: ReactionsB
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           mine === 'like'
             ? 'border-primary bg-primary/10 text-primary'
-            : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+            : 'border-border text-muted-foreground',
+          // Hover affordance only when the control is live; a frozen (backend
+          // missing) control dims and drops the pointer cue so it doesn't read
+          // as interactive.
+          !disabled && mine !== 'like' && 'hover:border-foreground/30 hover:text-foreground',
+          disabled && 'cursor-not-allowed opacity-60',
         )}
       >
         <ThumbsUp className={cn('h-4 w-4', mine === 'like' && 'fill-current')} aria-hidden="true" />
@@ -66,6 +72,7 @@ export function ReactionsBar({ slug, initialLikes, initialDislikes }: ReactionsB
         type="button"
         onClick={() => handle('dislike')}
         aria-pressed={mine === 'dislike'}
+        aria-disabled={disabled || undefined}
         aria-label={t('reactions.dislike_aria', {
           count: dislikes,
           defaultValue: 'Dislike this post ({count} dislikes)',
@@ -76,7 +83,9 @@ export function ReactionsBar({ slug, initialLikes, initialDislikes }: ReactionsB
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           mine === 'dislike'
             ? 'border-primary bg-primary/10 text-primary'
-            : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+            : 'border-border text-muted-foreground',
+          !disabled && mine !== 'dislike' && 'hover:border-foreground/30 hover:text-foreground',
+          disabled && 'cursor-not-allowed opacity-60',
         )}
       >
         <ThumbsDown className={cn('h-4 w-4', mine === 'dislike' && 'fill-current')} aria-hidden="true" />

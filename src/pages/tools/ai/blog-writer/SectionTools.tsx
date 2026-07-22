@@ -59,6 +59,13 @@ export function SectionTools({ outline, research, tone, sectionsMarkdown, onRepl
   const [editText, setEditText] = useState('');
   const [rewritingId, setRewritingId] = useState<string | null>(null);
   const [failedId, setFailedId] = useState<string | null>(null);
+  // Briefly ring the section the AI/editor just changed, so the author can SEE
+  // which block moved (a rewrite otherwise swaps text with no visible marker).
+  const [justChangedId, setJustChangedId] = useState<string | null>(null);
+  const flagChanged = (id: string) => {
+    setJustChangedId(id);
+    window.setTimeout(() => setJustChangedId((cur) => (cur === id ? null : cur)), 1800);
+  };
 
   const startEdit = (sectionId: string) => {
     setFailedId(null);
@@ -68,6 +75,7 @@ export function SectionTools({ outline, research, tone, sectionsMarkdown, onRepl
   const saveEdit = () => {
     if (editingId === null) return;
     onReplaceSection(editingId, editText);
+    flagChanged(editingId);
     setEditingId(null);
     setEditText('');
   };
@@ -94,6 +102,7 @@ export function SectionTools({ outline, research, tone, sectionsMarkdown, onRepl
         throw new BlogPhaseError('BACKEND_ERROR', 'Unexpected write response shape.');
       }
       onReplaceSection(sectionId, data.markdown);
+      flagChanged(sectionId);
     } catch {
       setFailedId(sectionId);
     } finally {
@@ -113,11 +122,15 @@ export function SectionTools({ outline, research, tone, sectionsMarkdown, onRepl
           const markdown = sectionsMarkdown[section.id] ?? '';
           const isEditing = editingId === section.id;
           const isRewriting = rewritingId === section.id;
+          const justChanged = justChangedId === section.id;
           const words = markdown.trim() === '' ? 0 : markdown.trim().split(/\s+/).length;
           return (
             <div
               key={section.id}
-              className="space-y-3 rounded-md border p-3"
+              className={`space-y-3 rounded-md border p-3 transition-shadow duration-500 ${
+                justChanged ? 'ring-2 ring-primary ring-offset-1 ring-offset-background' : ''
+              }`}
+              data-just-changed={justChanged || undefined}
               data-testid={`blog-section-tools-${section.id}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -129,6 +142,15 @@ export function SectionTools({ outline, research, tone, sectionsMarkdown, onRepl
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                     {t('blog_writer.section_words_count', { count: words, defaultValue: '{count} words' })}
                   </span>
+                  {justChanged ? (
+                    <span
+                      role="status"
+                      className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary"
+                      data-testid={`blog-section-updated-${section.id}`}
+                    >
+                      {t('blog_writer.section_updated', { defaultValue: 'Updated' })}
+                    </span>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Button

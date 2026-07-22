@@ -23,6 +23,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { Download, Headphones, Loader2, Pause, Play, Square } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -52,7 +53,7 @@ function collectBlocks(): SpokenBlock[] {
 type ListenState = 'idle' | 'playing' | 'paused';
 type DownloadState = 'idle' | 'busy' | 'unavailable';
 
-export function ListenToArticle({ slug }: { slug: string }) {
+export function ListenToArticle({ slug, locked = false }: { slug: string; locked?: boolean }) {
   const { t } = useTranslation('blog');
   const [state, setState] = useState<ListenState>('idle');
   const [progress, setProgress] = useState<{ at: number; total: number } | null>(null);
@@ -117,7 +118,12 @@ export function ListenToArticle({ slug }: { slug: string }) {
 
   const play = () => {
     if (blocksRef.current.length === 0) blocksRef.current = collectBlocks();
-    if (blocksRef.current.length === 0) return;
+    if (blocksRef.current.length === 0) {
+      // Nothing spoke-able (e.g. an image-only post) — explain rather than
+      // leave the button looking dead.
+      toast.info(t('listen_empty', { defaultValue: 'Nothing to read aloud in this article.' }));
+      return;
+    }
     setState('playing');
     stateRef.current = 'playing';
     speakFrom(state === 'paused' ? indexRef.current : 0);
@@ -149,6 +155,9 @@ export function ListenToArticle({ slug }: { slug: string }) {
         return;
       }
       if (!res.ok) {
+        // A real failure (network/500) — tell the user instead of resetting
+        // silently; the 501 "not enabled" path above stays quiet (button hides).
+        toast.error(t('listen_download_error', { defaultValue: "Couldn't prepare the audio — please try again." }));
         setDownload('idle');
         return;
       }
@@ -163,6 +172,7 @@ export function ListenToArticle({ slug }: { slug: string }) {
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       setDownload('idle');
     } catch {
+      toast.error(t('listen_download_error', { defaultValue: "Couldn't prepare the audio — please try again." }));
       setDownload('idle');
     }
   };
@@ -204,7 +214,11 @@ export function ListenToArticle({ slug }: { slug: string }) {
       ) : (
         <Headphones className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
       )}
-      {download !== 'unavailable' ? (
+      {/* MP3 download is server-rendered from the FULL post, so it is withheld on
+          a locked teaser/members post — offering it would narrate content past
+          the gate. In-browser "Listen" stays available: it reads only the
+          truncated teaser that is actually in the DOM, matching the visible UI. */}
+      {!locked && download !== 'unavailable' ? (
         <Button
           size="sm"
           variant="ghost"
@@ -220,6 +234,12 @@ export function ListenToArticle({ slug }: { slug: string }) {
           )}
           {t('listen_download', { defaultValue: 'MP3' })}
         </Button>
+      ) : null}
+      {/* Tell the reader the spoken audio covers only the visible preview. */}
+      {locked ? (
+        <span className="text-muted-foreground" data-testid="blog-listen-preview-note">
+          {t('listen_preview_only', { defaultValue: 'Preview only' })}
+        </span>
       ) : null}
       {progress ? (
         <span className="tabular-nums text-muted-foreground" data-testid="blog-listen-progress">

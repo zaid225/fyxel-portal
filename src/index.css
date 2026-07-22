@@ -580,6 +580,60 @@ body {
 }
 
 /* ===========================================================================
+   Blog text SELECTION (drag-to-highlight) — theme-aware for BOTH surfaces: the
+   SPA reader ([data-blog-reader-scope]) and the writer preview
+   ([data-blog-preview-scope]). Without this the browser's default selection
+   colour (a fixed light blue) is used, which turns near-invisible / low-contrast
+   on custom or dark blog themes. We paint with the theme's own primary pair —
+   the ONE pairing every theme is guaranteed to contrast (the read-time repair
+   pass enforces --primary-foreground vs --primary ≥ 0.25 oklab, and the writer
+   registry is likewise contrast-fixed), so a highlight is legible on all themes.
+   ::selection accepts only background-color/color/text-shadow, and ::selection
+   and ::-moz-selection cannot share a selector list (one unknown pseudo voids
+   the whole list), so each is written out. Plain var() (no color-mix) survives
+   lightningcss — see the narration-highlight note below.
+   =========================================================================== */
+
+[data-blog-reader-scope] ::selection,
+[data-blog-preview-scope] ::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+[data-blog-reader-scope] ::-moz-selection,
+[data-blog-preview-scope] ::-moz-selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+/* Editor typing surfaces (the blog WRITER tool chrome — textareas, block
+   editor, mention field). These live in the app shell, not a blog-theme scope,
+   so they read the APP's active theme tokens (tweakcn themes all ship a
+   contrasting --primary/--primary-foreground). Scoped to [data-blog-writer] so
+   authored text selection is legible on every app theme without changing
+   selection app-wide. */
+[data-blog-writer] ::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+[data-blog-writer] ::-moz-selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Zine H2 already paints text on a solid --primary background, so a --primary
+   selection would be invisible over it — invert to the foreground/background
+   pair (also a repair-guaranteed contrast pair) just for those runs. */
+[data-blog-reader-scope][data-blog-layout='zine'] [data-blog-article] h2::selection,
+[data-blog-preview-scope][data-layout='zine'] h2::selection {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+[data-blog-reader-scope][data-blog-layout='zine'] [data-blog-article] h2::-moz-selection,
+[data-blog-preview-scope][data-layout='zine'] h2::-moz-selection {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+/* ===========================================================================
    Blog narration highlight (audio reader v2) — the block currently being
    spoken by ListenToArticle carries .blog-tts-active. color-mix on the theme
    primary means every blog theme (and per-post presentationCss) restyles the
