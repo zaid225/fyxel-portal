@@ -9898,6 +9898,8 @@ export interface ToolsResource {
     failed_title: string;
     file_meta: string;
     frames_heading: string;
+    input_heading: string;
+    input_intro: string;
     legend_flagged: string;
     legend_frame: string;
     legend_llm: string;
@@ -15213,6 +15215,8 @@ export type ToolsKey =
   | "video_detection.failed_title"
   | "video_detection.file_meta"
   | "video_detection.frames_heading"
+  | "video_detection.input_heading"
+  | "video_detection.input_intro"
   | "video_detection.legend_flagged"
   | "video_detection.legend_frame"
   | "video_detection.legend_llm"

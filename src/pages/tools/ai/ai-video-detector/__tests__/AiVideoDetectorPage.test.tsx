@@ -4,6 +4,7 @@
 // and locale parity rather than driving the network.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
@@ -62,6 +63,8 @@ describe('AiVideoDetectorPage', () => {
     expect(block).toBeDefined();
     for (const key of [
       'title',
+      'input_heading',
+      'input_intro',
       'mode_youtube',
       'mode_upload',
       'youtube_label',
@@ -94,25 +97,44 @@ describe('AiVideoDetectorPage', () => {
     }
   });
 
-  it('renders both ingest modes and gates the run button (Free plan)', () => {
+  it('defaults to the upload mode and gates the run button (Free plan)', () => {
     renderPage();
-    // Default mode is YouTube.
-    expect(screen.getByTestId('aivid-tab-youtube')).toBeInTheDocument();
+    // Both ingest tabs are offered…
     expect(screen.getByTestId('aivid-tab-upload')).toBeInTheDocument();
-    expect(screen.getByTestId('aivid-url')).toBeInTheDocument();
-    expect(screen.getByTestId('aivid-run-youtube')).toBeDisabled();
+    expect(screen.getByTestId('aivid-tab-youtube')).toBeInTheDocument();
+    // …but Upload is the first-class default, so the dropzone — not the URL
+    // input — is the mounted tab panel.
+    expect(screen.getByTestId('aivid-file')).toBeInTheDocument();
+    expect(screen.queryByTestId('aivid-url')).not.toBeInTheDocument();
+    // Free plan → run gated, upsell shown, output placeholder present.
+    expect(screen.getByTestId('aivid-run-upload')).toBeDisabled();
     expect(screen.getByTestId('aivid-gate')).toBeInTheDocument();
     expect(screen.getByTestId('aivid-placeholder')).toBeInTheDocument();
   });
 
-  it('hides the gate and enables the URL input for a Pro plan', () => {
+  it('hides the gate and enables the upload picker for a Pro plan', () => {
     usePlanMock.mockReturnValueOnce({
       name: 'Pro', planKey: 'pro', status: 'active', label: 'Pro', isPastDue: false, isLoaded: true,
     });
     renderPage();
     expect(screen.queryByTestId('aivid-gate')).not.toBeInTheDocument();
-    expect(screen.getByTestId('aivid-url')).not.toBeDisabled();
-    // Run stays disabled until a URL is entered — but not because of the gate.
+    // The file picker is enabled (not gated)…
+    expect(screen.getByTestId('aivid-pick')).not.toBeDisabled();
+    // …run stays disabled until a file is chosen — not because of the gate.
+    expect(screen.getByTestId('aivid-run-upload')).toBeDisabled();
+  });
+
+  it('switching to the YouTube tab reveals the URL input (convenience path)', async () => {
+    usePlanMock.mockReturnValueOnce({
+      name: 'Pro', planKey: 'pro', status: 'active', label: 'Pro', isPastDue: false, isLoaded: true,
+    });
+    const user = userEvent.setup();
+    renderPage();
+    // URL input is not mounted while Upload is active.
+    expect(screen.queryByTestId('aivid-url')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('aivid-tab-youtube'));
+    expect(screen.getByTestId('aivid-url')).toBeInTheDocument();
+    // Run stays disabled until a URL is entered — not because of the gate.
     expect(screen.getByTestId('aivid-run-youtube')).toBeDisabled();
   });
 });
