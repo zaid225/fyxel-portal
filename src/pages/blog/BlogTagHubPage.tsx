@@ -129,11 +129,20 @@ export default function BlogTagHubPage() {
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-2">
         {!validSlug ? (
-          <div className="rounded-3xl border border-dashed px-6 py-20 text-center" data-testid="blog-tag-hub-invalid">
-            <p className="text-sm text-muted-foreground">
+          <div
+            className="mx-auto mt-8 max-w-md rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+            data-testid="blog-tag-hub-invalid"
+          >
+            <span
+              aria-hidden="true"
+              className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+            >
+              <TagIcon className="h-6 w-6" />
+            </span>
+            <p className="mt-4 text-sm text-muted-foreground">
               {t('tag_hub.invalid', { defaultValue: 'That tag doesn’t look right.' })}
             </p>
-            <Button asChild variant="outline" size="sm" className="mt-4">
+            <Button asChild variant="outline" size="sm" className="mt-5">
               <Link to="/blog">{t('back_to_blog', { defaultValue: 'All posts' })}</Link>
             </Button>
           </div>
@@ -143,11 +152,20 @@ export default function BlogTagHubPage() {
             <GridSkeleton />
           </div>
         ) : cards.length === 0 ? (
-          <div className="rounded-3xl border border-dashed px-6 py-20 text-center" data-testid="blog-tag-hub-empty">
-            <p className="text-sm text-muted-foreground">
+          <div
+            className="mx-auto mt-8 max-w-md rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+            data-testid="blog-tag-hub-empty"
+          >
+            <span
+              aria-hidden="true"
+              className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
+            >
+              <TagIcon className="h-6 w-6" />
+            </span>
+            <p className="mt-4 text-sm text-muted-foreground">
               {t('tag_hub.empty', { tag: tagName, defaultValue: 'No posts tagged “{tag}” yet — check back soon.' })}
             </p>
-            <Button asChild variant="outline" size="sm" className="mt-4">
+            <Button asChild variant="outline" size="sm" className="mt-5">
               <Link to="/blog">{t('tag_hub.browse_all', { defaultValue: 'Browse all posts' })}</Link>
             </Button>
           </div>

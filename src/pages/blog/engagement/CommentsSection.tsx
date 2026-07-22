@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { identityColor } from '@/lib/avatar-color';
 import { useAuthLinks } from '@/hooks/useAuthLinks';
 import {
   useBlogComments,
@@ -244,7 +245,8 @@ function CommentRow({
       ) : (
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary"
+          style={identityColor(name)}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
         >
           {initial}
         </span>

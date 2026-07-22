@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { identityColor } from '@/lib/avatar-color';
 import { getInitials } from './getInitials';
-import { getFallbackBg } from './deriveColor';
 
 export type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -39,12 +39,13 @@ const ROLE_RING_CLASSES: Record<NonNullable<UserAvatarProps['role']>, string> = 
  * Canonical user avatar. Byte-identical across `app/` and `admin/`.
  *
  * Renders the user's image if provided; otherwise a deterministic colored
- * fallback with initials. Optional role badge surfaces staff/admin status
- * via a subtle ring color.
+ * fallback disc with white initials, tinted by the shared `identityColor`
+ * util so the initials avatar matches every other identity surface (blog
+ * author page, comments, writer preview). Optional role badge surfaces
+ * staff/admin status via a subtle ring color.
  *
- * Helper modules (`getInitials.ts`, `deriveColor.ts`) live alongside this
- * file and are independently byte-identical across repos (enforced by
- * backend's lint:useravatar-sync). See PRD-10 §8.2, §8.3, §8.4.
+ * `getInitials.ts` lives alongside this file and is byte-identical across repos
+ * (enforced by backend's lint:useravatar-sync). See PRD-10 §8.2, §8.3, §8.4.
  */
 export function UserAvatar({
   name,
@@ -57,12 +58,14 @@ export function UserAvatar({
   const initials = getInitials(name, email);
   const altText = name ?? email ?? 'User avatar';
   const ringClass = role ? ROLE_RING_CLASSES[role] : '';
-  const fallbackClass = getFallbackBg(email);
+  // Deterministic identity tint from the most stable seed we have. Only ever
+  // painted for the initials fallback — a real photo (AvatarImage) covers it.
+  const fallbackStyle = identityColor(name ?? email ?? '?');
 
   return (
     <Avatar className={cn(SIZE_CLASSES[size], ringClass, className)}>
       {src ? <AvatarImage src={src} alt={altText} /> : null}
-      <AvatarFallback className={cn(fallbackClass, 'font-medium')}>
+      <AvatarFallback style={fallbackStyle} className="font-semibold text-white">
         {initials}
       </AvatarFallback>
     </Avatar>

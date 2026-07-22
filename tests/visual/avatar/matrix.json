@@ -18,11 +18,11 @@
     },
     "state": {
       "values": ["with-image", "initials-only", "anonymous"],
-      "control": "with-image: pass `src` to a real Clerk-style URL. initials-only: `src=null` + `name='Alice Doe'` + `email='alice@example.com'` → renders 'AD' with deterministic palette colour from email hash. anonymous: `src=null` + `name=null` + `email=null` → renders '?' in `bg-muted` (UserAvatar.tsx getInitials/getFallbackBg fallback)."
+      "control": "with-image: pass `src` to a real Clerk-style URL. initials-only: `src=null` + `name='Alice Doe'` + `email='alice@example.com'` → renders 'AD' in WHITE on a deterministic identityColor disc (hue hashed from the name→email seed; hsl(h 60% 30%)). anonymous: `src=null` + `name=null` + `email=null` → renders '?' in white on the identityColor('?') disc (UserAvatar.tsx getInitials + @/lib/avatar-color identityColor fallback)."
     },
     "themeMode": {
       "values": ["light", "dark"],
-      "control": "Optional second-axis expansion. For the base 15-cell matrix we capture LIGHT only (theme-aware tokens mean dark is a derivative; one dark spot-check per state row is sufficient). Operators can capture dark to validate the `dark:text-rose-300` etc. variants in `getFallbackBg()`'s palette."
+      "control": "Optional second-axis expansion. For the base 15-cell matrix we capture LIGHT only; the identityColor fallback fill is a fixed hsl() (theme-independent) with white initials, so dark is largely a derivative. One dark spot-check per state row confirms the white initials stay legible on the disc in dark mode."
     },
     "roleRing": {
       "values": ["user", "staff", "admin", "super_admin"],
@@ -61,12 +61,12 @@
     ],
     "initials-only": [
       "Initials render as 2 uppercase letters (or 1 if only single-word name).",
-      "Background colour is one of the 6 palette entries — deterministic for the same email across captures (regression check: recapture with the same SAMPLE_USER yields the same colour).",
-      "Foreground text colour is the matching `text-<color>-700` (light) / `text-<color>-300` (dark) of the palette pair."
+      "Background is a solid identityColor disc — a single hashed hue at hsl(h 60% 30%), deterministic for the same seed across captures (regression check: recapture with the same SAMPLE_USER yields the same hue).",
+      "Foreground initials are white (`text-white font-semibold`) and clear WCAG AA contrast on the disc for every hue."
     ],
     "anonymous": [
       "Initials render as a single '?' character.",
-      "Background uses `bg-muted`, foreground uses `text-muted-foreground` — theme-aware, no hardcoded hex.",
+      "Background is the deterministic identityColor('?') disc with white '?' text (the seed collapses to '?' when name and email are both null).",
       "No image request fires (DevTools Network tab confirms zero requests originating from this story)."
     ],
     "role-ring": [

@@ -18,6 +18,7 @@ import { useUser } from '@clerk/clerk-react';
 import { ChevronDown } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { identityColor } from '@/lib/avatar-color';
 import { useThemeStore } from '@/stores/themeStore';
 import { BLOG_FAQ_MAX } from '@/lib/schemas/blog';
 import { isKnownBlogLayout, DEFAULT_BLOG_LAYOUT_ID } from '@/lib/themes/blog-layout-registry';
@@ -78,7 +79,8 @@ function AuthorAvatar({ name, imageUrl }: { name: string; imageUrl: string | nul
   return (
     <span
       aria-hidden="true"
-      className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary"
+      style={identityColor(name)}
+      className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold text-white"
     >
       {name.slice(0, 1).toUpperCase() || '·'}
     </span>

@@ -9,12 +9,14 @@
 // intentional instead of empty. Cards are single stretched-link targets; the one
 // nested interactive child (the author chip) opts out with a higher z-index.
 
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, Clock, MessageCircle, Sparkles, ThumbsUp } from 'lucide-react';
+import { ArrowUpRight, Clock, MessageCircle, Sparkles, ThumbsUp, type LucideIcon } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { hashSeed, identityColor } from '@/lib/avatar-color';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import type { BlogPublicCard } from '@/lib/schemas/blog';
 
@@ -26,16 +28,6 @@ export interface CoverImageLike {
   thumbUrl?: string | null;
   color?: string | null;
   alt?: string;
-}
-
-/** FNV-1a hash → stable non-negative int (deterministic per slug/title). */
-function hashSeed(seed: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i += 1) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
 }
 
 /**
@@ -51,16 +43,17 @@ export function coverGradient(seed: string): { backgroundImage: string } {
 }
 
 /**
- * A SOLID fill in the same hue family as `coverGradient` but a touch darker /
- * more saturated — for an avatar disc that overlaps a coverGradient banner:
- * cohesive (shared hue) yet distinct (flat + darker) so it never camouflages
- * into the gradient. White monogram stays legible on it in any theme.
+ * A SOLID fill for an avatar disc that overlaps a coverGradient banner (author
+ * page): cohesive (same hue family) yet distinct (flat + notably darker than the
+ * banner's 48%→38% L) so it never camouflages into the gradient, with white
+ * initials legible on it in any theme.
+ *
+ * Delegates to the shared {@link identityColor} so the author-page disc is the
+ * SAME identity system as every other initials fallback (header chip, comments,
+ * writer preview). Kept as a named export for the author-page call site.
  */
 export function coverSolid(seed: string): { backgroundColor: string } {
-  const h = hashSeed(seed || 'fyxel') % 360;
-  // Notably DARKER than the banner (which sits at 48%→38% L) so the disc reads
-  // as a distinct object even where it overlaps the same-hue gradient.
-  return { backgroundColor: `hsl(${h} 60% 30%)` };
+  return identityColor(seed);
 }
 
 /** First grapheme of the title, uppercased — the generated-cover monogram. */
@@ -244,6 +237,33 @@ export function Badges({ card, onImage = false }: { card: BlogPublicCard; onImag
     >
       {t('teaser_badge', { defaultValue: 'Teaser' })}
     </span>
+  );
+}
+
+// ── Section heading ─────────────────────────────────────────────────────────
+
+/**
+ * A section divider heading — a small uppercase label with a trailing hairline
+ * rule (matching the author page's "Published posts" divider). The one shared
+ * section-header treatment for the blog surfaces so every feed/rail section
+ * reads as part of the same system. Renders a real <h2>; pass an optional accent
+ * `icon`.
+ */
+export function SectionHeading({
+  children,
+  icon: Icon,
+  className,
+}: {
+  children: ReactNode;
+  icon?: LucideIcon;
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex items-center gap-3', className)}>
+      {Icon ? <Icon className="blog-accent-icon h-4 w-4 shrink-0" aria-hidden="true" /> : null}
+      <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">{children}</h2>
+      <span className="h-px flex-1 bg-border" aria-hidden="true" />
+    </div>
   );
 }
 

@@ -23,7 +23,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { backendFetch } from '@/lib/runners/backend-fetch';
 import { parseBlogPublicCard, unwrapBlogList, type BlogPublicCard } from '@/lib/schemas/blog';
 import { NewsletterBox } from './engagement/NewsletterBox';
-import { GridSkeleton, LeadCard, LeadSkeleton, PostCard } from './BlogCards';
+import { GridSkeleton, LeadCard, LeadSkeleton, PostCard, SectionHeading } from './BlogCards';
 import { TagChipRow, useBlogTags } from './BlogTagChips';
 import { FollowButton } from './FollowButton';
 import { FollowingFeed } from './FollowingFeed';
@@ -182,7 +182,7 @@ function BlogLeftNav({
                 <Link
                   key={tag.slug}
                   to={`/blog/tag/${tag.slug}`}
-                  className="truncate rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                  className="truncate rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {tag.name}
                 </Link>
@@ -515,7 +515,7 @@ export default function BlogIndexPage() {
                           </p>
                           <Link
                             to="/tools/ai/ai-blog-writer/posts"
-                            className="text-xs font-medium text-primary underline-offset-2 hover:underline"
+                            className="rounded text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             data-testid="blog-rail-your-posts"
                           >
                             {t('rail_your_posts', { defaultValue: 'Your posts' })}
@@ -577,14 +577,16 @@ export default function BlogIndexPage() {
                   {/* Featured — the most-engaged loaded posts. */}
                   {featured.length > 0 ? (
                     <div className="rounded-2xl border p-5" data-testid="blog-rail-featured">
-                      <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                        <Sparkles className="blog-accent-icon h-4 w-4" aria-hidden="true" />
+                      <SectionHeading icon={Sparkles}>
                         {t('rail_featured_heading', { defaultValue: 'Featured' })}
-                      </h2>
+                      </SectionHeading>
                       <ol className="mt-4 space-y-3.5">
                         {featured.map((card, i) => (
                           <li key={card.slug}>
-                            <Link to={`/blog/${card.slug}`} className="group flex gap-3">
+                            <Link
+                              to={`/blog/${card.slug}`}
+                              className="group flex gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
                               <span className="text-sm font-bold tabular-nums text-muted-foreground/60">
                                 {i + 1}
                               </span>
@@ -617,10 +619,9 @@ export default function BlogIndexPage() {
                   {/* Who to follow — server-ranked authors (hides when empty). */}
                   {suggestedAuthors.length > 0 ? (
                     <div className="rounded-2xl border p-5" data-testid="blog-rail-suggested">
-                      <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                        <UserRoundCheck className="blog-accent-icon h-4 w-4" aria-hidden="true" />
+                      <SectionHeading icon={UserRoundCheck}>
                         {t('rail_suggested_heading', { defaultValue: 'Who to follow' })}
-                      </h2>
+                      </SectionHeading>
                       <ul className="mt-4 space-y-3.5">
                         {suggestedAuthors.map((a) => (
                           <li key={a.username} className="flex items-center gap-3">
@@ -644,7 +645,7 @@ export default function BlogIndexPage() {
                             <span className="min-w-0 flex-1">
                               <Link
                                 to={`/blog/author/${a.username}`}
-                                className="block truncate text-sm font-medium leading-tight hover:text-primary"
+                                className="block truncate rounded text-sm font-medium leading-tight hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
                                 {a.name}
                               </Link>
@@ -665,16 +666,15 @@ export default function BlogIndexPage() {
                   {/* Recommended topics. */}
                   {tags.length > 0 ? (
                     <div className="rounded-2xl border p-5">
-                      <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                        <TagIcon className="blog-accent-icon h-4 w-4" aria-hidden="true" />
+                      <SectionHeading icon={TagIcon}>
                         {t('rail_tags_heading', { defaultValue: 'Recommended topics' })}
-                      </h2>
+                      </SectionHeading>
                       <div className="mt-4 flex flex-wrap gap-2">
                         {tags.slice(0, 14).map((tag) => (
                           <Link
                             key={tag.slug}
                             to={`/blog/tag/${tag.slug}`}
-                            className="blog-chip inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                            className="blog-chip inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           >
                             {tag.name}
                           </Link>
