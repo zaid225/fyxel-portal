@@ -15,6 +15,10 @@
  */
 
 @import 'tailwindcss';
+/* Typography plugin — the blog reader's `prose*` classes were inert without it
+   (flat headings, no list/quote/code styling on every article). Tailwind 4
+   loads plugins via @plugin. */
+@plugin "@tailwindcss/typography";
 
 /* Batch 4 (Tier C block editor): let Tailwind v4 scan the @blocknote/shadcn
    package so it generates the utility classes its bundled shadcn UI relies on.
