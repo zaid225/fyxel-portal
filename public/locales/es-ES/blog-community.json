@@ -19,6 +19,13 @@
       "comments.error",
       "comments.retry",
       "comments.guest_badge",
+      "comments.sort.label",
+      "comments.sort.best",
+      "comments.sort.newest",
+      "comments.vote.up_aria",
+      "comments.vote.down_aria",
+      "comments.vote.signin",
+      "comments.vote.error",
       "comments.composer.placeholder",
       "comments.composer.submit",
       "comments.composer.submitting",
@@ -94,6 +101,17 @@
     "error": "No se pudieron cargar los comentarios ahora mismo.",
     "retry": "Inténtalo de nuevo",
     "guest_badge": "Invitado",
+    "sort": {
+      "label": "Sort comments",
+      "best": "Best",
+      "newest": "Newest"
+    },
+    "vote": {
+      "up_aria": "Upvote this comment",
+      "down_aria": "Downvote this comment",
+      "signin": "Sign in to vote",
+      "error": "Couldn't save your vote — please try again."
+    },
     "composer": {
       "placeholder": "Comparte tu opinión…",
       "submit": "Publicar comentario",

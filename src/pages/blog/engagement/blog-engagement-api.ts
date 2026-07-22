@@ -136,33 +136,68 @@ export const commentAuthorSchema = z.discriminatedUnion('kind', [
 ]);
 export type CommentAuthor = z.infer<typeof commentAuthorSchema>;
 
+/** Sort order for the comments list. `best` = net-score ranked; `new` = recency. */
+export type CommentSort = 'best' | 'new';
+
+/** A viewer's vote on a comment: 1 up, -1 down, 0 none. */
+export const commentVoteSchema = z.union([z.literal(-1), z.literal(0), z.literal(1)]).catch(0);
+export type CommentVote = z.infer<typeof commentVoteSchema>;
+
 export const blogCommentSchema = z.object({
   id: z.string().min(1),
   author: commentAuthorSchema,
   bodyHtml: z.string(),
   createdAt: z.string(),
+  upvotes: z.number().catch(0),
+  downvotes: z.number().catch(0),
+  myVote: commentVoteSchema,
 });
 export type BlogComment = z.infer<typeof blogCommentSchema>;
 
 export const blogCommentsPageSchema = z.object({
   items: z.array(blogCommentSchema).catch([]),
   nextCursor: z.string().nullable().optional().default(null),
+  sort: z.enum(['best', 'new']).optional(),
 });
 export type BlogCommentsPage = z.infer<typeof blogCommentsPageSchema>;
 
 export async function fetchComments(
   slug: string,
   cursor: string | null,
+  sort: CommentSort = 'new',
   signal?: AbortSignal,
 ): Promise<BlogCommentsPage> {
-  const qs = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-  const data = await engagementRequest(`/api/blog/public/${encodeURIComponent(slug)}/comments${qs}`, {
-    method: 'GET',
-    signal,
-  });
+  const params = new URLSearchParams({ sort });
+  if (cursor) params.set('cursor', cursor);
+  const data = await engagementRequest(
+    `/api/blog/public/${encodeURIComponent(slug)}/comments?${params.toString()}`,
+    { method: 'GET', signal },
+  );
   const parsed = blogCommentsPageSchema.safeParse(data);
   if (!parsed.success) throw new BlogEngagementError('BACKEND_ERROR', 200, 'Unexpected comments shape.');
   return parsed.data;
+}
+
+// ── Comment votes ───────────────────────────────────────────────────────────────
+
+export const commentVoteResultSchema = z.object({
+  upvotes: z.number().catch(0),
+  downvotes: z.number().catch(0),
+  myVote: commentVoteSchema,
+});
+export type CommentVoteResult = z.infer<typeof commentVoteResultSchema>;
+
+/**
+ * Up/down-vote a comment (auth required — 401 for anonymous). `value: 0` clears
+ * the current vote. Returns the authoritative counts + `myVote` so an optimistic
+ * guess reconciles. backendFetch attaches the Clerk bearer, same as postComment.
+ */
+export async function voteComment(commentId: string, value: -1 | 0 | 1): Promise<CommentVoteResult> {
+  const data = await engagementRequest(`/api/blog/public/comments/${encodeURIComponent(commentId)}/vote`, {
+    method: 'POST',
+    jsonBody: { value },
+  });
+  return commentVoteResultSchema.parse(data);
 }
 
 /** Signed-in comment: only the body. Author is resolved from the Clerk token. */

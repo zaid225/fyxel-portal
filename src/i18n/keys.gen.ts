@@ -673,6 +673,17 @@ export interface BlogCommunityResource {
       title: string;
     };
     retry: string;
+    sort: {
+      best: string;
+      label: string;
+      newest: string;
+    };
+    vote: {
+      down_aria: string;
+      error: string;
+      signin: string;
+      up_aria: string;
+    };
   };
   newsletter: {
     description: string;
@@ -755,6 +766,13 @@ export type BlogCommunityKey =
   | "comments.report.success"
   | "comments.report.title"
   | "comments.retry"
+  | "comments.sort.best"
+  | "comments.sort.label"
+  | "comments.sort.newest"
+  | "comments.vote.down_aria"
+  | "comments.vote.error"
+  | "comments.vote.signin"
+  | "comments.vote.up_aria"
   | "newsletter.description"
   | "newsletter.email_label"
   | "newsletter.email_placeholder"

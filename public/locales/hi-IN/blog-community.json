@@ -19,6 +19,13 @@
       "comments.error",
       "comments.retry",
       "comments.guest_badge",
+      "comments.sort.label",
+      "comments.sort.best",
+      "comments.sort.newest",
+      "comments.vote.up_aria",
+      "comments.vote.down_aria",
+      "comments.vote.signin",
+      "comments.vote.error",
       "comments.composer.placeholder",
       "comments.composer.submit",
       "comments.composer.submitting",
@@ -94,6 +101,17 @@
     "error": "अभी टिप्पणियाँ लोड नहीं हो सकीं।",
     "retry": "फिर से प्रयास करें",
     "guest_badge": "अतिथि",
+    "sort": {
+      "label": "Sort comments",
+      "best": "Best",
+      "newest": "Newest"
+    },
+    "vote": {
+      "up_aria": "Upvote this comment",
+      "down_aria": "Downvote this comment",
+      "signin": "Sign in to vote",
+      "error": "Couldn't save your vote — please try again."
+    },
     "composer": {
       "placeholder": "अपनी राय साझा करें…",
       "submit": "टिप्पणी पोस्ट करें",

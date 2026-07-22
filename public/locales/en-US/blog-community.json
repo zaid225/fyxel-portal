@@ -20,6 +20,17 @@
     "error": "Couldn't load comments right now.",
     "retry": "Try again",
     "guest_badge": "Guest",
+    "sort": {
+      "label": "Sort comments",
+      "best": "Best",
+      "newest": "Newest"
+    },
+    "vote": {
+      "up_aria": "Upvote this comment",
+      "down_aria": "Downvote this comment",
+      "signin": "Sign in to vote",
+      "error": "Couldn't save your vote — please try again."
+    },
     "composer": {
       "placeholder": "Share your thoughts…",
       "submit": "Post comment",

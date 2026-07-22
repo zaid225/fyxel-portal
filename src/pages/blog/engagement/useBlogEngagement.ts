@@ -26,8 +26,11 @@ import {
   postReaction,
   reportComment,
   subscribeNewsletter,
+  voteComment,
   type BlogComment,
   type BlogCommentsPage,
+  type CommentSort,
+  type CommentVoteResult,
   type PostCommentInput,
   type ReactionKind,
   type ReactionState,
@@ -116,7 +119,9 @@ export function useReactions(
 
 // ── Comments (keyset infinite list) ─────────────────────────────────────────────
 
-const COMMENTS_KEY = (slug: string) => ['blog', 'comments', slug] as const;
+// `sort` is part of the key so switching Best↔Newest is a distinct cache entry
+// and refetches from page 1 (cursors are sort-specific and not interchangeable).
+const COMMENTS_KEY = (slug: string, sort: CommentSort) => ['blog', 'comments', slug, sort] as const;
 
 export interface UseBlogCommentsResult {
   comments: BlogComment[];
@@ -130,7 +135,10 @@ export interface UseBlogCommentsResult {
   refetch: () => void;
 }
 
-export function useBlogComments(slug: string | undefined): UseBlogCommentsResult {
+export function useBlogComments(
+  slug: string | undefined,
+  sort: CommentSort = 'new',
+): UseBlogCommentsResult {
   const query = useInfiniteQuery<
     BlogCommentsPage,
     Error,
@@ -138,10 +146,10 @@ export function useBlogComments(slug: string | undefined): UseBlogCommentsResult
     ReturnType<typeof COMMENTS_KEY>,
     string | null
   >({
-    queryKey: COMMENTS_KEY(slug ?? '__none__'),
+    queryKey: COMMENTS_KEY(slug ?? '__none__', sort),
     enabled: typeof slug === 'string' && slug.length > 0,
     initialPageParam: null,
-    queryFn: ({ pageParam, signal }) => fetchComments(slug as string, pageParam, signal),
+    queryFn: ({ pageParam, signal }) => fetchComments(slug as string, pageParam, sort, signal),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     retry: false,
     staleTime: 30_000,
@@ -170,7 +178,76 @@ export function usePostBlogComment(slug: string) {
   return useMutation<BlogComment | null, Error, PostCommentInput>({
     mutationFn: (input) => postComment(slug, input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: COMMENTS_KEY(slug) });
+      // Partial key match → refetch BOTH sort variants (best + new).
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'comments', slug] });
+    },
+  });
+}
+
+// ── Comment votes ───────────────────────────────────────────────────────────────
+
+/**
+ * Optimistic up/down-vote for a single comment. Finds the comment by id across
+ * every cached page of BOTH sort variants and updates its counts + `myVote`
+ * immediately, then reconciles with the server's authoritative counts. Rolls
+ * back the affected cache entries on error (mirrors useFollow / useReactions).
+ */
+export function useVoteComment(slug: string) {
+  const queryClient = useQueryClient();
+
+  type Cache = InfiniteData<BlogCommentsPage, string | null>;
+  const patch = (id: string, apply: (c: BlogComment) => BlogComment) => {
+    queryClient.setQueriesData<Cache>({ queryKey: ['blog', 'comments', slug] }, (old) => {
+      if (!old) return old;
+      let touched = false;
+      const pages = old.pages.map((page) => {
+        if (!page.items.some((c) => c.id === id)) return page;
+        touched = true;
+        return { ...page, items: page.items.map((c) => (c.id === id ? apply(c) : c)) };
+      });
+      return touched ? { ...old, pages } : old;
+    });
+  };
+
+  return useMutation<
+    CommentVoteResult,
+    Error,
+    { commentId: string; value: -1 | 0 | 1 },
+    { snapshot: Array<[readonly unknown[], Cache | undefined]> }
+  >({
+    mutationFn: ({ commentId, value }) => voteComment(commentId, value),
+    onMutate: async ({ commentId, value }) => {
+      await queryClient.cancelQueries({ queryKey: ['blog', 'comments', slug] });
+      // Snapshot every matching cache entry for rollback.
+      const snapshot = queryClient.getQueriesData<Cache>({ queryKey: ['blog', 'comments', slug] });
+      patch(commentId, (c) => {
+        // Remove the prior vote from its bucket, then add the new one.
+        let upvotes = c.upvotes;
+        let downvotes = c.downvotes;
+        if (c.myVote === 1) upvotes -= 1;
+        if (c.myVote === -1) downvotes -= 1;
+        if (value === 1) upvotes += 1;
+        if (value === -1) downvotes += 1;
+        return {
+          ...c,
+          upvotes: Math.max(0, upvotes),
+          downvotes: Math.max(0, downvotes),
+          myVote: value,
+        };
+      });
+      return { snapshot };
+    },
+    onError: (_err, _vars, ctx) => {
+      ctx?.snapshot.forEach(([key, data]) => queryClient.setQueryData(key, data));
+    },
+    onSuccess: (server, { commentId }) => {
+      // Reconcile with the server's authoritative counts.
+      patch(commentId, (c) => ({
+        ...c,
+        upvotes: server.upvotes,
+        downvotes: server.downvotes,
+        myVote: server.myVote,
+      }));
     },
   });
 }

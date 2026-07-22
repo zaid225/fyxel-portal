@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
-import { Flag, Loader2, Send } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, Flag, Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -28,8 +28,9 @@ import {
   useBlogComments,
   usePostBlogComment,
   useReportBlogComment,
+  useVoteComment,
 } from './useBlogEngagement';
-import { BlogEngagementError, type BlogComment } from './blog-engagement-api';
+import { BlogEngagementError, type BlogComment, type CommentSort } from './blog-engagement-api';
 import { GuestCommentDialog, GUEST_BODY_MIN, GUEST_BODY_MAX } from './GuestCommentDialog';
 import { formatRelativeTime } from './relativeTime';
 
@@ -115,6 +116,98 @@ function AuthedComposer({ slug }: { slug: string }) {
   );
 }
 
+// ── Vote control ─────────────────────────────────────────────────────────────────
+
+function VoteControl({
+  comment,
+  isSignedIn,
+  signInHref,
+  linkState,
+  onVote,
+}: {
+  comment: BlogComment;
+  isSignedIn: boolean;
+  signInHref: string;
+  linkState: { from: string } | undefined;
+  onVote: (id: string, value: -1 | 0 | 1) => void;
+}) {
+  const { t } = useTranslation('blog-community');
+  const score = comment.upvotes - comment.downvotes;
+  const upActive = comment.myVote === 1;
+  const downActive = comment.myVote === -1;
+
+  const upAria = t('comments.vote.up_aria', { defaultValue: 'Upvote this comment' });
+  const downAria = t('comments.vote.down_aria', { defaultValue: 'Downvote this comment' });
+  const signInAria = t('comments.vote.signin', { defaultValue: 'Sign in to vote' });
+
+  const arrowBase =
+    'inline-flex h-6 w-6 items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+  // Anonymous: arrows route to OUR /login (deep-link preserved), never a modal.
+  if (!isSignedIn) {
+    return (
+      <div className="mt-2 flex items-center gap-1 text-muted-foreground" data-testid="blog-comment-votes">
+        <Link
+          to={signInHref}
+          state={linkState}
+          aria-label={signInAria}
+          className={cn(arrowBase, 'hover:text-primary')}
+          data-testid="blog-comment-vote-up"
+        >
+          <ArrowBigUp className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <span className="min-w-[1.5rem] text-center text-xs font-semibold tabular-nums" data-testid="blog-comment-score">
+          {score}
+        </span>
+        <Link
+          to={signInHref}
+          state={linkState}
+          aria-label={signInAria}
+          className={cn(arrowBase, 'hover:text-destructive')}
+          data-testid="blog-comment-vote-down"
+        >
+          <ArrowBigDown className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2 flex items-center gap-1 text-muted-foreground" data-testid="blog-comment-votes">
+      <button
+        type="button"
+        onClick={() => onVote(comment.id, upActive ? 0 : 1)}
+        aria-label={upAria}
+        aria-pressed={upActive}
+        className={cn(arrowBase, upActive ? 'text-primary' : 'hover:text-primary')}
+        data-testid="blog-comment-vote-up"
+      >
+        <ArrowBigUp className={cn('h-4 w-4', upActive && 'fill-current')} aria-hidden="true" />
+      </button>
+      <span
+        className={cn(
+          'min-w-[1.5rem] text-center text-xs font-semibold tabular-nums',
+          upActive && 'text-primary',
+          downActive && 'text-destructive',
+        )}
+        data-testid="blog-comment-score"
+      >
+        {score}
+      </span>
+      <button
+        type="button"
+        onClick={() => onVote(comment.id, downActive ? 0 : -1)}
+        aria-label={downAria}
+        aria-pressed={downActive}
+        className={cn(arrowBase, downActive ? 'text-destructive' : 'hover:text-destructive')}
+        data-testid="blog-comment-vote-down"
+      >
+        <ArrowBigDown className={cn('h-4 w-4', downActive && 'fill-current')} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 // ── Comment row ──────────────────────────────────────────────────────────────────
 
 function CommentRow({
@@ -122,11 +215,19 @@ function CommentRow({
   locale,
   reported,
   onReport,
+  isSignedIn,
+  signInHref,
+  linkState,
+  onVote,
 }: {
   comment: BlogComment;
   locale: string;
   reported: boolean;
   onReport: (id: string) => void;
+  isSignedIn: boolean;
+  signInHref: string;
+  linkState: { from: string } | undefined;
+  onVote: (id: string, value: -1 | 0 | 1) => void;
 }) {
   const { t } = useTranslation('blog-community');
   const author = comment.author;
@@ -173,6 +274,13 @@ function CommentRow({
           // Sanitized with DOMPurify above (defense-in-depth over server render).
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
+        <VoteControl
+          comment={comment}
+          isSignedIn={isSignedIn}
+          signInHref={signInHref}
+          linkState={linkState}
+          onVote={onVote}
+        />
       </div>
     </li>
   );
@@ -187,8 +295,10 @@ export function CommentsSection({ slug, totalCount }: { slug: string; totalCount
   // a commenter who signs in here lands back on this post — parity with the
   // members gate / FollowButton / FollowingFeed auth entry points.
   const { signInHref, linkState } = useAuthLinks();
-  const list = useBlogComments(slug);
+  const [sort, setSort] = useState<CommentSort>('new');
+  const list = useBlogComments(slug, sort);
   const report = useReportBlogComment();
+  const vote = useVoteComment(slug);
 
   const [guestOpen, setGuestOpen] = useState(false);
   const [reportingId, setReportingId] = useState<string | null>(null);
@@ -196,6 +306,24 @@ export function CommentsSection({ slug, totalCount }: { slug: string; totalCount
 
   // Feature-detect: the whole surface hides when the backend isn't deployed.
   if (list.unavailable) return null;
+
+  const onVote = (commentId: string, value: -1 | 0 | 1) => {
+    vote.mutate(
+      { commentId, value },
+      {
+        onError: (err) => {
+          const code = err instanceof BlogEngagementError ? err.code : 'UNKNOWN';
+          toast.error(
+            t(`errors:${code}`, {
+              defaultValue: t('blog-community:comments.vote.error', {
+                defaultValue: "Couldn't save your vote — please try again.",
+              }),
+            }),
+          );
+        },
+      },
+    );
+  };
 
   const confirmReport = () => {
     const id = reportingId;
@@ -264,6 +392,39 @@ export function CommentsSection({ slug, totalCount }: { slug: string; totalCount
         )}
       </div>
 
+      {/* Sort toggle — reset to page 1 on switch (sort-specific cursors). */}
+      <div className="mt-4 flex items-center justify-end">
+        <div
+          className="inline-flex rounded-md border p-0.5"
+          role="group"
+          aria-label={t('blog-community:comments.sort.label', { defaultValue: 'Sort comments' })}
+          data-testid="blog-comments-sort"
+        >
+          <Button
+            type="button"
+            size="sm"
+            variant={sort === 'best' ? 'secondary' : 'ghost'}
+            className="h-7 px-3 text-xs"
+            aria-pressed={sort === 'best'}
+            onClick={() => setSort('best')}
+            data-testid="blog-comments-sort-best"
+          >
+            {t('blog-community:comments.sort.best', { defaultValue: 'Best' })}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={sort === 'new' ? 'secondary' : 'ghost'}
+            className="h-7 px-3 text-xs"
+            aria-pressed={sort === 'new'}
+            onClick={() => setSort('new')}
+            data-testid="blog-comments-sort-newest"
+          >
+            {t('blog-community:comments.sort.newest', { defaultValue: 'Newest' })}
+          </Button>
+        </div>
+      </div>
+
       {/* List */}
       <div className="mt-2">
         {list.isPending ? (
@@ -304,6 +465,10 @@ export function CommentsSection({ slug, totalCount }: { slug: string; totalCount
                   locale={i18n.language}
                   reported={reportedIds.has(c.id)}
                   onReport={setReportingId}
+                  isSignedIn={Boolean(isSignedIn)}
+                  signInHref={signInHref}
+                  linkState={linkState}
+                  onVote={onVote}
                 />
               ))}
             </ul>
