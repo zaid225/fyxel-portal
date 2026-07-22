@@ -50,6 +50,19 @@ export function coverGradient(seed: string): { backgroundImage: string } {
   return { backgroundImage: `linear-gradient(135deg, hsl(${h} 58% 48%), hsl(${h2} 64% 38%))` };
 }
 
+/**
+ * A SOLID fill in the same hue family as `coverGradient` but a touch darker /
+ * more saturated — for an avatar disc that overlaps a coverGradient banner:
+ * cohesive (shared hue) yet distinct (flat + darker) so it never camouflages
+ * into the gradient. White monogram stays legible on it in any theme.
+ */
+export function coverSolid(seed: string): { backgroundColor: string } {
+  const h = hashSeed(seed || 'fyxel') % 360;
+  // Notably DARKER than the banner (which sits at 48%→38% L) so the disc reads
+  // as a distinct object even where it overlaps the same-hue gradient.
+  return { backgroundColor: `hsl(${h} 60% 30%)` };
+}
+
 /** First grapheme of the title, uppercased — the generated-cover monogram. */
 function monogramOf(title: string): string {
   return (Array.from(title.trim())[0] ?? '·').toUpperCase();
