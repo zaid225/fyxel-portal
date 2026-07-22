@@ -64,9 +64,17 @@ void i18n.init({
   missingKeyHandler: (lngs, ns, key) => {
     if (import.meta.env.PROD) {
       try {
+        // Absolute backend origin — a relative /api/* on the deployed Pages host
+        // has no proxy, so it hit the static site and 405'd. VITE_API_BASE_URL
+        // points at the Worker, which owns POST /api/telemetry/i18n-missing.
+        const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+        // Payload MUST match the backend zod schema (strict):
+        // { language, namespace, key, path? }. It previously sent { lngs, ns, … }
+        // which the strict schema rejected with 400 even when it reached the API.
+        const language = Array.isArray(lngs) ? (lngs[0] ?? 'unknown') : String(lngs ?? 'unknown');
         navigator.sendBeacon(
-          '/api/telemetry/i18n-missing',
-          JSON.stringify({ lngs, ns, key, path: location.pathname }),
+          `${apiBase}/api/telemetry/i18n-missing`,
+          JSON.stringify({ language, namespace: ns, key, path: location.pathname }),
         );
       } catch {
         // sendBeacon may be missing or refused; swallow.

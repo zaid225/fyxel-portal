@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { useAuthLinks } from '@/hooks/useAuthLinks';
 import { cn } from '@/lib/utils';
 import { useFollow } from './useFollow';
+import { useMyUsername } from './engagement/useBlogEngagement';
 
 export interface FollowButtonProps {
   username: string | null | undefined;
@@ -35,10 +36,21 @@ export function FollowButton({ username, size = 'sm', className }: FollowButtonP
   const { following, isLoading, unavailable, isPending, isSignedIn, toggle } = useFollow(username, {
     onError: () => toast.error(t('follow.error', { defaultValue: "Couldn't update — please try again." })),
   });
+  const myUsername = useMyUsername();
   const [hovering, setHovering] = useState(false);
 
   // No author identity, or the platform routes aren't live → render nothing.
   if (!username || unavailable) return null;
+
+  // Never render on the viewer's OWN handle — the backend rejects a self-follow
+  // with a 400 ("You cannot follow yourself"), so the button must not appear.
+  // Guarded here (not just at call sites) so EVERY placement is self-safe.
+  if (
+    myUsername.username &&
+    myUsername.username.toLowerCase() === username.toLowerCase()
+  ) {
+    return null;
+  }
 
   // Anonymous: the button routes to OUR /login page (deep-link preserved); the
   // follow itself happens on the next signed-in click (state hydrates from the

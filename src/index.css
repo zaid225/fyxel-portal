@@ -580,6 +580,24 @@ body {
 }
 
 /* ===========================================================================
+   GLOBAL text selection — theme-aware app-wide. Without this the browser's
+   default selection colour is used everywhere OUTSIDE the blog-reader scope
+   (the /blog index, author, and tag-hub pages render in app chrome, not the
+   reader scope), so highlighting text there was invisible/low-contrast on dark
+   app themes. Uses the app theme's own primary pair (tweakcn themes all ship a
+   contrasting --primary/--primary-foreground). The blog-scoped rules below win
+   by specificity inside a post, re-tinting with that post's theme.
+   =========================================================================== */
+::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+::-moz-selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* ===========================================================================
    Blog text SELECTION (drag-to-highlight) — theme-aware for BOTH surfaces: the
    SPA reader ([data-blog-reader-scope]) and the writer preview
    ([data-blog-preview-scope]). Without this the browser's default selection

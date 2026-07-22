@@ -82,7 +82,9 @@
     "unfollow": "Unfollow",
     "error": "Couldn't update — please try again.",
     "follow_aria": "Follow {username}",
-    "unfollow_aria": "Unfollow {username}"
+    "unfollow_aria": "Unfollow {username}",
+    "followers": "{count, plural, one {# seguidor} other {# seguidores}}",
+    "following_count": "{count} siguiendo"
   },
   "following": {
     "signin_title": "Follow your favorite authors",
@@ -124,7 +126,10 @@
     "not_found_hint": "This author does not exist or has no published posts.",
     "browse_all": "Browse all posts",
     "published_count": "{count, plural, one {# published post} other {# published posts}}",
-    "empty": "This author has not published any posts yet."
+    "empty": "This author has not published any posts yet.",
+    "empty_self": "Aún no has publicado ninguna entrada.",
+    "write_first": "Escribe tu primera entrada",
+    "posts_heading": "Entradas publicadas"
   },
   "listen": "Escuchar",
   "listen_pause": "Pausar",

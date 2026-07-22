@@ -116,7 +116,9 @@ export function BlogPreviewShell({ markdown, appendSkeleton = false }: BlogPrevi
   const authorName =
     (isLoaded && isSignedIn && (user?.fullName || user?.username)) ||
     t('blog_writer.preview_anonymous', { defaultValue: 'Anonymous' });
-  const avatarUrl = isSignedIn && user?.imageUrl ? user.imageUrl : null;
+  // has_image contract: only a REAL upload (never Clerk's auto-generated
+  // default) becomes the avatar; otherwise AuthorAvatar renders the monogram.
+  const avatarUrl = isSignedIn && user?.hasImage ? user.imageUrl : null;
 
   const dateLabel = useMemo(
     () =>

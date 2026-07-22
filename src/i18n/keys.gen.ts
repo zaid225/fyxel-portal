@@ -415,9 +415,12 @@ export interface BlogResource {
   author: {
     browse_all: string;
     empty: string;
+    empty_self: string;
     not_found_hint: string;
     not_found_title: string;
+    posts_heading: string;
     published_count: string;
+    write_first: string;
   };
   author_post_count: string;
   back_to_blog: string;
@@ -435,7 +438,9 @@ export interface BlogResource {
     error: string;
     follow: string;
     follow_aria: string;
+    followers: string;
     following: string;
+    following_count: string;
     unfollow: string;
     unfollow_aria: string;
   };
@@ -515,9 +520,12 @@ export type BlogKey =
   | "aria_likes"
   | "author.browse_all"
   | "author.empty"
+  | "author.empty_self"
   | "author.not_found_hint"
   | "author.not_found_title"
+  | "author.posts_heading"
   | "author.published_count"
+  | "author.write_first"
   | "author_post_count"
   | "back_to_blog"
   | "brand"
@@ -533,7 +541,9 @@ export type BlogKey =
   | "follow.error"
   | "follow.follow"
   | "follow.follow_aria"
+  | "follow.followers"
   | "follow.following"
+  | "follow.following_count"
   | "follow.unfollow"
   | "follow.unfollow_aria"
   | "following.empty_body"
@@ -1700,6 +1710,7 @@ export interface ErrorsResource {
   INVALID_SECOND_APPROVER: string;
   INVALID_TOKEN: string;
   INVALID_URL: string;
+  INVALID_YOUTUBE_URL: string;
   LEGAL_VERSION_GONE: string;
   MAINTENANCE_MODE: string;
   MFA_FAILED: string;
@@ -1736,13 +1747,18 @@ export interface ErrorsResource {
   UNAUTHORIZED: string;
   UNKNOWN: string;
   UNSUPPORTED_FORMAT: string;
+  UNSUPPORTED_VIDEO_TYPE: string;
   UPLOAD_FAILED: string;
   UPSTREAM_UNAVAILABLE: string;
   USERNAME_INVALID: string;
   USERNAME_TAKEN: string;
   VALIDATION_ERROR: string;
   VALIDATION_FAILED: string;
+  VIDEO_TOO_LONG: string;
+  VIDEO_UNAVAILABLE: string;
+  VIDEO_UPLOAD_NOT_FOUND: string;
   WEBHOOK_INVALID: string;
+  YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD: string;
 }
 
 export type ErrorsKey =
@@ -1788,6 +1804,7 @@ export type ErrorsKey =
   | "INVALID_SECOND_APPROVER"
   | "INVALID_TOKEN"
   | "INVALID_URL"
+  | "INVALID_YOUTUBE_URL"
   | "LEGAL_VERSION_GONE"
   | "MAINTENANCE_MODE"
   | "MFA_FAILED"
@@ -1824,13 +1841,18 @@ export type ErrorsKey =
   | "UNAUTHORIZED"
   | "UNKNOWN"
   | "UNSUPPORTED_FORMAT"
+  | "UNSUPPORTED_VIDEO_TYPE"
   | "UPLOAD_FAILED"
   | "UPSTREAM_UNAVAILABLE"
   | "USERNAME_INVALID"
   | "USERNAME_TAKEN"
   | "VALIDATION_ERROR"
   | "VALIDATION_FAILED"
-  | "WEBHOOK_INVALID";
+  | "VIDEO_TOO_LONG"
+  | "VIDEO_UNAVAILABLE"
+  | "VIDEO_UPLOAD_NOT_FOUND"
+  | "WEBHOOK_INVALID"
+  | "YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD";
 
 export interface FavoritesResource {
   empty: {
@@ -9824,12 +9846,17 @@ export interface ToolsResource {
   video_detection: {
     analyze: string;
     analyzing: string;
+    anomalies_heading: string;
+    anomaly_aria: string;
+    anomaly_score: string;
     caveat: string;
     caveats_heading: string;
+    choose_file: string;
     coming_soon: string;
     coming_soon_title: string;
     description: string;
     donut_aria: string;
+    dropzone_hint: string;
     export_cta: string;
     failed_title: string;
     file_meta: string;
@@ -9837,19 +9864,25 @@ export interface ToolsResource {
     legend_flagged: string;
     legend_frame: string;
     legend_llm: string;
+    limit_payload_title: string;
     meta_frames: string;
     meta_llm_frames: string;
+    mode_upload: string;
+    mode_youtube: string;
+    no_anomalies: string;
     no_result_body: string;
     no_result_title: string;
     no_segments: string;
     pro_required_body: string;
     pro_required_title: string;
+    probability_readout: string;
     reset_cta: string;
     results_heading: string;
     segment_meta: string;
     segments_heading: string;
     status_processing: string;
     status_queued: string;
+    status_submitting: string;
     status_uploading: string;
     timeline_aria: string;
     title: string;
@@ -9859,6 +9892,12 @@ export interface ToolsResource {
     video_upload_help: string;
     video_upload_label: string;
     what_this_means: string;
+    youtube_help: string;
+    youtube_label: string;
+    youtube_placeholder: string;
+    yt_fallback_body: string;
+    yt_fallback_cta: string;
+    yt_fallback_title: string;
   };
   video_extract_audio: {
     description: string;
@@ -15121,12 +15160,17 @@ export type ToolsKey =
   | "video_convert.upload_hint"
   | "video_detection.analyze"
   | "video_detection.analyzing"
+  | "video_detection.anomalies_heading"
+  | "video_detection.anomaly_aria"
+  | "video_detection.anomaly_score"
   | "video_detection.caveat"
   | "video_detection.caveats_heading"
+  | "video_detection.choose_file"
   | "video_detection.coming_soon"
   | "video_detection.coming_soon_title"
   | "video_detection.description"
   | "video_detection.donut_aria"
+  | "video_detection.dropzone_hint"
   | "video_detection.export_cta"
   | "video_detection.failed_title"
   | "video_detection.file_meta"
@@ -15134,19 +15178,25 @@ export type ToolsKey =
   | "video_detection.legend_flagged"
   | "video_detection.legend_frame"
   | "video_detection.legend_llm"
+  | "video_detection.limit_payload_title"
   | "video_detection.meta_frames"
   | "video_detection.meta_llm_frames"
+  | "video_detection.mode_upload"
+  | "video_detection.mode_youtube"
+  | "video_detection.no_anomalies"
   | "video_detection.no_result_body"
   | "video_detection.no_result_title"
   | "video_detection.no_segments"
   | "video_detection.pro_required_body"
   | "video_detection.pro_required_title"
+  | "video_detection.probability_readout"
   | "video_detection.reset_cta"
   | "video_detection.results_heading"
   | "video_detection.segment_meta"
   | "video_detection.segments_heading"
   | "video_detection.status_processing"
   | "video_detection.status_queued"
+  | "video_detection.status_submitting"
   | "video_detection.status_uploading"
   | "video_detection.timeline_aria"
   | "video_detection.title"
@@ -15156,6 +15206,12 @@ export type ToolsKey =
   | "video_detection.video_upload_help"
   | "video_detection.video_upload_label"
   | "video_detection.what_this_means"
+  | "video_detection.youtube_help"
+  | "video_detection.youtube_label"
+  | "video_detection.youtube_placeholder"
+  | "video_detection.yt_fallback_body"
+  | "video_detection.yt_fallback_cta"
+  | "video_detection.yt_fallback_title"
   | "video_extract_audio.description"
   | "video_extract_audio.file_label"
   | "video_extract_audio.title"

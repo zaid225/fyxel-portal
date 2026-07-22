@@ -82,7 +82,9 @@
     "unfollow": "Unfollow",
     "error": "Couldn't update — please try again.",
     "follow_aria": "Follow {username}",
-    "unfollow_aria": "Unfollow {username}"
+    "unfollow_aria": "Unfollow {username}",
+    "followers": "{count, plural, one {# फ़ॉलोअर} other {# फ़ॉलोअर}}",
+    "following_count": "{count} फ़ॉलो कर रहे हैं"
   },
   "following": {
     "signin_title": "Follow your favorite authors",
@@ -124,7 +126,10 @@
     "not_found_hint": "This author does not exist or has no published posts.",
     "browse_all": "Browse all posts",
     "published_count": "{count, plural, one {# published post} other {# published posts}}",
-    "empty": "This author has not published any posts yet."
+    "empty": "This author has not published any posts yet.",
+    "empty_self": "आपने अभी तक कोई पोस्ट प्रकाशित नहीं की है।",
+    "write_first": "अपनी पहली पोस्ट लिखें",
+    "posts_heading": "प्रकाशित पोस्ट"
   },
   "listen": "सुनें",
   "listen_pause": "रोकें",
