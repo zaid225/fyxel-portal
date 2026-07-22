@@ -1,10 +1,10 @@
-// Smoke tests for ai.video_detection (dual-mode async page).
+// Smoke tests for ai.video_detection (upload-only async page — the YouTube-URL
+// mode was retired from the UI 2026-07-22; its pipeline + locale keys stay dark).
 // Render-only — the real flow needs the fyxel-backend `/api/detect/*` pipeline
-// (submit → presigned upload / youtube → poll), so we assert idle + gated chrome
-// and locale parity rather than driving the network.
+// (presigned upload → poll), so we assert idle + gated chrome and locale parity
+// rather than driving the network.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
@@ -58,18 +58,13 @@ describe('AiVideoDetectorPage', () => {
     expect(SHIPPED_TOOL_PAGES['ai.video_detection']).toBeDefined();
   });
 
-  it('locale parity — the video_detection block carries the dual-mode page keys', () => {
+  it('locale parity — the video_detection block carries the page keys', () => {
     const block = (toolsEn as Record<string, unknown>).video_detection as Record<string, unknown>;
     expect(block).toBeDefined();
     for (const key of [
       'title',
       'input_heading',
       'input_intro',
-      'mode_youtube',
-      'mode_upload',
-      'youtube_label',
-      'youtube_placeholder',
-      'youtube_help',
       'video_upload_label',
       'dropzone_hint',
       'choose_file',
@@ -88,24 +83,19 @@ describe('AiVideoDetectorPage', () => {
       'caveats_heading',
       'what_this_means',
       'pro_required_title',
-      'yt_fallback_title',
-      'yt_fallback_body',
-      'yt_fallback_cta',
       'export_cta',
     ]) {
       expect(block, `missing tools:video_detection.${key}`).toHaveProperty(key);
     }
   });
 
-  it('defaults to the upload mode and gates the run button (Free plan)', () => {
+  it('renders the upload-only surface and gates the run button (Free plan)', () => {
     renderPage();
-    // Both ingest tabs are offered…
-    expect(screen.getByTestId('aivid-tab-upload')).toBeInTheDocument();
-    expect(screen.getByTestId('aivid-tab-youtube')).toBeInTheDocument();
-    // …but Upload is the first-class default, so the dropzone — not the URL
-    // input — is the mounted tab panel.
-    expect(screen.getByTestId('aivid-file')).toBeInTheDocument();
+    // The YouTube-URL mode is retired from the UI — no tabs, no URL input.
+    expect(screen.queryByTestId('aivid-tab-youtube')).not.toBeInTheDocument();
     expect(screen.queryByTestId('aivid-url')).not.toBeInTheDocument();
+    // The dropzone is mounted directly.
+    expect(screen.getByTestId('aivid-file')).toBeInTheDocument();
     // Free plan → run gated, upsell shown, output placeholder present.
     expect(screen.getByTestId('aivid-run-upload')).toBeDisabled();
     expect(screen.getByTestId('aivid-gate')).toBeInTheDocument();
@@ -122,19 +112,5 @@ describe('AiVideoDetectorPage', () => {
     expect(screen.getByTestId('aivid-pick')).not.toBeDisabled();
     // …run stays disabled until a file is chosen — not because of the gate.
     expect(screen.getByTestId('aivid-run-upload')).toBeDisabled();
-  });
-
-  it('switching to the YouTube tab reveals the URL input (convenience path)', async () => {
-    usePlanMock.mockReturnValueOnce({
-      name: 'Pro', planKey: 'pro', status: 'active', label: 'Pro', isPastDue: false, isLoaded: true,
-    });
-    const user = userEvent.setup();
-    renderPage();
-    // URL input is not mounted while Upload is active.
-    expect(screen.queryByTestId('aivid-url')).not.toBeInTheDocument();
-    await user.click(screen.getByTestId('aivid-tab-youtube'));
-    expect(screen.getByTestId('aivid-url')).toBeInTheDocument();
-    // Run stays disabled until a URL is entered — not because of the gate.
-    expect(screen.getByTestId('aivid-run-youtube')).toBeDisabled();
   });
 });

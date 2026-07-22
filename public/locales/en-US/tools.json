@@ -6182,7 +6182,7 @@
     "video_upload_help": "Most video formats are accepted (MP4, MOV, WebM, MKV, AVI). Analysis runs server-side — longer videos take longer.",
     "file_meta": "{name} · {size} MB",
     "input_heading": "Check a video for AI",
-    "input_intro": "Upload a video to check whether it's AI-generated — or paste a YouTube link. Uploading works for any video from any source: an Instagram or TikTok clip, a screen recording, or a video straight off your phone.",
+    "input_intro": "Upload a video to check whether it's AI-generated. Works for any video from any source — a YouTube download, an Instagram or TikTok clip, a screen recording, or a video straight off your phone.",
     "mode_youtube": "YouTube link",
     "mode_upload": "Upload a video",
     "youtube_label": "YouTube video URL",

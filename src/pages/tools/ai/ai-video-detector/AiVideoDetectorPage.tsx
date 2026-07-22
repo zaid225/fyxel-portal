@@ -1,22 +1,18 @@
-// AI Video Detector (ai.video_detection) — dual-mode async detection.
+// AI Video Detector (ai.video_detection) — upload-only async detection.
 //
-// ONE UI, two ingest modes (segmented via <Tabs>). Upload is the FIRST-CLASS,
-// default-selected path — it's 100% reliable for every user and every source;
-// the YouTube URL is a convenience shortcut (server-side fetches are unreliable
-// from datacenter IPs, so they can fail → the fallback below routes to upload):
-//   MODE B — direct upload (DEFAULT): presigned upload-url → PUT bytes to R2
-//            (progress) → upload-complete → poll.
-//   MODE A — YouTube URL: POST /api/detect/youtube → poll.
-// Both funnel into one async job whose terminal state is polled via
-// GET /api/detect/video/:jobId (see hooks/useAsyncVideoDetection +
-// lib/videoDetectApi). Results render the clip AI-probability on a ScoreDonut
-// plus an anomaly timeline of flagged timestamps, always beside a visible
-// caveat.
+// ONE ingest path: direct upload (presigned upload-url → PUT bytes to R2 with
+// progress → upload-complete → poll GET /api/detect/video/:jobId via
+// hooks/useAsyncVideoDetection + lib/videoDetectApi). Results render the clip
+// AI-probability on a ScoreDonut plus an anomaly timeline of flagged
+// timestamps, always beside a visible caveat.
 //
-// KEY FALLBACK UX: a terminal `error` job carrying
-// data.error_code === 'YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD' does NOT show a scary
-// error — it shows a friendly prompt + a button that switches the UI to MODE B
-// (upload). That is the whole point of the two-mode design.
+// WHY NO YOUTUBE-URL FIELD (2026-07-22 product decision): server-side YouTube
+// fetches from datacenter IPs are bot-gated and fail for most links, so the URL
+// box mostly produced failures. Upload works for 100% of users and sources.
+// The FULL URL pipeline stays built + dark — backend routes
+// (POST /api/detect/youtube), the hook's runYoutube, the yt_* locale keys, and
+// the processor's yt-dlp path all remain — re-enabling is a UI-only change once
+// a residential proxy (YT_DLP_PROXY) makes URL fetches reliable.
 //
 // HARD RULES (mirrored from the image/video detectors):
 //   • NO binary "AI / real" verdict — a ternary band + an always-visible caveat.
@@ -36,7 +32,6 @@ import {
   Rocket,
   ScanSearch,
   Upload as UploadIcon,
-  Youtube,
 } from 'lucide-react';
 
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
@@ -45,10 +40,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScoreDonut } from '@/components/tools/detection/ScoreDonut';
 import { usePlan } from '@/hooks/usePlan';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
@@ -77,12 +70,7 @@ const REPORT_FILENAME = 'ai-video-detection-report.json';
 // Backend plan-economics rejections → plan-aware upsell instead of a scary error.
 const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
 
-// The special job-error code that flips MODE A → MODE B.
-const YT_FALLBACK_CODE = 'YT_DOWNLOAD_FAILED_UPLOAD_INSTEAD';
-
 const BUSY_PHASES: DetectPhase[] = ['submitting', 'uploading', 'queued', 'processing'];
-
-type Mode = 'youtube' | 'upload';
 
 // ── Value normalization (defensive: ai_probability / score may be [0,1] or [0,100]) ──
 
@@ -342,55 +330,16 @@ function ResultDashboard({ result }: ResultDashboardProps) {
   );
 }
 
-// ── Error panel (with the YouTube→upload fallback special case) ───────────────
+// ── Error panel ───────────────────────────────────────────────────────────────
 
 interface ErrorPanelProps {
   state: DetectState;
   planName: string;
-  onSwitchToUpload: () => void;
 }
 
-function ErrorPanel({ state, planName, onSwitchToUpload }: ErrorPanelProps) {
+function ErrorPanel({ state, planName }: ErrorPanelProps) {
   const { t } = useTranslation('tools');
   const code = state.errorCode ?? 'UNKNOWN';
-
-  // ── KEY FALLBACK UX ──
-  // A failed server-side YouTube fetch is an EXPECTED, routine outcome (some
-  // links are private/blocked, datacenter IPs get throttled) — never a scary
-  // error. Render it as a calm, primary-tinted nudge (no destructive/red
-  // styling) with a prominent button that switches to the reliable upload path.
-  if (state.jobErrorCode === YT_FALLBACK_CODE) {
-    return (
-      <Alert
-        data-testid="aivid-yt-fallback"
-        className="border-primary/40 bg-primary/5 text-foreground [&>svg]:text-primary"
-      >
-        <UploadIcon className="h-4 w-4" aria-hidden="true" />
-        <AlertTitle>
-          {t('video_detection.yt_fallback_title', {
-            defaultValue: 'Upload this one directly',
-          })}
-        </AlertTitle>
-        <AlertDescription className="space-y-3">
-          <p className="text-muted-foreground">
-            {t('video_detection.yt_fallback_body', {
-              defaultValue:
-                "This link can't be fetched right now — just upload the file and we'll analyze it exactly the same way.",
-            })}
-          </p>
-          <Button
-            size="lg"
-            className="w-full gap-1.5 sm:w-auto"
-            onClick={onSwitchToUpload}
-            data-testid="aivid-yt-fallback-cta"
-          >
-            <UploadIcon className="h-4 w-4" />
-            {t('video_detection.yt_fallback_cta', { defaultValue: 'Upload the file instead' })}
-          </Button>
-        </AlertDescription>
-      </Alert>
-    );
-  }
 
   // ── Plan-economics rejections → upsell ──
   if (PLAN_LIMIT_CODES.has(code)) {
@@ -587,13 +536,8 @@ interface DetectorShellProps {
 function DetectorShell({ toolFullSlug }: DetectorShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
-  const { state, runYoutube, runUpload, reset } = useAsyncVideoDetection();
+  const { state, runUpload, reset } = useAsyncVideoDetection();
 
-  // Upload is the first-class, default path: server-side YouTube downloads are
-  // unreliable from datacenter IPs, but a direct upload works for every user and
-  // every source (YouTube, Instagram, TikTok, a screen recording, a phone clip).
-  const [mode, setMode] = useState<Mode>('upload');
-  const [url, setUrl] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const recordedJobRef = useRef<string | null>(null);
 
@@ -606,8 +550,8 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
       recordedJobRef.current = state.jobId;
       recordToolRun(toolFullSlug, {
         inputSnapshot: {
-          source: state.source ?? mode,
-          ...(state.source === 'upload' ? { filename: file?.name ?? 'video' } : { url }),
+          source: 'upload',
+          filename: file?.name ?? 'video',
         },
         outputSnapshot: {
           data: {
@@ -617,17 +561,7 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
         },
       });
     }
-  }, [state.phase, state.result, state.jobId, state.source, toolFullSlug, file, url, mode]);
-
-  const submitYoutube = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = url.trim();
-      if (!trimmed || gated || busy) return;
-      void runYoutube(trimmed);
-    },
-    [url, gated, busy, runYoutube],
-  );
+  }, [state.phase, state.result, state.jobId, toolFullSlug, file]);
 
   const submitUpload = useCallback(
     (e: React.FormEvent) => {
@@ -636,19 +570,6 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
       void runUpload(file);
     },
     [file, gated, busy, runUpload],
-  );
-
-  const switchToUpload = useCallback(() => {
-    reset();
-    setMode('upload');
-  }, [reset]);
-
-  const onModeChange = useCallback(
-    (next: string) => {
-      if (busy) return; // don't let a tab switch orphan an in-flight job
-      setMode(next as Mode);
-    },
-    [busy],
   );
 
   const canReset = state.phase !== 'idle';
@@ -665,85 +586,26 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
           <CardDescription>
             {t('video_detection.input_intro', {
               defaultValue:
-                "Upload a video to check whether it's AI-generated — or paste a YouTube link. Uploading works for any video from any source: an Instagram or TikTok clip, a screen recording, or a video straight off your phone.",
+                "Upload a video to check whether it's AI-generated. Works for any video from any source — a YouTube download, an Instagram or TikTok clip, a screen recording, or a video straight off your phone.",
             })}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Tabs value={mode} onValueChange={onModeChange}>
-            {/* Upload is deliberately first + default-selected — it's the reliable,
-                primary way in. YouTube is the convenience shortcut. */}
-            <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:inline-flex">
-              <TabsTrigger value="upload" disabled={busy} data-testid="aivid-tab-upload" className="gap-1.5">
-                <UploadIcon className="h-4 w-4" aria-hidden="true" />
-                {t('video_detection.mode_upload', { defaultValue: 'Upload a video' })}
-              </TabsTrigger>
-              <TabsTrigger value="youtube" disabled={busy} data-testid="aivid-tab-youtube" className="gap-1.5">
-                <Youtube className="h-4 w-4" aria-hidden="true" />
-                {t('video_detection.mode_youtube', { defaultValue: 'YouTube link' })}
-              </TabsTrigger>
-            </TabsList>
-
-            {/* MODE B — Upload (primary path, default tab) */}
-            <TabsContent value="upload">
-              <form onSubmit={submitUpload} className="space-y-4">
-                <VideoDropzone file={file} onFile={setFile} disabled={busy || gated} />
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="gap-2"
-                  disabled={!file || busy || gated}
-                  data-testid="aivid-run-upload"
-                >
-                  <ScanSearch className="h-4 w-4" />
-                  {busy
-                    ? t('video_detection.analyzing', { defaultValue: 'Analyzing frames…' })
-                    : t('video_detection.analyze', { defaultValue: 'Analyze video' })}
-                </Button>
-              </form>
-            </TabsContent>
-
-            {/* MODE A — YouTube (convenience shortcut) */}
-            <TabsContent value="youtube">
-              <form onSubmit={submitYoutube} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="aivid-url">
-                    {t('video_detection.youtube_label', { defaultValue: 'YouTube video URL' })}
-                  </Label>
-                  <Input
-                    id="aivid-url"
-                    data-testid="aivid-url"
-                    type="url"
-                    inputMode="url"
-                    placeholder={t('video_detection.youtube_placeholder', {
-                      defaultValue: 'https://www.youtube.com/watch?v=…',
-                    })}
-                    value={url}
-                    disabled={busy || gated}
-                    onChange={(e) => setUrl(e.target.value)}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    {t('video_detection.youtube_help', {
-                      defaultValue:
-                        "Paste a public YouTube link and we'll fetch it server-side. Some links (private, age-restricted, or blocked) can't be fetched — just upload those directly.",
-                    })}
-                  </p>
-                </div>
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="gap-2"
-                  disabled={!url.trim() || busy || gated}
-                  data-testid="aivid-run-youtube"
-                >
-                  <ScanSearch className="h-4 w-4" />
-                  {busy
-                    ? t('video_detection.analyzing', { defaultValue: 'Analyzing frames…' })
-                    : t('video_detection.analyze', { defaultValue: 'Analyze video' })}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
+          <form onSubmit={submitUpload} className="space-y-4">
+            <VideoDropzone file={file} onFile={setFile} disabled={busy || gated} />
+            <Button
+              type="submit"
+              size="lg"
+              className="gap-2"
+              disabled={!file || busy || gated}
+              data-testid="aivid-run-upload"
+            >
+              <ScanSearch className="h-4 w-4" />
+              {busy
+                ? t('video_detection.analyzing', { defaultValue: 'Analyzing frames…' })
+                : t('video_detection.analyze', { defaultValue: 'Analyze video' })}
+            </Button>
+          </form>
 
           {canReset ? (
             <Button
@@ -763,7 +625,7 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
       {busy ? <StatusPanel state={state} /> : null}
 
       {state.phase === 'error' ? (
-        <ErrorPanel state={state} planName={planName} onSwitchToUpload={switchToUpload} />
+        <ErrorPanel state={state} planName={planName} />
       ) : null}
 
       <Card>
@@ -779,8 +641,7 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
               disabled={busy || gated}
               data-testid="aivid-rerun"
               onClick={() => {
-                if (state.source === 'upload' && file) void runUpload(file);
-                else if (state.source === 'youtube' && url.trim()) void runYoutube(url.trim());
+                if (file) void runUpload(file);
               }}
             >
               <RefreshCw className="h-4 w-4" />
