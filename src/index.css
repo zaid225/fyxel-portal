@@ -719,60 +719,31 @@ body {
    reading-progress bar.
    =========================================================================== */
 
+/* DIRECT-ELEMENT styling, mirroring the Worker /b page's .tts-active (the
+   variant users confirmed painting). The previous pseudo-element system
+   (::before tint at z-index:-1) computed correctly in CSSOM yet did not paint
+   in the shipped bundle — replaced wholesale with plain background/box-shadow
+   on the element itself, which no pipeline or stacking quirk can suppress.
+   Left accent bar is the box-shadow's first layer (always paints, no
+   color-mix); the tint layers arrive via @supports color-mix (preserved there
+   by lightningcss — measured 2026-07-20). */
+/* SELECTION-STYLE block highlight. Two prior systems (pseudo-element tint;
+   box-shadow ring) computed correctly in CSSOM yet would not paint in the
+   shipped bundle (live-verified 2026-07-22 — including a literal inline red
+   box-shadow on a rendered paragraph). background-color/color on the element
+   is the ONE mechanism proven painting on these pages (::selection uses the
+   same pair and paints on every theme), so the spoken block renders exactly
+   like selected text: solid primary, contrast-guaranteed foreground. */
 [data-blog-reader-scope] .blog-tts-active {
-  /* BUILD-PROOF highlight. The first implementation used color-mix(var()) —
-     lightningcss silently DROPPED those declarations for the browser targets,
-     so the SPA reader never painted any highlight (CSSOM-verified: only
-     border-radius/scroll-margin/transition survived). The Worker page inlines
-     raw CSS so it was unaffected. Pseudo-elements + plain opacity use no
-     modern color functions and survive any pipeline. */
-  position: relative;
-  /* z-index:0 creates a stacking context so the ::before (z-index:-1) paints
-     BETWEEN this block and the page — without it, position:relative alone is
-     no stacking context and the tint fell BEHIND the theme's solid page
-     background (invisible on every dark theme). */
-  z-index: 0;
-  border-radius: 4px;
-  scroll-margin: 6rem;
-}
-[data-blog-reader-scope] .blog-tts-active::before {
-  content: '';
-  position: absolute;
-  inset: -0.25rem -0.5rem;
-  background: var(--primary);
-  /* 0.38 (was 0.28): measured across all live themes, 0.28 painted an
-     effective tint contrast of only 0.14-0.17 oklab — a wash users read as
-     "not highlighting". 0.38 lands ~0.19-0.23: a clear marker stroke while
-     body text (foreground-colored) stays comfortably readable on it. */
-  opacity: 0.38;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
   border-radius: 6px;
-  pointer-events: none;
-  z-index: -1;
+  scroll-margin: 6rem;
+  padding: 0.15rem 0.4rem;
 }
-[data-blog-reader-scope] .blog-tts-active::after {
-  content: '';
-  position: absolute;
-  left: -0.9rem;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--primary);
-  border-radius: 2px;
-  pointer-events: none;
-}
-
-/* Self-contrasting highlight color (pale-primary theme fix 2026-07-20): on
-   themes whose --primary is near the page background (e.g. the lime theme,
-   primary L≈94%), a raw primary tint at 0.28 is invisible. Mixing ~45%
-   foreground into it guarantees contrast on EVERY theme — dark text on light
-   themes darkens the tint, light text on dark themes lightens it. Kept in
-   @supports with the plain-primary fallback above because lightningcss only
-   preserves color-mix(var()) inside @supports blocks (measured 2026-07-20). */
-@supports (background: color-mix(in oklab, red 50%, blue)) {
-  [data-blog-reader-scope] .blog-tts-active::before {
-    background: color-mix(in oklab, var(--primary) 55%, var(--foreground) 45%);
-  }
-  [data-blog-reader-scope] .blog-tts-active::after {
-    background: color-mix(in oklab, var(--primary) 55%, var(--foreground) 45%);
-  }
+[data-blog-reader-scope] .blog-tts-active a,
+[data-blog-reader-scope] .blog-tts-active strong,
+[data-blog-reader-scope] .blog-tts-active em,
+[data-blog-reader-scope] .blog-tts-active code {
+  color: inherit;
 }
