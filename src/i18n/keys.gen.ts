@@ -9904,10 +9904,13 @@ export interface ToolsResource {
     legend_frame: string;
     legend_llm: string;
     limit_payload_title: string;
+    limited_analysis_body: string;
+    limited_analysis_title: string;
     meta_frames: string;
     meta_llm_frames: string;
     mode_upload: string;
     mode_youtube: string;
+    model_coverage: string;
     no_anomalies: string;
     no_result_body: string;
     no_result_title: string;
@@ -15221,10 +15224,13 @@ export type ToolsKey =
   | "video_detection.legend_frame"
   | "video_detection.legend_llm"
   | "video_detection.limit_payload_title"
+  | "video_detection.limited_analysis_body"
+  | "video_detection.limited_analysis_title"
   | "video_detection.meta_frames"
   | "video_detection.meta_llm_frames"
   | "video_detection.mode_upload"
   | "video_detection.mode_youtube"
+  | "video_detection.model_coverage"
   | "video_detection.no_anomalies"
   | "video_detection.no_result_body"
   | "video_detection.no_result_title"
