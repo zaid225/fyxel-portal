@@ -48,7 +48,9 @@ function ThemeSwatch({ theme, mode, selected, onSelect }: ThemeSwatchProps) {
       title={theme.name}
       className={cn(
         'group relative flex flex-col overflow-hidden rounded-lg border text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-primary/50',
+        // ring-inset: the ring paints INSIDE the card, so the scroll container's
+        // overflow can never clip the selection outline at the grid edges.
+        selected ? 'border-primary ring-2 ring-inset ring-primary' : 'border-border hover:border-primary/50',
       )}
     >
       {/* Mini "post card" rendered from the theme's own tokens. */}

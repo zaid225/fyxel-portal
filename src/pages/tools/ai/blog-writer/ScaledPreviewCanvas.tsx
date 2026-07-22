@@ -47,19 +47,23 @@ export function ScaledPreviewCanvas({ width, children, className }: ScaledPrevie
   }, [width]);
 
   return (
-    // The outer div owns the scroll (a transform child cannot scroll itself
-    // reliably); its height is the SCALED content height so nothing below the
-    // miniature dead-spaces.
-    <div
-      ref={outerRef}
-      className={cn('relative w-full overflow-hidden', className)}
-      style={{ height: innerHeight * scale || undefined }}
-    >
+    // The outer div owns the scroll (callers pass max-h + overflow-y-auto).
+    // CRITICAL: transform: scale() shrinks the PAINT but not the LAYOUT box —
+    // without the clipping sizer below, the inner's unscaled height leaked
+    // into the scroll range and the preview scrolled past the visual end into
+    // blank dead space. The sizer is exactly the scaled content height and
+    // overflow-hidden, so the scrollable extent ends where the miniature does.
+    <div ref={outerRef} className={cn('relative w-full overflow-hidden', className)}>
       <div
-        ref={innerRef}
-        style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+        className="overflow-hidden"
+        style={{ height: innerHeight * scale || undefined }}
       >
-        {children}
+        <div
+          ref={innerRef}
+          style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
