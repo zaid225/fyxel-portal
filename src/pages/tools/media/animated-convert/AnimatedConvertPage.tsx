@@ -49,7 +49,7 @@ function Body({ slug }: { slug: string }) {
           <Label htmlFor="animated_convert-fmt">{t('animated_convert.format_label')}</Label>
           <Select value={format} onValueChange={setFormat}>
             <SelectTrigger id="animated_convert-fmt" data-testid="animated_convert-fmt"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="gif">GIF</SelectItem>, <SelectItem value="webp">WEBP</SelectItem>, <SelectItem value="mp4">MP4</SelectItem>, <SelectItem value="webm">WEBM</SelectItem></SelectContent>
+            <SelectContent><SelectItem value="gif">GIF</SelectItem><SelectItem value="webp">WEBP</SelectItem><SelectItem value="mp4">MP4</SelectItem><SelectItem value="webm">WEBM</SelectItem></SelectContent>
           </Select>
         </div>
       </div>}

@@ -109,16 +109,21 @@ async function base64ToImage(inputs: RunInputs): Promise<RunOutputs> {
 // ──────────────────────────────────────────────────────────────────────
 async function imageResize(inputs: RunInputs): Promise<RunOutputs> {
   const src = requireString(inputs, 'image');
-  const targetW = Math.max(1, Math.floor(asNumber(inputs.width, 0)));
-  const targetH = Math.max(1, Math.floor(asNumber(inputs.height, 0)));
+  // Read the RAW targets first (0/blank = "auto from aspect ratio"). The old
+  // code applied Math.max(1, …) BEFORE the ===0 aspect check, so a 0 could never
+  // be seen — leaving one dimension blank produced a 1px-tall image every time.
+  const rawW = Math.floor(asNumber(inputs.width, 0));
+  const rawH = Math.floor(asNumber(inputs.height, 0));
   const format = asString(inputs.format, 'png');
   const quality = Math.max(0.1, Math.min(1, asNumber(inputs.quality, 0.92)));
   const img = await loadImage(src);
-  if (targetW === 0 && targetH === 0) throw new ValidationError(`At least one of width/height must be > 0`);
-  let w = targetW;
-  let h = targetH;
-  if (w === 0) w = Math.round(img.naturalWidth * (h / img.naturalHeight));
-  if (h === 0) h = Math.round(img.naturalHeight * (w / img.naturalWidth));
+  if (rawW <= 0 && rawH <= 0) throw new ValidationError(`At least one of width/height must be > 0`);
+  let w = rawW;
+  let h = rawH;
+  if (w <= 0) w = Math.round(img.naturalWidth * (h / img.naturalHeight));
+  if (h <= 0) h = Math.round(img.naturalHeight * (w / img.naturalWidth));
+  w = Math.max(1, w);
+  h = Math.max(1, h);
   const { canvas, ctx } = makeCanvas(w, h);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, w, h);

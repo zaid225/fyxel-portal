@@ -259,6 +259,15 @@ async function runFfmpeg(
   outputExt: string,
   args: (input: string, output: string) => string[],
 ): Promise<{ data_url: string; byte_size: number; original_size: number; output_ext: string }> {
+  // Single-threaded ffmpeg.wasm runs entirely in main-thread WASM linear memory;
+  // an unbounded upload OOM-crashes or freezes the tab. Reject oversize input
+  // up-front with a clear message (covers every ffmpeg-backed media tool).
+  const MAX_FFMPEG_BYTES = 250 * 1024 * 1024;
+  if (inputBytes.length > MAX_FFMPEG_BYTES) {
+    throw new ValidationError(
+      `File is too large (${Math.round(inputBytes.length / (1024 * 1024))} MB). The in-browser converter supports files up to 250 MB.`,
+    );
+  }
   const ff = await getFfmpeg();
   const input = `in.${inputExt}`;
   const output = `out.${outputExt}`;
@@ -305,8 +314,10 @@ async function videoTrim(inputs: RunInputs): Promise<RunOutputs> {
 
 async function videoResize(inputs: RunInputs): Promise<RunOutputs> {
   const video = requireString(inputs, 'video');
-  const width = Math.max(2, Math.round(asNumber(inputs.width, 1280)));
-  const height = Math.max(2, Math.round(asNumber(inputs.height, 720)));
+  // Clamp to a sane 8K ceiling — an unbounded target (e.g. 20000×20000) is a
+  // guaranteed ffmpeg.wasm out-of-memory crash of the tab.
+  const width = Math.min(7680, Math.max(2, Math.round(asNumber(inputs.width, 1280))));
+  const height = Math.min(7680, Math.max(2, Math.round(asNumber(inputs.height, 720))));
   // ffmpeg requires even dimensions for many codecs (yuv420p). Round to even.
   const w = width % 2 === 0 ? width : width + 1;
   const h = height % 2 === 0 ? height : height + 1;

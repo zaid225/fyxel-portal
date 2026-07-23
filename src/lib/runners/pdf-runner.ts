@@ -535,8 +535,13 @@ async function pdfCompress(inputs: RunInputs): Promise<RunOutputs> {
   const out = await PDFDocument.create();
   const pages = await out.copyPages(src, src.getPageIndices());
   for (const p of pages) out.addPage(p);
-  // useObjectStreams=true packs xref entries → smaller output.
-  const bytes = await out.save({ useObjectStreams: true, addDefaultPage: false });
+  // useObjectStreams=true packs xref entries → usually smaller output.
+  const resaved = await out.save({ useObjectStreams: true, addDefaultPage: false });
+  // Object-stream re-save can GROW an already-optimized PDF. Never serve a
+  // larger "compressed" file — keep whichever is smaller and tell the user when
+  // it couldn't shrink, instead of clamping the reduction to a misleading 0%.
+  const alreadyOptimized = resaved.length >= sourceBytes.length;
+  const bytes = alreadyOptimized ? sourceBytes : resaved;
   const reductionPct = sourceBytes.length > 0
     ? Math.max(0, Math.round(((sourceBytes.length - bytes.length) / sourceBytes.length) * 1000) / 10)
     : 0;
@@ -545,6 +550,7 @@ async function pdfCompress(inputs: RunInputs): Promise<RunOutputs> {
     original_byte_size: sourceBytes.length,
     compressed_byte_size: bytes.length,
     reduction_pct: reductionPct,
+    already_optimized: alreadyOptimized,
     page_count: src.getPageCount(),
   };
 }
