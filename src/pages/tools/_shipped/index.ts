@@ -1056,9 +1056,6 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'ai.title_generator': lazy(
     () => import('@/pages/tools/ai/title-generator/TitleGeneratorPage'),
   ),
-  'ai.text_detection': lazy(
-    () => import('@/pages/tools/ai/text-detection/TextDetectionPage'),
-  ),
   // SEO — 9 pure-JS tools via seo-runner.
   'seo.meta_tag_generator': lazy(
     () => import('@/pages/tools/seo/meta-tag-generator/MetaTagGeneratorPage'),

@@ -3974,13 +3974,6 @@
     "topic_placeholder": "Tutorial on configuring Postgres for high-write workloads…",
     "topic_help": "Specifics improve the output (audience, format, hook)."
   },
-  "text_detection": {
-    "title": "AI Text Detection",
-    "description": "Estimate whether a passage is AI-generated. Returns verdict (AI / Human / Mixed), a confidence percentage, and 2-4 specific signals the model used.",
-    "text_label": "Text to analyze",
-    "text_placeholder": "Paste the text you want to classify…",
-    "text_help": "Best results with ≥ 200 words. Note: no detector is 100% — use as a signal, not proof."
-  },
   "cin_validator": {
     "title": "CIN Validator",
     "description": "Validate the 21-character Corporate Identification Number issued by India's Ministry of Corporate Affairs. Decodes listing status, industry code, state, year of incorporation, ownership type, and registration number.",

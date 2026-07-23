@@ -7,6 +7,23 @@ import { Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
+/**
+ * Client-side raw-file ceiling for the shared AI VISION path (image-edit /
+ * image-gen-with-reference / alt-text / caption / screenshot-to-code). The
+ * backend caps the base64 payload at MAX_IMAGE_BASE64_BYTES = 6 MB
+ * (fyxel-backend/src/services/ai/core.ts). base64 inflates raw bytes by ~4/3,
+ * so ~4.4 MB of raw file ≈ ~5.9 MB of base64 — comfortably under the backend
+ * cap with margin for the data-URL prefix. Keeping the FE ceiling aligned means
+ * an oversize image is rejected immediately with an accurate "too large"
+ * message, instead of passing the old 8 MB check and then getting a server-side
+ * 413 that the shells mislabeled as a plan-upgrade prompt.
+ *
+ * NOTE: the AI image DETECTOR uses a deliberately higher 14 MB cap (originals
+ * must arrive un-re-encoded for provenance) and sets its own maxBytes — it does
+ * NOT use this constant.
+ */
+export const AI_VISION_MAX_IMAGE_BYTES = Math.floor(4.4 * 1024 * 1024);
+
 export interface ImageInputProps {
   value: string;
   onChange: (dataUrl: string) => void;

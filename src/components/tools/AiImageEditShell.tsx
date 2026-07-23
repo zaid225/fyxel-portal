@@ -41,7 +41,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ImageInput } from '@/components/tools/ImageInput';
+import { ImageInput, AI_VISION_MAX_IMAGE_BYTES } from '@/components/tools/ImageInput';
 import { aiRunner } from '@/lib/runners/ai-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
@@ -95,7 +95,7 @@ export function AiImageEditShell({
   toolId, toolFullSlug, inputLabel, inputHelp,
   showInstruction = false, instructionLabel, instructionPlaceholder, instructionHelp, instructionRows = 3,
   extraInputs = {}, previewAspectClass = 'aspect-square',
-  downloadName = 'fyxel-image', maxBytes, testidPrefix,
+  downloadName = 'fyxel-image', maxBytes = AI_VISION_MAX_IMAGE_BYTES, testidPrefix,
 }: AiImageEditShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName } = usePlan();

@@ -40,6 +40,9 @@ vi.mock('@/components/tools/ImageInput', () => ({
       pick
     </button>
   ),
+  // The shell now imports this constant for its default maxBytes; the mock must
+  // re-export it or the module load throws "No export is defined".
+  AI_VISION_MAX_IMAGE_BYTES: Math.floor(4.4 * 1024 * 1024),
 }));
 
 import { AiImageEditShell } from '../AiImageEditShell';

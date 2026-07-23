@@ -25,7 +25,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ImageInput } from '@/components/tools/ImageInput';
+import { ImageInput, AI_VISION_MAX_IMAGE_BYTES } from '@/components/tools/ImageInput';
 import { aiRunner } from '@/lib/runners/ai-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { usePlan } from '@/hooks/usePlan';
@@ -94,7 +94,7 @@ function downloadCode(text: string, filename: string) {
 
 export function AiImageShell({
   toolId, toolFullSlug, inputLabel, inputHelp, extraInputs = {},
-  knobs, outputKey = 'text', maxBytes, testidPrefix, downloadCodeAs,
+  knobs, outputKey = 'text', maxBytes = AI_VISION_MAX_IMAGE_BYTES, testidPrefix, downloadCodeAs,
 }: AiImageShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName } = usePlan();

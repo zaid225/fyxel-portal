@@ -9260,13 +9260,6 @@ export interface ToolsResource {
     };
     value_label: string;
   };
-  text_detection: {
-    description: string;
-    text_help: string;
-    text_label: string;
-    text_placeholder: string;
-    title: string;
-  };
   text_diff: {
     copy_unified: string;
     description: string;
@@ -14763,11 +14756,6 @@ export type ToolsKey =
   | "temperature_converter.unit_options.k"
   | "temperature_converter.unit_options.r"
   | "temperature_converter.value_label"
-  | "text_detection.description"
-  | "text_detection.text_help"
-  | "text_detection.text_label"
-  | "text_detection.text_placeholder"
-  | "text_detection.title"
   | "text_diff.copy_unified"
   | "text_diff.description"
   | "text_diff.help"

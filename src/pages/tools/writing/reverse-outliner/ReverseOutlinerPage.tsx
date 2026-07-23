@@ -32,7 +32,10 @@ function ReverseOutlineResult({ data }: { data: unknown }) {
         <tbody>
           {paragraphs.map((p) => (
             <tr key={p.index} className="border-t align-top">
-              <td className="p-2 tabular-nums">{p.index + 1}</td>
+              {/* `index` is already 1-based per the schema/prompt contract
+                  (structured.ts ReverseOutlineSchema; prompt "first paragraph = 1").
+                  Rendering `index + 1` double-counted every paragraph. */}
+              <td className="p-2 tabular-nums">{p.index}</td>
               <td className="p-2">{p.claimed_point}</td>
               <td className="p-2">{p.actual_point}</td>
               <td className="p-2">
