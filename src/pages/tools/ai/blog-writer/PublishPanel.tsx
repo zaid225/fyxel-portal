@@ -75,6 +75,7 @@ import {
   getBlogPost,
   patchBlogPost,
   publishBlogPost,
+  restoreBlogPost,
   scheduleBlogPost,
   unpublishBlogPost,
   unscheduleBlogPost,
@@ -356,9 +357,24 @@ export function PublishPanel({
       allowCreditOverflow?: boolean;
     }) => {
       if (opts.withVisibility) await patchBlogPost(draftId, { visibility });
-      return opts.allowCreditOverflow
-        ? publishBlogPost(draftId, opts.slug, true)
-        : publishBlogPost(draftId, opts.slug);
+      const doPublish = () =>
+        opts.allowCreditOverflow
+          ? publishBlogPost(draftId, opts.slug, true)
+          : publishBlogPost(draftId, opts.slug);
+      try {
+        return await doPublish();
+      } catch (e) {
+        // The post sits in the TRASH (deleted, status 'archived') — publishing
+        // from there 409s (BLOG_NOT_PUBLISHABLE). The user's click means "make
+        // it live", so hop the designed restore→draft→publish path for them:
+        // restore, then retry ONCE (the retry re-runs every gate/quota check).
+        if (e instanceof BlogApiError && e.code === 'BLOG_NOT_PUBLISHABLE' && /archived/i.test(e.message)) {
+          await restoreBlogPost(draftId);
+          void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] });
+          return await doPublish();
+        }
+        throw e;
+      }
     },
     onSuccess: (projection, vars) => {
       setSlugErrorCode(null);
