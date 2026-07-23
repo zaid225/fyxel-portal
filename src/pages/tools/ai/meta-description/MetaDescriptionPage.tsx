@@ -15,7 +15,7 @@ function Body({ slug }: { slug: string }) {
       toolId="ai.meta_description"
       toolFullSlug={slug}
       testidPrefix="md"
-      charLimit={160}
+      charLimit={158}
       inputLabel={t('meta_description.text_label')}
       inputPlaceholder={t('meta_description.text_placeholder')}
       inputHelp={t('meta_description.text_help')}

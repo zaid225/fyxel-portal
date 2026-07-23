@@ -15,7 +15,7 @@ function Body({ slug }: { slug: string }) {
       toolId="social_media.youtube_title_generator"
       toolFullSlug={slug}
       testidPrefix="ytt"
-      charLimit={100}
+      charLimit={60}
       inputLabel={t('youtube_title_generator.topic_label')}
       inputPlaceholder={t('youtube_title_generator.topic_placeholder')}
       inputHelp={t('youtube_title_generator.topic_help')}
