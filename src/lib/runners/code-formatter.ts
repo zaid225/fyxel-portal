@@ -390,15 +390,34 @@ function htmlMinify(inputs: RunInputs): RunOutputs {
 // one selector list per line, indent inside braces by `indent_size`, one
 // declaration per line. Comments preserved verbatim.
 
+// Protect quoted string literals behind an ASCII placeholder that contains no
+// whitespace and none of the structural tokens ({ } ; : , > + ~), so the CSS
+// beautify/minify passes never rewrite content INSIDE a string (e.g.
+// `content: "5 > 3"` or `a[title="1 > 2"]`). Not comment-shaped, so the
+// comment-strip pass leaves it alone too. Mirrors the SQL handler's protection.
+function protectCssStrings(css: string): { text: string; strings: string[] } {
+  const strings: string[] = [];
+  const text = css.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, (m) => {
+    strings.push(m);
+    return `__CSSSTR${strings.length - 1}__`;
+  });
+  return { text, strings };
+}
+function restoreCssStrings(css: string, strings: string[]): string {
+  return css.replace(/__CSSSTR(\d+)__/g, (_m, n) => strings[Number(n)] ?? '');
+}
+
 function cssBeautify(inputs: RunInputs): RunOutputs {
   const css = requireString(inputs, 'css');
   const indent = pickIndent(inputs, 2);
-  // First, normalize whitespace within tokens but preserve comment blocks
-  // by replacing them with a placeholder so the brace/semicolon walker
-  // doesn't see inner braces.
+  // Protect quoted strings FIRST so a ; { } > inside a string is never treated
+  // as a structural token by the passes below.
+  const { text: protectedCss, strings } = protectCssStrings(css);
+  // Then preserve comment blocks with a placeholder so the brace/semicolon
+  // walker doesn't see inner braces.
   const comments: string[] = [];
   const placeholder = (n: number) => `/*__CMT_${n}__*/`;
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, (m) => {
+  const stripped = protectedCss.replace(/\/\*[\s\S]*?\*\//g, (m) => {
     comments.push(m);
     return placeholder(comments.length - 1);
   });
@@ -432,8 +451,9 @@ function cssBeautify(inputs: RunInputs): RunOutputs {
     outLines.push(`${indent.repeat(depth)}${line}`);
   }
   let code = outLines.join('\n');
-  // Restore comments.
+  // Restore comments, then the protected string literals.
   code = code.replace(/\/\*__CMT_(\d+)__\*\//g, (_m, n) => comments[Number(n)] ?? '');
+  code = restoreCssStrings(code, strings);
   return {
     code,
     byte_size: utf8ByteLength(code),
@@ -461,7 +481,10 @@ function cssMinify(inputs: RunInputs): RunOutputs {
   const elideZero = asBoolean(inputs.elide_zero_units, true);
   const original = utf8ByteLength(css);
 
-  let out = keepComments ? css : css.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Protect quoted strings first so the whitespace/structural collapse below
+  // never rewrites content inside a string (attribute selectors, `content:`).
+  const { text: protectedCss, strings } = protectCssStrings(css);
+  let out = keepComments ? protectedCss : protectedCss.replace(/\/\*[\s\S]*?\*\//g, '');
   out = out
     .replace(/\s+/g, ' ')
     .replace(/\s*([{}:;,>+~])\s*/g, '$1')
@@ -472,6 +495,7 @@ function cssMinify(inputs: RunInputs): RunOutputs {
     // preceded by a non-word char so we don't munge `100px`).
     out = out.replace(/(^|[^\w.])0(?:px|em|rem|%|vh|vw|vmin|vmax|pt|pc|ex|ch|in|cm|mm)\b/g, '$10');
   }
+  out = restoreCssStrings(out, strings);
   const minified = utf8ByteLength(out);
   const reduction = original === 0 ? 0 : Math.max(0, ((original - minified) / original) * 100);
   return {
