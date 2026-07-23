@@ -10,6 +10,7 @@ import { run as mathRun } from '@/lib/runners/math-runner';
 import { run as colorRun } from '@/lib/runners/color-converter-runner';
 import { run as jsonRun } from '@/lib/runners/json_data-runner';
 import { run as timeRun } from '@/lib/runners/time-date-runner';
+import { run as codeFmtRun } from '@/lib/runners/code-formatter';
 
 async function out(p: Promise<any>): Promise<any> {
   const r = await p;
@@ -97,5 +98,17 @@ describe('Wave-1 fixes — time-date', () => {
     const o = await out(timeRun({ toolId: 'time_date.cron_explain', inputs: { expression: '*/15 * * * *' } } as any));
     expect(o.summary.toLowerCase()).toContain('every 15 minutes');
     expect(o.summary).not.toContain('*/15');
+  });
+});
+
+describe('Wave-1 fixes — code-formatter CSS string protection', () => {
+  it('css_minify does not rewrite content inside quoted strings', async () => {
+    const o = await out(codeFmtRun({
+      toolId: 'code.css_minify',
+      inputs: { css: 'a[title="1 > 2"] { content: "5 > 3"; }' },
+    } as any));
+    expect(o.code).toContain('"1 > 2"');
+    expect(o.code).toContain('"5 > 3"');
+    expect(o.code).not.toContain('__CSSSTR');
   });
 });
