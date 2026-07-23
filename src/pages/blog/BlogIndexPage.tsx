@@ -16,10 +16,12 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useUser } from '@clerk/clerk-react';
-import { Flame, Home, Loader2, MessageCircle, PenLine, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck } from 'lucide-react';
+import { Flame, Home, Loader2, MessageCircle, PenLine, Search, SearchX, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { backendFetch } from '@/lib/runners/backend-fetch';
 import { parseBlogPublicCard, unwrapBlogList, type BlogPublicCard } from '@/lib/schemas/blog';
 import { NewsletterBox } from './engagement/NewsletterBox';
@@ -29,6 +31,7 @@ import { FollowButton } from './FollowButton';
 import { FollowingFeed } from './FollowingFeed';
 import { useBlogWindowScrollbar, useMyBlogCounts, useUserBlogAccent } from './useBlogHubPersonalization';
 import { useMyUsername } from './engagement/useBlogEngagement';
+import { useBlogSearch, BLOG_SEARCH_MIN_CHARS } from './useBlogSearch';
 
 /** Feed sort/scope: keyset-newest, engagement re-sort, or the follow graph. */
 type BlogFeed = 'latest' | 'top' | 'following';
@@ -204,6 +207,17 @@ export default function BlogIndexPage() {
   const { isSignedIn, user } = useUser();
   const [feed, setFeed] = useState<BlogFeed>('latest');
   const isFollowingFeed = feed === 'following';
+
+  // Reader search — debounced query against the public search endpoint. The
+  // input value lives here so both the sub-header field and the results panel
+  // read one source of truth; the hook owns the request + loading/unavailable.
+  const [searchInput, setSearchInput] = useState('');
+  const search = useBlogSearch(searchInput);
+  const trimmedQuery = searchInput.trim();
+  // Panel visibility tracks the RAW input (immediate) so the feed returns the
+  // moment the query is cleared; the in-panel skeleton covers the debounce gap.
+  const isSearching = trimmedQuery.length >= BLOG_SEARCH_MIN_CHARS;
+  const clearSearch = () => setSearchInput('');
 
   // Visible feed tabs, in DOM order (Following is signed-in only) — drives the
   // tablist roving-focus keyboard model (arrow/Home/End) below.
@@ -408,6 +422,45 @@ export default function BlogIndexPage() {
             ) : null}
           </div>
           <TagChipRow tags={tags} className="min-w-0 xl:hidden" />
+
+          {/* Reader search — right-aligned; hidden on the tightest widths so the
+              tabs + tag chips keep priority there (feed still reachable). */}
+          <div role="search" className="relative ml-auto hidden shrink-0 items-center sm:flex">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => {
+                // Escape clears the query and returns to the feed (input keeps focus).
+                if (e.key === 'Escape' && searchInput) {
+                  e.preventDefault();
+                  clearSearch();
+                }
+              }}
+              placeholder={t('search_placeholder', { defaultValue: 'Search posts…' })}
+              aria-label={t('search_aria', { defaultValue: 'Search blog posts' })}
+              className={cn(
+                'h-9 w-44 rounded-full bg-background pl-9 lg:w-56 [&::-webkit-search-cancel-button]:hidden',
+                searchInput ? 'pr-9' : 'pr-3',
+              )}
+              data-testid="blog-search-input"
+            />
+            {searchInput ? (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={t('search_clear', { defaultValue: 'Clear search' })}
+                className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                data-testid="blog-search-clear"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -421,7 +474,62 @@ export default function BlogIndexPage() {
           aria-labelledby={`blog-feed-tab-${feed}`}
           tabIndex={0}
         >
-        {isFollowingFeed ? (
+        {isSearching ? (
+          /* Search results replace the feed while a query is active; clearing
+             the input restores the feed (and the active tab) untouched. */
+          <section aria-live="polite" aria-busy={search.isLoading} data-testid="blog-search-results">
+            {search.unavailable ? (
+              <p className="text-sm text-muted-foreground" data-testid="blog-search-unavailable">
+                {t('search_unavailable', { defaultValue: "Search isn't available yet." })}
+              </p>
+            ) : search.isLoading ? (
+              <GridSkeleton />
+            ) : (
+              <>
+                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2
+                    className="text-balance text-xl font-bold tracking-tight md:text-2xl"
+                    data-testid="blog-search-heading"
+                  >
+                    {t('search_results_for', { q: trimmedQuery, defaultValue: 'Results for “{q}”' })}
+                  </h2>
+                  <p className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                    {t('search_count', {
+                      count: search.items.length,
+                      defaultValue: '{count, plural, one {# post} other {# posts}}',
+                    })}
+                  </p>
+                </div>
+                {search.items.length === 0 ? (
+                  <div
+                    className="flex flex-col items-center rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+                    data-testid="blog-search-empty"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
+                    >
+                      <SearchX className="h-6 w-6" />
+                    </span>
+                    <p className="mt-4 text-base font-medium">
+                      {t('search_empty', { q: trimmedQuery, defaultValue: 'No posts match “{q}”.' })}
+                    </p>
+                    <Button variant="outline" size="sm" className="mt-5 gap-1.5" onClick={clearSearch}>
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t('search_clear', { defaultValue: 'Clear search' })}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {search.items.map((card) => (
+                      <PostCard key={card.slug} card={card} />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        ) : isFollowingFeed ? (
           <FollowingFeed />
         ) : query.isPending ? (
           <div className="space-y-8">

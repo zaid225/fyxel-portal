@@ -35,9 +35,16 @@
       "tag_hub.empty",
       "tag_hub.browse_all",
       "faq_heading",
-      "index_eyebrow"
+      "index_eyebrow",
+      "search_placeholder",
+      "search_aria",
+      "search_results_for",
+      "search_count",
+      "search_empty",
+      "search_unavailable",
+      "search_clear"
     ],
-    "pendingKeyCount": 30
+    "pendingKeyCount": 37
   },
   "brand": "Blog de Fyxel",
   "back_to_blog": "Todas las entradas",
@@ -64,6 +71,13 @@
   "teaser_badge": "Avance",
   "featured_badge": "Destacado",
   "index_tagline": "Ideas, guías y apuntes — escritos y publicados con Fyxel.",
+  "search_placeholder": "Search posts…",
+  "search_aria": "Search blog posts",
+  "search_results_for": "Results for “{q}”",
+  "search_count": "{count, plural, one {# post} other {# posts}}",
+  "search_empty": "No posts match “{q}”.",
+  "search_unavailable": "Search isn't available yet.",
+  "search_clear": "Clear search",
   "feed_latest": "Lo último",
   "feed_all": "Todo",
   "nav_label": "Navegación del blog",
