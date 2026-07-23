@@ -311,6 +311,44 @@ export async function completeUpload(
 
 // ── SHARED — poll ─────────────────────────────────────────────────────────────
 
+// ── YouTube thumbnail quick-check ─────────────────────────────────────────────
+
+/** Result of the proxy-free thumbnail check: an ImageDetectorResult-shaped
+ *  payload plus the CDN thumbnail URL. Fields are read defensively by the UI. */
+export interface ThumbnailCheckResult {
+  verdict: 'likely-ai' | 'uncertain' | 'likely-real';
+  pAi: number;
+  confidence?: number;
+  caveat?: string;
+  tierBreakdown?: { engine: string; status: string; pAi: number | null; notes?: string[] }[];
+  thumbnailUrl: string;
+}
+
+/**
+ * Run the instant, no-download thumbnail check for a YouTube URL. The backend
+ * fetches the thumbnail from the public CDN server-side and scores it with the
+ * image detector. Throws a typed VideoDetectError on failure.
+ */
+export async function checkYoutubeThumbnail(url: string, signal?: AbortSignal): Promise<ThumbnailCheckResult> {
+  const body = await requestJson('/api/detect/youtube/thumbnail', { method: 'POST', jsonBody: { url }, signal });
+  const data = (body.data ?? body) as Record<string, unknown>;
+  const verdict =
+    data.verdict === 'likely-ai' || data.verdict === 'likely-real' ? data.verdict : 'uncertain';
+  if (typeof data.pAi !== 'number' || typeof data.thumbnailUrl !== 'string') {
+    throw new VideoDetectError('INVALID_RESPONSE', 200, 'Malformed thumbnail-check response');
+  }
+  return {
+    verdict,
+    pAi: data.pAi,
+    confidence: typeof data.confidence === 'number' ? data.confidence : undefined,
+    caveat: typeof data.caveat === 'string' ? data.caveat : undefined,
+    tierBreakdown: Array.isArray(data.tierBreakdown)
+      ? (data.tierBreakdown as ThumbnailCheckResult['tierBreakdown'])
+      : undefined,
+    thumbnailUrl: data.thumbnailUrl,
+  };
+}
+
 export async function getVideoJob(jobId: string, signal?: AbortSignal): Promise<VideoJobView> {
   const body = await requestJson(`/api/detect/video/${encodeURIComponent(jobId)}`, {
     method: 'GET',

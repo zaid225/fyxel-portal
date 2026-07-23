@@ -6272,7 +6272,14 @@
     "option_audio_label": "Audio-track analysis",
     "option_audio_help": "Checks the soundtrack for voice-clone and synthetic-audio tells, fused into the verdict.",
     "tier_no_audio": "No audio track",
-    "tier_user_off": "Turned off"
+    "tier_user_off": "Turned off",
+    "thumb_heading": "Quick thumbnail check",
+    "thumb_intro": "Paste a YouTube link for an instant read on its thumbnail — no download needed. This checks the thumbnail image only, not the full video; upload the file above for a full frame-by-frame analysis.",
+    "thumb_cta": "Check thumbnail",
+    "thumb_checking": "Checking…",
+    "thumb_readout": "Thumbnail AI-likelihood: {ai}%",
+    "thumb_alt": "Video thumbnail",
+    "thumb_caveat": "This is the thumbnail only — often a custom image, not a real frame. For a real verdict on the video itself, upload the file above."
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

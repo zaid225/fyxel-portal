@@ -32,6 +32,7 @@ import {
   Rocket,
   ScanSearch,
   Upload as UploadIcon,
+  Youtube,
 } from 'lucide-react';
 
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
@@ -40,6 +41,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -51,7 +53,13 @@ import {
   type DetectPhase,
   type DetectState,
 } from '@/hooks/useAsyncVideoDetection';
-import type { VideoAnomaly, VideoDetectDetail } from '@/lib/videoDetectApi';
+import {
+  checkYoutubeThumbnail,
+  VideoDetectError,
+  type VideoAnomaly,
+  type VideoDetectDetail,
+  type ThumbnailCheckResult,
+} from '@/lib/videoDetectApi';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { downloadBlob } from '@/lib/tools/export-text';
 import {
@@ -945,6 +953,149 @@ function VideoDropzone({ file, onFile, disabled }: VideoDropzoneProps) {
   );
 }
 
+// ── YouTube thumbnail quick-check (proxy-free preview) ────────────────────────
+
+type ThumbPhase = 'idle' | 'checking' | 'done' | 'error';
+
+function ThumbnailQuickCheck() {
+  const { t } = useTranslation('tools');
+  const [url, setUrl] = useState('');
+  const [phase, setPhase] = useState<ThumbPhase>('idle');
+  const [result, setResult] = useState<ThumbnailCheckResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const submit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = url.trim();
+      if (!trimmed || phase === 'checking') return;
+      setPhase('checking');
+      setResult(null);
+      setErrorMsg(null);
+      try {
+        const r = await checkYoutubeThumbnail(trimmed);
+        setResult(r);
+        setPhase('done');
+      } catch (err) {
+        const code = err instanceof VideoDetectError ? err.code : 'UNKNOWN';
+        setErrorMsg(
+          t(`errors.${code}`, {
+            defaultValue: err instanceof Error ? err.message : 'Could not check that link.',
+          }),
+        );
+        setPhase('error');
+      }
+    },
+    [url, phase, t],
+  );
+
+  const aiPercent = result ? toPercent(result.pAi) : 0;
+  const band = result ? result.verdict : 'uncertain';
+  const bandLabel =
+    band === 'likely-ai'
+      ? t('video_detection.verdict_likely_ai', { defaultValue: 'Likely AI-generated' })
+      : band === 'likely-real'
+        ? t('video_detection.verdict_likely_real', { defaultValue: 'Likely real' })
+        : t('video_detection.verdict_uncertain', { defaultValue: 'Uncertain' });
+
+  return (
+    <Card data-testid="aivid-thumbcheck">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Youtube className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          {t('video_detection.thumb_heading', { defaultValue: 'Quick thumbnail check' })}
+        </CardTitle>
+        <CardDescription>
+          {t('video_detection.thumb_intro', {
+            defaultValue:
+              "Paste a YouTube link for an instant read on its thumbnail — no download needed. This checks the thumbnail image only, not the full video; upload the file above for a full frame-by-frame analysis.",
+          })}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
+          <Input
+            type="url"
+            inputMode="url"
+            data-testid="aivid-thumb-url"
+            placeholder={t('video_detection.youtube_placeholder', {
+              defaultValue: 'https://www.youtube.com/watch?v=…',
+            })}
+            value={url}
+            disabled={phase === 'checking'}
+            onChange={(ev) => setUrl(ev.target.value)}
+            className="flex-1"
+          />
+          <Button
+            type="submit"
+            className="gap-1.5"
+            disabled={!url.trim() || phase === 'checking'}
+            data-testid="aivid-thumb-run"
+          >
+            {phase === 'checking' ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ScanSearch className="h-4 w-4" />
+            )}
+            {phase === 'checking'
+              ? t('video_detection.thumb_checking', { defaultValue: 'Checking…' })
+              : t('video_detection.thumb_cta', { defaultValue: 'Check thumbnail' })}
+          </Button>
+        </form>
+
+        {phase === 'error' && errorMsg ? (
+          <Alert variant="destructive" data-testid="aivid-thumb-error">
+            <AlertDescription>{errorMsg}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        {phase === 'done' && result ? (
+          <div className="space-y-3" data-testid="aivid-thumb-result">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <img
+                src={result.thumbnailUrl}
+                alt={t('video_detection.thumb_alt', { defaultValue: 'Video thumbnail' })}
+                className="w-full max-w-[240px] rounded-md border border-border"
+                loading="lazy"
+              />
+              <div className="space-y-2">
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'px-2.5 py-0.5 text-[0.8rem]',
+                    band === 'likely-ai' && 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300',
+                    band === 'likely-real' &&
+                      'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+                    band === 'uncertain' &&
+                      'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+                  )}
+                >
+                  {bandLabel}
+                </Badge>
+                <p className="text-sm text-muted-foreground">
+                  {t('video_detection.thumb_readout', {
+                    ai: aiPercent,
+                    defaultValue: 'Thumbnail AI-likelihood: {ai}%',
+                  })}
+                </p>
+              </div>
+            </div>
+            <Alert className="border-primary/30 bg-primary/5 [&>svg]:text-primary">
+              <Info className="h-4 w-4" aria-hidden="true" />
+              <AlertDescription className="text-muted-foreground">
+                {t('video_detection.thumb_caveat', {
+                  defaultValue:
+                    'This is the thumbnail only — often a custom image, not a real frame. For a real verdict on the video itself, upload the file above.',
+                })}
+              </AlertDescription>
+            </Alert>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 // ── Detector shell (modes + run + result) ────────────────────────────────────
 
 interface DetectorShellProps {
@@ -1085,6 +1236,11 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
           ) : null}
         </CardContent>
       </Card>
+
+      {/* Proxy-free convenience: an instant thumbnail read for a YouTube link.
+          Not plan-gated (it's a free image-detector check) — a nudge toward the
+          full upload analysis above. */}
+      <ThumbnailQuickCheck />
 
       {busy ? <StatusPanel state={state} /> : null}
 

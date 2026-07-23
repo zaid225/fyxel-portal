@@ -116,6 +116,10 @@ describe('AiVideoDetectorPage', () => {
       'analysis_options',
       'option_video_label',
       'option_audio_label',
+      'thumb_heading',
+      'thumb_intro',
+      'thumb_cta',
+      'thumb_caveat',
     ]) {
       expect(block, `missing tools:video_detection.${key}`).toHaveProperty(key);
     }

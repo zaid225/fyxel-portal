@@ -9969,6 +9969,13 @@ export interface ToolsResource {
     status_queued: string;
     status_submitting: string;
     status_uploading: string;
+    thumb_alt: string;
+    thumb_caveat: string;
+    thumb_checking: string;
+    thumb_cta: string;
+    thumb_heading: string;
+    thumb_intro: string;
+    thumb_readout: string;
     tier_audio: string;
     tier_no_audio: string;
     tier_onnx: string;
@@ -15340,6 +15347,13 @@ export type ToolsKey =
   | "video_detection.status_queued"
   | "video_detection.status_submitting"
   | "video_detection.status_uploading"
+  | "video_detection.thumb_alt"
+  | "video_detection.thumb_caveat"
+  | "video_detection.thumb_checking"
+  | "video_detection.thumb_cta"
+  | "video_detection.thumb_heading"
+  | "video_detection.thumb_intro"
+  | "video_detection.thumb_readout"
   | "video_detection.tier_audio"
   | "video_detection.tier_no_audio"
   | "video_detection.tier_onnx"
