@@ -26,6 +26,13 @@ import type {
 class ValidationError extends Error { constructor(m: string) { super(m); this.name = 'ValidationError'; } }
 class NotImplementedError extends Error { constructor(m: string) { super(m); this.name = 'NotImplementedError'; } }
 
+// Reclassify atob's raw DOMException on malformed base64 as a ValidationError
+// so a corrupt upload reports VALIDATION_FAILED rather than HANDLER_THREW.
+function decodeBase64(b64: string): string {
+  try { return atob(b64); }
+  catch { throw new ValidationError('File is not valid base64 — the upload may be corrupt or truncated.'); }
+}
+
 function asString(v: unknown, dflt: string): string { return typeof v === 'string' ? v : dflt; }
 function requireString(inputs: RunInputs, key: string): string {
   const v = inputs[key];
@@ -440,7 +447,7 @@ async function exifViewer(inputs: RunInputs): Promise<RunOutputs> {
   // Convert data URL to ArrayBuffer.
   const comma = src.indexOf(',');
   const base64 = comma === -1 ? src : src.slice(comma + 1);
-  const bin = atob(base64);
+  const bin = decodeBase64(base64);
   const buf = new ArrayBuffer(bin.length);
   const bytes = new Uint8Array(buf);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -485,7 +492,7 @@ async function heicToJpg(inputs: RunInputs): Promise<RunOutputs> {
   const meta = comma === -1 ? '' : src.slice(0, comma);
   const base64 = comma === -1 ? src : src.slice(comma + 1);
   const mime = /data:([^;]+)/.exec(meta)?.[1] ?? 'image/heic';
-  const bin = atob(base64);
+  const bin = decodeBase64(base64);
   const buf = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   const inBlob = new Blob([buf], { type: mime });

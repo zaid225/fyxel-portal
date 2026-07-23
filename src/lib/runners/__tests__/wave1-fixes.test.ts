@@ -11,6 +11,7 @@ import { run as colorRun } from '@/lib/runners/color-converter-runner';
 import { run as jsonRun } from '@/lib/runners/json_data-runner';
 import { run as timeRun } from '@/lib/runners/time-date-runner';
 import { run as codeFmtRun } from '@/lib/runners/code-formatter';
+import { run as fileConvRun } from '@/lib/runners/file-conversion-runner';
 
 async function out(p: Promise<any>): Promise<any> {
   const r = await p;
@@ -110,5 +111,17 @@ describe('Wave-1 fixes — code-formatter CSS string protection', () => {
     expect(o.code).toContain('"1 > 2"');
     expect(o.code).toContain('"5 > 3"');
     expect(o.code).not.toContain('__CSSSTR');
+  });
+});
+
+describe('Wave-2 fixes — malformed base64 classification', () => {
+  it('xlsx_to_csv reports VALIDATION_FAILED (not a thrown handler error) on a corrupt upload', async () => {
+    const r = await fileConvRun({
+      toolId: 'file_conversion.xlsx_to_csv',
+      // Not decodable base64 — a truncated/garbage data URL.
+      inputs: { xlsx: 'data:application/vnd.ms-excel;base64,@@@not-base64@@@' },
+    } as any);
+    expect(r.ok).toBe(false);
+    expect(r.errorCode).toBe('VALIDATION_FAILED');
   });
 });

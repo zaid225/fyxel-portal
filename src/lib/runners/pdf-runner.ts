@@ -42,7 +42,12 @@ function asNumber(v: unknown, dflt: number): number {
 function dataUrlToBytes(dataUrl: string): Uint8Array {
   const comma = dataUrl.indexOf(',');
   const base64 = comma === -1 ? dataUrl : dataUrl.slice(comma + 1);
-  const bin = atob(base64);
+  let bin: string;
+  try {
+    bin = atob(base64);
+  } catch {
+    throw new ValidationError('File is not valid base64 — the upload may be corrupt or truncated.');
+  }
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;

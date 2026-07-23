@@ -24,6 +24,19 @@ class NotImplementedError extends Error {
   constructor(message: string) { super(message); this.name = 'NotImplementedError'; }
 }
 
+/**
+ * Decode a base64 string to a binary string, reclassifying the raw DOMException
+ * that atob throws on malformed input as a ValidationError so the runner reports
+ * VALIDATION_FAILED (bad upload) rather than HANDLER_THREW (internal error).
+ */
+function decodeBase64(b64: string): string {
+  try {
+    return typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+  } catch {
+    throw new ValidationError('File is not valid base64 — the upload may be corrupt or truncated.');
+  }
+}
+
 function asString(v: unknown, dflt: string): string { return typeof v === 'string' ? v : dflt; }
 function requireString(inputs: RunInputs, key: string): string {
   const v = inputs[key];
@@ -279,7 +292,7 @@ async function xlsxToCsv(inputs: RunInputs): Promise<RunOutputs> {
   const sheetName = asString(inputs.sheet, '');
   const comma = xlsxDataUrl.indexOf(',');
   const base64 = comma === -1 ? xlsxDataUrl : xlsxDataUrl.slice(comma + 1);
-  const bin = atob(base64);
+  const bin = decodeBase64(base64);
   const buf = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   const XLSX = await import('xlsx');
@@ -340,7 +353,7 @@ async function icoToPng(inputs: RunInputs): Promise<RunOutputs> {
   const ico = requireString(inputs, 'ico');
   const comma = ico.indexOf(',');
   const base64 = comma === -1 ? ico : ico.slice(comma + 1);
-  const bin = atob(base64);
+  const bin = decodeBase64(base64);
   const buf = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   if (buf.length < 6) throw new ValidationError(`Input is too small to be an ICO file`);
@@ -458,7 +471,7 @@ async function pngToIco(inputs: RunInputs): Promise<RunOutputs> {
   const pngBytes = (() => {
     const comma = resizedPng.indexOf(',');
     const b64 = comma === -1 ? resizedPng : resizedPng.slice(comma + 1);
-    const bin = atob(b64);
+    const bin = decodeBase64(b64);
     const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
@@ -881,7 +894,7 @@ function dataUrlToBytes(dataUrl: string): Uint8Array {
   const commaIdx = dataUrl.indexOf(',');
   if (commaIdx < 0) throw new Error('Invalid data URL.');
   const b64 = dataUrl.slice(commaIdx + 1);
-  const bin = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+  const bin = decodeBase64(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;

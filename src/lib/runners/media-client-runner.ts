@@ -224,7 +224,12 @@ function dataUrlMimeAndBytes(dataUrl: string): { mime: string; bytes: Uint8Array
   const header = dataUrl.slice(0, commaIdx);
   const mime = header.match(/^data:([^;]+)/)?.[1] ?? 'application/octet-stream';
   const b64 = dataUrl.slice(commaIdx + 1);
-  const bin = atob(b64);
+  let bin: string;
+  try {
+    bin = atob(b64);
+  } catch {
+    throw new ValidationError('File is not valid base64 — the upload may be corrupt or truncated.');
+  }
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return { mime, bytes };
