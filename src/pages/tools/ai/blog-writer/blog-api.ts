@@ -364,6 +364,11 @@ export async function unscheduleBlogPost(id: string): Promise<void> {
   await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/unschedule`, { method: 'POST' });
 }
 
+/** DELETE /api/blog/posts/:id — soft delete (archived; public URL serves 410). */
+export async function deleteBlogPost(id: string): Promise<void> {
+  await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
 /** POST /api/blog/posts/:id/unpublish. */
 export async function unpublishBlogPost(id: string): Promise<void> {
   await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/unpublish`, { method: 'POST' });

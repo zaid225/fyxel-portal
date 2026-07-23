@@ -29,6 +29,7 @@ import {
   Loader2,
   PenLine,
   Plus,
+  Trash2,
   X,
 } from 'lucide-react';
 
@@ -38,7 +39,20 @@ import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import { CoverArt, coverOf } from '@/pages/blog/BlogCards';
-import { listOwnBlogPosts, unscheduleBlogPost, type BlogOwnPostsPage } from './blog-api';
+import { toast } from 'sonner';
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { deleteBlogPost, listOwnBlogPosts, unscheduleBlogPost, type BlogOwnPostsPage } from './blog-api';
 import type { BlogOwnPostProjection } from '@/lib/schemas/blog';
 
 const WRITER_PATH = '/tools/ai/ai-blog-writer';
@@ -115,6 +129,21 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
       : null;
 
   const resume = () => navigate(`${WRITER_PATH}?post=${encodeURIComponent(post.id)}`);
+
+  // Delete (soft — backend archives; a published URL starts serving 410).
+  // shadcn AlertDialog confirm, never a native confirm().
+  const queryClient = useQueryClient();
+  const del = useMutation({
+    mutationFn: () => deleteBlogPost(post.id),
+    onSuccess: () => {
+      toast.success(t('blog_writer.myposts_deleted', { defaultValue: 'Post deleted.' }));
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] });
+    },
+    onError: () =>
+      toast.error(
+        t('blog_writer.myposts_delete_failed', { defaultValue: "Couldn't delete the post — please try again." }),
+      ),
+  });
 
   return (
     <article
@@ -199,6 +228,54 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
               ? t('blog_writer.myposts_edit', { defaultValue: 'Edit' })
               : t('blog_writer.myposts_resume', { defaultValue: 'Resume editing' })}
           </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto gap-1.5 text-muted-foreground hover:text-destructive"
+                disabled={del.isPending}
+                aria-label={t('blog_writer.myposts_delete_aria', { defaultValue: 'Delete this post' })}
+                data-testid="blog-myposts-delete"
+              >
+                {del.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {t('blog_writer.myposts_delete', { defaultValue: 'Delete' })}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {t('blog_writer.myposts_delete_title', { defaultValue: 'Delete this post?' })}
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {published
+                    ? t('blog_writer.myposts_delete_body_published', {
+                        defaultValue:
+                          'The public page stops working immediately and the post moves out of your list. This cannot be undone from here.',
+                      })
+                    : t('blog_writer.myposts_delete_body_draft', {
+                        defaultValue: 'The draft and its sections are removed from your list. This cannot be undone from here.',
+                      })}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>
+                  {t('blog_writer.myposts_delete_cancel', { defaultValue: 'Keep post' })}
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => del.mutate()}
+                  data-testid="blog-myposts-delete-confirm"
+                >
+                  {t('blog_writer.myposts_delete_confirm', { defaultValue: 'Delete post' })}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
     </article>

@@ -4573,6 +4573,15 @@ export interface ToolsResource {
     move_down: string;
     move_up: string;
     myposts_counts: string;
+    myposts_delete: string;
+    myposts_delete_aria: string;
+    myposts_delete_body_draft: string;
+    myposts_delete_body_published: string;
+    myposts_delete_cancel: string;
+    myposts_delete_confirm: string;
+    myposts_delete_failed: string;
+    myposts_delete_title: string;
+    myposts_deleted: string;
     myposts_edit: string;
     myposts_empty_hint: string;
     myposts_empty_title: string;
@@ -9887,6 +9896,7 @@ export interface ToolsResource {
     upload_hint: string;
   };
   video_detection: {
+    analysis_options: string;
     analyze: string;
     analyzing: string;
     anomalies_heading: string;
@@ -9928,6 +9938,10 @@ export interface ToolsResource {
     no_result_body: string;
     no_result_title: string;
     no_segments: string;
+    option_audio_help: string;
+    option_audio_label: string;
+    option_video_help: string;
+    option_video_label: string;
     pro_required_body: string;
     pro_required_title: string;
     probability_readout: string;
@@ -10960,6 +10974,15 @@ export type ToolsKey =
   | "blog_writer.move_down"
   | "blog_writer.move_up"
   | "blog_writer.myposts_counts"
+  | "blog_writer.myposts_delete"
+  | "blog_writer.myposts_delete_aria"
+  | "blog_writer.myposts_delete_body_draft"
+  | "blog_writer.myposts_delete_body_published"
+  | "blog_writer.myposts_delete_cancel"
+  | "blog_writer.myposts_delete_confirm"
+  | "blog_writer.myposts_delete_failed"
+  | "blog_writer.myposts_delete_title"
+  | "blog_writer.myposts_deleted"
   | "blog_writer.myposts_edit"
   | "blog_writer.myposts_empty_hint"
   | "blog_writer.myposts_empty_title"
@@ -15232,6 +15255,7 @@ export type ToolsKey =
   | "video_convert.format_label"
   | "video_convert.title"
   | "video_convert.upload_hint"
+  | "video_detection.analysis_options"
   | "video_detection.analyze"
   | "video_detection.analyzing"
   | "video_detection.anomalies_heading"
@@ -15273,6 +15297,10 @@ export type ToolsKey =
   | "video_detection.no_result_body"
   | "video_detection.no_result_title"
   | "video_detection.no_segments"
+  | "video_detection.option_audio_help"
+  | "video_detection.option_audio_label"
+  | "video_detection.option_video_help"
+  | "video_detection.option_video_label"
   | "video_detection.pro_required_body"
   | "video_detection.pro_required_title"
   | "video_detection.probability_readout"
