@@ -215,8 +215,12 @@ function jsonToHtmlTable(inputs: RunInputs): RunOutputs {
 function tsvConverter(inputs: RunInputs): RunOutputs {
   const tsv = requireString(inputs, 'tsv');
   const target = asString(inputs.target, 'csv').toLowerCase();
+  const hasHeader = asBool(inputs.has_header, true);
   const rows = parseCsv(tsv, '\t');
   if (rows.length === 0) throw new ValidationError(`TSV must contain at least one row`);
+  // row_count means DATA rows (header excluded when present) in every target so
+  // the same TSV reports the same count whether converted to CSV or JSON.
+  const dataRowCount = hasHeader ? Math.max(0, rows.length - 1) : rows.length;
   if (target === 'csv') {
     const out = rows.map((row) => row.map((cell) => {
       // Quote when needed.
@@ -225,10 +229,9 @@ function tsvConverter(inputs: RunInputs): RunOutputs {
       }
       return cell;
     }).join(',')).join('\n');
-    return { csv: out, row_count: rows.length, column_count: rows[0]!.length };
+    return { csv: out, row_count: dataRowCount, total_rows: rows.length, column_count: rows[0]!.length };
   }
   if (target === 'json') {
-    const hasHeader = asBool(inputs.has_header, true);
     const data: Array<Record<string, string>> = [];
     const header = hasHeader ? rows[0]! : rows[0]!.map((_, i) => `col_${i + 1}`);
     const start = hasHeader ? 1 : 0;
@@ -240,7 +243,7 @@ function tsvConverter(inputs: RunInputs): RunOutputs {
       }
       data.push(obj);
     }
-    return { json: JSON.stringify(data, null, 2), row_count: data.length, column_count: header.length };
+    return { json: JSON.stringify(data, null, 2), row_count: data.length, total_rows: rows.length, column_count: header.length };
   }
   throw new ValidationError(`Unknown target '${target}'. Use 'csv' or 'json'.`);
 }

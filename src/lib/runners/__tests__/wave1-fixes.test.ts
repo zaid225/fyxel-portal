@@ -14,6 +14,7 @@ import { run as codeFmtRun } from '@/lib/runners/code-formatter';
 import { run as fileConvRun } from '@/lib/runners/file-conversion-runner';
 import { run as indiaRun } from '@/lib/runners/india-runner';
 import { run as socialRun } from '@/lib/runners/social-media-runner';
+import { run as svgRun } from '@/lib/runners/svg-client-runner';
 
 async function out(p: Promise<any>): Promise<any> {
   const r = await p;
@@ -148,5 +149,28 @@ describe('Wave-3 YELLOW — social fancy_text circled digits', () => {
     const o = await out(socialRun({ toolId: 'social_media.fancy_text_generator', inputs: { text: '012' } } as any));
     const circled = (o.variants as Array<{ id: string; text: string }>).find((v) => v.id === 'circled');
     expect(circled?.text).toBe('⓪①②');
+  });
+});
+
+describe('Wave-2 YELLOW — tsv_converter row_count semantics', () => {
+  it('reports the same data-row count for CSV and JSON targets (header excluded)', async () => {
+    const tsv = 'name\tage\nAda\t36\nGrace\t41';
+    const csv = await out(fileConvRun({ toolId: 'file_conversion.tsv_converter', inputs: { tsv, target: 'csv' } } as any));
+    const json = await out(fileConvRun({ toolId: 'file_conversion.tsv_converter', inputs: { tsv, target: 'json' } } as any));
+    expect(csv.row_count).toBe(2);
+    expect(json.row_count).toBe(2);
+    expect(csv.total_rows).toBe(3);
+  });
+});
+
+describe('Wave-2 YELLOW — svg_sprite_generator strips active content', () => {
+  it('removes <script> and on* handlers from pasted SVG inner markup', async () => {
+    const o = await out(svgRun({
+      toolId: 'svg.svg_sprite_generator',
+      inputs: { items: [{ id: 'evil', svg: '<svg viewBox="0 0 24 24"><script>alert(1)</script><rect onload="alert(2)" width="24" height="24"/></svg>' }] },
+    } as any));
+    expect(o.code).not.toMatch(/<script/i);
+    expect(o.code).not.toMatch(/onload/i);
+    expect(o.code).toContain('<rect');
   });
 });

@@ -545,11 +545,28 @@ function extractViewBoxAndInner(svg: string): { viewBox: string; inner: string }
   // Inner = everything between <svg …> and </svg>.
   const openEnd = svg.indexOf('>', svg.search(/<svg\b/i));
   const closeIdx = svg.lastIndexOf('</svg>');
-  const inner =
+  const rawInner =
     openEnd >= 0 && closeIdx > openEnd
       ? svg.slice(openEnd + 1, closeIdx).trim()
       : svg.trim();
-  return { viewBox, inner };
+  return { viewBox, inner: sanitizeSvgInner(rawInner) };
+}
+
+/**
+ * Defense-in-depth for the sprite generator: the inner markup of each pasted
+ * SVG is embedded verbatim into the output the user copies elsewhere. Strip the
+ * active-content vectors — <script>/<foreignObject> blocks, on* event-handler
+ * attributes, and javascript: URLs — so a pasted (or attacker-supplied) SVG
+ * can't ship executable content downstream.
+ */
+function sanitizeSvgInner(inner: string): string {
+  return inner
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject\s*>/gi, '')
+    .replace(/\son[a-z-]+\s*=\s*"[^"]*"/gi, '')
+    .replace(/\son[a-z-]+\s*=\s*'[^']*'/gi, '')
+    .replace(/\son[a-z-]+\s*=\s*[^\s>]+/gi, '')
+    .replace(/(href|xlink:href)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"');
 }
 
 function svgSpriteGenerator(inputs: RunInputs): RunOutputs {
