@@ -16,6 +16,7 @@ import { run as indiaRun } from '@/lib/runners/india-runner';
 import { run as socialRun } from '@/lib/runners/social-media-runner';
 import { run as svgRun } from '@/lib/runners/svg-client-runner';
 import { run as seoRun } from '@/lib/runners/seo-runner';
+import { run as netRun } from '@/lib/runners/networking-runner';
 
 async function out(p: Promise<any>): Promise<any> {
   const r = await p;
@@ -39,6 +40,21 @@ describe('Wave-1 fixes — code', () => {
     const exact = await out(codeRun({ toolId: 'code.regex_to_english', inputs: { regex: 'a{2}' } } as any));
     expect(JSON.stringify(atLeast).toLowerCase()).toContain('or more');
     expect(JSON.stringify(exact).toLowerCase()).toContain('exactly 2');
+  });
+});
+
+describe('Deep-tail — text bionic_reading non-Latin scripts', () => {
+  it('bolds a Cyrillic word (not just Latin)', async () => {
+    const o = await out(textRun({ toolId: 'text.bionic_reading', inputs: { text: 'Привет' } } as any));
+    expect(o.html).toMatch(/<b>.+<\/b>/);
+  });
+});
+
+describe('Deep-tail — networking query_string unique_keys', () => {
+  it('separates total pair count from unique-key count for repeated params', async () => {
+    const o = await out(netRun({ toolId: 'networking.query_string_parser', inputs: { query: '?a=1&a=3&b=2' } } as any));
+    expect(o.count).toBe(3);
+    expect(o.unique_keys).toBe(2);
   });
 });
 

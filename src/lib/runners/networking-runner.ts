@@ -118,7 +118,10 @@ function queryStringParser(inputs: RunInputs): RunOutputs {
   }
   return {
     params: result,
+    // `count` is the total number of key=value pairs (repeats included);
+    // `unique_keys` matches the deduped `params` object so the two agree.
     count: [...params.keys()].length,
+    unique_keys: Object.keys(result).length,
   };
 }
 

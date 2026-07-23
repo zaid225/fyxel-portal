@@ -752,8 +752,11 @@ function bionicReading(inputs: RunInputs): RunOutputs {
   // depth — but escaping at the runner is the canonical fix so other
   // consumers (e.g. server-side renderers, future API surfaces) inherit
   // the safety without each needing their own sanitizer.
-  const html = text.replace(/[A-Za-zÀ-ÿ]+|[^A-Za-zÀ-ÿ]+/g, (chunk) => {
-    if (!/[A-Za-zÀ-ÿ]/.test(chunk)) return escapeHtml(chunk);
+  // Split on Unicode letter runs (\p{L}) rather than just Latin, so Cyrillic,
+  // Greek, Devanagari, etc. get the bionic bolding too — and so the old ASCII
+  // range (which wrongly swept in × ÷ at U+00D7/U+00F7) no longer bolds symbols.
+  const html = text.replace(/\p{L}+|\P{L}+/gu, (chunk) => {
+    if (!/\p{L}/u.test(chunk)) return escapeHtml(chunk);
     const cut = Math.max(1, Math.min(chunk.length - 1, Math.ceil(chunk.length * 0.4)));
     return `<b>${escapeHtml(chunk.slice(0, cut))}</b>${escapeHtml(chunk.slice(cut))}`;
   });
