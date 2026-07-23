@@ -79,6 +79,8 @@
     "chat": "Chat"
   },
   "badge": {
+    "ai": "AI",
+    "ai_tool": "AI-powered tool",
     "coming_soon": "Coming soon",
     "coming_soon_short": "Soon",
     "beta": "Beta",

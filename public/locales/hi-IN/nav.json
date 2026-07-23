@@ -75,6 +75,8 @@
     "chat": "Chat"
   },
   "badge": {
+    "ai": "AI",
+    "ai_tool": "AI-संचालित टूल",
     "coming_soon": "जल्द आ रहा है",
     "coming_soon_short": "जल्द",
     "beta": "बीटा",
