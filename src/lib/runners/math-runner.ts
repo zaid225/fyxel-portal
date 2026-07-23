@@ -676,7 +676,22 @@ function geometryCalculator(inputs: RunInputs): RunOutputs {
 // matrix_toolkit — add/subtract/multiply/transpose/determinant.
 // ───────────────────────────────────────────────────────────────────────
 function parseMatrix(s: string): number[][] {
-  return s.trim().split(/\r?\n/).map((row) => row.split(/[,\s]+/).filter(Boolean).map(Number));
+  const rows = s.trim().split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((row, i) => row.split(/[,\s]+/).filter(Boolean).map((cell) => {
+      const n = Number(cell);
+      if (!Number.isFinite(n)) throw new Error(`Matrix cell '${cell}' on row ${i + 1} is not a finite number.`);
+      return n;
+    }));
+  // Reject ragged matrices — downstream ops index b[i][j] assuming rectangular.
+  if (rows.length > 0) {
+    const width = rows[0]!.length;
+    if (rows.some((r) => r.length !== width)) {
+      throw new Error('All matrix rows must have the same number of columns.');
+    }
+  }
+  return rows;
 }
 function matrixToolkit(inputs: RunInputs): RunOutputs {
   const op = asString(inputs.op, 'transpose').toLowerCase();

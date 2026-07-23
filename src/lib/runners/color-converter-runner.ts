@@ -158,6 +158,8 @@ function parseColor(input: string): RGBA {
     if (fn === 'rgb' || fn === 'rgba') return parseRgbFn(parts);
     if (fn === 'hsl' || fn === 'hsla') return parseHslFn(parts);
     if (fn === 'hsv' || fn === 'hsva') return parseHsvFn(parts);
+    if (fn === 'oklch') return parseOklchFn(parts);
+    if (fn === 'oklab') return parseOklabFn(parts);
   }
 
   // Bare hex (no `#` prefix) — accept 3/4/6/8 digit forms.
@@ -371,6 +373,51 @@ function rgbToOklch(rgb: RGBA): { l: number; c: number; h: number } {
 
 function formatOklch({ l, c, h }: { l: number; c: number; h: number }): string {
   return `oklch(${round(l * 100, 2)}% ${round(c, 4)} ${round(h, 2)})`;
+}
+
+// OKLab → sRGB (inverse of the matrices in rgbToOklch; Ottosson 2020).
+function oklabToRgb(okL: number, okA: number, okB: number): { r: number; g: number; b: number } {
+  const lp = okL + 0.3963377774 * okA + 0.2158037573 * okB;
+  const mp = okL - 0.1055613458 * okA - 0.0638541728 * okB;
+  const sp = okL - 0.0894841775 * okA - 1.2914855480 * okB;
+  const l = lp ** 3;
+  const m = mp ** 3;
+  const s = sp ** 3;
+  const r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+  return { r: linearToSrgb(r), g: linearToSrgb(g), b: linearToSrgb(b) };
+}
+
+// Parse a CSS lightness token: "70%" → 0.7, "0.7" → 0.7.
+function parseLightness(token: string): number {
+  const t = token.trim();
+  return t.endsWith('%') ? Number(t.slice(0, -1)) / 100 : Number(t);
+}
+function parseHueDeg(token: string): number {
+  const t = token.trim().toLowerCase().replace(/deg$/, '');
+  return t === 'none' ? 0 : Number(t);
+}
+
+function parseOklchFn(parts: string[]): RGBA {
+  if (parts.length < 3) throw new ValidationError('oklch() needs L, C and H, e.g. oklch(70% 0.1 200)');
+  const l = parseLightness(parts[0]!);
+  const c = Number(parts[1]);
+  const h = parseHueDeg(parts[2]!);
+  if (![l, c, h].every(Number.isFinite)) throw new ValidationError(`Unparseable oklch components: ${parts.join(' ')}`);
+  const a = c * Math.cos((h * Math.PI) / 180);
+  const b = c * Math.sin((h * Math.PI) / 180);
+  const rgb = oklabToRgb(l, a, b);
+  return { ...rgb, a: parseAlpha(parts[3]) };
+}
+function parseOklabFn(parts: string[]): RGBA {
+  if (parts.length < 3) throw new ValidationError('oklab() needs L, a and b, e.g. oklab(70% 0.05 -0.1)');
+  const l = parseLightness(parts[0]!);
+  const a = Number(parts[1]);
+  const b = Number(parts[2]);
+  if (![l, a, b].every(Number.isFinite)) throw new ValidationError(`Unparseable oklab components: ${parts.join(' ')}`);
+  const rgb = oklabToRgb(l, a, b);
+  return { ...rgb, a: parseAlpha(parts[3]) };
 }
 
 // WCAG 2.1 relative luminance.

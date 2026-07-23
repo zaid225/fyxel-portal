@@ -84,6 +84,35 @@ describe('Wave-1 fixes — color', () => {
   });
 });
 
+describe('Deep-tail — math matrix_toolkit input guards', () => {
+  it('rejects a matrix with a non-numeric cell', async () => {
+    const r = await mathRun({ toolId: 'math.matrix_toolkit', inputs: { op: 'transpose', a: '1 2\nx 4' } } as any);
+    expect(r.ok).toBe(false);
+  });
+  it('rejects a ragged matrix (uneven row widths)', async () => {
+    const r = await mathRun({ toolId: 'math.matrix_toolkit', inputs: { op: 'transpose', a: '1 2 3\n4 5' } } as any);
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('Deep-tail — color oklch/oklab input parsing', () => {
+  it('round-trips a color through oklch back to (approx) the same hex', async () => {
+    const fwd = await out(colorRun({ toolId: 'color.color_converter', inputs: { color: '#3366cc' } } as any));
+    const okl = fwd.oklch as string;
+    expect(okl.startsWith('oklch(')).toBe(true);
+    const back = await out(colorRun({ toolId: 'color.color_converter', inputs: { color: okl } } as any));
+    // Allow ±3/255 per channel for the OKLab round-trip rounding.
+    const o = back.rgb_object as { r: number; g: number; b: number };
+    expect(Math.abs(o.r - 0x33)).toBeLessThanOrEqual(3);
+    expect(Math.abs(o.g - 0x66)).toBeLessThanOrEqual(3);
+    expect(Math.abs(o.b - 0xcc)).toBeLessThanOrEqual(3);
+  });
+  it('parses oklab() input without throwing', async () => {
+    const r = await colorRun({ toolId: 'color.color_converter', inputs: { color: 'oklab(70% 0.05 -0.1)' } } as any);
+    expect(r.ok).toBe(true);
+  });
+});
+
 describe('Wave-1 fixes — json-data', () => {
   it('json_to_xml wraps a top-level array under a single root', async () => {
     const o = await out(jsonRun({ toolId: 'json_data.json_to_xml', inputs: { text: '[1,2,3]' } } as any));
