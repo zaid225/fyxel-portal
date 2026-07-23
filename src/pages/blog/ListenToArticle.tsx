@@ -147,7 +147,16 @@ export function ListenToArticle({ slug, locked = false }: { slug: string; locked
     }
     indexRef.current = i;
     setProgress({ at: i + 1, total: blocks.length });
-    mark(blocks[i]!.el);
+    // Re-resolve the block from the LIVE DOM at each step: a reader re-render
+    // (progress state → React re-applies the article html) detaches the nodes
+    // captured at play() — the stale ref then has a ZERO rect, so the overlay
+    // collapsed to nothing from block 1 onward (visible only on the first
+    // block, root-caused 2026-07-23). Same index in a fresh collect is the
+    // same block; fall back to the captured node if the DOM shape changed.
+    const fresh = collectBlocks();
+    const el =
+      fresh[i] && fresh[i]!.text === blocks[i]!.text ? fresh[i]!.el : blocks[i]!.el;
+    mark(el);
     const utterance = new SpeechSynthesisUtterance(blocks[i]!.text);
     utterance.onend = () => {
       if (stateRef.current === 'playing') speakFrom(indexRef.current + 1);
