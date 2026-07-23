@@ -45,9 +45,11 @@ interface GuestCommentDialogProps {
   onOpenChange: (next: boolean) => void;
   slug: string;
   onPosted?: () => void;
+  /** When set, the guest post is threaded as a one-level reply to this comment. */
+  parentId?: string | null;
 }
 
-export function GuestCommentDialog({ open, onOpenChange, slug, onPosted }: GuestCommentDialogProps) {
+export function GuestCommentDialog({ open, onOpenChange, slug, onPosted, parentId }: GuestCommentDialogProps) {
   const { t } = useTranslation(['blog-community', 'errors']);
   const post = usePostBlogComment(slug);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -85,6 +87,7 @@ export function GuestCommentDialog({ open, onOpenChange, slug, onPosted }: Guest
         guestEmail: data.guestEmail.trim(),
         website: '',
         turnstileToken,
+        ...(parentId ? { parentId } : {}),
       },
       {
         onSuccess: () => {

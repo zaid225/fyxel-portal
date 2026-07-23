@@ -43,6 +43,15 @@
       "sign_in": "Sign in",
       "comment_as_guest": "Comment as guest"
     },
+    "reply": {
+      "cta": "Reply",
+      "placeholder": "Write a reply…",
+      "post": "Post reply",
+      "cancel": "Cancel",
+      "show_more": "{count, plural, one {Show # more reply} other {Show # more replies}}",
+      "hide": "Hide replies",
+      "error": "Couldn't post your reply — please try again."
+    },
     "report": {
       "button_aria": "Report this comment",
       "title": "Report this comment?",

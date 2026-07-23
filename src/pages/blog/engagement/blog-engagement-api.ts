@@ -143,7 +143,30 @@ export type CommentSort = 'best' | 'new';
 export const commentVoteSchema = z.union([z.literal(-1), z.literal(0), z.literal(1)]).catch(0);
 export type CommentVote = z.infer<typeof commentVoteSchema>;
 
-export const blogCommentSchema = z.object({
+/**
+ * A public blog comment. One-level threading extension:
+ *   • `replyCount` — total replies to this comment (always 0 for a reply itself).
+ *   • `replies` — the first ≤3 replies (oldest-first) inlined by the list
+ *     endpoint; a reply's own `replies` is always `[]` (no reply-to-reply).
+ * Both are `.catch`-defaulted so pre-extension payloads/fixtures still parse
+ * (missing → replyCount 0, replies []). The self-reference is expressed via an
+ * explicit interface + `z.lazy` because a `z.infer` alias cannot describe a
+ * recursive type — mirrors the repo's `z.ZodType<T>` convention
+ * (useToolTextForm / ValidatorShell).
+ */
+export interface BlogComment {
+  id: string;
+  author: CommentAuthor;
+  bodyHtml: string;
+  createdAt: string;
+  upvotes: number;
+  downvotes: number;
+  myVote: CommentVote;
+  replyCount: number;
+  replies: BlogComment[];
+}
+
+export const blogCommentSchema: z.ZodType<BlogComment> = z.object({
   id: z.string().min(1),
   author: commentAuthorSchema,
   bodyHtml: z.string(),
@@ -151,8 +174,9 @@ export const blogCommentSchema = z.object({
   upvotes: z.number().catch(0),
   downvotes: z.number().catch(0),
   myVote: commentVoteSchema,
+  replyCount: z.number().catch(0),
+  replies: z.array(z.lazy(() => blogCommentSchema)).catch([]),
 });
-export type BlogComment = z.infer<typeof blogCommentSchema>;
 
 export const blogCommentsPageSchema = z.object({
   items: z.array(blogCommentSchema).catch([]),
@@ -175,6 +199,30 @@ export async function fetchComments(
   );
   const parsed = blogCommentsPageSchema.safeParse(data);
   if (!parsed.success) throw new BlogEngagementError('BACKEND_ERROR', 200, 'Unexpected comments shape.');
+  return parsed.data;
+}
+
+/**
+ * Fetch one keyset page of a comment's replies (ASC / oldest-first). Backs the
+ * "Show more replies" expansion beyond the ≤3 inlined by the list endpoint.
+ * Reuses `blogCommentsPageSchema` — the reply page is `{ items, nextCursor }`
+ * (no `sort`, which the schema treats as optional). Optional auth hydrates
+ * `myVote` on each reply (backendFetch attaches the Clerk bearer when present).
+ */
+export async function fetchReplies(
+  commentId: string,
+  cursor: string | null,
+  signal?: AbortSignal,
+): Promise<BlogCommentsPage> {
+  const params = new URLSearchParams();
+  if (cursor) params.set('cursor', cursor);
+  const qs = params.toString();
+  const data = await engagementRequest(
+    `/api/blog/public/comments/${encodeURIComponent(commentId)}/replies${qs ? `?${qs}` : ''}`,
+    { method: 'GET', signal },
+  );
+  const parsed = blogCommentsPageSchema.safeParse(data);
+  if (!parsed.success) throw new BlogEngagementError('BACKEND_ERROR', 200, 'Unexpected replies shape.');
   return parsed.data;
 }
 
@@ -203,6 +251,8 @@ export async function voteComment(commentId: string, value: -1 | 0 | 1): Promise
 /** Signed-in comment: only the body. Author is resolved from the Clerk token. */
 export interface AuthedCommentInput {
   body: string;
+  /** Parent comment id → creates a one-level reply instead of a top-level comment. */
+  parentId?: string;
 }
 
 /** Guest comment: body + display name + email (+ honeypot + optional Turnstile). */
@@ -213,6 +263,8 @@ export interface GuestCommentInput {
   /** Anti-spam honeypot — always sent empty; a filled value is a bot. */
   website?: string;
   turnstileToken?: string | null;
+  /** Parent comment id → creates a one-level reply instead of a top-level comment. */
+  parentId?: string;
 }
 
 export type PostCommentInput = AuthedCommentInput | GuestCommentInput;
@@ -227,7 +279,7 @@ function isGuestInput(input: PostCommentInput): input is GuestCommentInput {
  * turnstileToken? }`.
  */
 export async function postComment(slug: string, input: PostCommentInput): Promise<BlogComment | null> {
-  const jsonBody = isGuestInput(input)
+  const base = isGuestInput(input)
     ? {
         body: input.body,
         guestName: input.guestName,
@@ -236,6 +288,9 @@ export async function postComment(slug: string, input: PostCommentInput): Promis
         ...(input.turnstileToken ? { turnstileToken: input.turnstileToken } : {}),
       }
     : { body: input.body };
+  // `parentId` (present on both authed + guest inputs) upgrades the create to a
+  // one-level reply; omitted → a top-level comment (same envelope as before).
+  const jsonBody = input.parentId ? { ...base, parentId: input.parentId } : base;
   const data = await engagementRequest(`/api/blog/public/${encodeURIComponent(slug)}/comments`, {
     method: 'POST',
     jsonBody,

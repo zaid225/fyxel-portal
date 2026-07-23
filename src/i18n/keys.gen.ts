@@ -683,6 +683,15 @@ export interface BlogCommunityResource {
     heading: string;
     load_more: string;
     loading: string;
+    reply: {
+      cancel: string;
+      cta: string;
+      error: string;
+      hide: string;
+      placeholder: string;
+      post: string;
+      show_more: string;
+    };
     report: {
       action: string;
       body: string;
@@ -778,6 +787,13 @@ export type BlogCommunityKey =
   | "comments.heading"
   | "comments.load_more"
   | "comments.loading"
+  | "comments.reply.cancel"
+  | "comments.reply.cta"
+  | "comments.reply.error"
+  | "comments.reply.hide"
+  | "comments.reply.placeholder"
+  | "comments.reply.post"
+  | "comments.reply.show_more"
   | "comments.report.action"
   | "comments.report.body"
   | "comments.report.button_aria"

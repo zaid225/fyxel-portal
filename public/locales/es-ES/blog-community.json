@@ -36,6 +36,13 @@
       "comments.composer.guest_prompt",
       "comments.composer.sign_in",
       "comments.composer.comment_as_guest",
+      "comments.reply.cta",
+      "comments.reply.placeholder",
+      "comments.reply.post",
+      "comments.reply.cancel",
+      "comments.reply.show_more",
+      "comments.reply.hide",
+      "comments.reply.error",
       "comments.report.button_aria",
       "comments.report.title",
       "comments.report.body",
@@ -123,6 +130,15 @@
       "guest_prompt": "Únete a la conversación — inicia sesión o comenta como invitado.",
       "sign_in": "Iniciar sesión",
       "comment_as_guest": "Comentar como invitado"
+    },
+    "reply": {
+      "cta": "Responder",
+      "placeholder": "Escribe una respuesta…",
+      "post": "Publicar respuesta",
+      "cancel": "Cancelar",
+      "show_more": "{count, plural, one {Mostrar # respuesta más} other {Mostrar # respuestas más}}",
+      "hide": "Ocultar respuestas",
+      "error": "No se pudo publicar tu respuesta — inténtalo de nuevo."
     },
     "report": {
       "button_aria": "Denunciar este comentario",

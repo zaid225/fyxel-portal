@@ -1,18 +1,22 @@
-// CommentsSection (Track C2) — public blog comments.
+// CommentsSection (Track C2) — public blog comments with one-level reply threads.
 //
 //   • Keyset infinite list (useBlogComments) with relative timestamps.
+//   • Each top-level comment inlines its first ≤3 replies; "Show N more replies"
+//     lazily expands the rest (useCommentReplies) with its own keyset load-more.
 //   • Composer: signed-in → textarea + submit; signed-out → prompt with a
 //     "Sign in" link + a "Comment as guest" button that opens GuestCommentDialog.
+//   • Reply (top-level rows only): signed-in → inline mini-composer; anonymous →
+//     the same guest dialog with the parentId wired through.
 //   • Each comment carries a Report affordance → AlertDialog confirm → report.
 //   • Whole surface hides (returns null) when the backend feature-detects as
 //     missing (unavailable), so the reader never sees a broken comments block.
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
-import { ArrowBigDown, ArrowBigUp, Flag, Loader2, Send } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, ChevronDown, ChevronUp, Flag, Loader2, Reply, Send } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -27,6 +31,7 @@ import { identityColor } from '@/lib/avatar-color';
 import { useAuthLinks } from '@/hooks/useAuthLinks';
 import {
   useBlogComments,
+  useCommentReplies,
   usePostBlogComment,
   useReportBlogComment,
   useVoteComment,
@@ -118,6 +123,111 @@ function AuthedComposer({ slug }: { slug: string }) {
   );
 }
 
+// ── Inline reply composer (signed-in) ────────────────────────────────────────────
+
+function ReplyComposer({
+  slug,
+  parentId,
+  composerId,
+  onDone,
+}: {
+  slug: string;
+  parentId: string;
+  composerId: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation(['blog-community', 'errors']);
+  const [value, setValue] = useState('');
+  const post = usePostBlogComment(slug);
+
+  const trimmed = value.trim();
+  const tooShort = trimmed.length > 0 && trimmed.length < GUEST_BODY_MIN;
+  const canSubmit = trimmed.length >= GUEST_BODY_MIN && trimmed.length <= GUEST_BODY_MAX && !post.isPending;
+  const placeholder = t('blog-community:comments.reply.placeholder', { defaultValue: 'Write a reply…' });
+
+  function submit() {
+    if (!canSubmit) return;
+    post.mutate(
+      { body: trimmed, parentId },
+      {
+        onSuccess: () => {
+          toast.success(t('blog-community:comments.composer.success', { defaultValue: 'Comment posted.' }));
+          setValue('');
+          onDone();
+        },
+        onError: (err) => {
+          const code = err instanceof BlogEngagementError ? err.code : 'UNKNOWN';
+          toast.error(
+            t(`errors:${code}`, {
+              defaultValue: t('blog-community:comments.reply.error', {
+                defaultValue: "Couldn't post your reply — please try again.",
+              }),
+            }),
+          );
+        },
+      },
+    );
+  }
+
+  return (
+    <form
+      id={composerId}
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      data-testid="blog-reply-composer"
+    >
+      <Textarea
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        rows={2}
+        maxLength={GUEST_BODY_MAX}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        autoFocus
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            onDone();
+          }
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        data-testid="blog-reply-input"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className={cn('text-xs tabular-nums', tooShort ? 'text-destructive' : 'text-muted-foreground')}>
+          {tooShort
+            ? t('blog-community:comments.composer.too_short', {
+                min: GUEST_BODY_MIN,
+                defaultValue: 'Write at least {min} characters.',
+              })
+            : `${trimmed.length} / ${GUEST_BODY_MAX}`}
+        </span>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={post.isPending}>
+            {t('blog-community:comments.reply.cancel', { defaultValue: 'Cancel' })}
+          </Button>
+          <Button type="submit" size="sm" disabled={!canSubmit} className="gap-1.5" data-testid="blog-reply-submit">
+            {post.isPending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {post.isPending
+              ? t('blog-community:comments.composer.submitting', { defaultValue: 'Posting…' })
+              : t('blog-community:comments.reply.post', { defaultValue: 'Post reply' })}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
 // ── Vote control ─────────────────────────────────────────────────────────────────
 
 function VoteControl({
@@ -148,7 +258,7 @@ function VoteControl({
   // Anonymous: arrows route to OUR /login (deep-link preserved), never a modal.
   if (!isSignedIn) {
     return (
-      <div className="mt-2 flex items-center gap-1 text-muted-foreground" data-testid="blog-comment-votes">
+      <div className="flex items-center gap-1 text-muted-foreground" data-testid="blog-comment-votes">
         <Link
           to={signInHref}
           state={linkState}
@@ -175,7 +285,7 @@ function VoteControl({
   }
 
   return (
-    <div className="mt-2 flex items-center gap-1 text-muted-foreground" data-testid="blog-comment-votes">
+    <div className="flex items-center gap-1 text-muted-foreground" data-testid="blog-comment-votes">
       <button
         type="button"
         onClick={() => onVote(comment.id, upActive ? 0 : 1)}
@@ -210,7 +320,7 @@ function VoteControl({
   );
 }
 
-// ── Comment row ──────────────────────────────────────────────────────────────────
+// ── Comment row (shared by top-level comments AND replies) ────────────────────────
 
 function CommentRow({
   comment,
@@ -221,6 +331,7 @@ function CommentRow({
   signInHref,
   linkState,
   onVote,
+  actions,
 }: {
   comment: BlogComment;
   locale: string;
@@ -230,6 +341,8 @@ function CommentRow({
   signInHref: string;
   linkState: { from: string } | undefined;
   onVote: (id: string, value: -1 | 0 | 1) => void;
+  /** Extra action(s) beside the vote control — the Reply button on top-level rows. */
+  actions?: ReactNode;
 }) {
   const { t } = useTranslation('blog-community');
   const author = comment.author;
@@ -239,7 +352,7 @@ function CommentRow({
   const when = useMemo(() => formatRelativeTime(comment.createdAt, locale), [comment.createdAt, locale]);
 
   return (
-    <li className="flex gap-3 py-4" data-testid="blog-comment">
+    <div className="flex gap-3">
       {author.kind === 'user' && author.avatarUrl ? (
         <img src={author.avatarUrl} alt="" width={36} height={36} loading="lazy" className="h-9 w-9 rounded-full object-cover" />
       ) : (
@@ -277,14 +390,204 @@ function CommentRow({
           // Sanitized with DOMPurify above (defense-in-depth over server render).
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
-        <VoteControl
-          comment={comment}
-          isSignedIn={isSignedIn}
-          signInHref={signInHref}
-          linkState={linkState}
-          onVote={onVote}
-        />
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <VoteControl
+            comment={comment}
+            isSignedIn={isSignedIn}
+            signInHref={signInHref}
+            linkState={linkState}
+            onVote={onVote}
+          />
+          {actions}
+        </div>
       </div>
+    </div>
+  );
+}
+
+// ── Top-level comment (row + reply affordances + reply thread) ────────────────────
+
+function TopLevelComment({
+  comment,
+  slug,
+  locale,
+  reportedIds,
+  onReport,
+  isSignedIn,
+  signInHref,
+  linkState,
+  onVote,
+  onGuestReply,
+}: {
+  comment: BlogComment;
+  slug: string;
+  locale: string;
+  reportedIds: Set<string>;
+  onReport: (id: string) => void;
+  isSignedIn: boolean;
+  signInHref: string;
+  linkState: { from: string } | undefined;
+  onVote: (id: string, value: -1 | 0 | 1) => void;
+  onGuestReply: (parentId: string) => void;
+}) {
+  const { t } = useTranslation('blog-community');
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const repliesQuery = useCommentReplies(slug, comment.id, expanded);
+
+  const composerId = `blog-reply-composer-${comment.id}`;
+  const threadId = `blog-reply-thread-${comment.id}`;
+
+  // Inline replies (≤3 from the list endpoint) merged with any expanded pages,
+  // deduped by id, oldest-first order preserved. The expanded ASC page starts
+  // with those same inline replies, so dedupe keeps a single clean sequence.
+  const mergedReplies = useMemo(() => {
+    const seen = new Set<string>();
+    const out: BlogComment[] = [];
+    const push = (r: BlogComment) => {
+      if (!seen.has(r.id)) {
+        seen.add(r.id);
+        out.push(r);
+      }
+    };
+    comment.replies.forEach(push);
+    if (expanded) repliesQuery.replies.forEach(push);
+    return out;
+  }, [comment.replies, expanded, repliesQuery.replies]);
+
+  const isLoadingReplies = expanded && (repliesQuery.isPending || repliesQuery.isFetchingNextPage);
+  // Before expansion: more exist when the total exceeds the inlined ≤3. After:
+  // driven by the keyset cursor (kept visible while a page is in flight).
+  const canShowMore = expanded
+    ? repliesQuery.hasNextPage || isLoadingReplies
+    : comment.replyCount > comment.replies.length;
+  const hiddenCount = Math.max(1, comment.replyCount - mergedReplies.length);
+  const hasThread = mergedReplies.length > 0 || canShowMore || (expanded && repliesQuery.isError);
+
+  const onReplyClick = () => {
+    if (isSignedIn) setReplyOpen((v) => !v);
+    else onGuestReply(comment.id);
+  };
+
+  const onShowMore = () => {
+    if (!expanded) setExpanded(true);
+    else if (repliesQuery.hasNextPage) repliesQuery.fetchNextPage();
+  };
+
+  return (
+    <li className="py-4" data-testid="blog-comment">
+      <CommentRow
+        comment={comment}
+        locale={locale}
+        reported={reportedIds.has(comment.id)}
+        onReport={onReport}
+        isSignedIn={isSignedIn}
+        signInHref={signInHref}
+        linkState={linkState}
+        onVote={onVote}
+        actions={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 gap-1.5 px-2 text-xs text-muted-foreground"
+            onClick={onReplyClick}
+            aria-expanded={isSignedIn ? replyOpen : undefined}
+            aria-controls={isSignedIn && replyOpen ? composerId : undefined}
+            data-testid="blog-comment-reply"
+          >
+            <Reply className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('comments.reply.cta', { defaultValue: 'Reply' })}
+          </Button>
+        }
+      />
+
+      {/* Signed-in inline reply composer (anonymous uses the guest dialog). */}
+      {isSignedIn && replyOpen ? (
+        <div className="ml-8 mt-3 sm:ml-12">
+          <ReplyComposer slug={slug} parentId={comment.id} composerId={composerId} onDone={() => setReplyOpen(false)} />
+        </div>
+      ) : null}
+
+      {/* Reply thread — indented with a left border. */}
+      {hasThread ? (
+        <div className="ml-8 mt-3 border-l border-border pl-4 sm:ml-12" id={threadId} data-testid="blog-comment-replies">
+          {mergedReplies.length > 0 ? (
+            <ul className="divide-y divide-border/60">
+              {mergedReplies.map((reply) => (
+                <li key={reply.id} className="py-3 first:pt-0" data-testid="blog-comment-reply">
+                  <CommentRow
+                    comment={reply}
+                    locale={locale}
+                    reported={reportedIds.has(reply.id)}
+                    onReport={onReport}
+                    isSignedIn={isSignedIn}
+                    signInHref={signInHref}
+                    linkState={linkState}
+                    onVote={onVote}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {expanded && repliesQuery.isError ? (
+            <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
+              <span>{t('comments.error', { defaultValue: "Couldn't load comments right now." })}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => repliesQuery.refetch()}
+              >
+                {t('comments.retry', { defaultValue: 'Try again' })}
+              </Button>
+            </div>
+          ) : null}
+
+          {canShowMore || expanded ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {canShowMore ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 gap-1.5 px-2 text-xs"
+                  onClick={onShowMore}
+                  disabled={isLoadingReplies}
+                  aria-expanded={expanded}
+                  aria-controls={threadId}
+                  data-testid="blog-comment-replies-more"
+                >
+                  {isLoadingReplies ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {t('comments.reply.show_more', {
+                    count: hiddenCount,
+                    defaultValue: '{count, plural, one {Show # more reply} other {Show # more replies}}',
+                  })}
+                </Button>
+              ) : null}
+              {expanded ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 gap-1.5 px-2 text-xs"
+                  onClick={() => setExpanded(false)}
+                  data-testid="blog-comment-replies-hide"
+                >
+                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('comments.reply.hide', { defaultValue: 'Hide replies' })}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -314,7 +617,9 @@ export function CommentsSection({
   const report = useReportBlogComment();
   const vote = useVoteComment(slug);
 
-  const [guestOpen, setGuestOpen] = useState(false);
+  // Guest composer dialog: `parentId === null` → top-level comment; a comment id
+  // → a reply threaded under it. One dialog serves both entry points.
+  const [guest, setGuest] = useState<{ open: boolean; parentId: string | null }>({ open: false, parentId: null });
   const [reportingId, setReportingId] = useState<string | null>(null);
   const [reportedIds, setReportedIds] = useState<Set<string>>(() => new Set());
 
@@ -398,7 +703,7 @@ export function CommentsSection({
                   {t('blog-community:comments.composer.sign_in', { defaultValue: 'Sign in' })}
                 </Link>
               </Button>
-              <Button size="sm" onClick={() => setGuestOpen(true)} data-testid="blog-comment-guest-open">
+              <Button size="sm" onClick={() => setGuest({ open: true, parentId: null })} data-testid="blog-comment-guest-open">
                 {t('blog-community:comments.composer.comment_as_guest', { defaultValue: 'Comment as guest' })}
               </Button>
             </span>
@@ -473,16 +778,18 @@ export function CommentsSection({
           <>
             <ul className="divide-y divide-border">
               {list.comments.map((c) => (
-                <CommentRow
+                <TopLevelComment
                   key={c.id}
                   comment={c}
+                  slug={slug}
                   locale={i18n.language}
-                  reported={reportedIds.has(c.id)}
+                  reportedIds={reportedIds}
                   onReport={setReportingId}
                   isSignedIn={Boolean(isSignedIn)}
                   signInHref={signInHref}
                   linkState={linkState}
                   onVote={onVote}
+                  onGuestReply={(parentId) => setGuest({ open: true, parentId })}
                 />
               ))}
             </ul>
@@ -507,8 +814,13 @@ export function CommentsSection({
         )}
       </div>
 
-      {/* Guest composer dialog */}
-      <GuestCommentDialog open={guestOpen} onOpenChange={setGuestOpen} slug={slug} />
+      {/* Guest composer dialog (serves both top-level + reply via parentId) */}
+      <GuestCommentDialog
+        open={guest.open}
+        parentId={guest.parentId}
+        onOpenChange={(o) => setGuest((s) => ({ ...s, open: o }))}
+        slug={slug}
+      />
 
       {/* Report confirm */}
       <AlertDialog open={reportingId !== null} onOpenChange={(o) => (!o ? setReportingId(null) : undefined)}>

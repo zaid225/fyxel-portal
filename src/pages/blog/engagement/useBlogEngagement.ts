@@ -22,6 +22,7 @@ import {
   checkUsername,
   claimUsername,
   fetchComments,
+  fetchReplies,
   postComment,
   postReaction,
   reportComment,
@@ -173,12 +174,77 @@ export function useBlogComments(
   };
 }
 
+// ── Comment replies (lazy keyset thread) ─────────────────────────────────────────
+
+// Reply threads live UNDER the list prefix (`['blog','comments',slug,'replies',id]`)
+// so the same broad-prefix invalidation + vote patch that cover the list also
+// cover every expanded thread — no separate wiring. `'replies'` at index 3 never
+// collides with a sort value ('best' | 'new').
+const REPLIES_KEY = (slug: string, commentId: string) =>
+  ['blog', 'comments', slug, 'replies', commentId] as const;
+
+export interface UseCommentRepliesResult {
+  replies: BlogComment[];
+  isPending: boolean;
+  isError: boolean;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  fetchNextPage: () => void;
+  refetch: () => void;
+}
+
+/**
+ * Lazy replies for one comment. `enabled` is driven by the row's expanded state
+ * so the request (and the `@supabase`-free reply chunk) only fires once the
+ * reader asks to see more than the ≤3 inlined by the list endpoint. ASC keyset
+ * ("load more" while nextCursor). Shares the list's `staleTime`/`retry` posture.
+ */
+export function useCommentReplies(
+  slug: string,
+  commentId: string,
+  enabled: boolean,
+): UseCommentRepliesResult {
+  const query = useInfiniteQuery<
+    BlogCommentsPage,
+    Error,
+    InfiniteData<BlogCommentsPage, string | null>,
+    ReturnType<typeof REPLIES_KEY>,
+    string | null
+  >({
+    queryKey: REPLIES_KEY(slug, commentId),
+    enabled: enabled && commentId.length > 0,
+    initialPageParam: null,
+    queryFn: ({ pageParam, signal }) => fetchReplies(commentId, pageParam, signal),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    retry: false,
+    staleTime: 30_000,
+  });
+
+  const replies = useMemo(
+    () => (query.data ? query.data.pages.flatMap((p) => p.items) : []),
+    [query.data],
+  );
+
+  return {
+    replies,
+    isPending: query.isPending,
+    isError: query.isError,
+    hasNextPage: Boolean(query.hasNextPage),
+    isFetchingNextPage: query.isFetchingNextPage,
+    fetchNextPage: () => void query.fetchNextPage(),
+    refetch: () => void query.refetch(),
+  };
+}
+
 export function usePostBlogComment(slug: string) {
   const queryClient = useQueryClient();
   return useMutation<BlogComment | null, Error, PostCommentInput>({
     mutationFn: (input) => postComment(slug, input),
     onSuccess: () => {
-      // Partial key match → refetch BOTH sort variants (best + new).
+      // Partial-key match refetches BOTH sort variants (best + new) AND every
+      // expanded reply thread for this slug (they share the prefix) — so a new
+      // reply lands in its thread and bumps the parent's replyCount + inline
+      // replies in one shot.
       void queryClient.invalidateQueries({ queryKey: ['blog', 'comments', slug] });
     },
   });
@@ -196,14 +262,40 @@ export function useVoteComment(slug: string) {
   const queryClient = useQueryClient();
 
   type Cache = InfiniteData<BlogCommentsPage, string | null>;
+
+  // Apply to a comment whether it's the row itself OR one of its inline replies
+  // (one level deep — replies never nest further). Returns the same reference
+  // when nothing matched so React Query can skip re-rendering untouched pages.
+  const applyDeep = (
+    c: BlogComment,
+    id: string,
+    apply: (c: BlogComment) => BlogComment,
+  ): BlogComment => {
+    if (c.id === id) return apply(c);
+    if (c.replies.length > 0 && c.replies.some((r) => r.id === id)) {
+      return { ...c, replies: c.replies.map((r) => (r.id === id ? apply(r) : r)) };
+    }
+    return c;
+  };
+
   const patch = (id: string, apply: (c: BlogComment) => BlogComment) => {
+    // The prefix spans BOTH the top-level list (all sorts) and every expanded
+    // reply thread. A voted reply is patched in its inline copy under the parent
+    // (list cache) AND in its standalone copy inside the thread cache — both
+    // stay in sync.
     queryClient.setQueriesData<Cache>({ queryKey: ['blog', 'comments', slug] }, (old) => {
       if (!old) return old;
       let touched = false;
       const pages = old.pages.map((page) => {
-        if (!page.items.some((c) => c.id === id)) return page;
+        let pageTouched = false;
+        const items = page.items.map((c) => {
+          const next = applyDeep(c, id, apply);
+          if (next !== c) pageTouched = true;
+          return next;
+        });
+        if (!pageTouched) return page;
         touched = true;
-        return { ...page, items: page.items.map((c) => (c.id === id ? apply(c) : c)) };
+        return { ...page, items };
       });
       return touched ? { ...old, pages } : old;
     });

@@ -36,6 +36,13 @@
       "comments.composer.guest_prompt",
       "comments.composer.sign_in",
       "comments.composer.comment_as_guest",
+      "comments.reply.cta",
+      "comments.reply.placeholder",
+      "comments.reply.post",
+      "comments.reply.cancel",
+      "comments.reply.show_more",
+      "comments.reply.hide",
+      "comments.reply.error",
       "comments.report.button_aria",
       "comments.report.title",
       "comments.report.body",
@@ -123,6 +130,15 @@
       "guest_prompt": "बातचीत में शामिल हों — साइन इन करें, या अतिथि के रूप में टिप्पणी करें।",
       "sign_in": "साइन इन करें",
       "comment_as_guest": "अतिथि के रूप में टिप्पणी करें"
+    },
+    "reply": {
+      "cta": "उत्तर दें",
+      "placeholder": "उत्तर लिखें…",
+      "post": "उत्तर पोस्ट करें",
+      "cancel": "रद्द करें",
+      "show_more": "{count, plural, one {# और उत्तर दिखाएँ} other {# और उत्तर दिखाएँ}}",
+      "hide": "उत्तर छिपाएँ",
+      "error": "आपका उत्तर पोस्ट नहीं हो सका — कृपया फिर से प्रयास करें।"
     },
     "report": {
       "button_aria": "इस टिप्पणी की रिपोर्ट करें",
