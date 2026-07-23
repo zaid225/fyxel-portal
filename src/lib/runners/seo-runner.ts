@@ -180,17 +180,30 @@ function sitemapGenerator(inputs: RunInputs): RunOutputs {
     urls = urlsRaw.filter((u): u is SitemapUrl => !!u && typeof u === 'object' && typeof (u as SitemapUrl).url === 'string').map((u) => u as SitemapUrl);
   }
   if (urls.length === 0) throw new ValidationError(`Input 'urls' must be a non-empty array of { url, last_mod?, change_freq?, priority? }`);
+  // sitemaps.org 0.9 constraints — validate rather than emit invalid XML that
+  // Search Console will silently reject.
+  const CHANGE_FREQS = new Set(['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never']);
   const lines: string[] = [];
   lines.push('<?xml version="1.0" encoding="UTF-8"?>');
   lines.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-  for (const entry of urls) {
+  urls.forEach((entry, i) => {
+    // <loc> must be an absolute URL (the spec requires a leading protocol).
+    if (!/^https?:\/\//i.test(entry.url.trim())) {
+      throw new ValidationError(`URL #${i + 1} ('${entry.url}') must be an absolute http(s) URL — sitemaps require fully-qualified locations.`);
+    }
+    if (entry.change_freq && !CHANGE_FREQS.has(entry.change_freq.toLowerCase())) {
+      throw new ValidationError(`URL #${i + 1}: change_freq '${entry.change_freq}' is invalid. Use one of: ${[...CHANGE_FREQS].join(', ')}.`);
+    }
+    if (typeof entry.priority === 'number' && (entry.priority < 0 || entry.priority > 1)) {
+      throw new ValidationError(`URL #${i + 1}: priority ${entry.priority} is out of range — it must be between 0.0 and 1.0.`);
+    }
     lines.push('  <url>');
-    lines.push(`    <loc>${escapeXml(entry.url)}</loc>`);
+    lines.push(`    <loc>${escapeXml(entry.url.trim())}</loc>`);
     if (entry.last_mod) lines.push(`    <lastmod>${escapeXml(entry.last_mod)}</lastmod>`);
-    if (entry.change_freq) lines.push(`    <changefreq>${escapeXml(entry.change_freq)}</changefreq>`);
+    if (entry.change_freq) lines.push(`    <changefreq>${escapeXml(entry.change_freq.toLowerCase())}</changefreq>`);
     if (typeof entry.priority === 'number') lines.push(`    <priority>${entry.priority.toFixed(1)}</priority>`);
     lines.push('  </url>');
-  }
+  });
   lines.push('</urlset>');
   return { sitemap_xml: lines.join('\n'), url_count: urls.length };
 }

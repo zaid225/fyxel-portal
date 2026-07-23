@@ -15,6 +15,7 @@ import { run as fileConvRun } from '@/lib/runners/file-conversion-runner';
 import { run as indiaRun } from '@/lib/runners/india-runner';
 import { run as socialRun } from '@/lib/runners/social-media-runner';
 import { run as svgRun } from '@/lib/runners/svg-client-runner';
+import { run as seoRun } from '@/lib/runners/seo-runner';
 
 async function out(p: Promise<any>): Promise<any> {
   const r = await p;
@@ -189,6 +190,26 @@ describe('Wave-2 YELLOW — tsv_converter row_count semantics', () => {
     expect(csv.row_count).toBe(2);
     expect(json.row_count).toBe(2);
     expect(csv.total_rows).toBe(3);
+  });
+});
+
+describe('Deep-tail — seo sitemap_generator spec validation', () => {
+  it('rejects a relative (non-absolute) URL', async () => {
+    const r = await seoRun({ toolId: 'seo.sitemap_generator', inputs: { urls: [{ url: '/about' }] } } as any);
+    expect(r.ok).toBe(false);
+  });
+  it('rejects an invalid change_freq', async () => {
+    const r = await seoRun({ toolId: 'seo.sitemap_generator', inputs: { urls: [{ url: 'https://x.com/', change_freq: 'often' }] } } as any);
+    expect(r.ok).toBe(false);
+  });
+  it('rejects an out-of-range priority', async () => {
+    const r = await seoRun({ toolId: 'seo.sitemap_generator', inputs: { urls: [{ url: 'https://x.com/', priority: 5 }] } } as any);
+    expect(r.ok).toBe(false);
+  });
+  it('accepts a valid entry', async () => {
+    const o = await out(seoRun({ toolId: 'seo.sitemap_generator', inputs: { urls: [{ url: 'https://x.com/', change_freq: 'Weekly', priority: 0.8 }] } } as any));
+    expect(o.sitemap_xml).toContain('<changefreq>weekly</changefreq>');
+    expect(o.sitemap_xml).toContain('<priority>0.8</priority>');
   });
 });
 
