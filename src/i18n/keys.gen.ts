@@ -9769,12 +9769,27 @@ export interface ToolsResource {
     tsv_placeholder: string;
   };
   tweet_generator: {
+    avatar_label: string;
+    body_label: string;
+    controls_heading: string;
     description: string;
-    draft_label: string;
-    hashtags_label: string;
-    mentions_label: string;
+    download_cta: string;
+    handle_label: string;
+    likes_label: string;
+    mode_aria: string;
+    mode_mockup: string;
+    mode_write: string;
+    name_label: string;
+    preparing: string;
+    replies_label: string;
+    retweets_label: string;
+    time_label: string;
     title: string;
-    weighted_chip: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+    verified_label: string;
+    views_label: string;
   };
   tweet_threading_helper: {
     count_chip: string;
@@ -15247,12 +15262,27 @@ export type ToolsKey =
   | "tsv_to_json.title"
   | "tsv_to_json.tsv_label"
   | "tsv_to_json.tsv_placeholder"
+  | "tweet_generator.avatar_label"
+  | "tweet_generator.body_label"
+  | "tweet_generator.controls_heading"
   | "tweet_generator.description"
-  | "tweet_generator.draft_label"
-  | "tweet_generator.hashtags_label"
-  | "tweet_generator.mentions_label"
+  | "tweet_generator.download_cta"
+  | "tweet_generator.handle_label"
+  | "tweet_generator.likes_label"
+  | "tweet_generator.mode_aria"
+  | "tweet_generator.mode_mockup"
+  | "tweet_generator.mode_write"
+  | "tweet_generator.name_label"
+  | "tweet_generator.preparing"
+  | "tweet_generator.replies_label"
+  | "tweet_generator.retweets_label"
+  | "tweet_generator.time_label"
   | "tweet_generator.title"
-  | "tweet_generator.weighted_chip"
+  | "tweet_generator.topic_help"
+  | "tweet_generator.topic_label"
+  | "tweet_generator.topic_placeholder"
+  | "tweet_generator.verified_label"
+  | "tweet_generator.views_label"
   | "tweet_threading_helper.count_chip"
   | "tweet_threading_helper.description"
   | "tweet_threading_helper.max_label"

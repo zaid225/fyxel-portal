@@ -1,11 +1,12 @@
 // Smoke tests for Tweet Generator (social_media.tweet_generator).
 import { describe, it, expect, beforeAll } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
 import ICU from 'i18next-icu';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import TweetGeneratorPage from '@/pages/tools/social-media/tweet-generator/TweetGeneratorPage';
 import { SHIPPED_TOOL_PAGES } from '@/pages/tools/_shipped';
@@ -25,12 +26,15 @@ const CAT: PublicCategory = { id: 'c', slug: 'social-media', name: 'Social Media
 const TOOL: PublicTool = { id: 'social_media.tweet_generator', slug: 'tweet-generator', category_id: 'c', name: 'Tweet Generator', description_md: '', input_type: 'form', output_type: 'text', plan_gate: 'free', metadata: null, sort_order: 80, is_active: true };
 CAT.tools = [TOOL];
 function renderPage() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nextProvider i18n={makeI18n()}>
-      <MemoryRouter initialEntries={['/tools/social-media/tweet-generator']}>
-        <TweetGeneratorPage category={CAT} tool={TOOL} />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <QueryClientProvider client={qc}>
+      <I18nextProvider i18n={makeI18n()}>
+        <MemoryRouter initialEntries={['/tools/social-media/tweet-generator']}>
+          <TweetGeneratorPage category={CAT} tool={TOOL} />
+        </MemoryRouter>
+      </I18nextProvider>
+    </QueryClientProvider>,
   );
 }
 beforeAll(() => {
@@ -45,19 +49,20 @@ describe('TweetGeneratorPage', () => {
     renderPage();
     expect(await screen.findByRole('heading', { name: /Tweet/i, level: 1 })).toBeInTheDocument();
   });
-  it('renders the draft textarea', async () => {
+  it('renders the AI-write / mockup mode toggle', async () => {
     renderPage();
-    expect(await screen.findByTestId('tg-draft')).toBeInTheDocument();
+    expect(await screen.findByTestId('tg-mode-write')).toBeInTheDocument();
+    expect(await screen.findByTestId('tg-mode-mockup')).toBeInTheDocument();
   });
-  it('runner returns ok=true', async () => {
-    const { getRunner } = await import('@/lib/runners');
-    const r = getRunner('social-media-runner');
-    const result = await r!.run({ toolId: 'social_media.tweet_generator', inputs: { draft: 'Hello world' } });
-    expect(result.ok).toBe(true);
+  it('switches to the tweet mockup and shows the live card', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByTestId('tg-mode-mockup'));
+    expect(await screen.findByTestId('tg-preview')).toBeInTheDocument();
+    expect(await screen.findByTestId('tg-body')).toBeInTheDocument();
   });
   it('locale parity', () => {
     const block = (toolsEn as Record<string, unknown>).tweet_generator as Record<string, unknown>;
     expect(block).toBeDefined();
-    for (const k of ['title', 'description', 'draft_label']) expect(block).toHaveProperty(k);
+    for (const k of ['title', 'description', 'mode_write', 'body_label']) expect(block).toHaveProperty(k);
   });
 });
