@@ -62,7 +62,7 @@
 // never sees a started-without-terminal orphan. Mirrors `text-runner`.
 
 import yaml from 'js-yaml';
-import { XMLParser, XMLBuilder } from 'fast-xml-parser';
+import { XMLParser, XMLBuilder, XMLValidator } from 'fast-xml-parser';
 import * as smolToml from 'smol-toml';
 import { JSONPath } from 'jsonpath-plus';
 import Ajv from 'ajv';
@@ -569,25 +569,23 @@ function csvFormat(inputs: RunInputs): RunOutputs {
   const delimiter = delimRaw === '\\t' ? '\t' : delimRaw;
   const rows = parseCsv(csv, { delimiter });
   if (rows.length === 0) return { text: '' };
-  // Compute column widths.
+  const escapeCell = (cell: string | undefined): string => {
+    const s = cell ?? '';
+    const needsQuote = s.includes('"') || s.includes(delimiter) || s.includes('\n');
+    return needsQuote ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  // Compute column widths from the ESCAPED cell text (what actually gets
+  // rendered) — computing from the raw length misaligned any cell that needed
+  // quoting/escaping (the escaped form is longer).
   const widths: number[] = [];
   for (const r of rows) {
     for (let i = 0; i < r.length; i++) {
-      const w = (r[i] ?? '').length;
+      const w = escapeCell(r[i]).length;
       if (widths[i] === undefined || w > widths[i]!) widths[i] = w;
     }
   }
   const aligned = rows
-    .map((r) =>
-      r
-        .map((cell, i) => {
-          const s = cell ?? '';
-          const needsQuote = s.includes('"') || s.includes(delimiter) || s.includes('\n');
-          const escaped = needsQuote ? `"${s.replace(/"/g, '""')}"` : s;
-          return escaped.padEnd(widths[i] ?? 0, ' ');
-        })
-        .join(`${delimiter} `),
-    )
+    .map((r) => r.map((cell, i) => escapeCell(cell).padEnd(widths[i] ?? 0, ' ')).join(`${delimiter} `))
     .join('\n');
   return { text: aligned, columns: rows[0]?.length ?? 0, rows: rows.length };
 }
@@ -1083,6 +1081,18 @@ function yamlToJson(inputs: RunInputs): RunOutputs {
 // XML family — wired via fast-xml-parser (5.8.0).
 // ────────────────────────────────────────────────────────────────────────
 
+// fast-xml-parser's `.parse()` does NOT throw on malformed/non-XML input — it
+// silently returns {} or a "repaired" tree. Validate first so garbage-in
+// surfaces a clean ValidationError instead of a false-positive success.
+function assertValidXml(xml: string): void {
+  const result = XMLValidator.validate(xml);
+  if (result !== true) {
+    const err = (result as { err?: { msg?: string; line?: number } }).err;
+    const where = err?.line ? ` (line ${err.line})` : '';
+    throw new ValidationError(`Invalid XML: ${err?.msg ?? 'malformed document'}${where}`);
+  }
+}
+
 function jsonToXml(inputs: RunInputs): RunOutputs {
   const jsonText = typeof inputs.text === 'string' ? inputs.text : typeof inputs.json === 'string' ? inputs.json : null;
   if (jsonText === null) throw new ValidationError(`Input 'text' (JSON string) is required`);
@@ -1090,8 +1100,11 @@ function jsonToXml(inputs: RunInputs): RunOutputs {
   let value: unknown;
   try { value = JSON.parse(jsonText); }
   catch (e) { throw new ValidationError(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
-  // Wrap in { [rootName]: value } so we always emit a single root element.
-  const wrapped = { [rootName]: value };
+  // A top-level array handed straight to XMLBuilder emits one <root> element PER
+  // item (no single containing element) — structurally invalid XML, and empty
+  // output for []. Nest array items under a synthetic <item> so there is always
+  // exactly one root element wrapping repeated children.
+  const wrapped = Array.isArray(value) ? { [rootName]: { item: value } } : { [rootName]: value };
   // Lazy require to avoid bundling cost when this tool isn't loaded.
   const builder = new XMLBuilder({
     format: true,
@@ -1107,6 +1120,7 @@ function jsonToXml(inputs: RunInputs): RunOutputs {
 function xmlToJson(inputs: RunInputs): RunOutputs {
   const xml = typeof inputs.text === 'string' ? inputs.text : typeof inputs.xml === 'string' ? inputs.xml : null;
   if (xml === null) throw new ValidationError(`Input 'text' (XML string) is required`);
+  assertValidXml(xml);
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
@@ -1123,6 +1137,7 @@ function xmlToJson(inputs: RunInputs): RunOutputs {
 function xmlFormat(inputs: RunInputs): RunOutputs {
   const xml = typeof inputs.text === 'string' ? inputs.text : typeof inputs.xml === 'string' ? inputs.xml : null;
   if (xml === null) throw new ValidationError(`Input 'text' (XML string) is required`);
+  assertValidXml(xml);
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
@@ -1149,6 +1164,7 @@ function xmlFormat(inputs: RunInputs): RunOutputs {
 function xmlToCsv(inputs: RunInputs): RunOutputs {
   const xml = typeof inputs.text === 'string' ? inputs.text : typeof inputs.xml === 'string' ? inputs.xml : null;
   if (xml === null) throw new ValidationError(`Input 'text' (XML string) is required`);
+  assertValidXml(xml);
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
@@ -1174,7 +1190,27 @@ function xmlToCsv(inputs: RunInputs): RunOutputs {
     }
     return null;
   }
-  const rows = findRows(value);
+  // Fallback: a valid SINGLE-row document (<root><row>...</row></root>) parses
+  // its lone <row> as a bare object, not an array, so findRows misses it.
+  // Descend to the first "leaf record" (an object whose values are all
+  // non-objects) and treat it as a one-row table.
+  function findLeafRecord(v: unknown): Record<string, unknown> | null {
+    if (v === null || typeof v !== 'object' || Array.isArray(v)) return null;
+    const entries = Object.entries(v as Record<string, unknown>);
+    if (entries.length > 0 && entries.every(([, val]) => val === null || typeof val !== 'object')) {
+      return v as Record<string, unknown>;
+    }
+    for (const [, child] of entries) {
+      const found = findLeafRecord(child);
+      if (found) return found;
+    }
+    return null;
+  }
+  let rows = findRows(value);
+  if (!rows || rows.length === 0) {
+    const single = findLeafRecord(value);
+    if (single) rows = [single];
+  }
   if (!rows || rows.length === 0) throw new ValidationError(`Could not locate a repeating row element inside the XML. Expected something like <root><row><field>...</field></row><row>...</row></root>.`);
   // Compute union of keys across all rows.
   const keySet = new Set<string>();

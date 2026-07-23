@@ -952,7 +952,23 @@ function markdownFormatter(inputs: RunInputs): RunOutputs {
   //    array so we can lookahead one line.
   const raw = markdown.split('\n');
   const converted: string[] = [];
-  for (let i = 0; i < raw.length; i++) {
+  // Preserve a leading YAML frontmatter block (--- ... ---) VERBATIM. Without
+  // this, a `key: value` line immediately before the closing `---` is detected
+  // as a setext H2 underline and rewritten to "## key: value", swallowing the
+  // closing fence and destroying the frontmatter (ubiquitous in Jekyll/Hugo/
+  // Astro and this platform's own blog tool).
+  let startIdx = 0;
+  if ((raw[0] ?? '').trim() === '---') {
+    let close = -1;
+    for (let i = 1; i < raw.length; i++) {
+      if ((raw[i] ?? '').trim() === '---') { close = i; break; }
+    }
+    if (close > 0) {
+      for (let i = 0; i <= close; i++) converted.push(raw[i] ?? '');
+      startIdx = close + 1;
+    }
+  }
+  for (let i = startIdx; i < raw.length; i++) {
     const cur = raw[i] ?? '';
     const next = raw[i + 1];
     if (next !== undefined && cur.trim() !== '') {

@@ -219,18 +219,35 @@ function dataSizeConverter(inputs: RunInputs): RunOutputs {
 // ───────────────────────────────────────────────────────────────────────
 const BASES: Record<string, number> = { binary: 2, octal: 8, decimal: 10, hex: 16 };
 function numberBaseConverter(inputs: RunInputs): RunOutputs {
-  const valueStr = requireString(inputs, 'value').trim().replace(/^0x|^0b|^0o/i, '');
+  const raw = requireString(inputs, 'value').trim();
   const from = asString(inputs.from, 'decimal').toLowerCase();
   const to = asString(inputs.to, 'hex').toLowerCase();
   if (!(from in BASES)) throw new ValidationError(`Unknown 'from' base '${from}'`);
   if (!(to in BASES)) throw new ValidationError(`Unknown 'to' base '${to}'`);
   const fromBase = BASES[from]!;
+  // Strip ONLY the literal prefix matching the SELECTED base — an unconditional
+  // /^0x|^0b|^0o/ strip corrupted valid hex like "0B5A" (chopping "0B" as a
+  // binary prefix).
+  const prefixByBase: Record<number, RegExp> = { 16: /^0x/i, 2: /^0b/i, 8: /^0o/i };
+  let valueStr = raw;
+  const px = prefixByBase[fromBase];
+  if (px) valueStr = valueStr.replace(px, '');
+  // Validate the WHOLE token against the base's charset BEFORE parseInt, which
+  // otherwise silently partial-parses trailing garbage ("12G" in hex → 18).
+  const charset: Record<number, RegExp> = {
+    2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9a-f]+$/i,
+  };
+  const negative = valueStr.startsWith('-');
+  const digits = negative ? valueStr.slice(1) : valueStr;
+  if (!digits || !charset[fromBase]!.test(digits)) {
+    throw new ValidationError(`Value '${raw}' is not a valid ${from} number`);
+  }
   const n = parseInt(valueStr, fromBase);
   if (!Number.isFinite(n) || isNaN(n)) {
-    throw new ValidationError(`Value '${valueStr}' is not a valid ${from} number`);
+    throw new ValidationError(`Value '${raw}' is not a valid ${from} number`);
   }
   const out = n.toString(BASES[to]!);
-  return { value: out, from, to, input: valueStr, decimal_value: n };
+  return { value: out, from, to, input: raw, decimal_value: n };
 }
 
 // ───────────────────────────────────────────────────────────────────────

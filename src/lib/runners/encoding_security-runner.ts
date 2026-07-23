@@ -1085,9 +1085,11 @@ function pdfSignatureCheck(inputs: RunInputs): RunOutputs {
     : typeof inputs.file === 'string' ? inputs.file
     : typeof inputs.data === 'string' ? inputs.data
     : '');
-  if (!dataUrl) throw new Error(`Upload a PDF (data URL).`);
+  // Use ValidationError (not raw Error) so these classify as VALIDATION_FAILED,
+  // not HANDLER_THREW — consistent with every other handler + correct telemetry.
+  if (!dataUrl) throw new ValidationError(`Upload a PDF (data URL).`);
   const commaIdx = dataUrl.indexOf(',');
-  if (commaIdx < 0) throw new Error(`Invalid data URL.`);
+  if (commaIdx < 0) throw new ValidationError(`Invalid data URL.`);
   const base64 = dataUrl.slice(commaIdx + 1);
   let bytes: Uint8Array;
   try {
@@ -1095,7 +1097,7 @@ function pdfSignatureCheck(inputs: RunInputs): RunOutputs {
     bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   } catch (e) {
-    throw new Error(`Failed to decode base64: ${e instanceof Error ? e.message : String(e)}`);
+    throw new ValidationError(`Failed to decode base64: ${e instanceof Error ? e.message : String(e)}`);
   }
   // PDF header: %PDF-X.Y (4-8 bytes)
   const head = Array.from(bytes.slice(0, 8)).map((b) => String.fromCharCode(b)).join('');

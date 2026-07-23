@@ -440,6 +440,17 @@ function colorPalette(inputs: RunInputs): RunOutputs {
   const count = clamp(round(asNumber(inputs.count, 5)), 2, 12);
   const base = parseColor(colorStr);
   const baseHsl = rgbToHsl(base);
+  // Monochromatic is one hue at different LIGHTNESSES — not a hue rotation.
+  // (Previously it returned `count` zero-degree rotations → the same color
+  // repeated `count` times, a non-functional scheme.)
+  if (scheme === 'monochromatic') {
+    const palette = Array.from({ length: count }, (_, i) => {
+      const l = count === 1 ? baseHsl.l : 0.15 + (0.7 * i) / (count - 1);
+      const rgb = hslToRgb(baseHsl.h, baseHsl.s, clamp(l, 0, 1));
+      return formatHex({ ...rgb, a: 1 });
+    });
+    return { scheme, palette, base: formatHex(base) };
+  }
   const rotations = paletteRotations(scheme, count);
   const palette = rotations.map((deg) => {
     const h = ((baseHsl.h + deg) % 360 + 360) % 360;
@@ -515,7 +526,12 @@ function colorMixer(inputs: RunInputs): RunOutputs {
   } else if (mode === 'hsl') {
     const h1 = rgbToHsl(c1);
     const h2 = rgbToHsl(c2);
-    const h = h1.h * (1 - ratio) + h2.h * ratio;
+    // Interpolate hue along the SHORTER arc around the wheel — linear averaging
+    // sent 350°+10° the long way to 180° (cyan) instead of through 0° (red).
+    let dh = h2.h - h1.h;
+    if (dh > 180) dh -= 360;
+    else if (dh < -180) dh += 360;
+    const h = ((h1.h + dh * ratio) % 360 + 360) % 360;
     const s = h1.s * (1 - ratio) + h2.s * ratio;
     const l = h1.l * (1 - ratio) + h2.l * ratio;
     const rgb = hslToRgb(h, s, l);

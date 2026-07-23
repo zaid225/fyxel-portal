@@ -642,7 +642,12 @@ function regexToEnglish(inputs: RunInputs): RunOutputs {
     { re: /^\\b/, desc: () => 'A word boundary' },
     { re: /^\[([^\]]+)\]/, desc: (m) => `Any character in set [${m[1]}]` },
     { re: /^\(([^)]+)\)/, desc: (m) => `Group capturing "${m[1]}"` },
-    { re: /^\{(\d+),?(\d*)\}/, desc: (m) => (m[2] ? `Between ${m[1]} and ${m[2]} times` : `Exactly ${m[1]} times`) },
+    { re: /^\{(\d+)(,)?(\d*)\}/, desc: (m) => {
+      // Capture the comma explicitly so {2} (exact) is distinguished from {2,}
+      // (at-least) — the old /,?(\d*)/ collapsed both to the "Exactly" branch.
+      if (m[2] !== ',') return `Exactly ${m[1]} times`;
+      return m[3] ? `Between ${m[1]} and ${m[3]} times` : `${m[1]} or more times`;
+    } },
     { re: /^\+/, desc: () => 'One or more of the previous' },
     { re: /^\*/, desc: () => 'Zero or more of the previous' },
     { re: /^\?/, desc: () => 'Optional (zero or one of the previous)' },
@@ -822,16 +827,31 @@ function chmodCalculator(inputs: RunInputs): RunOutputs {
   const mode = requireString(inputs, 'mode');
   // Numeric form: 3 or 4 octal digits.
   if (/^[0-7]{3,4}$/.test(mode)) {
+    // A leading 4th digit is the SPECIAL bits (setuid 4 / setgid 2 / sticky 1).
+    // Previously it was sliced off and discarded, so 4755 rendered rwxr-xr-x
+    // instead of rwsr-xr-x — a chmod tool silently eating the security bit.
+    const special = mode.length === 4 ? Number(mode[0]) : 0;
+    const setuid = !!(special & 4);
+    const setgid = !!(special & 2);
+    const sticky = !!(special & 1);
     const digits = mode.length === 4 ? mode.slice(1) : mode;
     const bits = digits.split('').map(Number);
-    const triplet = (n: number): string => {
-      return (n & 4 ? 'r' : '-') + (n & 2 ? 'w' : '-') + (n & 1 ? 'x' : '-');
+    // Fold the special bit into that triplet's execute slot: s/t when execute is
+    // on, S/T when it's off (standard `ls -l` notation).
+    const triplet = (n: number, hasSpecial: boolean, specialChar: 's' | 't'): string => {
+      const x = n & 1;
+      const xc = hasSpecial ? (x ? specialChar : specialChar.toUpperCase()) : x ? 'x' : '-';
+      return (n & 4 ? 'r' : '-') + (n & 2 ? 'w' : '-') + xc;
     };
-    const symbolic = triplet(bits[0]!) + triplet(bits[1]!) + triplet(bits[2]!);
+    const symbolic =
+      triplet(bits[0]!, setuid, 's') + triplet(bits[1]!, setgid, 's') + triplet(bits[2]!, sticky, 't');
     return {
       input_mode: mode,
       numeric: mode,
       symbolic,
+      setuid,
+      setgid,
+      sticky,
       owner: { read: !!(bits[0]! & 4), write: !!(bits[0]! & 2), execute: !!(bits[0]! & 1) },
       group: { read: !!(bits[1]! & 4), write: !!(bits[1]! & 2), execute: !!(bits[1]! & 1) },
       others: { read: !!(bits[2]! & 4), write: !!(bits[2]! & 2), execute: !!(bits[2]! & 1) },

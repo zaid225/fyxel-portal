@@ -99,13 +99,22 @@ function getTzOffsetMs(date: Date, tz: string): number {
 }
 function parseWallClockInTz(isoLocal: string, tz: string): Date {
   // Treat `isoLocal` as a wall-clock value in `tz` (no Z, no offset).
-  // Iteratively refine the offset (DST edge cases need 2 passes).
-  const naive = new Date(isoLocal.replace(/Z$/i, ''));
-  if (isNaN(naive.getTime())) throw new ValidationError(`Invalid datetime '${isoLocal}'`);
-  let utc = naive.getTime();
+  // CRITICAL: extract the Y/M/D/h/m/s components as plain numbers — do NOT use
+  // `new Date(offsetlessString)`, which the ES spec parses in the BROWSER's OWN
+  // local timezone, silently skewing every conversion by the client machine's
+  // UTC offset (two users on different machines got different wrong answers).
+  const m = isoLocal.trim().match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) throw new ValidationError(`Invalid datetime '${isoLocal}'`);
+  // The wall-clock components interpreted AS IF UTC; then corrected by tz's
+  // real offset at that instant. Iterate twice so a DST-boundary offset settles.
+  const asUtc = Date.UTC(
+    Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+    Number(m[4]), Number(m[5]), Number(m[6] ?? '0'),
+  );
+  let utc = asUtc;
   for (let i = 0; i < 2; i++) {
     const offset = getTzOffsetMs(new Date(utc), tz);
-    utc = naive.getTime() - offset;
+    utc = asUtc - offset;
   }
   return new Date(utc);
 }
@@ -287,11 +296,25 @@ function cronExplain(inputs: RunInputs): RunOutputs {
   }
   const [minute, hour, dom, month, dow] = fields;
   const parts: string[] = [];
-  if (minute === '*' && hour === '*') parts.push('Every minute');
-  else if (minute !== '*' && hour === '*') parts.push(`At minute ${minute} of every hour`);
-  else if (minute === '0' && hour !== '*') parts.push(`At ${hour}:00`);
-  else if (minute !== '*' && hour !== '*') parts.push(`At ${hour}:${minute!.padStart(2, '0')}`);
-  else parts.push(explainField(hour!, 'hour'));
+  // Minute + hour → a time clause. Only PLAIN numeric minute+hour reads as
+  // "At HH:MM"; anything using */step, lists (a,b), or ranges (a-b) must route
+  // through explainField, otherwise it renders garbled ("At minute */15 of
+  // every hour", "At 9,17:00", "At */2:30").
+  const isPlainNum = (f: string) => /^\d+$/.test(f);
+  if (minute === '*' && hour === '*') {
+    parts.push('Every minute');
+  } else if (isPlainNum(minute!) && isPlainNum(hour!)) {
+    parts.push(`At ${hour!.padStart(2, '0')}:${minute!.padStart(2, '0')}`);
+  } else if (isPlainNum(minute!) && hour === '*') {
+    parts.push(`At minute ${minute} of every hour`);
+  } else if (minute === '0' && isPlainNum(hour!)) {
+    parts.push(`At ${hour!.padStart(2, '0')}:00`);
+  } else {
+    const minPhrase = minute === '*' ? '' : explainField(minute!, 'minute');
+    const hourPhrase = hour === '*' ? '' : explainField(hour!, 'hour');
+    const joined = [minPhrase, hourPhrase].filter(Boolean).join(', ');
+    parts.push(joined ? joined.charAt(0).toUpperCase() + joined.slice(1) : 'Every minute');
+  }
 
   if (dom !== '*') parts.push(explainField(dom!, 'dom'));
   if (month !== '*') parts.push(explainField(month!, 'month'));
@@ -373,15 +396,19 @@ function workingHoursCalculator(inputs: RunInputs): RunOutputs {
   let workingDays = 0;
   let weekendDays = 0;
   let holidayDays = 0;
+  // Iterate in UTC throughout. A `type="date"` value parses to UTC midnight, so
+  // using LOCAL getDay()/setDate() (as before) shifted the weekday by one for
+  // any user at a negative UTC offset (all of the Americas), miscounting
+  // weekends/holidays. getUTCDay + toISOString (also UTC) are now consistent.
   const cursor = new Date(start);
   while (cursor <= end) {
     totalDays++;
-    const day = cursor.getDay();
+    const day = cursor.getUTCDay();
     const iso = cursor.toISOString().slice(0, 10);
     if (day === 0 || day === 6) weekendDays++;
     else if (holidays.has(iso)) holidayDays++;
     else workingDays++;
-    cursor.setDate(cursor.getDate() + 1);
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
   const workingHours = workingDays * hoursPerDay;
   return {

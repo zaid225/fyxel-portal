@@ -337,10 +337,12 @@ function findReplace(inputs: RunInputs): RunOutputs {
     } catch (err) {
       throw new ValidationError(`Invalid regex: ${(err as Error).message}`);
     }
-    out = text.replace(re, () => {
-      count++;
-      return replace;
-    });
+    // `replace` may contain $1/$2/$& backreferences — pass it as the STRING
+    // replacement so JS performs native group substitution. A function replacer
+    // (the previous impl) emits "$1"/"$2" literally, silently breaking every
+    // capture-group replacement. Count matches separately.
+    count = (text.match(re) ?? []).length;
+    out = text.replace(re, replace);
   } else {
     if (caseSensitive) {
       out = text.split(find).join(replace);
@@ -833,7 +835,7 @@ function accentRemover(inputs: RunInputs): RunOutputs {
 const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-const SCALES = ['', 'thousand', 'million', 'billion', 'trillion'];
+const SCALES = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion'];
 
 function numberToWords(inputs: RunInputs): RunOutputs {
   const raw = inputs.number;
