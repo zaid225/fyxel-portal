@@ -273,6 +273,8 @@
     "back_to_category": "Back to {category}",
     "error_unknown": "Something went wrong. Please try again.",
     "error_validation": "Please check your input and try again.",
+    "error_file_too_large": "File is too large. Maximum size is {size}.",
+    "error_file_read": "Could not read the file — it may be corrupt.",
     "error_not_implemented": "This tool isn't ready yet — check back soon.",
     "profanity_warning": "Warning: offensive language detected. {count, plural, one {# warning} other {# warnings}} left before your account is suspended.",
     "limit_payload_title": "Your input is a bit too long for the {plan} plan",

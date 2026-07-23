@@ -8855,6 +8855,8 @@ export interface ToolsResource {
     edited_output_placeholder: string;
     editing: string;
     error_ffmpeg_blocked: string;
+    error_file_read: string;
+    error_file_too_large: string;
     error_model_unavailable: string;
     error_not_implemented: string;
     error_unknown: string;
@@ -14516,6 +14518,8 @@ export type ToolsKey =
   | "shell.edited_output_placeholder"
   | "shell.editing"
   | "shell.error_ffmpeg_blocked"
+  | "shell.error_file_read"
+  | "shell.error_file_too_large"
   | "shell.error_model_unavailable"
   | "shell.error_not_implemented"
   | "shell.error_unknown"

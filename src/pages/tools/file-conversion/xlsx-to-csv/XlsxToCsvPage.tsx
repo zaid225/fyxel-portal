@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { fileConversionRunner } from '@/lib/runners/file-conversion-runner';
+import { readFileAsDataUrl, FileTooLargeError, formatBytes, DEFAULT_UPLOAD_MAX_BYTES } from '@/lib/file-read';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 export interface XlsxToCsvPageProps { category: PublicCategory; tool: PublicTool; }
@@ -28,14 +29,16 @@ function Body({ slug }: { slug: string }) {
   const [fileName, setFileName] = useState('');
   const [pickedSheet, setPickedSheet] = useState('');
   const [state, setState] = useState<S>(I);
-  function pick(f: File) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setXlsx(reader.result); setFileName(f.name); setPickedSheet(''); setState(I);
-      }
-    };
-    reader.readAsDataURL(f);
+  async function pick(f: File) {
+    try {
+      const dataUrl = await readFileAsDataUrl(f);
+      setXlsx(dataUrl); setFileName(f.name); setPickedSheet(''); setState(I);
+    } catch (err) {
+      const em = err instanceof FileTooLargeError
+        ? t('shell.error_file_too_large', { defaultValue: `"${f.name}" is too large (max ${formatBytes(DEFAULT_UPLOAD_MAX_BYTES)}).`, name: f.name, size: formatBytes(DEFAULT_UPLOAD_MAX_BYTES) })
+        : t('shell.error_file_read', { defaultValue: `Could not read "${f.name}".`, name: f.name });
+      setState({ ...I, status: 'error', ec: 'VALIDATION_FAILED', em });
+    }
   }
   function clear() { setXlsx(''); setFileName(''); setPickedSheet(''); setState(I); if (fileRef.current) fileRef.current.value = ''; }
   async function run() {

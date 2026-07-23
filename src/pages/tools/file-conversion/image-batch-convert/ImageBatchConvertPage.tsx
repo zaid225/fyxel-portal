@@ -10,17 +10,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { fileConversionRunner } from '@/lib/runners/file-conversion-runner';
+import { readFileAsDataUrl, FileTooLargeError, formatBytes, DEFAULT_UPLOAD_MAX_BYTES } from '@/lib/file-read';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 interface Result { index: number; ok: boolean; data_url?: string; byte_size?: number; original_size?: number; reduction_pct?: number; error?: string }
 
+// Caps size (via the shared helper) so a huge pick can't OOM the tab before
+// the runner sees it; preserves the {name,data} shape the caller expects.
 async function readFile(f: File): Promise<{ name: string; data: string }> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve({ name: f.name, data: typeof r.result === 'string' ? r.result : '' });
-    r.onerror = () => reject(new Error('read fail'));
-    r.readAsDataURL(f);
-  });
+  return { name: f.name, data: await readFileAsDataUrl(f) };
 }
 
 export interface ImageBatchConvertPageProps { category: PublicCategory; tool: PublicTool; }
@@ -38,10 +36,16 @@ function Body({ slug }: { slug: string }) {
   async function onFiles(e: ChangeEvent<HTMLInputElement>) {
     const list = e.target.files;
     if (!list || list.length === 0) return;
-    const all = await Promise.all(Array.from(list).map(readFile));
-    setFiles(all);
-    setResults([]);
-    setErr(null);
+    try {
+      const all = await Promise.all(Array.from(list).map(readFile));
+      setFiles(all);
+      setResults([]);
+      setErr(null);
+    } catch (readErr) {
+      setErr(readErr instanceof FileTooLargeError
+        ? t('shell.error_file_too_large', { defaultValue: `A file is too large (max ${formatBytes(DEFAULT_UPLOAD_MAX_BYTES)}).`, name: '', size: formatBytes(DEFAULT_UPLOAD_MAX_BYTES) })
+        : t('shell.error_file_read', { defaultValue: 'Could not read one of the selected files.', name: '' }));
+    }
   }
   function clear() { setFiles([]); setResults([]); setErr(null); if (fileRef.current) fileRef.current.value = ''; }
   async function run() {

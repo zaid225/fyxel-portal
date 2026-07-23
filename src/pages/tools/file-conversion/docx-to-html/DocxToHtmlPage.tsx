@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { fileConversionRunner } from '@/lib/runners/file-conversion-runner';
+import { readFileAsDataUrl, FileTooLargeError, formatBytes, DEFAULT_UPLOAD_MAX_BYTES } from '@/lib/file-read';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 export interface DocxToHtmlPageProps { category: PublicCategory; tool: PublicTool; }
@@ -35,14 +36,15 @@ function Body({ slug }: { slug: string }) {
     });
     return () => { cancelled = true; };
   }, [html]);
-  function pick(f: File) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setDocx(reader.result); setFileName(f.name); setHtml(''); setWarnings([]); setErr(null);
-      }
-    };
-    reader.readAsDataURL(f);
+  async function pick(f: File) {
+    try {
+      const dataUrl = await readFileAsDataUrl(f);
+      setDocx(dataUrl); setFileName(f.name); setHtml(''); setWarnings([]); setErr(null);
+    } catch (e) {
+      setErr(e instanceof FileTooLargeError
+        ? t('shell.error_file_too_large', { defaultValue: `"${f.name}" is too large (max ${formatBytes(DEFAULT_UPLOAD_MAX_BYTES)}).`, name: f.name, size: formatBytes(DEFAULT_UPLOAD_MAX_BYTES) })
+        : t('shell.error_file_read', { defaultValue: `Could not read "${f.name}".`, name: f.name }));
+    }
   }
   function clear() { setDocx(''); setFileName(''); setHtml(''); setWarnings([]); setErr(null); if (fileRef.current) fileRef.current.value = ''; }
   async function run() {
