@@ -545,6 +545,7 @@ function numberListGenerator(inputs: RunInputs): RunOutputs {
   const step = Math.max(1, Math.round(asNumber(inputs.step, 1)));
   const mode = asString(inputs.mode, 'range');
   const separator = asString(inputs.separator, '\n');
+  if (end < start) throw new Error('"start" must be less than or equal to "end".');
   if (end - start > 100_000) throw new Error('Range too large (max 100k items)');
   const list: number[] = [];
   if (mode === 'primes') {

@@ -137,7 +137,9 @@ async function pdfRotate(inputs: RunInputs): Promise<RunOutputs> {
   for (const pageNum of pageSelection) {
     const page = src.getPage(pageNum - 1);
     const current = page.getRotation().angle;
-    page.setRotation(pdfDegrees((current + deg) % 360));
+    // Normalize to a non-negative 0/90/180/270 — a negative `deg` (e.g. -90) or
+    // negative current angle could otherwise yield a negative /Rotate value.
+    page.setRotation(pdfDegrees(((current + deg) % 360 + 360) % 360));
   }
   const bytes = await src.save();
   return {

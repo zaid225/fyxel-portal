@@ -413,9 +413,11 @@ function inrFormatter(inputs: RunInputs): RunOutputs {
   } else throw new ValidationError(`Input 'amount' is required`);
 
   const isNegative = amount < 0;
-  const abs = Math.abs(amount);
-  const intPart = Math.floor(abs);
-  const decPart = abs - intPart;
+  // Round to 2 decimals FIRST so a .99x carry propagates into the rupee part
+  // (999.995 → 1,000.00, not "999.00" with the carried rupee silently dropped).
+  const rounded = Math.round(Math.abs(amount) * 100) / 100;
+  const intPart = Math.floor(rounded);
+  const decCents = Math.round((rounded - intPart) * 100);
 
   // Indian grouping: last 3 digits then groups of 2.
   const intStr = String(intPart);
@@ -429,16 +431,16 @@ function inrFormatter(inputs: RunInputs): RunOutputs {
     formatted = `${restGrouped},${last3}`;
   }
   // Append decimal if non-zero
-  if (decPart > 0) {
-    formatted += '.' + decPart.toFixed(2).slice(2);
+  if (decCents > 0) {
+    formatted += '.' + String(decCents).padStart(2, '0');
   }
   const sign = isNegative ? '-' : '';
 
   // Lakh/Crore word form
   let words = '';
-  if (abs >= 10_000_000) words = `${(abs / 10_000_000).toFixed(2).replace(/\.?0+$/, '')} Crore`;
-  else if (abs >= 100_000) words = `${(abs / 100_000).toFixed(2).replace(/\.?0+$/, '')} Lakh`;
-  else if (abs >= 1000) words = `${(abs / 1000).toFixed(2).replace(/\.?0+$/, '')} Thousand`;
+  if (rounded >= 10_000_000) words = `${(rounded / 10_000_000).toFixed(2).replace(/\.?0+$/, '')} Crore`;
+  else if (rounded >= 100_000) words = `${(rounded / 100_000).toFixed(2).replace(/\.?0+$/, '')} Lakh`;
+  else if (rounded >= 1000) words = `${(rounded / 1000).toFixed(2).replace(/\.?0+$/, '')} Thousand`;
   else words = String(intPart);
 
   return {

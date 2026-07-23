@@ -90,20 +90,23 @@ function metaTagGenerator(inputs: RunInputs): RunOutputs {
 // ──────────────────────────────────────────────────────────────────────
 // 2. h1_tag_checker — count H1s, find missing/multiple, report.
 // ──────────────────────────────────────────────────────────────────────
-const H1_REGEX = /<h1\b[^>]*>([\s\S]*?)<\/h1>/gi;
 function h1TagChecker(inputs: RunInputs): RunOutputs {
   const html = requireString(inputs, 'html');
-  const matches = [...html.matchAll(H1_REGEX)];
-  const contents = matches.map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
+  // Parse via DOMParser (like every other checker in this file) so <h1> strings
+  // inside comments, <script>/<style> blocks, or attributes are NOT false-counted
+  // — the old raw regex reported those as extra "multiple H1s".
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const h1s = Array.from(doc.querySelectorAll('h1'));
+  const contents = h1s.map((el) => (el.textContent ?? '').trim());
   const status =
-    matches.length === 0 ? 'missing' :
-    matches.length === 1 ? 'ok' : 'multiple';
+    h1s.length === 0 ? 'missing' :
+    h1s.length === 1 ? 'ok' : 'multiple';
   let recommendation: string;
   if (status === 'missing') recommendation = 'No H1 found. Every indexable page needs exactly one H1 — Google uses it as a strong topic signal.';
   else if (status === 'multiple') recommendation = 'Multiple H1s found. Use one H1 per page; convert the others to H2.';
   else recommendation = 'Exactly one H1 — perfect.';
   return {
-    count: matches.length,
+    count: h1s.length,
     contents,
     status,
     recommendation,
