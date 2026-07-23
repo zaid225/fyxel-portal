@@ -573,12 +573,16 @@ function numberToWordsImpl(n: number): string {
 interface Slab { upTo: number; rate: number }
 // New Regime — Budget 2025 (effective AY 2026-27 / FY 2025-26).
 // Rebate u/s 87A: zero tax up to ₹12,00,000 taxable income (raised in Budget 2025).
+// Budget 2025 New Regime slabs: 0-4L nil, 4-8L 5%, 8-12L 10%, 12-16L 15%,
+// 16-20L 20%, 20-24L 25%, >24L 30%. (The old code used the stale FY2023-24
+// 3/6/9/12/15L brackets with no 25% band → ~50% overstatement above ₹12L.)
 const SLABS_FY25_26_NEW: Slab[] = [
-  { upTo: 300_000, rate: 0 },
-  { upTo: 600_000, rate: 0.05 },
-  { upTo: 900_000, rate: 0.10 },
-  { upTo: 1_200_000, rate: 0.15 },
-  { upTo: 1_500_000, rate: 0.20 },
+  { upTo: 400_000, rate: 0 },
+  { upTo: 800_000, rate: 0.05 },
+  { upTo: 1_200_000, rate: 0.10 },
+  { upTo: 1_600_000, rate: 0.15 },
+  { upTo: 2_000_000, rate: 0.20 },
+  { upTo: 2_400_000, rate: 0.25 },
   { upTo: Infinity, rate: 0.30 },
 ];
 
@@ -699,12 +703,19 @@ function numberToWords(inputs: RunInputs): RunOutputs {
     if (!Number.isFinite(amount)) throw new ValidationError(`Invalid amount: ${raw}`);
   } else throw new ValidationError(`Input 'amount' is required`);
 
-  const intPart = Math.trunc(amount);
-  const paise = Math.round((Math.abs(amount) - Math.abs(intPart)) * 100);
+  const intPartRaw = Math.trunc(amount);
+  let paise = Math.round((Math.abs(amount) - Math.abs(intPartRaw)) * 100);
+  let intPart = intPartRaw;
+  if (paise >= 100) {
+    // Rounding carried a full rupee (e.g. 999.999 → 1000.00). Propagate it —
+    // otherwise twoDigit(100) is undefined and printed the literal "undefined Paise".
+    intPart = intPartRaw + (intPartRaw < 0 ? -1 : 1);
+    paise = 0;
+  }
   let words = numberToWordsImpl(intPart);
-  if (paise > 0) words += ` and ${twoDigit(paise)} Paise`;
-  if (Number.isInteger(amount)) words += ' Rupees only';
-  else words += ' Rupees and ' + twoDigit(paise) + ' Paise only';
+  // Single paise clause (the old code appended paise twice for non-integers).
+  if (paise > 0) words += ` Rupees and ${twoDigit(paise)} Paise only`;
+  else words += ' Rupees only';
   return {
     amount,
     words: words.trim(),

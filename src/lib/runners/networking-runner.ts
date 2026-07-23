@@ -510,7 +510,10 @@ function ipFormatConverter(inputs: RunInputs): RunOutputs {
   }
   if (octets.some((o) => o < 0 || o > 255)) throw new Error('Octets out of range 0-255.');
   const dotted = octets.join('.');
-  const integer = (octets[0]! << 24) >>> 0 | (octets[1]! << 16) | (octets[2]! << 8) | octets[3]!;
+  // Apply >>>0 to the WHOLE expression — applying it only to the first shift let
+  // the subsequent `|` ops run JS ToInt32, so any IP >= 128.x.x.x (e.g. the
+  // default 192.168.1.1) came out NEGATIVE with a "0x-..." hex string.
+  const integer = ((octets[0]! << 24) | (octets[1]! << 16) | (octets[2]! << 8) | octets[3]!) >>> 0;
   const hex = '0x' + integer.toString(16).toUpperCase().padStart(8, '0');
   const binary = octets.map((o) => o.toString(2).padStart(8, '0')).join('.');
   return {

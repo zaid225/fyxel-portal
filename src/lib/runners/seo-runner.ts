@@ -204,8 +204,13 @@ function schemaMarkupGenerator(inputs: RunInputs): RunOutputs {
     Object.assign(baseFields, fields as Record<string, unknown>);
   }
   const json = JSON.stringify(baseFields, null, 2);
-  const html = `<script type="application/ld+json">\n${json}\n</script>`;
-  return { json_ld: json, html, type };
+  // Escape <, >, & so a user-supplied value containing "</script>" can't break
+  // out of the <script> tag when the generated snippet is embedded in a live
+  // page. The escaped sequences are still valid JSON (JSON.parse decodes them),
+  // so the JSON-LD remains correct — this is how frameworks embed JSON in <script>.
+  const safeJson = json.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+  const html = `<script type="application/ld+json">\n${safeJson}\n</script>`;
+  return { json_ld: safeJson, html, type };
 }
 
 // ──────────────────────────────────────────────────────────────────────
@@ -792,7 +797,11 @@ function tfidfContent(inputs: RunInputs): RunOutputs {
   const rows: Array<{ term: string; tf: number; df: number; tfidf: number }> = [];
   for (const [term, tfVal] of tf) {
     const dfVal = df.get(term) ?? 0;
-    const idf = Math.log(N / (1 + dfVal));
+    // Smoothed IDF (always >= 0). The raw log(N/(1+df)) went NEGATIVE when the
+    // input is a single paragraph (N=1, every df=1 → idf=log(0.5)<0), which
+    // INVERTED the ranking — frequent terms sorted last. This is the common
+    // case (pasted article text with no blank lines).
+    const idf = Math.log((N + 1) / (1 + dfVal)) + 1;
     const score = tfVal * idf;
     rows.push({ term, tf: tfVal, df: dfVal, tfidf: Math.round(score * 1000) / 1000 });
   }

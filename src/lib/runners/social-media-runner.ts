@@ -47,21 +47,23 @@ function asNumber(v: unknown, dflt: number): number {
 //
 // This implementation approximates that closely:
 //   - Replace URLs with 23 placeholder chars before counting.
-//   - Iterate code points; count "wide" chars (CJK Unified, Hiragana,
-//     Katakana, Hangul) as 2; everything else as 1.
+//   - twitter-text v3 weighting: every code point weighs 2, EXCEPT the ranges
+//     below (Latin/common scripts + a few punctuation blocks) which weigh 1.
+//     So emoji, CJK, and most non-Latin scripts correctly count as 2.
 // ──────────────────────────────────────────────────────────────────────
 const URL_RX_T = /\b(?:https?:\/\/|www\.)[^\s<>"'`{}|\\^[\]]+/gi;
 function isWide(cp: number): boolean {
-  return (cp >= 0x1100 && cp <= 0x115F) ||
-    (cp >= 0x2E80 && cp <= 0x303E) ||
-    (cp >= 0x3041 && cp <= 0x33FF) ||
-    (cp >= 0x3400 && cp <= 0x4DBF) ||
-    (cp >= 0x4E00 && cp <= 0x9FFF) ||
-    (cp >= 0xA000 && cp <= 0xA4CF) ||
-    (cp >= 0xAC00 && cp <= 0xD7A3) ||
-    (cp >= 0xF900 && cp <= 0xFAFF) ||
-    (cp >= 0xFE30 && cp <= 0xFE4F) ||
-    (cp >= 0xFF00 && cp <= 0xFF60);
+  // Returns true when the code point weighs 2. Per the official twitter-text v3
+  // config, the DEFAULT weight is 2; these ranges are the weight-1 exceptions.
+  // The old table had this inverted (only CJK/Hangul weighed 2), so emoji and
+  // scripts like Ethiopic/Khmer/Runic were UNDERcounted → tweets reported under
+  // the 280 limit that X would actually reject.
+  const weight1 =
+    (cp >= 0x0000 && cp <= 0x10ff) ||
+    (cp >= 0x2000 && cp <= 0x200d) ||
+    (cp >= 0x2010 && cp <= 0x201f) ||
+    (cp >= 0x2032 && cp <= 0x2037);
+  return !weight1;
 }
 function twitterCharacterCounter(inputs: RunInputs): RunOutputs {
   const text = requireString(inputs, 'text');
