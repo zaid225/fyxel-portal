@@ -459,7 +459,17 @@
     "no_result_body": "El trabajo terminó pero no devolvió datos de detección. Inténtalo de nuevo.",
     "export_cta": "Descargar informe (JSON)",
     "caveat": "Es una señal probabilística, no una prueba. La precisión es menor con imágenes comprimidas y generadores muy nuevos.",
-    "tier_audio": "Audio-track review"
+    "tier_audio": "Audio-track review",
+    "export_group": "Download report:",
+    "export_pdf": "PDF",
+    "export_word": "Word",
+    "export_markdown": "Markdown",
+    "export_json": "JSON",
+    "meta_audio_checked": "audio track reviewed",
+    "report_generated": "Generated",
+    "report_verdict": "Verdict",
+    "report_score": "Estimated AI-likelihood",
+    "report_frames": "Frames analysed"
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

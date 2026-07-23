@@ -94,7 +94,12 @@ describe('AiVideoDetectorPage', () => {
       'tier_audio',
       'provenance_title',
       'evidence_heading',
-      'export_cta',
+      'export_group',
+      'export_pdf',
+      'export_word',
+      'export_markdown',
+      'export_json',
+      'meta_audio_checked',
     ]) {
       expect(block, `missing tools:video_detection.${key}`).toHaveProperty(key);
     }

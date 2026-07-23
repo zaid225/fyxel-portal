@@ -9902,6 +9902,11 @@ export interface ToolsResource {
     dropzone_hint: string;
     evidence_heading: string;
     export_cta: string;
+    export_group: string;
+    export_json: string;
+    export_markdown: string;
+    export_pdf: string;
+    export_word: string;
     failed_title: string;
     file_meta: string;
     frames_heading: string;
@@ -9913,6 +9918,7 @@ export interface ToolsResource {
     limit_payload_title: string;
     limited_analysis_body: string;
     limited_analysis_title: string;
+    meta_audio_checked: string;
     meta_frames: string;
     meta_llm_frames: string;
     mode_upload: string;
@@ -9927,6 +9933,10 @@ export interface ToolsResource {
     probability_readout: string;
     provenance_body: string;
     provenance_title: string;
+    report_frames: string;
+    report_generated: string;
+    report_score: string;
+    report_verdict: string;
     reset_cta: string;
     results_heading: string;
     segment_meta: string;
@@ -15237,6 +15247,11 @@ export type ToolsKey =
   | "video_detection.dropzone_hint"
   | "video_detection.evidence_heading"
   | "video_detection.export_cta"
+  | "video_detection.export_group"
+  | "video_detection.export_json"
+  | "video_detection.export_markdown"
+  | "video_detection.export_pdf"
+  | "video_detection.export_word"
   | "video_detection.failed_title"
   | "video_detection.file_meta"
   | "video_detection.frames_heading"
@@ -15248,6 +15263,7 @@ export type ToolsKey =
   | "video_detection.limit_payload_title"
   | "video_detection.limited_analysis_body"
   | "video_detection.limited_analysis_title"
+  | "video_detection.meta_audio_checked"
   | "video_detection.meta_frames"
   | "video_detection.meta_llm_frames"
   | "video_detection.mode_upload"
@@ -15262,6 +15278,10 @@ export type ToolsKey =
   | "video_detection.probability_readout"
   | "video_detection.provenance_body"
   | "video_detection.provenance_title"
+  | "video_detection.report_frames"
+  | "video_detection.report_generated"
+  | "video_detection.report_score"
+  | "video_detection.report_verdict"
   | "video_detection.reset_cta"
   | "video_detection.results_heading"
   | "video_detection.segment_meta"

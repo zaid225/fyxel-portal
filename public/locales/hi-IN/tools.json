@@ -459,7 +459,17 @@
     "no_result_body": "कार्य पूरा हुआ लेकिन कोई पहचान डेटा नहीं मिला। कृपया फिर से प्रयास करें।",
     "export_cta": "रिपोर्ट डाउनलोड करें (JSON)",
     "caveat": "यह एक संभाव्य संकेत है, प्रमाण नहीं। संपीड़ित इमेज और बिल्कुल नए जनरेटर पर सटीकता कम होती है।",
-    "tier_audio": "Audio-track review"
+    "tier_audio": "Audio-track review",
+    "export_group": "Download report:",
+    "export_pdf": "PDF",
+    "export_word": "Word",
+    "export_markdown": "Markdown",
+    "export_json": "JSON",
+    "meta_audio_checked": "audio track reviewed",
+    "report_generated": "Generated",
+    "report_verdict": "Verdict",
+    "report_score": "Estimated AI-likelihood",
+    "report_frames": "Frames analysed"
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

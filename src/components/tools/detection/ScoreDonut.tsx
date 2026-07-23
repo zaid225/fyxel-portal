@@ -134,9 +134,11 @@ function ScoreDonutImpl({
         >
           {centerNumber}
         </span>
+        {/* Label must fit INSIDE the ring's inner circle (~70% of the box) —
+            wider text visually collides with the arc (long band labels clip). */}
         <span
-          className="mt-1 max-w-[80%] text-xs font-medium leading-tight text-muted-foreground"
-          style={{ fontSize: Math.max(10, size * 0.075) }}
+          className="mt-1 max-w-[58%] break-words text-xs font-medium leading-tight text-muted-foreground"
+          style={{ fontSize: Math.max(10, size * 0.07) }}
         >
           {bandLabel}
         </span>

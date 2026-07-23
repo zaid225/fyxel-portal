@@ -53,6 +53,12 @@ import {
 import type { VideoAnomaly, VideoDetectDetail } from '@/lib/videoDetectApi';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { downloadBlob } from '@/lib/tools/export-text';
+import {
+  downloadDocReport,
+  downloadMarkdownReport,
+  downloadPdfReport,
+  type ReportLabels,
+} from './exportReport';
 import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
@@ -425,10 +431,27 @@ interface ResultDashboardProps {
 function ResultDashboard({ result }: ResultDashboardProps) {
   const { t } = useTranslation('tools');
   const reducedMotion = usePrefersReducedMotion();
+  // One orchestrated entrance: sections fade/rise in sequence (skipped under
+  // prefers-reduced-motion — the donut sweep is also disabled there).
+  const [revealed, setRevealed] = useState(reducedMotion);
+  useEffect(() => {
+    if (reducedMotion) return;
+    const id = requestAnimationFrame(() => setRevealed(true));
+    return () => cancelAnimationFrame(id);
+  }, [reducedMotion]);
+  const reveal = (order: number): { className: string; style: React.CSSProperties } => ({
+    className: cn(
+      'transition-all duration-500 ease-out',
+      revealed ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+    ),
+    style: reducedMotion ? {} : { transitionDelay: `${order * 90}ms` },
+  });
 
   const aiPercent = toPercent(result.aiProbability);
   const humanPercent = 100 - aiPercent;
-  const band = bandForPercent(aiPercent);
+  // Prefer the server's fused verdict (visual+audio, calibrated thresholds);
+  // fall back to the client band for older jobs without detail.
+  const band: Band = result.detail?.verdict ?? bandForPercent(aiPercent);
   const dominant: 'ai' | 'human' | null =
     band === 'likely-ai' ? 'ai' : band === 'likely-real' ? 'human' : null;
   const bandLabel =
@@ -438,15 +461,46 @@ function ResultDashboard({ result }: ResultDashboardProps) {
         ? t('video_detection.verdict_likely_real', { defaultValue: 'Likely real' })
         : t('video_detection.verdict_uncertain', { defaultValue: 'Uncertain' });
 
-  const exportReport = useCallback(() => {
+  const detail = result.detail;
+  const visionFrames = detail?.llm.frames_used ?? 0;
+  const audioRan = detail?.tiers.some((x) => x.engine === 'audio_llm' && x.status === 'ran') === true;
+  const manifestHit = detail?.provenance.c2pa_manifest === true && !!detail?.provenance.generator;
+
+  const reportLabels = useMemo(
+    () => buildReportLabels(t),
+    [t],
+  );
+  const reportInput = useMemo(
+    () => ({
+      aiPercent,
+      bandLabel,
+      band,
+      framesAnalyzed: result.framesAnalyzed,
+      onnxScored: result.onnxScored,
+      detail,
+      raw: result,
+    }),
+    [aiPercent, bandLabel, band, result, detail],
+  );
+  const exportJson = useCallback(() => {
     downloadBlob(REPORT_FILENAME, JSON.stringify(result, null, 2), 'application/json');
   }, [result]);
+  const exportPdf = useCallback(() => {
+    void downloadPdfReport(reportInput, reportLabels);
+  }, [reportInput, reportLabels]);
+  const exportMd = useCallback(() => {
+    downloadMarkdownReport(reportInput, reportLabels);
+  }, [reportInput, reportLabels]);
+  const exportDoc = useCallback(() => {
+    downloadDocReport(reportInput, reportLabels);
+  }, [reportInput, reportLabels]);
 
-  // Model-ran honesty (Bharadiya RQ1: an absent/uncalibrated model yields noise
-  // dressed as a percentage): onnxScored === 0 means the frame-analysis model
-  // was unavailable and the score is a weak provenance-only read — say so.
-  // undefined (older backend) makes no claim either way.
-  const limitedAnalysis = result.onnxScored === 0;
+  // Honesty banner ONLY when NOTHING pixel- or signature-informed ran: no
+  // frame model, no vision review, no audio review, no signed manifest. A 98%
+  // C2PA short-circuit (or a vision-reviewed run) must NOT carry a
+  // "weak signals" warning — that would contradict the verdict.
+  const limitedAnalysis =
+    result.onnxScored === 0 && visionFrames === 0 && !audioRan && !manifestHit;
 
   return (
     <div className="space-y-8" data-testid="aivid-result">
@@ -472,17 +526,24 @@ function ResultDashboard({ result }: ResultDashboardProps) {
         </Alert>
       ) : null}
 
-      <div className="flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        {...reveal(0)}
+        className={cn(
+          'flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center sm:justify-between',
+          reveal(0).className,
+        )}
+      >
         <div className="space-y-3">
           <Badge
             variant="outline"
             data-testid="aivid-band"
             className={cn(
+              'px-2.5 py-0.5 text-[0.8rem]',
               band === 'likely-ai' &&
-                'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+                'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300',
               band === 'likely-real' &&
                 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-              band === 'uncertain' && 'border-border bg-muted text-muted-foreground',
+              band === 'uncertain' && 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
             )}
           >
             {bandLabel}
@@ -493,17 +554,46 @@ function ResultDashboard({ result }: ResultDashboardProps) {
               defaultValue: 'Estimated AI-likelihood: {ai}%',
             })}
           </p>
-          {typeof result.onnxScored === 'number' &&
-          result.onnxScored > 0 &&
-          typeof result.framesAnalyzed === 'number' ? (
-            <p className="text-xs text-muted-foreground" data-testid="aivid-model-coverage">
-              {t('video_detection.model_coverage', {
-                scored: result.onnxScored,
-                frames: result.framesAnalyzed,
-                defaultValue: '{scored} of {frames} sampled frames scored by the detection model',
-              })}
-            </p>
-          ) : null}
+          {/* Analysis-depth chips: what actually examined this clip. */}
+          <div className="flex flex-wrap gap-1.5" data-testid="aivid-depth-chips">
+            {typeof result.framesAnalyzed === 'number' && result.framesAnalyzed > 0 ? (
+              <span className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[0.7rem] text-muted-foreground">
+                {t('video_detection.meta_frames', {
+                  count: result.framesAnalyzed,
+                  defaultValue:
+                    '{count, plural, one {# frame analysed} other {# frames analysed}}',
+                })}
+              </span>
+            ) : null}
+            {visionFrames > 0 ? (
+              <span className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[0.7rem] text-muted-foreground">
+                {t('video_detection.meta_llm_frames', {
+                  count: visionFrames,
+                  defaultValue:
+                    '{count, plural, =0 {no vision-model review} one {# frame vision-reviewed} other {# frames vision-reviewed}}',
+                })}
+              </span>
+            ) : null}
+            {audioRan ? (
+              <span className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[0.7rem] text-muted-foreground">
+                {t('video_detection.meta_audio_checked', { defaultValue: 'audio track reviewed' })}
+              </span>
+            ) : null}
+            {typeof result.onnxScored === 'number' &&
+            result.onnxScored > 0 &&
+            typeof result.framesAnalyzed === 'number' ? (
+              <span
+                className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[0.7rem] text-muted-foreground"
+                data-testid="aivid-model-coverage"
+              >
+                {t('video_detection.model_coverage', {
+                  scored: result.onnxScored,
+                  frames: result.framesAnalyzed,
+                  defaultValue: '{scored} of {frames} sampled frames scored by the detection model',
+                })}
+              </span>
+            ) : null}
+          </div>
         </div>
 
         <ScoreDonut
@@ -523,17 +613,31 @@ function ResultDashboard({ result }: ResultDashboardProps) {
       </div>
 
       {result.detail && result.detail.frames.length > 0 ? (
-        <FrameTimeline frames={result.detail.frames} />
+        <div {...reveal(1)}>
+          <FrameTimeline frames={result.detail.frames} />
+        </div>
       ) : null}
 
-      <section className="space-y-3" aria-labelledby="aivid-anomalies-heading">
-        <h3 id="aivid-anomalies-heading" className="text-sm font-medium text-muted-foreground">
-          {t('video_detection.anomalies_heading', { defaultValue: 'Flagged moments' })}
-        </h3>
-        <AnomalyTimeline anomalies={result.anomalies} />
-      </section>
+      {/* With no sampled frames (C2PA short-circuit) an empty "flagged moments"
+          section is noise — the provenance banner tells the whole story. */}
+      {result.detail && result.detail.frames.length === 0 ? null : (
+        <section
+          aria-labelledby="aivid-anomalies-heading"
+          style={reveal(2).style}
+          className={cn('space-y-3', reveal(2).className)}
+        >
+          <h3 id="aivid-anomalies-heading" className="text-sm font-medium text-muted-foreground">
+            {t('video_detection.anomalies_heading', { defaultValue: 'Flagged moments' })}
+          </h3>
+          <AnomalyTimeline anomalies={result.anomalies} />
+        </section>
+      )}
 
-      {result.detail ? <TierBreakdown detail={result.detail} /> : null}
+      {result.detail ? (
+        <div {...reveal(3)}>
+          <TierBreakdown detail={result.detail} />
+        </div>
+      ) : null}
 
       {result.detail && result.detail.provenance.c2pa_manifest && result.detail.provenance.generator ? (
         <Alert
@@ -554,24 +658,81 @@ function ResultDashboard({ result }: ResultDashboardProps) {
         </Alert>
       ) : null}
 
-      {result.detail ? <EvidencePanel evidence={result.detail.llm.evidence} /> : null}
+      {result.detail ? (
+        <div {...reveal(4)}>
+          <EvidencePanel evidence={result.detail.llm.evidence} />
+        </div>
+      ) : null}
 
-      <CaveatPanel />
+      <div {...reveal(5)}>
+        <CaveatPanel />
+      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
-          onClick={exportReport}
-          data-testid="aivid-export"
-        >
+      {/* Export bar — one report, four formats. */}
+      <div
+        style={reveal(6).style}
+        className={cn('flex flex-wrap items-center gap-2', reveal(6).className)}
+      >
+        <span className="text-xs font-medium text-muted-foreground">
+          {t('video_detection.export_group', { defaultValue: 'Download report:' })}
+        </span>
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={exportPdf} data-testid="aivid-export-pdf">
           <Download className="h-3.5 w-3.5" />
-          {t('video_detection.export_cta', { defaultValue: 'Download report (JSON)' })}
+          {t('video_detection.export_pdf', { defaultValue: 'PDF' })}
+        </Button>
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={exportDoc} data-testid="aivid-export-doc">
+          <Download className="h-3.5 w-3.5" />
+          {t('video_detection.export_word', { defaultValue: 'Word' })}
+        </Button>
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={exportMd} data-testid="aivid-export-md">
+          <Download className="h-3.5 w-3.5" />
+          {t('video_detection.export_markdown', { defaultValue: 'Markdown' })}
+        </Button>
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={exportJson} data-testid="aivid-export">
+          <Download className="h-3.5 w-3.5" />
+          {t('video_detection.export_json', { defaultValue: 'JSON' })}
         </Button>
       </div>
     </div>
   );
+}
+
+/** Localized labels handed to the report builders (exports follow UI locale). */
+function buildReportLabels(t: ReturnType<typeof useTranslation>['t']): ReportLabels {
+  return {
+    title: t('video_detection.title', { defaultValue: 'AI Video Detection Report' }),
+    generated: t('video_detection.report_generated', { defaultValue: 'Generated' }),
+    verdict: t('video_detection.report_verdict', { defaultValue: 'Verdict' }),
+    score: t('video_detection.report_score', { defaultValue: 'Estimated AI-likelihood' }),
+    framesAnalyzed: t('video_detection.report_frames', { defaultValue: 'Frames analysed' }),
+    tiersHeading: t('video_detection.tiers_heading', { defaultValue: 'How this was analyzed' }),
+    tierNames: {
+      provenance: t('video_detection.tier_provenance', { defaultValue: 'Provenance (C2PA metadata)' }),
+      onnx_clip: t('video_detection.tier_onnx', { defaultValue: 'On-device frame model' }),
+      vision_llm: t('video_detection.tier_vision', { defaultValue: 'Vision-model review' }),
+      audio_llm: t('video_detection.tier_audio', { defaultValue: 'Audio-track review' }),
+    },
+    tierStatus: {
+      ran: t('video_detection.tier_ran', { defaultValue: 'Ran' }),
+      skipped: t('video_detection.tier_skipped', { defaultValue: 'Not needed' }),
+      unavailable: t('video_detection.tier_unavailable', { defaultValue: 'Unavailable' }),
+    },
+    segmentsHeading: t('video_detection.segments_heading', { defaultValue: 'Flagged segments' }),
+    noSegments: t('video_detection.no_segments', {
+      defaultValue: 'No sustained machine-like segments were flagged in the sampled frames.',
+    }),
+    evidenceHeading: t('video_detection.evidence_heading', { defaultValue: 'What the vision model noticed' }),
+    provenanceLine: t('video_detection.provenance_body', {
+      generator: '{generator}',
+      defaultValue:
+        'This file carries a C2PA content-credentials manifest signed by {generator}, a known AI generator. This is the strongest available signal — though manifests can be edited or stripped.',
+    }),
+    caveatHeading: t('video_detection.caveats_heading', { defaultValue: 'How to read this result' }),
+    caveat: t('video_detection.what_this_means', {
+      defaultValue:
+        'This is a probabilistic signal, not a verdict. Frame sampling can miss short or partially generated segments — never treat this as proof that a video is or is not AI-generated.',
+    }),
+  };
 }
 
 // ── Error panel ───────────────────────────────────────────────────────────────
