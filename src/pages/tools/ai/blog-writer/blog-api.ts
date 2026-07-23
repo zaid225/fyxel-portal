@@ -369,6 +369,16 @@ export async function deleteBlogPost(id: string): Promise<void> {
   await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
 
+/**
+ * POST /api/blog/posts/:id/restore — bring a soft-deleted (archived) post back
+ * as a DRAFT (scheduledAt cleared; the author re-publishes manually). The
+ * inverse of deleteBlogPost, used by the "My posts" trash view. A 400 (post is
+ * not archived) / 403 / 404 surfaces as BlogApiError so the caller can toast.
+ */
+export async function restoreBlogPost(id: string): Promise<void> {
+  await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/restore`, { method: 'POST' });
+}
+
 /** POST /api/blog/posts/:id/unpublish. */
 export async function unpublishBlogPost(id: string): Promise<void> {
   await blogApiRequest(`/api/blog/posts/${encodeURIComponent(id)}/unpublish`, { method: 'POST' });
@@ -552,10 +562,20 @@ function readNextCursor(o: Record<string, unknown>): string | null {
   return typeof c === 'string' && c !== '' ? c : null;
 }
 
-/** GET /api/blog/posts?cursor=&limit= — the owner's posts + counts (keyset). */
-export async function listOwnBlogPosts(cursor: string | null, limit = 12): Promise<BlogOwnPostsPage> {
+/**
+ * GET /api/blog/posts?cursor=&limit=&status= — the owner's posts + counts (keyset).
+ * `status` selects the collection: omitted → the default active list (drafts +
+ * scheduled + published); `'archived'` → the author's soft-deleted posts (the
+ * "My posts" trash view). Same envelope/projection for both.
+ */
+export async function listOwnBlogPosts(
+  cursor: string | null,
+  limit = 12,
+  status?: 'archived',
+): Promise<BlogOwnPostsPage> {
   const qs = new URLSearchParams({ limit: String(limit) });
   if (cursor) qs.set('cursor', cursor);
+  if (status) qs.set('status', status);
   // rawBody: the own-list envelope carries `nextCursor`, `counts`, and `monthly`
   // as SIBLINGS of `data` (the row array). Unwrapping to `data` would drop them
   // (breaking the counts header, keyset pagination, and the whole monthly-quota

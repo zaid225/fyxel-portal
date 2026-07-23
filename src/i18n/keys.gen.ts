@@ -4618,6 +4618,8 @@ export interface ToolsResource {
     myposts_delete_failed: string;
     myposts_delete_title: string;
     myposts_deleted: string;
+    myposts_deleted_empty: string;
+    myposts_deleted_tab: string;
     myposts_edit: string;
     myposts_empty_hint: string;
     myposts_empty_title: string;
@@ -4627,6 +4629,9 @@ export interface ToolsResource {
     myposts_loading: string;
     myposts_new: string;
     myposts_read_time: string;
+    myposts_restore: string;
+    myposts_restore_failed: string;
+    myposts_restored: string;
     myposts_resume: string;
     myposts_scheduled_for: string;
     myposts_status_draft: string;
@@ -11078,6 +11083,8 @@ export type ToolsKey =
   | "blog_writer.myposts_delete_failed"
   | "blog_writer.myposts_delete_title"
   | "blog_writer.myposts_deleted"
+  | "blog_writer.myposts_deleted_empty"
+  | "blog_writer.myposts_deleted_tab"
   | "blog_writer.myposts_edit"
   | "blog_writer.myposts_empty_hint"
   | "blog_writer.myposts_empty_title"
@@ -11087,6 +11094,9 @@ export type ToolsKey =
   | "blog_writer.myposts_loading"
   | "blog_writer.myposts_new"
   | "blog_writer.myposts_read_time"
+  | "blog_writer.myposts_restore"
+  | "blog_writer.myposts_restore_failed"
+  | "blog_writer.myposts_restored"
   | "blog_writer.myposts_resume"
   | "blog_writer.myposts_scheduled_for"
   | "blog_writer.myposts_status_draft"

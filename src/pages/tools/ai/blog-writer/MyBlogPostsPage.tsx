@@ -29,6 +29,7 @@ import {
   Loader2,
   PenLine,
   Plus,
+  RotateCcw,
   Trash2,
   X,
 } from 'lucide-react';
@@ -52,7 +53,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { deleteBlogPost, listOwnBlogPosts, unscheduleBlogPost, type BlogOwnPostsPage } from './blog-api';
+import {
+  deleteBlogPost,
+  listOwnBlogPosts,
+  restoreBlogPost,
+  unscheduleBlogPost,
+  type BlogOwnPostsPage,
+} from './blog-api';
 import type { BlogOwnPostProjection } from '@/lib/schemas/blog';
 
 const WRITER_PATH = '/tools/ai/ai-blog-writer';
@@ -483,11 +490,198 @@ function CalendarView({ posts }: { posts: BlogOwnPostProjection[] }) {
   );
 }
 
+// ── Deleted (trash) view ────────────────────────────────────────────────────
+
+/**
+ * A soft-deleted post card. Shares PostRow's shell for visual continuity, but
+ * de-emphasized (dimmed cover, muted title) and stripped of navigation: the
+ * public URL is gone (410) so the title is NON-clickable, and the only action
+ * is Restore — which returns the post to Drafts. No Edit, no Delete here.
+ */
+function DeletedPostRow({ post }: { post: BlogOwnPostProjection }) {
+  const { t, i18n } = useTranslation('tools');
+  const queryClient = useQueryClient();
+  const title = post.title?.trim() || t('blog_writer.myposts_untitled', { defaultValue: 'Untitled draft' });
+  const mins = readMinutes(post);
+  const updated = post.updatedAt ? new Date(post.updatedAt) : null;
+  const updatedLabel =
+    updated && !Number.isNaN(updated.getTime())
+      ? updated.toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' })
+      : null;
+
+  const restore = useMutation({
+    mutationFn: () => restoreBlogPost(post.id),
+    onSuccess: () => {
+      toast.success(t('blog_writer.myposts_restored', { defaultValue: 'Post restored as a draft.' }));
+      // The post leaves the trash and rejoins the drafts list — refresh both so
+      // it disappears here and reappears there without a manual reload.
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] });
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine', 'archived'] });
+    },
+    onError: () =>
+      toast.error(
+        t('blog_writer.myposts_restore_failed', {
+          defaultValue: "Couldn't restore the post — please try again.",
+        }),
+      ),
+  });
+
+  return (
+    <article
+      className="relative flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+      data-testid="blog-myposts-deleted-card"
+    >
+      <div className="relative aspect-[16/9] w-full opacity-70 [container-type:inline-size]">
+        <CoverArt
+          seed={post.slug || post.id}
+          title={title}
+          image={coverOf(post.images)}
+          className="absolute inset-0 h-full w-full"
+        />
+        <div className="absolute left-3 top-3">
+          <Badge variant="secondary" className="shrink-0 gap-1" data-testid="blog-myposts-deleted-badge">
+            <Trash2 className="h-3 w-3" aria-hidden="true" />
+            {t('blog_writer.myposts_deleted_tab', { defaultValue: 'Deleted' })}
+          </Badge>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        {/* Non-navigable title — the public page is gone (410), so it is a plain
+            heading, never a link. */}
+        <TruncateWithTooltip
+          as="h2"
+          lines={2}
+          className="text-base font-semibold leading-snug tracking-tight text-muted-foreground"
+          text={title}
+        />
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
+          {updatedLabel ? (
+            <span>{t('blog_writer.myposts_updated', { date: updatedLabel, defaultValue: 'Updated {date}' })}</span>
+          ) : null}
+          {mins ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('blog_writer.myposts_read_time', { count: mins, defaultValue: '{count} min read' })}
+              </span>
+            </>
+          ) : null}
+          {typeof post.wordCount === 'number' && post.wordCount > 0 ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{t('blog_writer.myposts_words', { count: post.wordCount, defaultValue: '{count} words' })}</span>
+            </>
+          ) : null}
+        </div>
+
+        <div className="mt-auto flex items-center pt-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => restore.mutate()}
+            disabled={restore.isPending}
+            data-testid="blog-myposts-restore"
+          >
+            {restore.isPending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {t('blog_writer.myposts_restore', { defaultValue: 'Restore' })}
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * The trash tab body. Owns its OWN keyset query (`…,'archived'`) so archived
+ * posts only load when the tab is opened, and mirrors the page's degrade
+ * philosophy: a missing/erroring backend (retry:false) simply shows the empty
+ * "Nothing in the trash." state rather than an error wall.
+ */
+function DeletedView() {
+  const { t } = useTranslation('tools');
+  const query = useInfiniteQuery<BlogOwnPostsPage, Error>({
+    queryKey: ['blog', 'posts', 'mine', 'archived'],
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) => listOwnBlogPosts(pageParam as string | null, PAGE_SIZE, 'archived'),
+    getNextPageParam: (last) => last.nextCursor,
+    retry: false,
+    staleTime: 30_000,
+  });
+
+  const posts = useMemo(() => (query.data ? query.data.pages.flatMap((p) => p.items) : []), [query.data]);
+
+  if (query.isPending) {
+    return (
+      <div
+        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        data-testid="blog-myposts-deleted-skeleton"
+      >
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-72 rounded-3xl" />
+        ))}
+      </div>
+    );
+  }
+
+  if (posts.length === 0) {
+    return (
+      <div
+        className="flex flex-col items-center rounded-3xl border border-dashed bg-muted/20 px-6 py-20 text-center"
+        data-testid="blog-myposts-deleted-empty"
+      >
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-inset ring-border"
+        >
+          <Trash2 className="h-6 w-6" />
+        </span>
+        <p className="mt-4 text-base font-medium">
+          {t('blog_writer.myposts_deleted_empty', { defaultValue: 'Nothing in the trash.' })}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <DeletedPostRow key={post.id} post={post} />
+        ))}
+      </div>
+      {query.hasNextPage ? (
+        <div className="mt-8 flex justify-center">
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={() => void query.fetchNextPage()}
+            disabled={query.isFetchingNextPage}
+            data-testid="blog-myposts-deleted-load-more"
+          >
+            {query.isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {query.isFetchingNextPage
+              ? t('blog_writer.myposts_loading', { defaultValue: 'Loading…' })
+              : t('blog_writer.myposts_load_more', { defaultValue: 'Load more' })}
+          </Button>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export default function MyBlogPostsPage() {
   const { t } = useTranslation('tools');
-  const [view, setView] = useState<'list' | 'calendar'>('list');
+  const [view, setView] = useState<'list' | 'calendar' | 'deleted'>('list');
 
   const query = useInfiniteQuery<BlogOwnPostsPage, Error>({
     queryKey: ['blog', 'posts', 'mine'],
@@ -520,7 +714,7 @@ export default function MyBlogPostsPage() {
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {/* List | Calendar view toggle */}
+          {/* List | Calendar | Deleted view toggle */}
           <div
             className="inline-flex rounded-lg border bg-muted/40 p-0.5"
             role="group"
@@ -551,6 +745,18 @@ export default function MyBlogPostsPage() {
               <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
               {t('blog_writer.myposts_view_calendar', { defaultValue: 'Calendar' })}
             </button>
+            <button
+              type="button"
+              onClick={() => setView('deleted')}
+              aria-pressed={view === 'deleted'}
+              className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                view === 'deleted' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              }`}
+              data-testid="blog-myposts-view-deleted"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('blog_writer.myposts_deleted_tab', { defaultValue: 'Deleted' })}
+            </button>
           </div>
           <Button asChild className="gap-2">
             <Link to={WRITER_PATH} data-testid="blog-myposts-new">
@@ -561,7 +767,9 @@ export default function MyBlogPostsPage() {
         </div>
       </div>
 
-      {query.isPending ? (
+      {view === 'deleted' ? (
+        <DeletedView />
+      ) : query.isPending ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="blog-myposts-skeleton">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-72 rounded-3xl" />
