@@ -76,6 +76,7 @@ export function ListenToArticle({ slug, locked = false }: { slug: string; locked
     return () => {
       document.removeEventListener('visibilitychange', onHide);
       activeRef.current?.classList.remove('blog-tts-active');
+      overlayRef.current?.remove();
       window.speechSynthesis.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,11 +84,48 @@ export function ListenToArticle({ slug, locked = false }: { slug: string; locked
 
   if (!supported) return null;
 
+  // OVERLAY highlighter — a real DOM element drawn over the spoken block with
+  // INLINE styles (position/size/color), so no stylesheet pipeline, cascade, or
+  // paint quirk can suppress it (the CSS-class approach computed correctly yet
+  // was not visible for real users — 2026-07-23). Positioned in document
+  // coordinates, so scrolling never desyncs it; repositioned per block.
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const placeOverlay = (el: HTMLElement) => {
+    let overlay = overlayRef.current;
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.setAttribute('data-blog-tts-overlay', '');
+      overlay.setAttribute('aria-hidden', 'true');
+      const s = overlay.style;
+      s.position = 'absolute';
+      s.pointerEvents = 'none';
+      s.zIndex = '30';
+      s.borderRadius = '8px';
+      s.opacity = '0.22';
+      s.transition = 'top 0.2s ease, height 0.2s ease';
+      overlayRef.current = overlay;
+    }
+    const scope = document.querySelector('[data-blog-reader-scope]');
+    const primary = scope ? getComputedStyle(scope).getPropertyValue('--primary').trim() : '';
+    overlay.style.background = primary || '#f59e0b';
+    overlay.style.boxShadow = `-6px 0 0 0 ${primary || '#f59e0b'}`;
+    const rect = el.getBoundingClientRect();
+    overlay.style.top = `${rect.top + window.scrollY - 4}px`;
+    overlay.style.left = `${rect.left + window.scrollX - 8}px`;
+    overlay.style.width = `${rect.width + 16}px`;
+    overlay.style.height = `${rect.height + 8}px`;
+    if (!overlay.isConnected) document.body.appendChild(overlay);
+  };
+  const clearOverlay = () => {
+    overlayRef.current?.remove();
+  };
+
   const mark = (el: HTMLElement | null) => {
     activeRef.current?.classList.remove('blog-tts-active');
     activeRef.current = el;
     if (el) {
       el.classList.add('blog-tts-active');
+      placeOverlay(el);
       const calm =
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +134,8 @@ export function ListenToArticle({ slug, locked = false }: { slug: string; locked
       } catch {
         // scrollIntoView options unsupported — highlighting alone still works
       }
+    } else {
+      clearOverlay();
     }
   };
 

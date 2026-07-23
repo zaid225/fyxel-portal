@@ -1826,6 +1826,27 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
         onRerun={rerunStage}
       />
 
+      {/* LOUD loading state while an existing post hydrates (My-posts "Edit" /
+          ?post= deep link). Previously the resume fetch ran silently — the
+          editor "suddenly appeared" seconds later with no cue. */}
+      {persistence.resuming ? (
+        <Card data-testid="blog-resume-loading">
+          <CardContent className="flex items-center gap-3 py-8">
+            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-medium">
+                {t('blog_writer.resume_loading_title', { defaultValue: 'Opening your post…' })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t('blog_writer.resume_loading_body', {
+                  defaultValue: 'Loading the draft, sections, and settings — a few seconds.',
+                })}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
       {phase === 'idle' && persistence.resumeCandidate ? (
         <ResumeDraftCard
           draft={persistence.resumeCandidate}
@@ -1836,7 +1857,7 @@ function BlogWriterFlow({ toolFullSlug }: BlogWriterFlowProps) {
       ) : null}
 
       {/* Tier A entry fork: shown at idle until the user picks a path. */}
-      {phase === 'idle' && state.entryMode === null ? (
+      {phase === 'idle' && state.entryMode === null && !persistence.resuming ? (
         <BlogEntryChoice
           onChooseAI={() => dispatch({ type: 'CHOOSE_AI' })}
           onChooseCustom={() => dispatch({ type: 'START_CUSTOM' })}
