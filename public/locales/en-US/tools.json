@@ -3993,7 +3993,13 @@
     "description": "Fix grammar, spelling, and punctuation while preserving your voice. The AI returns only the corrected text — no commentary.",
     "text_label": "Text to fix",
     "text_placeholder": "Paste the text that needs grammar fixes…",
-    "text_help": "Works in any language the model supports (English, Spanish, Hindi, French, German, etc.)."
+    "text_help": "Works in any language the model supports (English, Spanish, Hindi, French, German, etc.).",
+    "dialect_label": "Spelling",
+    "dialect_options": {
+      "auto": "Keep as-is",
+      "us": "US (color)",
+      "uk": "UK (colour)"
+    }
   },
   "meta_description": {
     "title": "AI Meta Description Generator",

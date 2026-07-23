@@ -6092,6 +6092,12 @@ export interface ToolsResource {
   };
   grammar_fixer: {
     description: string;
+    dialect_label: string;
+    dialect_options: {
+      auto: string;
+      uk: string;
+      us: string;
+    };
     text_help: string;
     text_label: string;
     text_placeholder: string;
@@ -12272,6 +12278,10 @@ export type ToolsKey =
   | "gradient_generator.types.linear"
   | "gradient_generator.types.radial"
   | "grammar_fixer.description"
+  | "grammar_fixer.dialect_label"
+  | "grammar_fixer.dialect_options.auto"
+  | "grammar_fixer.dialect_options.uk"
+  | "grammar_fixer.dialect_options.us"
   | "grammar_fixer.text_help"
   | "grammar_fixer.text_label"
   | "grammar_fixer.text_placeholder"
