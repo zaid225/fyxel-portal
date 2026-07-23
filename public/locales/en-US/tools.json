@@ -3709,6 +3709,12 @@
       "3": "3 sentences",
       "5": "5 sentences",
       "10": "10 sentences"
+    },
+    "format_label": "Format",
+    "format_options": {
+      "prose": "Prose",
+      "bullets": "Bullet points",
+      "key_points": "Key points"
     }
   },
   "text_rewriter": {
@@ -3767,7 +3773,16 @@
     "topic_label": "Essay topic",
     "topic_placeholder": "e.g. The ethical implications of large language models",
     "topic_help": "Give the model enough context to take a clear angle.",
-    "word_count_label": "Target word count"
+    "word_count_label": "Target word count",
+    "tone_label": "Style",
+    "tone_options": {
+      "analytical": "Analytical",
+      "academic": "Academic",
+      "persuasive": "Persuasive",
+      "narrative": "Narrative",
+      "expository": "Expository",
+      "informative": "Informative"
+    }
   },
   "paraphrasing_tool": {
     "title": "AI Paraphrasing Tool",

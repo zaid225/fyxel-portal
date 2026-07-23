@@ -5726,6 +5726,15 @@ export interface ToolsResource {
   essay_writer: {
     description: string;
     title: string;
+    tone_label: string;
+    tone_options: {
+      academic: string;
+      analytical: string;
+      expository: string;
+      informative: string;
+      narrative: string;
+      persuasive: string;
+    };
     topic_help: string;
     topic_label: string;
     topic_placeholder: string;
@@ -9472,6 +9481,12 @@ export interface ToolsResource {
   };
   text_summarizer: {
     description: string;
+    format_label: string;
+    format_options: {
+      bullets: string;
+      key_points: string;
+      prose: string;
+    };
     length_label: string;
     length_options: {
       "1": string;
@@ -11965,6 +11980,13 @@ export type ToolsKey =
   | "essay_word_counter_readability.words"
   | "essay_writer.description"
   | "essay_writer.title"
+  | "essay_writer.tone_label"
+  | "essay_writer.tone_options.academic"
+  | "essay_writer.tone_options.analytical"
+  | "essay_writer.tone_options.expository"
+  | "essay_writer.tone_options.informative"
+  | "essay_writer.tone_options.narrative"
+  | "essay_writer.tone_options.persuasive"
   | "essay_writer.topic_help"
   | "essay_writer.topic_label"
   | "essay_writer.topic_placeholder"
@@ -14965,6 +14987,10 @@ export type ToolsKey =
   | "text_splitter.text_placeholder"
   | "text_splitter.title"
   | "text_summarizer.description"
+  | "text_summarizer.format_label"
+  | "text_summarizer.format_options.bullets"
+  | "text_summarizer.format_options.key_points"
+  | "text_summarizer.format_options.prose"
   | "text_summarizer.length_label"
   | "text_summarizer.length_options.1"
   | "text_summarizer.length_options.10"
