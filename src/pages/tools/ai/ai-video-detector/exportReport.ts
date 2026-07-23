@@ -22,6 +22,8 @@ export interface ReportLabels {
   tiersHeading: string;
   tierNames: Record<string, string>;
   tierStatus: Record<'ran' | 'skipped' | 'unavailable', string>;
+  /** Specific skip-reason labels keyed by tier note (e.g. no_audio_stream). */
+  tierNotes: Record<string, string>;
   segmentsHeading: string;
   noSegments: string;
   evidenceHeading: string;
@@ -37,13 +39,33 @@ export interface ReportInput {
   framesAnalyzed?: number;
   onnxScored?: number;
   detail?: VideoDetectDetail;
+  /** Original source filename, if any — drives a unique, descriptive report name. */
+  sourceName?: string;
   raw: unknown;
 }
 
-const BASENAME = 'ai-video-detection-report';
-
 function nowStamp(): string {
   return new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+}
+
+/** Compact UTC stamp for filenames: YYYYMMDD-HHMM. */
+function fileStamp(): string {
+  return new Date().toISOString().replace(/[-:T]/g, '').slice(0, 13).replace(/(\d{8})(\d{4})/, '$1-$2');
+}
+
+/**
+ * Unique, descriptive report basename derived from the analysed file, the
+ * verdict, the score, and a timestamp — so every download is distinct AND
+ * self-describing (e.g. `ai-report_my-clip_likely-real_36pct_20260723-1305`).
+ */
+export function reportBasename(input: ReportInput): string {
+  const stem = (input.sourceName ?? 'video')
+    .replace(/\.[a-z0-9]{1,6}$/i, '') // drop extension
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48) || 'video';
+  return `ai-report_${stem}_${input.band}_${input.aiPercent}pct_${fileStamp()}`;
 }
 
 function clock(s: number): string {
@@ -79,7 +101,7 @@ export function buildMarkdownReport(input: ReportInput, L: ReportLabels): string
     lines.push(`## ${L.tiersHeading}`, '', '| | | |', '|---|---|---|');
     for (const tier of d.tiers) {
       const name = L.tierNames[tier.engine] ?? tier.engine;
-      lines.push(`| ${name} | ${L.tierStatus[tier.status]} | ${tier.status === 'ran' ? pct(tier.p_ai) : '—'} |`);
+      lines.push(`| ${name} | ${(L.tierNotes[tier.note] ?? L.tierStatus[tier.status])} | ${tier.status === 'ran' ? pct(tier.p_ai) : '—'} |`);
     }
     lines.push('');
   }
@@ -105,7 +127,7 @@ export function buildMarkdownReport(input: ReportInput, L: ReportLabels): string
 }
 
 export function downloadMarkdownReport(input: ReportInput, L: ReportLabels): void {
-  downloadBlob(`${BASENAME}.md`, buildMarkdownReport(input, L), 'text/markdown');
+  downloadBlob(`${reportBasename(input)}.md`, buildMarkdownReport(input, L), 'text/markdown');
 }
 
 // ── Word (.doc via HTML) ─────────────────────────────────────────────────────
@@ -126,7 +148,7 @@ export function buildDocReport(input: ReportInput, L: ReportLabels): string {
     .map(
       (t) =>
         `<tr><td>${esc(L.tierNames[t.engine] ?? t.engine)}</td>` +
-        `<td>${esc(L.tierStatus[t.status])}</td>` +
+        `<td>${esc((L.tierNotes[t.note] ?? L.tierStatus[t.status]))}</td>` +
         `<td style="text-align:right">${t.status === 'ran' ? pct(t.p_ai) : '—'}</td></tr>`,
     )
     .join('');
@@ -174,7 +196,7 @@ export function buildDocReport(input: ReportInput, L: ReportLabels): string {
 }
 
 export function downloadDocReport(input: ReportInput, L: ReportLabels): void {
-  downloadBlob(`${BASENAME}.doc`, buildDocReport(input, L), 'application/msword');
+  downloadBlob(`${reportBasename(input)}.doc`, buildDocReport(input, L), 'application/msword');
 }
 
 // ── PDF (pdf-lib, designed) ──────────────────────────────────────────────────
@@ -275,7 +297,7 @@ export async function downloadPdfReport(input: ReportInput, L: ReportLabels): Pr
       ensure(18);
       const name = L.tierNames[tier.engine] ?? tier.engine;
       page.drawText(safe(name), { x: M, y, size: 10.5, font: bold, color: ink });
-      page.drawText(safe(L.tierStatus[tier.status]), { x: M + 220, y, size: 10.5, font, color: mut });
+      page.drawText(safe((L.tierNotes[tier.note] ?? L.tierStatus[tier.status])), { x: M + 220, y, size: 10.5, font, color: mut });
       page.drawText(tier.status === 'ran' ? pct(tier.p_ai) : '—', {
         x: W - M - 40, y, size: 10.5, font: bold, color: tier.status === 'ran' ? accent : mut,
       });
@@ -310,5 +332,5 @@ export async function downloadPdfReport(input: ReportInput, L: ReportLabels): Pr
   }
 
   const bytes = await doc.save();
-  downloadBlob(`${BASENAME}.pdf`, new Blob([bytes as BlobPart], { type: 'application/pdf' }), 'application/pdf');
+  downloadBlob(`${reportBasename(input)}.pdf`, new Blob([bytes as BlobPart], { type: 'application/pdf' }), 'application/pdf');
 }

@@ -100,6 +100,9 @@ describe('AiVideoDetectorPage', () => {
       'export_markdown',
       'export_json',
       'meta_audio_checked',
+      'analysis_options',
+      'option_video_label',
+      'option_audio_label',
     ]) {
       expect(block, `missing tools:video_detection.${key}`).toHaveProperty(key);
     }

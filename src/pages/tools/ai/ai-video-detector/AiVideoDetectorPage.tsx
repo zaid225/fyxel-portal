@@ -42,6 +42,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
+import { Switch } from '@/components/ui/switch';
 import { ScoreDonut } from '@/components/tools/detection/ScoreDonut';
 import { usePlan } from '@/hooks/usePlan';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
@@ -57,6 +58,7 @@ import {
   downloadDocReport,
   downloadMarkdownReport,
   downloadPdfReport,
+  reportBasename,
   type ReportLabels,
 } from './exportReport';
 import { cn } from '@/lib/utils';
@@ -70,8 +72,6 @@ const PRO_SATISFYING_PLANS = new Set(['pro', 'pro_plus', 'team']);
 // Permissive client-side accept list — the backend is the source of truth for
 // UNSUPPORTED_VIDEO_TYPE, so we never hard-block here, only hint the picker.
 const VIDEO_ACCEPT = 'video/*,.mkv,.avi,.mov,.webm,.mp4';
-
-const REPORT_FILENAME = 'ai-video-detection-report.json';
 
 // Backend plan-economics rejections → plan-aware upsell instead of a scary error.
 const PLAN_LIMIT_CODES = new Set(['PAYLOAD_TOO_LARGE', 'QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED']);
@@ -327,11 +327,17 @@ function TierBreakdown({ detail }: TierBreakdownProps) {
         {detail.tiers.map((tier) => {
           const label = TIER_LABEL_KEYS[tier.engine] ?? { key: tier.engine, def: tier.engine };
           const ran = tier.status === 'ran';
+          // Skip reasons get honest, specific labels — "Not needed" for a clip
+          // with no audio track was misleading.
           const statusLabel = ran
             ? t('video_detection.tier_ran', { defaultValue: 'Ran' })
             : tier.status === 'unavailable'
               ? t('video_detection.tier_unavailable', { defaultValue: 'Unavailable' })
-              : t('video_detection.tier_skipped', { defaultValue: 'Not needed' });
+              : tier.note === 'no_audio_stream'
+                ? t('video_detection.tier_no_audio', { defaultValue: 'No audio track' })
+                : tier.note === 'user_disabled'
+                  ? t('video_detection.tier_user_off', { defaultValue: 'Turned off' })
+                  : t('video_detection.tier_skipped', { defaultValue: 'Not needed' });
           return (
             <li
               key={tier.engine}
@@ -426,9 +432,11 @@ function CaveatPanel() {
 
 interface ResultDashboardProps {
   result: NonNullable<DetectState['result']>;
+  /** Name of the analysed file — drives unique, descriptive report filenames. */
+  sourceName?: string;
 }
 
-function ResultDashboard({ result }: ResultDashboardProps) {
+function ResultDashboard({ result, sourceName }: ResultDashboardProps) {
   const { t } = useTranslation('tools');
   const reducedMotion = usePrefersReducedMotion();
   // One orchestrated entrance: sections fade/rise in sequence (skipped under
@@ -478,13 +486,14 @@ function ResultDashboard({ result }: ResultDashboardProps) {
       framesAnalyzed: result.framesAnalyzed,
       onnxScored: result.onnxScored,
       detail,
+      sourceName,
       raw: result,
     }),
-    [aiPercent, bandLabel, band, result, detail],
+    [aiPercent, bandLabel, band, result, detail, sourceName],
   );
   const exportJson = useCallback(() => {
-    downloadBlob(REPORT_FILENAME, JSON.stringify(result, null, 2), 'application/json');
-  }, [result]);
+    downloadBlob(`${reportBasename(reportInput)}.json`, JSON.stringify(result, null, 2), 'application/json');
+  }, [result, reportInput]);
   const exportPdf = useCallback(() => {
     void downloadPdfReport(reportInput, reportLabels);
   }, [reportInput, reportLabels]);
@@ -717,6 +726,10 @@ function buildReportLabels(t: ReturnType<typeof useTranslation>['t']): ReportLab
       skipped: t('video_detection.tier_skipped', { defaultValue: 'Not needed' }),
       unavailable: t('video_detection.tier_unavailable', { defaultValue: 'Unavailable' }),
     },
+    tierNotes: {
+      no_audio_stream: t('video_detection.tier_no_audio', { defaultValue: 'No audio track' }),
+      user_disabled: t('video_detection.tier_user_off', { defaultValue: 'Turned off' }),
+    },
     segmentsHeading: t('video_detection.segments_heading', { defaultValue: 'Flagged segments' }),
     noSegments: t('video_detection.no_segments', {
       defaultValue: 'No sustained machine-like segments were flagged in the sampled frames.',
@@ -944,6 +957,9 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
   const { state, runUpload, reset } = useAsyncVideoDetection();
 
   const [file, setFile] = useState<File | null>(null);
+  // Analysis options: video-frame + vision review are the always-on core;
+  // the audio-track tier is the user's choice (default ON — fusion wins).
+  const [analyzeAudio, setAnalyzeAudio] = useState(true);
   const recordedJobRef = useRef<string | null>(null);
 
   const gated = planLoaded && !PRO_SATISFYING_PLANS.has(planKey);
@@ -972,9 +988,9 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
     (e: React.FormEvent) => {
       e.preventDefault();
       if (!file || gated || busy) return;
-      void runUpload(file);
+      void runUpload(file, { analyzeAudio });
     },
-    [file, gated, busy, runUpload],
+    [file, gated, busy, runUpload, analyzeAudio],
   );
 
   const canReset = state.phase !== 'idle';
@@ -998,6 +1014,49 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
         <CardContent className="space-y-4">
           <form onSubmit={submitUpload} className="space-y-4">
             <VideoDropzone file={file} onFile={setFile} disabled={busy || gated} />
+
+            {/* Analysis options — what this run will examine. */}
+            <fieldset
+              className="space-y-2 rounded-md border border-border bg-muted/20 p-3"
+              data-testid="aivid-options"
+            >
+              <legend className="px-1 text-xs font-medium text-muted-foreground">
+                {t('video_detection.analysis_options', { defaultValue: 'Analysis options' })}
+              </legend>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium">
+                    {t('video_detection.option_video_label', { defaultValue: 'Video frame analysis' })}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('video_detection.option_video_help', {
+                      defaultValue: 'Frame sampling, provenance scan, and vision-model review — always on.',
+                    })}
+                  </p>
+                </div>
+                <Switch checked disabled aria-label={t('video_detection.option_video_label', { defaultValue: 'Video frame analysis' })} />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium">
+                    {t('video_detection.option_audio_label', { defaultValue: 'Audio-track analysis' })}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('video_detection.option_audio_help', {
+                      defaultValue: 'Checks the soundtrack for voice-clone and synthetic-audio tells, fused into the verdict.',
+                    })}
+                  </p>
+                </div>
+                <Switch
+                  checked={analyzeAudio}
+                  onCheckedChange={setAnalyzeAudio}
+                  disabled={busy || gated}
+                  data-testid="aivid-option-audio"
+                  aria-label={t('video_detection.option_audio_label', { defaultValue: 'Audio-track analysis' })}
+                />
+              </div>
+            </fieldset>
+
             <Button
               type="submit"
               size="lg"
@@ -1046,7 +1105,7 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
               disabled={busy || gated}
               data-testid="aivid-rerun"
               onClick={() => {
-                if (file) void runUpload(file);
+                if (file) void runUpload(file, { analyzeAudio });
               }}
             >
               <RefreshCw className="h-4 w-4" />
@@ -1057,7 +1116,7 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
         <CardContent>
           {state.phase === 'done' && state.result ? (
             <div data-testid="aivid-output">
-              <ResultDashboard result={state.result} />
+              <ResultDashboard result={state.result} sourceName={file?.name} />
             </div>
           ) : (
             <p className="text-sm text-muted-foreground" data-testid="aivid-placeholder">

@@ -176,7 +176,7 @@ export function useAsyncVideoDetection() {
 
   // ── MODE B ─────────────────────────────────────────────────────────────────
   const runUpload = useCallback(
-    async (file: File): Promise<void> => {
+    async (file: File, opts?: { analyzeAudio?: boolean }): Promise<void> => {
       abortRef.current?.abort();
       const ctrl = new AbortController();
       abortRef.current = ctrl;
@@ -209,7 +209,13 @@ export function useAsyncVideoDetection() {
         // 3. confirm → queued.
         safeSet({ phase: 'submitting', source: 'upload', jobId: job_id, uploadProgress: 100 });
         await completeUpload(
-          { job_id, r2_key: upload.key, content_type: contentType, size: file.size },
+          {
+            job_id,
+            r2_key: upload.key,
+            content_type: contentType,
+            size: file.size,
+            ...(opts?.analyzeAudio !== undefined ? { analyze_audio: opts.analyzeAudio } : {}),
+          },
           ctrl.signal,
         );
         if (ctrl.signal.aborted) return;

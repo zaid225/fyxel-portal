@@ -62,7 +62,14 @@ function ScoreDonutImpl({
   const humanLen = (C * humanPercent) / 100;
   const arcTransition = reducedMotion ? undefined : 'stroke-dasharray 700ms ease-out';
 
-  const centerNumber = inconclusive || dominant === null ? '—' : `${dominant === 'ai' ? aiPercent : humanPercent}%`;
+  // Always show a number — an uncertain result still has a measured
+  // AI-likelihood, and a bare "—" reads as "no result" (users asked to see the
+  // percentage). Uncertain keeps the muted color + neutral ring so the number
+  // never reads as a confident verdict; a confident band shows the dominant side.
+  const centerNumber =
+    inconclusive || dominant === null
+      ? `${aiPercent}%`
+      : `${dominant === 'ai' ? aiPercent : humanPercent}%`;
 
   return (
     <div

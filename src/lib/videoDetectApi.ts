@@ -291,7 +291,14 @@ export function putToR2WithProgress(
 }
 
 export async function completeUpload(
-  input: { job_id: string; r2_key: string; content_type: string; size: number },
+  input: {
+    job_id: string;
+    r2_key: string;
+    content_type: string;
+    size: number;
+    /** false ⇒ processor skips the audio-track tier (visual-only analysis). */
+    analyze_audio?: boolean;
+  },
   signal?: AbortSignal,
 ): Promise<QueuedResponse> {
   const body = await requestJson('/api/detect/video/upload-complete', {

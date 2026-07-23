@@ -9960,12 +9960,14 @@ export interface ToolsResource {
     status_submitting: string;
     status_uploading: string;
     tier_audio: string;
+    tier_no_audio: string;
     tier_onnx: string;
     tier_provenance: string;
     tier_ran: string;
     tier_score: string;
     tier_skipped: string;
     tier_unavailable: string;
+    tier_user_off: string;
     tier_vision: string;
     tiers_heading: string;
     timeline_aria: string;
@@ -15319,12 +15321,14 @@ export type ToolsKey =
   | "video_detection.status_submitting"
   | "video_detection.status_uploading"
   | "video_detection.tier_audio"
+  | "video_detection.tier_no_audio"
   | "video_detection.tier_onnx"
   | "video_detection.tier_provenance"
   | "video_detection.tier_ran"
   | "video_detection.tier_score"
   | "video_detection.tier_skipped"
   | "video_detection.tier_unavailable"
+  | "video_detection.tier_user_off"
   | "video_detection.tier_vision"
   | "video_detection.tiers_heading"
   | "video_detection.timeline_aria"
