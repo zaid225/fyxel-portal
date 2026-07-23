@@ -1,0 +1,101 @@
+// Regression tests for Wave-1 audit fixes (commit 8f2a92c). Each `it` pins a
+// specific correctness bug found by the category-runner audit so it can't
+// silently regress. Deterministic, timezone-independent assertions only.
+
+import { describe, expect, it } from 'vitest';
+
+import { run as codeRun } from '@/lib/runners/code-runner';
+import { run as textRun } from '@/lib/runners/text-runner';
+import { run as mathRun } from '@/lib/runners/math-runner';
+import { run as colorRun } from '@/lib/runners/color-converter-runner';
+import { run as jsonRun } from '@/lib/runners/json_data-runner';
+import { run as timeRun } from '@/lib/runners/time-date-runner';
+
+async function out(p: Promise<any>): Promise<any> {
+  const r = await p;
+  expect(r.ok).toBe(true);
+  return r.outputs;
+}
+
+describe('Wave-1 fixes — code', () => {
+  it('chmod_calculator keeps the setuid bit (4755 → rwsr-xr-x)', async () => {
+    const o = await out(codeRun({ toolId: 'code.chmod_calculator', inputs: { mode: '4755' } } as any));
+    expect(o.symbolic).toBe('rwsr-xr-x');
+    expect(o.setuid).toBe(true);
+  });
+  it('chmod_calculator sticky bit (1755 → rwxr-xr-t)', async () => {
+    const o = await out(codeRun({ toolId: 'code.chmod_calculator', inputs: { mode: '1755' } } as any));
+    expect(o.symbolic).toBe('rwxr-xr-t');
+    expect(o.sticky).toBe(true);
+  });
+  it('regex_to_english distinguishes {2,} (at-least) from {2} (exact)', async () => {
+    const atLeast = await out(codeRun({ toolId: 'code.regex_to_english', inputs: { regex: 'a{2,}' } } as any));
+    const exact = await out(codeRun({ toolId: 'code.regex_to_english', inputs: { regex: 'a{2}' } } as any));
+    expect(JSON.stringify(atLeast).toLowerCase()).toContain('or more');
+    expect(JSON.stringify(exact).toLowerCase()).toContain('exactly 2');
+  });
+});
+
+describe('Wave-1 fixes — text', () => {
+  it('find_replace regex mode substitutes $1/$2 backreferences', async () => {
+    const o = await out(textRun({
+      toolId: 'text.find_replace',
+      inputs: { text: 'John Smith', find: '(\\w+) (\\w+)', replace: '$2 $1', regex: true },
+    } as any));
+    expect(o.result ?? o.text ?? o.output).toContain('Smith John');
+  });
+  it('number_to_words handles quadrillions (1e15)', async () => {
+    const o = await out(textRun({ toolId: 'text.number_to_words_english', inputs: { number: 1e15 } } as any));
+    expect(JSON.stringify(o).toLowerCase()).toContain('quadrillion');
+  });
+});
+
+describe('Wave-1 fixes — math', () => {
+  it('number_base_converter parses hex starting with 0B (0B5A → 2906)', async () => {
+    const o = await out(mathRun({
+      toolId: 'math.number_base_converter',
+      inputs: { value: '0B5A', from: 'hex', to: 'decimal' },
+    } as any));
+    expect(o.decimal_value).toBe(2906);
+    expect(o.value).toBe('2906');
+  });
+  it('number_base_converter rejects trailing garbage (12G in hex)', async () => {
+    const r = await mathRun({
+      toolId: 'math.number_base_converter',
+      inputs: { value: '12G', from: 'hex', to: 'decimal' },
+    } as any);
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('Wave-1 fixes — color', () => {
+  it('color_palette monochromatic returns DISTINCT colors', async () => {
+    const o = await out(colorRun({
+      toolId: 'color.color_palette',
+      inputs: { color: '#3366cc', scheme: 'monochromatic', count: 5 },
+    } as any));
+    const uniq = new Set(o.palette as string[]);
+    expect(uniq.size).toBeGreaterThan(1);
+  });
+});
+
+describe('Wave-1 fixes — json-data', () => {
+  it('json_to_xml wraps a top-level array under a single root', async () => {
+    const o = await out(jsonRun({ toolId: 'json_data.json_to_xml', inputs: { text: '[1,2,3]' } } as any));
+    // Exactly one <root> element, with repeated <item> children.
+    expect((o.text.match(/<root>/g) ?? []).length).toBe(1);
+    expect((o.text.match(/<item>/g) ?? []).length).toBe(3);
+  });
+  it('xml_to_json rejects malformed XML instead of faking success', async () => {
+    const r = await jsonRun({ toolId: 'json_data.xml_to_json', inputs: { text: 'not xml at all' } } as any);
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('Wave-1 fixes — time-date', () => {
+  it('cron_explain describes */15 as every 15 minutes (not garbled)', async () => {
+    const o = await out(timeRun({ toolId: 'time_date.cron_explain', inputs: { expression: '*/15 * * * *' } } as any));
+    expect(o.summary.toLowerCase()).toContain('every 15 minutes');
+    expect(o.summary).not.toContain('*/15');
+  });
+});
