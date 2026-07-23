@@ -417,7 +417,7 @@
     "limited_analysis_body": "The frame-analysis model was not available for this run, so this estimate comes from weaker file-level signals only. Treat it as a rough hint, not a reliable measurement.",
     "model_coverage": "{scored} of {frames} sampled frames scored by the detection model",
     "timeline_heading": "Per-frame timeline",
-    "timeline_aria": "Per-frame AI-likelihood across {frames} sampled frames. Higher points are more machine-like. A probabilistic signal, not a verdict.",
+    "timeline_aria": "फ़्रेम टाइमलाइन: {frames} सैंपल किए गए फ़्रेम, {segments} चिह्नित खंड। समय के साथ प्रति-फ़्रेम AI-संभावना — एक संभाव्य संकेत, कोई फैसला नहीं।",
     "tiers_heading": "How this was analyzed",
     "tier_provenance": "Provenance (C2PA metadata)",
     "tier_onnx": "On-device frame model",
@@ -445,7 +445,6 @@
     "meta_frames": "{count, plural, one {# फ़्रेम का विश्लेषण हुआ} other {# फ़्रेमों का विश्लेषण हुआ}}",
     "meta_llm_frames": "{count, plural, =0 {कोई विज़न-मॉडल समीक्षा नहीं} one {# फ़्रेम की विज़न-समीक्षा हुई} other {# फ़्रेमों की विज़न-समीक्षा हुई}}",
     "donut_aria": "इस वीडियो के लिए अनुमानित AI-संभावना {ai} प्रतिशत, मानव-संभावना {human} प्रतिशत। यह एक संभाव्य संकेतक है, कोई फैसला नहीं।",
-    "timeline_aria": "फ़्रेम टाइमलाइन: {frames} सैंपल किए गए फ़्रेम, {segments} चिह्नित खंड। समय के साथ प्रति-फ़्रेम AI-संभावना — एक संभाव्य संकेत, कोई फैसला नहीं।",
     "legend_frame": "सैंपल किया गया फ़्रेम",
     "legend_llm": "विज़न-मॉडल द्वारा समीक्षित",
     "legend_flagged": "चिह्नित खंड",
@@ -459,7 +458,8 @@
     "no_result_title": "कोई विश्लेषण डेटा नहीं",
     "no_result_body": "कार्य पूरा हुआ लेकिन कोई पहचान डेटा नहीं मिला। कृपया फिर से प्रयास करें।",
     "export_cta": "रिपोर्ट डाउनलोड करें (JSON)",
-    "caveat": "यह एक संभाव्य संकेत है, प्रमाण नहीं। संपीड़ित इमेज और बिल्कुल नए जनरेटर पर सटीकता कम होती है।"
+    "caveat": "यह एक संभाव्य संकेत है, प्रमाण नहीं। संपीड़ित इमेज और बिल्कुल नए जनरेटर पर सटीकता कम होती है।",
+    "tier_audio": "Audio-track review"
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

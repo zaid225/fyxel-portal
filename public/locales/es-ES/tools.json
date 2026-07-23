@@ -417,7 +417,7 @@
     "limited_analysis_body": "The frame-analysis model was not available for this run, so this estimate comes from weaker file-level signals only. Treat it as a rough hint, not a reliable measurement.",
     "model_coverage": "{scored} of {frames} sampled frames scored by the detection model",
     "timeline_heading": "Per-frame timeline",
-    "timeline_aria": "Per-frame AI-likelihood across {frames} sampled frames. Higher points are more machine-like. A probabilistic signal, not a verdict.",
+    "timeline_aria": "Línea de tiempo de fotogramas: {frames} fotogramas muestreados, {segments} segmentos marcados. Probabilidad de IA por fotograma a lo largo del tiempo — una señal probabilística, no un veredicto.",
     "tiers_heading": "How this was analyzed",
     "tier_provenance": "Provenance (C2PA metadata)",
     "tier_onnx": "On-device frame model",
@@ -445,7 +445,6 @@
     "meta_frames": "{count, plural, one {# fotograma analizado} other {# fotogramas analizados}}",
     "meta_llm_frames": "{count, plural, =0 {sin revisión con modelo de visión} one {# fotograma revisado con modelo de visión} other {# fotogramas revisados con modelo de visión}}",
     "donut_aria": "Probabilidad estimada de IA {ai} por ciento, probabilidad humana {human} por ciento para este vídeo. Es un indicador probabilístico, no un veredicto.",
-    "timeline_aria": "Línea de tiempo de fotogramas: {frames} fotogramas muestreados, {segments} segmentos marcados. Probabilidad de IA por fotograma a lo largo del tiempo — una señal probabilística, no un veredicto.",
     "legend_frame": "Fotograma muestreado",
     "legend_llm": "Revisado con modelo de visión",
     "legend_flagged": "Segmento marcado",
@@ -459,7 +458,8 @@
     "no_result_title": "Sin datos de análisis",
     "no_result_body": "El trabajo terminó pero no devolvió datos de detección. Inténtalo de nuevo.",
     "export_cta": "Descargar informe (JSON)",
-    "caveat": "Es una señal probabilística, no una prueba. La precisión es menor con imágenes comprimidas y generadores muy nuevos."
+    "caveat": "Es una señal probabilística, no una prueba. La precisión es menor con imágenes comprimidas y generadores muy nuevos.",
+    "tier_audio": "Audio-track review"
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

@@ -303,6 +303,7 @@ const TIER_LABEL_KEYS: Record<string, { key: string; def: string }> = {
   provenance: { key: 'tier_provenance', def: 'Provenance (C2PA metadata)' },
   onnx_clip: { key: 'tier_onnx', def: 'On-device frame model' },
   vision_llm: { key: 'tier_vision', def: 'Vision-model review' },
+  audio_llm: { key: 'tier_audio', def: 'Audio-track review' },
 };
 
 interface TierBreakdownProps {

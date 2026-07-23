@@ -6203,7 +6203,7 @@
     "limited_analysis_body": "The frame-analysis model was not available for this run, so this estimate comes from weaker file-level signals only. Treat it as a rough hint, not a reliable measurement.",
     "model_coverage": "{scored} of {frames} sampled frames scored by the detection model",
     "timeline_heading": "Per-frame timeline",
-    "timeline_aria": "Per-frame AI-likelihood across {frames} sampled frames. Higher points are more machine-like. A probabilistic signal, not a verdict.",
+    "timeline_aria": "Frame timeline: {frames} sampled frames, {segments} flagged segments. Per-frame AI-likelihood over time — a probabilistic signal, not a verdict.",
     "tiers_heading": "How this was analyzed",
     "tier_provenance": "Provenance (C2PA metadata)",
     "tier_onnx": "On-device frame model",
@@ -6231,7 +6231,6 @@
     "meta_frames": "{count, plural, one {# frame analysed} other {# frames analysed}}",
     "meta_llm_frames": "{count, plural, =0 {no vision-model review} one {# frame vision-reviewed} other {# frames vision-reviewed}}",
     "donut_aria": "Estimated AI-likelihood {ai} percent, human-likelihood {human} percent for this video. This is a probabilistic proxy, not a verdict.",
-    "timeline_aria": "Frame timeline: {frames} sampled frames, {segments} flagged segments. Per-frame AI-likelihood over time — a probabilistic signal, not a verdict.",
     "legend_frame": "Sampled frame",
     "legend_llm": "Vision-model reviewed",
     "legend_flagged": "Flagged segment",
@@ -6245,7 +6244,8 @@
     "no_result_title": "No analysis payload",
     "no_result_body": "The job completed but returned no detection payload. Please try again.",
     "export_cta": "Download report (JSON)",
-    "caveat": "This is a probabilistic signal, not proof. Accuracy is lower on compressed images and brand-new generators."
+    "caveat": "This is a probabilistic signal, not proof. Accuracy is lower on compressed images and brand-new generators.",
+    "tier_audio": "Audio-track review"
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

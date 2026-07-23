@@ -9935,6 +9935,7 @@ export interface ToolsResource {
     status_queued: string;
     status_submitting: string;
     status_uploading: string;
+    tier_audio: string;
     tier_onnx: string;
     tier_provenance: string;
     tier_ran: string;
@@ -15269,6 +15270,7 @@ export type ToolsKey =
   | "video_detection.status_queued"
   | "video_detection.status_submitting"
   | "video_detection.status_uploading"
+  | "video_detection.tier_audio"
   | "video_detection.tier_onnx"
   | "video_detection.tier_provenance"
   | "video_detection.tier_ran"

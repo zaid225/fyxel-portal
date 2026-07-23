@@ -91,6 +91,7 @@ describe('AiVideoDetectorPage', () => {
       'tier_provenance',
       'tier_onnx',
       'tier_vision',
+      'tier_audio',
       'provenance_title',
       'evidence_heading',
       'export_cta',
