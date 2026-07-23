@@ -6919,14 +6919,25 @@ export interface ToolsResource {
     title: string;
   };
   instagram_story_generator: {
-    bg_label: string;
+    avatar_label: string;
+    background_label: string;
+    controls_heading: string;
+    cta_label: string;
     description: string;
     download_cta: string;
-    fg_label: string;
-    footer_label: string;
-    subtitle_label: string;
+    headline_label: string;
+    mode_aria: string;
+    mode_mockup: string;
+    mode_write: string;
+    preparing: string;
+    send_message: string;
+    subtext_label: string;
+    time_label: string;
     title: string;
-    title_label: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
+    username_label: string;
   };
   invoice_id_generator: {
     copy_all: string;
@@ -12952,14 +12963,25 @@ export type ToolsKey =
   | "instagram_post_generator.style_options.photographic"
   | "instagram_post_generator.style_options.vibrant"
   | "instagram_post_generator.title"
-  | "instagram_story_generator.bg_label"
+  | "instagram_story_generator.avatar_label"
+  | "instagram_story_generator.background_label"
+  | "instagram_story_generator.controls_heading"
+  | "instagram_story_generator.cta_label"
   | "instagram_story_generator.description"
   | "instagram_story_generator.download_cta"
-  | "instagram_story_generator.fg_label"
-  | "instagram_story_generator.footer_label"
-  | "instagram_story_generator.subtitle_label"
+  | "instagram_story_generator.headline_label"
+  | "instagram_story_generator.mode_aria"
+  | "instagram_story_generator.mode_mockup"
+  | "instagram_story_generator.mode_write"
+  | "instagram_story_generator.preparing"
+  | "instagram_story_generator.send_message"
+  | "instagram_story_generator.subtext_label"
+  | "instagram_story_generator.time_label"
   | "instagram_story_generator.title"
-  | "instagram_story_generator.title_label"
+  | "instagram_story_generator.topic_help"
+  | "instagram_story_generator.topic_label"
+  | "instagram_story_generator.topic_placeholder"
+  | "instagram_story_generator.username_label"
   | "invoice_id_generator.copy_all"
   | "invoice_id_generator.count_label"
   | "invoice_id_generator.date_segment_label"
