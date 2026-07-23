@@ -55,6 +55,34 @@ export interface AiPromptShellProps {
    *  to `TEXT_TOOL_MAX` (20000); `requireLetters` defaults to false — many
    *  prompts are legitimately symbol/number-heavy (regex, SQL, …). */
   validation?: { max?: number; requireLetters?: boolean };
+  /** When set, shows a live character-count chip per output option against this
+   *  platform hard cap (e.g. Instagram bio 150, X bio 160, YouTube title 100).
+   *  Numbered-list outputs are counted per option; a single block is counted
+   *  whole. Purely informational — the prompt already targets the cap; the chip
+   *  lets the user TRUST the fit at a glance and reruns if an option runs over. */
+  charLimit?: number;
+}
+
+/**
+ * Split a generated block into countable options + their code-point lengths.
+ * A numbered list ("1. …", "2) …") with ≥2 items is counted per option (the
+ * number prefix stripped); anything else is one whole-block count. Uses
+ * Array.from so astral chars (emoji) count as ~1, closer to platform counting
+ * than String.length's UTF-16 units.
+ */
+export function computeOptionCharCounts(
+  text: string,
+): Array<{ preview: string; count: number }> {
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const numbered = lines.filter((l) => /^\d+[.)]\s/.test(l));
+  const items =
+    numbered.length >= 2
+      ? numbered.map((l) => l.replace(/^\d+[.)]\s*/, '').trim())
+      : [text.trim()];
+  return items.map((s) => ({ preview: s, count: Array.from(s).length }));
 }
 
 interface PromptFormData {
@@ -86,7 +114,7 @@ const INITIAL: RunState = {
 export function AiPromptShell({
   toolId, toolFullSlug, inputLabel, inputPlaceholder, inputHelp,
   inputRows = 8, defaultInput = '', extraInputs = {},
-  knobs, outputKey = 'text', testidPrefix, validation,
+  knobs, outputKey = 'text', testidPrefix, validation, charLimit,
 }: AiPromptShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
@@ -316,6 +344,35 @@ export function AiPromptShell({
           {state.status === 'success' && state.text !== null ? (
             <>
               <pre data-testid={`${testidPrefix}-output`} className="max-h-[40rem] overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-3 text-sm">{state.text}</pre>
+              {charLimit && state.text ? (
+                <div
+                  data-testid={`${testidPrefix}-charcounts`}
+                  className="flex flex-col gap-1"
+                  aria-label={t('shell.char_count_aria', {
+                    limit: charLimit,
+                    defaultValue: 'Character counts against the {limit}-character limit',
+                  })}
+                >
+                  {computeOptionCharCounts(state.text).map((opt, i, arr) => {
+                    const over = opt.count > charLimit;
+                    return (
+                      <div
+                        key={i}
+                        data-testid={`${testidPrefix}-charcount-${i}`}
+                        className={`flex items-center justify-between gap-3 text-xs ${over ? 'text-destructive' : 'text-muted-foreground'}`}
+                      >
+                        <span className="truncate">
+                          {arr.length > 1 ? `#${i + 1} · ` : ''}
+                          {opt.preview.length > 48 ? `${opt.preview.slice(0, 48)}…` : opt.preview}
+                        </span>
+                        <span className="shrink-0 tabular-nums" aria-hidden="true">
+                          {opt.count}/{charLimit} {over ? '⚠' : '✓'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
               {state.truncated ? (
                 <Alert
                   data-testid={`${testidPrefix}-truncated`}

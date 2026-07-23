@@ -15,6 +15,7 @@ function Body({ slug }: { slug: string }) {
       toolId="social_media.twitter_bio_generator"
       toolFullSlug={slug}
       testidPrefix="tbg"
+      charLimit={160}
       inputLabel={t('twitter_bio_generator.about_label')}
       inputPlaceholder={t('twitter_bio_generator.about_placeholder')}
       inputHelp={t('twitter_bio_generator.about_help')}

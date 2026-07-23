@@ -281,7 +281,8 @@
     "text_humanizer.guided_input_placeholder",
     "text_humanizer.guided_input_help",
     "text_humanizer.guided_analyze",
-    "text_humanizer.guided_too_short"
+    "text_humanizer.guided_too_short",
+    "shell.char_count_aria"
   ],
   "pendingKeyCount": 247
 }

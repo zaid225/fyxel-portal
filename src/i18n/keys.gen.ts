@@ -502,6 +502,13 @@ export interface BlogResource {
   reactions_summary_aria: string;
   read_time: string;
   retry: string;
+  search_aria: string;
+  search_clear: string;
+  search_count: string;
+  search_empty: string;
+  search_placeholder: string;
+  search_results_for: string;
+  search_unavailable: string;
   sources_heading: string;
   tag_hub: {
     browse_all: string;
@@ -611,6 +618,13 @@ export type BlogKey =
   | "reactions_summary_aria"
   | "read_time"
   | "retry"
+  | "search_aria"
+  | "search_clear"
+  | "search_count"
+  | "search_empty"
+  | "search_placeholder"
+  | "search_results_for"
+  | "search_unavailable"
   | "sources_heading"
   | "tag_hub.browse_all"
   | "tag_hub.empty"
@@ -8758,6 +8772,7 @@ export interface ToolsResource {
     back_to_category: string;
     before_label: string;
     buy_credits: string;
+    char_count_aria: string;
     char_counter: string;
     controls_heading: string;
     copied: string;
@@ -14349,6 +14364,7 @@ export type ToolsKey =
   | "shell.back_to_category"
   | "shell.before_label"
   | "shell.buy_credits"
+  | "shell.char_count_aria"
   | "shell.char_counter"
   | "shell.controls_heading"
   | "shell.copied"

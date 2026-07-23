@@ -293,6 +293,7 @@
     "input_heading": "Input",
     "controls_heading": "Options",
     "output_heading": "Output",
+    "char_count_aria": "Character counts against the {limit}-character limit",
     "output_placeholder": "Run the tool to see the output here.",
     "output_image_alt": "Converted image result",
     "copy_output": "Copy output",

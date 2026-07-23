@@ -15,6 +15,7 @@ function Body({ slug }: { slug: string }) {
       toolId="social_media.instagram_bio_generator"
       toolFullSlug={slug}
       testidPrefix="ibg"
+      charLimit={150}
       inputLabel={t('instagram_bio_generator.about_label')}
       inputPlaceholder={t('instagram_bio_generator.about_placeholder')}
       inputHelp={t('instagram_bio_generator.about_help')}
