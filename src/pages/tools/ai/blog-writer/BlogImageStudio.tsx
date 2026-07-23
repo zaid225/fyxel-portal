@@ -35,11 +35,10 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { usePlan } from '@/hooks/usePlan';
 import { usePermissions } from '@/hooks/usePermissions';
-import { cn } from '@/lib/utils';
 import {
   BLOG_IMAGE_AI_PROMPT_MAX,
   BLOG_IMAGE_ALT_MAX,
-  validateBlogImageFile,
+  BLOG_IMAGE_UPLOAD_MIME,
   type BlogCustomImage,
   type BlogImageSource,
 } from '@/lib/schemas/blog';
@@ -63,6 +62,10 @@ interface PendingImage {
 }
 
 const COVER = '__cover__';
+
+// Mirror the Worker's multipart author-upload cap (BLOG_AUTHOR_UPLOAD_MAX_BYTES
+// on POST /api/blog/images) — deliberately stricter than the legacy 8MB path.
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 function newImageId(): string {
   try {
@@ -157,37 +160,53 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
 
   // ── Upload ───────────────────────────────────────────────────────────────
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [dragOver, setDragOver] = useState(false);
 
   const handleFile = useCallback(
     async (file: File) => {
       if (!draftId) return;
-      const invalid = validateBlogImageFile(file);
-      if (invalid) {
-        toast.error(t(`errors.${invalid.code}`, { defaultValue: 'That file cannot be uploaded.' }));
+      // Client-side pre-checks BEFORE the network round-trip: type allowlist +
+      // 4MB cap, mirroring the Worker's multipart contract. i18n'd toast on fail.
+      if (!(BLOG_IMAGE_UPLOAD_MIME as readonly string[]).includes(file.type)) {
+        toast.error(t('blog_writer.image_upload_bad_type', { defaultValue: "That file type isn't supported." }));
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        toast.error(
+          t('blog_writer.image_upload_too_large', {
+            defaultValue: 'That image is over 4MB — please pick a smaller one.',
+          }),
+        );
         return;
       }
       setBusy(true);
       try {
-        const res = await uploadBlogImage(draftId, file);
+        const res = await uploadBlogImage(file);
+        // Uploaded images ride the SAME pending → Include → customImages flow as
+        // AI/Unsplash/import, so they can be placed as the cover or a section image.
         setPending({ url: res.url, alt: res.alt ?? '', source: 'upload' });
+        toast.success(t('blog_writer.image_upload_success', { defaultValue: 'Image uploaded.' }));
       } catch (e) {
-        errorToast(e, 'UPLOAD_FAILED');
+        // Fail-soft: branch the toast by backend status/code, never crash the studio.
+        if (e instanceof BlogApiError && (e.status === 413 || e.code === 'PAYLOAD_TOO_LARGE')) {
+          toast.error(
+            t('blog_writer.image_upload_too_large', {
+              defaultValue: 'That image is over 4MB — please pick a smaller one.',
+            }),
+          );
+        } else if (e instanceof BlogApiError && e.status === 401) {
+          toast.error(t('errors.UNAUTHORIZED', { defaultValue: 'You need to sign in to do that.' }));
+        } else {
+          toast.error(
+            t('blog_writer.image_upload_failed', {
+              defaultValue: "Couldn't upload the image — please try again.",
+            }),
+          );
+        }
       } finally {
         setBusy(false);
       }
     },
-    [draftId, errorToast, t],
-  );
-
-  const onDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setDragOver(false);
-      const file = e.dataTransfer.files?.[0];
-      if (file) void handleFile(file);
-    },
-    [handleFile],
+    [draftId, t],
   );
 
   // ── Import from link ───────────────────────────────────────────────────────
@@ -322,42 +341,34 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
         {/* Your image — upload + import-from-link. */}
         {tab === 'yours' ? (
           <div className="space-y-4" data-testid="blog-image-yours">
-            {/* Upload dropzone (keyboard-activatable file picker). */}
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label={t('blog_writer.image_dropzone_aria', { defaultValue: 'Upload an image — click or drag a file here' })}
-              onClick={() => fileInputRef.current?.click()}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragOver(true);
-              }}
-              onDragLeave={() => setDragOver(false)}
-              onDrop={onDrop}
-              className={cn(
-                'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40 hover:bg-muted/30',
-              )}
-              data-testid="blog-image-dropzone"
-            >
-              <Upload className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-              <p className="text-sm font-medium">
-                {t('blog_writer.image_dropzone_title', { defaultValue: 'Click to upload or drag & drop' })}
-              </p>
+            {/* Upload your own image — file picker + client-side pre-checks.
+                The Button is the keyboard-reachable trigger; the sr-only input is
+                labelled by the same copy so assistive tech announces it. */}
+            <div className="space-y-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={busy}
+                data-testid="blog-image-upload-btn"
+              >
+                {busy ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                )}
+                {t('blog_writer.image_upload_cta', { defaultValue: 'Upload image' })}
+              </Button>
               <p className="text-xs text-muted-foreground">
-                {t('blog_writer.image_dropzone_hint', { defaultValue: 'PNG, JPEG, WebP or GIF — up to 8MB' })}
+                {t('blog_writer.image_upload_hint', { defaultValue: 'JPEG, PNG, WebP or GIF — up to 4MB.' })}
               </p>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
+                accept="image/jpeg,image/png,image/webp,image/gif"
                 className="sr-only"
+                aria-label={t('blog_writer.image_upload_cta', { defaultValue: 'Upload image' })}
                 data-testid="blog-image-file"
                 onChange={(e) => {
                   const file = e.target.files?.[0];

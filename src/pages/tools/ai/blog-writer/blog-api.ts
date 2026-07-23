@@ -477,20 +477,27 @@ export async function generateBlogImage(input: {
   return toStoredImage(data);
 }
 
-/** POST /api/blog/images/upload — multipart user upload (free, daily-capped). */
-export async function uploadBlogImage(draftId: string, file: File): Promise<BlogStoredImage> {
+/**
+ * POST /api/blog/images — MULTIPART author upload (form field `file`, ≤4MB per
+ * the Worker's BLOG_AUTHOR_UPLOAD_MAX_BYTES). The primary binary transport for
+ * the portal file-picker: the R2 object key is server-built from the caller's
+ * Clerk user id, so no draft/owner field is sent. Returns the absolute /b/img/*
+ * URL. (A separate legacy base64 endpoint, POST /api/blog/images/upload ≤10MB,
+ * still exists but is not used by the writer — this multipart route is the
+ * standard binary path built for the picker.)
+ */
+export async function uploadBlogImage(file: File): Promise<BlogStoredImage> {
   const form = new FormData();
-  form.append('draft_id', draftId);
   form.append('file', file);
   let res: Response;
   try {
-    // NOTE: no jsonBody — backendFetch must forward the FormData verbatim so the
-    // browser sets the multipart boundary. Do NOT set Content-Type manually.
-    res = await backendFetch('/api/blog/images/upload', { method: 'POST', body: form });
+    // No jsonBody — backendFetch forwards the FormData verbatim so the browser
+    // sets the multipart boundary. Do NOT set Content-Type manually.
+    res = await backendFetch('/api/blog/images', { method: 'POST', body: form });
   } catch (e) {
     throw new BlogApiUnavailableError(e instanceof Error ? e.message : String(e));
   }
-  return toStoredImage(await normalizeImageResponse(res, '/api/blog/images/upload'));
+  return toStoredImage(await normalizeImageResponse(res, '/api/blog/images'));
 }
 
 /** POST /api/blog/images/import — import an external image by URL (https only). */

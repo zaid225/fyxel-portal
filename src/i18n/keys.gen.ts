@@ -4538,6 +4538,12 @@ export interface ToolsResource {
     image_studio_heading: string;
     image_studio_unbound: string;
     image_unsplash_hint: string;
+    image_upload_bad_type: string;
+    image_upload_cta: string;
+    image_upload_failed: string;
+    image_upload_hint: string;
+    image_upload_success: string;
+    image_upload_too_large: string;
     images_description: string;
     images_heading: string;
     images_hero_label: string;
@@ -10992,6 +10998,12 @@ export type ToolsKey =
   | "blog_writer.image_studio_heading"
   | "blog_writer.image_studio_unbound"
   | "blog_writer.image_unsplash_hint"
+  | "blog_writer.image_upload_bad_type"
+  | "blog_writer.image_upload_cta"
+  | "blog_writer.image_upload_failed"
+  | "blog_writer.image_upload_hint"
+  | "blog_writer.image_upload_success"
+  | "blog_writer.image_upload_too_large"
   | "blog_writer.images_description"
   | "blog_writer.images_heading"
   | "blog_writer.images_hero_label"
