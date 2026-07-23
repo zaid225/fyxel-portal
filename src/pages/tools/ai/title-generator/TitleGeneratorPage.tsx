@@ -15,6 +15,7 @@ function Body({ slug }: { slug: string }) {
       toolId="ai.title_generator"
       toolFullSlug={slug}
       testidPrefix="tg"
+      charLimit={60}
       inputLabel={t('title_generator.topic_label')}
       inputPlaceholder={t('title_generator.topic_placeholder')}
       inputHelp={t('title_generator.topic_help')}

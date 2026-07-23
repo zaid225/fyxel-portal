@@ -5014,6 +5014,12 @@ export interface ToolsResource {
     unchanged_chip: string;
   };
   code_explainer: {
+    audience_label: string;
+    audience_options: {
+      beginner: string;
+      expert: string;
+      intermediate: string;
+    };
     code_help: string;
     code_label: string;
     code_placeholder: string;
@@ -5185,6 +5191,13 @@ export interface ToolsResource {
   };
   content_improver: {
     description: string;
+    goal_label: string;
+    goal_options: {
+      clarity: string;
+      concision: string;
+      engagement: string;
+      formal: string;
+    };
     text_help: string;
     text_label: string;
     text_placeholder: string;
@@ -9641,6 +9654,12 @@ export interface ToolsResource {
   };
   translator: {
     description: string;
+    formality_label: string;
+    formality_options: {
+      auto: string;
+      formal: string;
+      informal: string;
+    };
     target_label: string;
     text_label: string;
     text_placeholder: string;
@@ -11380,6 +11399,10 @@ export type ToolsKey =
   | "code_diff.run_cta"
   | "code_diff.title"
   | "code_diff.unchanged_chip"
+  | "code_explainer.audience_label"
+  | "code_explainer.audience_options.beginner"
+  | "code_explainer.audience_options.expert"
+  | "code_explainer.audience_options.intermediate"
   | "code_explainer.code_help"
   | "code_explainer.code_label"
   | "code_explainer.code_placeholder"
@@ -11515,6 +11538,11 @@ export type ToolsKey =
   | "compound_interest_calculator.title"
   | "compound_interest_calculator.years_label"
   | "content_improver.description"
+  | "content_improver.goal_label"
+  | "content_improver.goal_options.clarity"
+  | "content_improver.goal_options.concision"
+  | "content_improver.goal_options.engagement"
+  | "content_improver.goal_options.formal"
   | "content_improver.text_help"
   | "content_improver.text_label"
   | "content_improver.text_placeholder"
@@ -15083,6 +15111,10 @@ export type ToolsKey =
   | "transcribe.title"
   | "transcribe.upload_hint"
   | "translator.description"
+  | "translator.formality_label"
+  | "translator.formality_options.auto"
+  | "translator.formality_options.formal"
+  | "translator.formality_options.informal"
   | "translator.target_label"
   | "translator.text_label"
   | "translator.text_placeholder"

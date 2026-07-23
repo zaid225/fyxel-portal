@@ -3733,7 +3733,13 @@
     "description": "Paste a snippet and get a plain-English walkthrough of what the code does, line by line. Great for code reviews, onboarding, and learning unfamiliar codebases.",
     "code_label": "Code",
     "code_placeholder": "Paste your code here…",
-    "code_help": "Any language. The model auto-detects."
+    "code_help": "Any language. The model auto-detects.",
+    "audience_label": "Audience",
+    "audience_options": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "expert": "Expert"
+    }
   },
   "regex_generator": {
     "title": "AI Regex Generator",
@@ -3747,7 +3753,13 @@
     "description": "Translate text into 13 target languages with context-aware phrasing. The model preserves tone and idiom rather than translating word-by-word.",
     "text_label": "Text to translate",
     "text_placeholder": "Paste the text…",
-    "target_label": "Translate to"
+    "target_label": "Translate to",
+    "formality_label": "Formality",
+    "formality_options": {
+      "auto": "Auto (match source)",
+      "formal": "Formal",
+      "informal": "Informal"
+    }
   },
   "essay_writer": {
     "title": "AI Essay Writer",
@@ -3785,7 +3797,14 @@
     "description": "Polish any draft for clarity, flow, and engagement without changing your voice or core message.",
     "text_label": "Content to improve",
     "text_placeholder": "Paste your draft here…",
-    "text_help": "Works on paragraphs, essays, posts, and product copy."
+    "text_help": "Works on paragraphs, essays, posts, and product copy.",
+    "goal_label": "Goal",
+    "goal_options": {
+      "clarity": "Clarity",
+      "concision": "Concision",
+      "engagement": "Engagement",
+      "formal": "More formal"
+    }
   },
   "token_counter": {
     "title": "Token Counter",
