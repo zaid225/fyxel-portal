@@ -385,7 +385,17 @@
     "provenance_c2pa": "C2PA मैनिफ़ेस्ट",
     "provenance_generator": "क्लेम जनरेटर",
     "provenance_camera": "कैमरा (EXIF)",
-    "provenance_software": "सॉफ़्टवेयर (EXIF)"
+    "provenance_software": "सॉफ़्टवेयर (EXIF)",
+    "export_group": "Download report:",
+    "export_pdf": "PDF",
+    "export_word": "Word",
+    "export_markdown": "Markdown",
+    "export_json": "JSON",
+    "report_title": "AI Image Detection Report",
+    "report_generated": "Generated",
+    "report_verdict": "Verdict",
+    "report_score": "Estimated AI-likelihood",
+    "evidence_heading": "What the vision model noticed"
   },
   "video_detection": {
     "title": "AI वीडियो डिटेक्टर",

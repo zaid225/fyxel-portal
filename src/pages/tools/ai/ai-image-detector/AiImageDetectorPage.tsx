@@ -13,9 +13,9 @@
 //     sub-components only (no inline components inside render).
 //   • Conditionals via ternary, not &&-with-number.
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScanSearch, RefreshCw } from 'lucide-react';
+import { ScanSearch, RefreshCw, Download } from 'lucide-react';
 
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
@@ -31,6 +31,15 @@ import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
 import { cn } from '@/lib/utils';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
+import { downloadBlob } from '@/lib/tools/export-text';
+import {
+  downloadDocReport,
+  downloadMarkdownReport,
+  downloadPdfReport,
+  reportBasename,
+  type ReportInput,
+  type ReportLabels,
+} from '../ai-video-detector/exportReport';
 
 /**
  * The Worker's detect-image route caps the *base64 payload* at 14 MB chars,
@@ -195,6 +204,117 @@ function DetectErrorPanel({ errorCode, errorMessage, planName }: DetectErrorPane
   );
 }
 
+// ── Report export (reuses the video detector's PDF/Word/Markdown builders) ────
+
+/** Map the image detector's tier engine ids to the report's canonical keys. */
+const IMG_TIER_ENGINE: Record<string, string> = {
+  provenance: 'provenance',
+  'onnx-clip': 'onnx_clip',
+  'vision-llm': 'vision_llm',
+};
+
+/** Adapt an ImageDetectorResult into the shared report ReportInput shape. */
+function imageReportInput(result: ImageDetectorResult, band: ReportInput['band'], sourceName?: string): ReportInput {
+  const aiPercent = Math.max(0, Math.min(100, Math.round((result.pAi <= 1 ? result.pAi * 100 : result.pAi))));
+  // Vision-tier notes carry "rationale:<text>" — surface them as evidence.
+  const evidence: string[] = [];
+  for (const tier of result.tierBreakdown) {
+    if (tier.engine === 'vision-llm' && Array.isArray(tier.notes)) {
+      for (const n of tier.notes) {
+        if (typeof n === 'string' && n.startsWith('rationale:')) evidence.push(n.slice('rationale:'.length).trim());
+      }
+    }
+  }
+  return {
+    aiPercent,
+    bandLabel: band === 'likely-ai' ? 'Likely AI-generated' : band === 'likely-real' ? 'Likely real' : 'Uncertain',
+    band,
+    kind: 'image',
+    sourceName,
+    detail: {
+      frames: [],
+      segments: [],
+      tiers: result.tierBreakdown.map((tstep) => ({
+        engine: IMG_TIER_ENGINE[tstep.engine] ?? tstep.engine,
+        status: tstep.status === 'error' ? 'unavailable' : tstep.status,
+        p_ai: typeof tstep.pAi === 'number' ? tstep.pAi : null,
+        note: Array.isArray(tstep.notes) ? (tstep.notes[0] ?? '') : '',
+      })),
+      llm: { frames_used: evidence.length, mean: null, evidence, cost_usd: 0, budget_stopped: false },
+      provenance: { c2pa_manifest: false, generator: null },
+    },
+    raw: result,
+  };
+}
+
+function buildImageReportLabels(t: ReturnType<typeof useTranslation>['t']): ReportLabels {
+  return {
+    title: t('image_detection.report_title', { defaultValue: 'AI Image Detection Report' }),
+    generated: t('image_detection.report_generated', { defaultValue: 'Generated' }),
+    verdict: t('image_detection.report_verdict', { defaultValue: 'Verdict' }),
+    score: t('image_detection.report_score', { defaultValue: 'Estimated AI-likelihood' }),
+    framesAnalyzed: '',
+    tiersHeading: t('image_detection.tiers_heading', { defaultValue: 'How this was analyzed' }),
+    tierNames: {
+      provenance: t('image_detection.engine_provenance', { defaultValue: 'Provenance (C2PA / EXIF)' }),
+      onnx_clip: t('image_detection.engine_onnx_clip', { defaultValue: 'On-device model' }),
+      vision_llm: t('image_detection.engine_vision_llm', { defaultValue: 'Vision-model review' }),
+    },
+    tierStatus: {
+      ran: t('image_detection.tier_status_ran', { defaultValue: 'Ran' }),
+      skipped: t('image_detection.tier_status_skipped', { defaultValue: 'Not needed' }),
+      unavailable: t('image_detection.tier_status_unavailable', { defaultValue: 'Unavailable' }),
+    },
+    tierNotes: {},
+    segmentsHeading: '',
+    noSegments: '',
+    evidenceHeading: t('image_detection.evidence_heading', { defaultValue: 'What the vision model noticed' }),
+    provenanceLine: '',
+    caveatHeading: t('image_detection.caveats_heading', { defaultValue: 'How to read this result' }),
+    caveat: result_caveat(t),
+  };
+}
+function result_caveat(t: ReturnType<typeof useTranslation>['t']): string {
+  return t('image_detection.what_this_means', {
+    defaultValue:
+      'This is a probabilistic signal, not a verdict. Detection accuracy drops on compressed or novel-generator images — never treat this as proof.',
+  });
+}
+
+interface ImageExportBarProps {
+  result: ImageDetectorResult;
+  band: ReportInput['band'];
+}
+
+function ImageExportBar({ result, band }: ImageExportBarProps) {
+  const { t } = useTranslation('tools');
+  const input = useMemo(() => imageReportInput(result, band), [result, band]);
+  const labels = useMemo(() => buildImageReportLabels(t), [t]);
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-2" data-testid="imgdet-exports">
+      <span className="text-xs font-medium text-muted-foreground">
+        {t('image_detection.export_group', { defaultValue: 'Download report:' })}
+      </span>
+      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => void downloadPdfReport(input, labels)} data-testid="imgdet-export-pdf">
+        <Download className="h-3.5 w-3.5" />
+        {t('image_detection.export_pdf', { defaultValue: 'PDF' })}
+      </Button>
+      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadDocReport(input, labels)} data-testid="imgdet-export-doc">
+        <Download className="h-3.5 w-3.5" />
+        {t('image_detection.export_word', { defaultValue: 'Word' })}
+      </Button>
+      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadMarkdownReport(input, labels)} data-testid="imgdet-export-md">
+        <Download className="h-3.5 w-3.5" />
+        {t('image_detection.export_markdown', { defaultValue: 'Markdown' })}
+      </Button>
+      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadBlob(`${reportBasename(input)}.json`, JSON.stringify(result, null, 2), 'application/json')} data-testid="imgdet-export-json">
+        <Download className="h-3.5 w-3.5" />
+        {t('image_detection.export_json', { defaultValue: 'JSON' })}
+      </Button>
+    </div>
+  );
+}
+
 // ── Detector shell (input + run + result) ───────────────────────────────────────
 
 interface DetectorShellProps {
@@ -303,6 +423,7 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
           ) : state.status === 'done' && state.result ? (
             <div data-testid="imgdet-output">
               <ImageDetectionResult result={state.result} />
+              <ImageExportBar result={state.result} band={state.result.verdict} />
             </div>
           ) : (
             <p className="text-sm text-muted-foreground" data-testid="imgdet-placeholder">

@@ -3,9 +3,22 @@
 // Render-only — the real flow needs the fyxel-backend `/api/detect/*` pipeline
 // (presigned upload → poll), so we assert idle + gated chrome and locale parity
 // rather than driving the network.
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+
+// The analysis-options fieldset uses the Radix <Switch>, which reads element
+// size via ResizeObserver — absent in jsdom. Polyfill it per-file (the global
+// setup deliberately keeps such shims local; see src/test/setup.ts).
+beforeAll(() => {
+  if (!('ResizeObserver' in globalThis)) {
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
+});
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
 import ICU from 'i18next-icu';

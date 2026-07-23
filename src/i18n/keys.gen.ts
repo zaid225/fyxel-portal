@@ -6564,6 +6564,12 @@ export interface ToolsResource {
     engine_provenance: string;
     engine_vision_llm: string;
     error_unavailable: string;
+    evidence_heading: string;
+    export_group: string;
+    export_json: string;
+    export_markdown: string;
+    export_pdf: string;
+    export_word: string;
     image_upload_help: string;
     image_upload_label: string;
     limit_payload_title: string;
@@ -6572,6 +6578,10 @@ export interface ToolsResource {
     provenance_generator: string;
     provenance_heading: string;
     provenance_software: string;
+    report_generated: string;
+    report_score: string;
+    report_title: string;
+    report_verdict: string;
     results_heading: string;
     signal_exif_camera_prior: string;
     signal_onnx_clip: string;
@@ -12601,6 +12611,12 @@ export type ToolsKey =
   | "image_detection.engine_provenance"
   | "image_detection.engine_vision_llm"
   | "image_detection.error_unavailable"
+  | "image_detection.evidence_heading"
+  | "image_detection.export_group"
+  | "image_detection.export_json"
+  | "image_detection.export_markdown"
+  | "image_detection.export_pdf"
+  | "image_detection.export_word"
   | "image_detection.image_upload_help"
   | "image_detection.image_upload_label"
   | "image_detection.limit_payload_title"
@@ -12609,6 +12625,10 @@ export type ToolsKey =
   | "image_detection.provenance_generator"
   | "image_detection.provenance_heading"
   | "image_detection.provenance_software"
+  | "image_detection.report_generated"
+  | "image_detection.report_score"
+  | "image_detection.report_title"
+  | "image_detection.report_verdict"
   | "image_detection.results_heading"
   | "image_detection.signal_exif_camera_prior"
   | "image_detection.signal_onnx_clip"

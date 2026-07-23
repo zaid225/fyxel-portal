@@ -41,6 +41,8 @@ export interface ReportInput {
   detail?: VideoDetectDetail;
   /** Original source filename, if any — drives a unique, descriptive report name. */
   sourceName?: string;
+  /** 'image' skips video-only sections (flagged segments). Default 'video'. */
+  kind?: 'video' | 'image';
   raw: unknown;
 }
 
@@ -106,15 +108,17 @@ export function buildMarkdownReport(input: ReportInput, L: ReportLabels): string
     lines.push('');
   }
 
-  lines.push(`## ${L.segmentsHeading}`, '');
-  if (d?.segments.length) {
-    for (const s of d.segments) {
-      lines.push(`- ${clock(s.start_s)}–${clock(s.end_s)} · ${pct(s.mean_score)} (${s.frame_count})`);
+  if (input.kind !== 'image') {
+    lines.push(`## ${L.segmentsHeading}`, '');
+    if (d?.segments.length) {
+      for (const s of d.segments) {
+        lines.push(`- ${clock(s.start_s)}–${clock(s.end_s)} · ${pct(s.mean_score)} (${s.frame_count})`);
+      }
+    } else {
+      lines.push(`_${L.noSegments}_`);
     }
-  } else {
-    lines.push(`_${L.noSegments}_`);
+    lines.push('');
   }
-  lines.push('');
 
   if (d?.llm.evidence.length) {
     lines.push(`## ${L.evidenceHeading}`, '');
@@ -153,11 +157,15 @@ export function buildDocReport(input: ReportInput, L: ReportLabels): string {
     )
     .join('');
 
-  const segments = d?.segments.length
-    ? `<ul>${d.segments
-        .map((s) => `<li>${clock(s.start_s)}–${clock(s.end_s)} · ${pct(s.mean_score)} (${s.frame_count})</li>`)
-        .join('')}</ul>`
-    : `<p><i>${esc(L.noSegments)}</i></p>`;
+  const segments =
+    input.kind === 'image'
+      ? ''
+      : `<h2>${esc(L.segmentsHeading)}</h2>` +
+        (d?.segments.length
+          ? `<ul>${d.segments
+              .map((s) => `<li>${clock(s.start_s)}–${clock(s.end_s)} · ${pct(s.mean_score)} (${s.frame_count})</li>`)
+              .join('')}</ul>`
+          : `<p><i>${esc(L.noSegments)}</i></p>`);
 
   const evidence = d?.llm.evidence.length
     ? `<h2>${esc(L.evidenceHeading)}</h2><ul>${d.llm.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`
@@ -188,7 +196,7 @@ export function buildDocReport(input: ReportInput, L: ReportLabels): string {
     `</p>` +
     provenance +
     (tierRows ? `<h2>${esc(L.tiersHeading)}</h2><table>${tierRows}</table>` : '') +
-    `<h2>${esc(L.segmentsHeading)}</h2>${segments}` +
+    segments +
     evidence +
     `<h2>${esc(L.caveatHeading)}</h2><p>${esc(L.caveat)}</p>` +
     `</body></html>`
@@ -305,16 +313,18 @@ export async function downloadPdfReport(input: ReportInput, L: ReportLabels): Pr
     }
   }
 
-  // ── Segments ──
-  heading(L.segmentsHeading);
-  if (d?.segments.length) {
-    for (const s of d.segments) {
-      bullet(`${clock(s.start_s)}–${clock(s.end_s)} · ${pct(s.mean_score)} (${s.frame_count})`);
+  // ── Segments (video only) ──
+  if (input.kind !== 'image') {
+    heading(L.segmentsHeading);
+    if (d?.segments.length) {
+      for (const s of d.segments) {
+        bullet(`${clock(s.start_s)}–${clock(s.end_s)} · ${pct(s.mean_score)} (${s.frame_count})`);
+      }
+    } else {
+      ensure(16);
+      page.drawText(safe(L.noSegments), { x: M, y, size: 10.5, font, color: mut });
+      y -= 15;
     }
-  } else {
-    ensure(16);
-    page.drawText(safe(L.noSegments), { x: M, y, size: 10.5, font, color: mut });
-    y -= 15;
   }
 
   // ── Evidence ──

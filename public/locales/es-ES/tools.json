@@ -385,7 +385,17 @@
     "provenance_c2pa": "Manifiesto C2PA",
     "provenance_generator": "Generador declarado",
     "provenance_camera": "Cámara (EXIF)",
-    "provenance_software": "Software (EXIF)"
+    "provenance_software": "Software (EXIF)",
+    "export_group": "Download report:",
+    "export_pdf": "PDF",
+    "export_word": "Word",
+    "export_markdown": "Markdown",
+    "export_json": "JSON",
+    "report_title": "AI Image Detection Report",
+    "report_generated": "Generated",
+    "report_verdict": "Verdict",
+    "report_score": "Estimated AI-likelihood",
+    "evidence_heading": "What the vision model noticed"
   },
   "video_detection": {
     "title": "Detector de IA en vídeos",
