@@ -35,7 +35,7 @@ function Body({ slug }: { slug: string }) {
   function clear() { setData(''); setFileName(''); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_compress" toolFullSlug={slug} testidPrefix="video_compress"
-      canRun={!!data && Number(crf) >= 0 && Number(crf) <= 51}
+      canRun={!!data && Number(crf) >= 18 && Number(crf) <= 40}
       buildInputs={() => ({ video: data, crf: Number(crf) })}
       downloadName={fileName ? fileName.replace(/\.[^.]+$/, '') + '.compressed.mp4' : 'compressed.mp4'}
       inputs={
@@ -49,8 +49,8 @@ function Body({ slug }: { slug: string }) {
             </div>
           </div>
           <div className="space-y-1.5 sm:w-1/3">
-            <Label htmlFor="video_compress-crf" className="text-xs">{t('video_compress.crf_label', { defaultValue: 'CRF (0=lossless, 23=default, 51=worst)' })}</Label>
-            <Input id="video_compress-crf" data-testid="video_compress-crf" type="number" min={0} max={51} value={crf} onChange={(e) => setCrf(e.target.value)} />
+            <Label htmlFor="video_compress-crf" className="text-xs">{t('video_compress.crf_label', { defaultValue: 'CRF 18–40 (lower = higher quality, 28 = default)' })}</Label>
+            <Input id="video_compress-crf" data-testid="video_compress-crf" type="number" min={18} max={40} value={crf} onChange={(e) => setCrf(e.target.value)} />
           </div>
         </div>
       }

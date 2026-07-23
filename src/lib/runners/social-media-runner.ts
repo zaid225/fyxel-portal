@@ -544,7 +544,11 @@ function captionCharacterCounter(inputs: RunInputs): RunOutputs {
 // Uses code-point offsets into the math/script ranges. Falls back to the
 // original character when no mapping exists (digits, punctuation).
 // ──────────────────────────────────────────────────────────────────────
-interface FancyStyle { id: string; name: string; upper: number | null; lower: number | null; digit?: number; suffix?: string; prefix?: string }
+// `digit` is the code point for the FIRST digit in the run. For math/fullwidth
+// styles that first digit is 0 (base + d is correct). For the circled families
+// the range starts at 1 (① = U+2460), so they set `digitOneBased` and give the
+// separate `digitZero` code point (⓪ / ⓿) — otherwise every digit shifts by one.
+interface FancyStyle { id: string; name: string; upper: number | null; lower: number | null; digit?: number; digitOneBased?: boolean; digitZero?: number; suffix?: string; prefix?: string }
 const FANCY_STYLES: FancyStyle[] = [
   // Mathematical Bold
   { id: 'bold', name: 'Bold', upper: 0x1D400, lower: 0x1D41A, digit: 0x1D7CE },
@@ -571,9 +575,9 @@ const FANCY_STYLES: FancyStyle[] = [
   // Decorative: parenthesized letters
   { id: 'parenthesized', name: 'Parenthesized', upper: 0x1F110, lower: 0x249C },
   // Decorative: circled letters
-  { id: 'circled', name: 'Circled', upper: 0x24B6, lower: 0x24D0, digit: 0x2460 },
+  { id: 'circled', name: 'Circled', upper: 0x24B6, lower: 0x24D0, digit: 0x2460, digitOneBased: true, digitZero: 0x24EA },
   // Negative circled
-  { id: 'negative_circled', name: 'Negative Circled', upper: 0x1F150, lower: 0x1F150, digit: 0x2776 },
+  { id: 'negative_circled', name: 'Negative Circled', upper: 0x1F150, lower: 0x1F150, digit: 0x2776, digitOneBased: true, digitZero: 0x24FF },
   // Squared letters
   { id: 'squared', name: 'Squared', upper: 0x1F130, lower: 0x1F130 },
   // Sans-Serif (regular)
@@ -585,7 +589,7 @@ const FANCY_STYLES: FancyStyle[] = [
   // Mathematical Italic Bold Script (rare but elegant)
   { id: 'cursive', name: 'Cursive', upper: 0x1D4D0, lower: 0x1D4EA },
   // Bubble (negative circled w/ digits)
-  { id: 'bubble', name: 'Bubble', upper: 0x24B6, lower: 0x24D0, digit: 0x2460 },
+  { id: 'bubble', name: 'Bubble', upper: 0x24B6, lower: 0x24D0, digit: 0x2460, digitOneBased: true, digitZero: 0x24EA },
   // Cute-style with combining strikethrough — done as a suffix combiner
   { id: 'strikethrough', name: 'Strikethrough', upper: null, lower: null, suffix: '̶' },
   { id: 'underline', name: 'Underline', upper: null, lower: null, suffix: '̲' },
@@ -634,7 +638,12 @@ function fancyTransform(s: string, style: FancyStyle): string {
       if (style.id === 'italic' && ch === 'h') out += 'ℎ';
       else out += String.fromCodePoint(style.lower + (cp - 97));
     } else if (cp >= 48 && cp <= 57 && style.digit) {
-      out += String.fromCodePoint(style.digit + (cp - 48));
+      const d = cp - 48;
+      if (style.digitOneBased) {
+        out += d === 0 ? String.fromCodePoint(style.digitZero ?? style.digit) : String.fromCodePoint(style.digit + (d - 1));
+      } else {
+        out += String.fromCodePoint(style.digit + d);
+      }
     } else {
       out += ch;
     }

@@ -12,6 +12,8 @@ import { run as jsonRun } from '@/lib/runners/json_data-runner';
 import { run as timeRun } from '@/lib/runners/time-date-runner';
 import { run as codeFmtRun } from '@/lib/runners/code-formatter';
 import { run as fileConvRun } from '@/lib/runners/file-conversion-runner';
+import { run as indiaRun } from '@/lib/runners/india-runner';
+import { run as socialRun } from '@/lib/runners/social-media-runner';
 
 async function out(p: Promise<any>): Promise<any> {
   const r = await p;
@@ -123,5 +125,28 @@ describe('Wave-2 fixes — malformed base64 classification', () => {
     } as any);
     expect(r.ok).toBe(false);
     expect(r.errorCode).toBe('VALIDATION_FAILED');
+  });
+});
+
+describe('Wave-3 YELLOW — india gst_validator embedded-PAN structure', () => {
+  it('rejects a GSTIN whose embedded PAN has an invalid entity-type char', async () => {
+    // PAN AADXS1234A — 4th char 'X' is not a recognized PAN entity code.
+    const o = await out(indiaRun({ toolId: 'india.gst_validator', inputs: { gstin: '27AADXS1234A1Z5' } } as any));
+    expect(o.valid).toBe(false);
+    expect(String(o.reason)).toMatch(/PAN/);
+  });
+  it('reports the PAN entity type for a well-formed embedded PAN', async () => {
+    // PAN AADCS1234A — 4th char 'C' = Company (checksum may still fail; we only
+    // assert the entity type is decoded, not overall validity).
+    const o = await out(indiaRun({ toolId: 'india.gst_validator', inputs: { gstin: '27AADCS1234A1Z5' } } as any));
+    expect(o.pan_entity_type).toBe('Company');
+  });
+});
+
+describe('Wave-3 YELLOW — social fancy_text circled digits', () => {
+  it('maps 0 → ⓪ and 1 → ① in the circled style (no off-by-one)', async () => {
+    const o = await out(socialRun({ toolId: 'social_media.fancy_text_generator', inputs: { text: '012' } } as any));
+    const circled = (o.variants as Array<{ id: string; text: string }>).find((v) => v.id === 'circled');
+    expect(circled?.text).toBe('⓪①②');
   });
 });

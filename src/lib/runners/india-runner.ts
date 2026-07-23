@@ -178,17 +178,28 @@ function gstValidator(inputs: RunInputs): RunOutputs {
   const expectedChecksum = gstinChecksum(gstin.slice(0, 14));
   const checksumOk = expectedChecksum === checksum;
   const state = GSTIN_STATE[stateCode!];
+  // The chars 3–12 of a GSTIN are the holder's PAN; its 4th char is the PAN
+  // entity-type code, which must be one of the recognized values. GSTIN_REGEX
+  // only enforces "a letter" there, so validate PAN structure explicitly.
+  const panEntityCode = pan!.charAt(3);
+  const panEntity = PAN_ENTITY[panEntityCode];
+  const panOk = panEntity !== undefined;
   return {
-    valid: checksumOk && state !== undefined,
+    valid: checksumOk && state !== undefined && panOk,
     input: gstin,
     state_code: stateCode,
     state: state ?? 'Unknown state code',
     pan,
+    pan_entity_type: panEntity ?? 'Invalid PAN entity code',
     entity_number: entityNumber,
     checksum,
     expected_checksum: expectedChecksum,
     checksum_ok: checksumOk,
-    reason: !state ? `State code ${stateCode} is not a known Indian state` : (!checksumOk ? `Checksum mismatch (expected ${expectedChecksum})` : null),
+    reason: !state
+      ? `State code ${stateCode} is not a known Indian state`
+      : !panOk
+        ? `Embedded PAN is malformed — '${panEntityCode}' is not a valid PAN entity-type character (position 4)`
+        : (!checksumOk ? `Checksum mismatch (expected ${expectedChecksum})` : null),
   };
 }
 
