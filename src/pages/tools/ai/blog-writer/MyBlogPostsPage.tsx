@@ -15,7 +15,7 @@
 // Keyset "Load more". Degrades before the backend ships GET /api/blog/posts: a
 // BlogApiUnavailableError renders the empty state (no error wall).
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -40,6 +40,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import { CoverArt, coverOf } from '@/pages/blog/BlogCards';
+import { backendFetch } from '@/lib/runners/backend-fetch';
 import { toast } from 'sonner';
 
 import {
@@ -683,6 +684,17 @@ export default function MyBlogPostsPage() {
   const { t } = useTranslation('tools');
   const [view, setView] = useState<'list' | 'calendar' | 'deleted'>('list');
 
+  // Self-healing avatar sync (Clerk Backend API → users.avatar_url): pull the
+  // caller's CURRENT Clerk photo so every blog surface (author page, comments)
+  // serves it. Previously only the own-author-page visit triggered this — an
+  // author who uploads a photo and works from My Posts never synced
+  // (user-reported 2026-07-23). Fire-and-forget, once per mount.
+  useEffect(() => {
+    void backendFetch('/api/me/profile/avatar-sync', { method: 'POST' }).catch(() => {
+      // fail-soft — initials fallback remains
+    });
+  }, []);
+
   const query = useInfiniteQuery<BlogOwnPostsPage, Error>({
     queryKey: ['blog', 'posts', 'mine'],
     initialPageParam: null as string | null,
@@ -694,6 +706,19 @@ export default function MyBlogPostsPage() {
 
   const posts = useMemo(() => (query.data ? query.data.pages.flatMap((p) => p.items) : []), [query.data]);
   const counts = query.data?.pages[0]?.counts ?? { total: 0, published: 0, drafts: 0, monthly: null };
+
+  // Calendar completeness: the month grid plots only LOADED posts, so an
+  // author with more pages than they'd clicked through saw an incomplete
+  // calendar with no hint. When the Calendar view opens, auto-drain the
+  // remaining keyset pages (capped at 10 pages ≈ 120 posts as a runaway guard;
+  // beyond that a month-scoped query is the right tool).
+  const pageCount = query.data?.pages.length ?? 0;
+  useEffect(() => {
+    if (view !== 'calendar') return;
+    if (!query.hasNextPage || query.isFetchingNextPage) return;
+    if (pageCount >= 10) return;
+    void query.fetchNextPage();
+  }, [view, query, pageCount]);
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
