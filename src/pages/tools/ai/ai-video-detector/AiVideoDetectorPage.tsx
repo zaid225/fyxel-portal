@@ -50,7 +50,7 @@ import {
   type DetectPhase,
   type DetectState,
 } from '@/hooks/useAsyncVideoDetection';
-import type { VideoAnomaly } from '@/lib/videoDetectApi';
+import type { VideoAnomaly, VideoDetectDetail } from '@/lib/videoDetectApi';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { downloadBlob } from '@/lib/tools/export-text';
 import { cn } from '@/lib/utils';
@@ -212,6 +212,183 @@ function AnomalyTimeline({ anomalies }: AnomalyTimelineProps) {
   );
 }
 
+// ── Per-frame AI-likelihood timeline (the temporal signal, made visible) ──────
+
+interface FrameTimelineProps {
+  frames: { t: number; score: number; llm: boolean }[];
+}
+
+function FrameTimeline({ frames }: FrameTimelineProps) {
+  const { t } = useTranslation('tools');
+  const ordered = useMemo(() => [...frames].sort((a, b) => a.t - b.t), [frames]);
+  const maxT = useMemo(() => Math.max(1, ...ordered.map((f) => f.t)), [ordered]);
+
+  if (ordered.length === 0) return null;
+
+  // Build an SVG polyline over a 0..1 score band (y inverted: 1 = top).
+  const W = 100;
+  const H = 32;
+  const points = ordered
+    .map((f) => {
+      const x = (Math.min(f.t, maxT) / maxT) * W;
+      const y = H - toFraction(f.score) * H;
+      return `${x.toFixed(2)},${y.toFixed(2)}`;
+    })
+    .join(' ');
+
+  const ariaLabel = t('video_detection.timeline_aria', {
+    frames: ordered.length,
+    defaultValue:
+      'Per-frame AI-likelihood across {frames} sampled frames. Higher points are more machine-like. A probabilistic signal, not a verdict.',
+  });
+
+  return (
+    <section className="space-y-2" aria-labelledby="aivid-timeline-heading">
+      <h3 id="aivid-timeline-heading" className="text-sm font-medium text-muted-foreground">
+        {t('video_detection.timeline_heading', { defaultValue: 'Per-frame timeline' })}
+      </h3>
+      <div className="rounded-md border border-border bg-muted/30 p-3" data-testid="aivid-timeline">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={ariaLabel}
+          className="h-16 w-full"
+        >
+          {/* 0.5 midline (the "uncertain" axis). */}
+          <line
+            x1="0"
+            y1={H / 2}
+            x2={W}
+            y2={H / 2}
+            stroke="currentColor"
+            strokeWidth="0.3"
+            className="text-border"
+            strokeDasharray="2 2"
+          />
+          <polyline
+            points={points}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.8"
+            className="text-primary"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Mark frames the vision model re-checked. */}
+          {ordered.map((f, i) =>
+            f.llm ? (
+              <circle
+                key={`llm-${f.t}-${i}`}
+                cx={(Math.min(f.t, maxT) / maxT) * W}
+                cy={H - toFraction(f.score) * H}
+                r="0.9"
+                className="fill-amber-500 dark:fill-amber-400"
+                vectorEffect="non-scaling-stroke"
+              />
+            ) : null,
+          )}
+        </svg>
+        <div className="mt-1 flex justify-between text-[0.7rem] tabular-nums text-muted-foreground">
+          <span>0:00</span>
+          <span>{formatClock(maxT)}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Analysis method breakdown (which tiers actually contributed) ──────────────
+
+const TIER_LABEL_KEYS: Record<string, { key: string; def: string }> = {
+  provenance: { key: 'tier_provenance', def: 'Provenance (C2PA metadata)' },
+  onnx_clip: { key: 'tier_onnx', def: 'On-device frame model' },
+  vision_llm: { key: 'tier_vision', def: 'Vision-model review' },
+};
+
+interface TierBreakdownProps {
+  detail: VideoDetectDetail;
+}
+
+function TierBreakdown({ detail }: TierBreakdownProps) {
+  const { t } = useTranslation('tools');
+  return (
+    <section className="space-y-2" aria-labelledby="aivid-tiers-heading">
+      <h3 id="aivid-tiers-heading" className="text-sm font-medium text-muted-foreground">
+        {t('video_detection.tiers_heading', { defaultValue: 'How this was analyzed' })}
+      </h3>
+      <ul className="space-y-1.5" data-testid="aivid-tiers">
+        {detail.tiers.map((tier) => {
+          const label = TIER_LABEL_KEYS[tier.engine] ?? { key: tier.engine, def: tier.engine };
+          const ran = tier.status === 'ran';
+          const statusLabel = ran
+            ? t('video_detection.tier_ran', { defaultValue: 'Ran' })
+            : tier.status === 'unavailable'
+              ? t('video_detection.tier_unavailable', { defaultValue: 'Unavailable' })
+              : t('video_detection.tier_skipped', { defaultValue: 'Not needed' });
+          return (
+            <li
+              key={tier.engine}
+              className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/20 px-3 py-1.5 text-sm"
+            >
+              <span className="font-medium">{t(`video_detection.${label.key}`, { defaultValue: label.def })}</span>
+              <span className="flex items-center gap-2">
+                {ran && typeof tier.p_ai === 'number' ? (
+                  <span className="tabular-nums text-xs text-muted-foreground">
+                    {t('video_detection.tier_score', {
+                      ai: toPercent(tier.p_ai),
+                      defaultValue: '{ai}% AI',
+                    })}
+                  </span>
+                ) : null}
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'text-[0.7rem]',
+                    ran
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      : 'border-border bg-muted text-muted-foreground',
+                  )}
+                >
+                  {statusLabel}
+                </Badge>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// ── Vision-model evidence (concrete observations behind the score) ────────────
+
+interface EvidencePanelProps {
+  evidence: string[];
+}
+
+function EvidencePanel({ evidence }: EvidencePanelProps) {
+  const { t } = useTranslation('tools');
+  if (evidence.length === 0) return null;
+  return (
+    <section className="space-y-2" aria-labelledby="aivid-evidence-heading">
+      <h3 id="aivid-evidence-heading" className="text-sm font-medium text-muted-foreground">
+        {t('video_detection.evidence_heading', { defaultValue: 'What the vision model noticed' })}
+      </h3>
+      <ul className="space-y-1.5" data-testid="aivid-evidence">
+        {evidence.map((item, i) => (
+          <li
+            key={`ev-${i}`}
+            className="flex gap-2 rounded-md border border-border bg-muted/20 px-3 py-1.5 text-sm text-muted-foreground"
+          >
+            <ScanSearch className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 // ── Always-visible caveat ─────────────────────────────────────────────────────
 
 function CaveatPanel() {
@@ -344,12 +521,39 @@ function ResultDashboard({ result }: ResultDashboardProps) {
         />
       </div>
 
+      {result.detail && result.detail.frames.length > 0 ? (
+        <FrameTimeline frames={result.detail.frames} />
+      ) : null}
+
       <section className="space-y-3" aria-labelledby="aivid-anomalies-heading">
         <h3 id="aivid-anomalies-heading" className="text-sm font-medium text-muted-foreground">
           {t('video_detection.anomalies_heading', { defaultValue: 'Flagged moments' })}
         </h3>
         <AnomalyTimeline anomalies={result.anomalies} />
       </section>
+
+      {result.detail ? <TierBreakdown detail={result.detail} /> : null}
+
+      {result.detail && result.detail.provenance.c2pa_manifest && result.detail.provenance.generator ? (
+        <Alert
+          data-testid="aivid-provenance"
+          className="border-amber-500/40 bg-amber-500/5 text-foreground [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400"
+        >
+          <Info className="h-4 w-4" aria-hidden="true" />
+          <AlertTitle>
+            {t('video_detection.provenance_title', { defaultValue: 'AI-generation signature found' })}
+          </AlertTitle>
+          <AlertDescription className="text-muted-foreground">
+            {t('video_detection.provenance_body', {
+              generator: result.detail.provenance.generator,
+              defaultValue:
+                'This file carries a C2PA content-credentials manifest signed by {generator}, a known AI generator. This is the strongest available signal — though manifests can be edited or stripped.',
+            })}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {result.detail ? <EvidencePanel evidence={result.detail.llm.evidence} /> : null}
 
       <CaveatPanel />
 

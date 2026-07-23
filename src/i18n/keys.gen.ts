@@ -2677,6 +2677,8 @@ export interface NavResource {
     dismiss: string;
   };
   badge: {
+    ai: string;
+    ai_tool: string;
     beta: string;
     coming_soon: string;
     coming_soon_short: string;
@@ -2770,6 +2772,8 @@ export interface NavResource {
 
 export type NavKey =
   | "announcement.dismiss"
+  | "badge.ai"
+  | "badge.ai_tool"
   | "badge.beta"
   | "badge.coming_soon"
   | "badge.coming_soon_short"
@@ -4639,6 +4643,8 @@ export interface ToolsResource {
     results_heading: string;
     resume_continue: string;
     resume_discard: string;
+    resume_loading_body: string;
+    resume_loading_title: string;
     resume_title: string;
     resume_untitled: string;
     resume_updated: string;
@@ -9894,6 +9900,7 @@ export interface ToolsResource {
     description: string;
     donut_aria: string;
     dropzone_hint: string;
+    evidence_heading: string;
     export_cta: string;
     failed_title: string;
     file_meta: string;
@@ -9918,6 +9925,8 @@ export interface ToolsResource {
     pro_required_body: string;
     pro_required_title: string;
     probability_readout: string;
+    provenance_body: string;
+    provenance_title: string;
     reset_cta: string;
     results_heading: string;
     segment_meta: string;
@@ -9926,7 +9935,16 @@ export interface ToolsResource {
     status_queued: string;
     status_submitting: string;
     status_uploading: string;
+    tier_onnx: string;
+    tier_provenance: string;
+    tier_ran: string;
+    tier_score: string;
+    tier_skipped: string;
+    tier_unavailable: string;
+    tier_vision: string;
+    tiers_heading: string;
     timeline_aria: string;
+    timeline_heading: string;
     title: string;
     verdict_likely_ai: string;
     verdict_likely_real: string;
@@ -11001,6 +11019,8 @@ export type ToolsKey =
   | "blog_writer.results_heading"
   | "blog_writer.resume_continue"
   | "blog_writer.resume_discard"
+  | "blog_writer.resume_loading_body"
+  | "blog_writer.resume_loading_title"
   | "blog_writer.resume_title"
   | "blog_writer.resume_untitled"
   | "blog_writer.resume_updated"
@@ -15214,6 +15234,7 @@ export type ToolsKey =
   | "video_detection.description"
   | "video_detection.donut_aria"
   | "video_detection.dropzone_hint"
+  | "video_detection.evidence_heading"
   | "video_detection.export_cta"
   | "video_detection.failed_title"
   | "video_detection.file_meta"
@@ -15238,6 +15259,8 @@ export type ToolsKey =
   | "video_detection.pro_required_body"
   | "video_detection.pro_required_title"
   | "video_detection.probability_readout"
+  | "video_detection.provenance_body"
+  | "video_detection.provenance_title"
   | "video_detection.reset_cta"
   | "video_detection.results_heading"
   | "video_detection.segment_meta"
@@ -15246,7 +15269,16 @@ export type ToolsKey =
   | "video_detection.status_queued"
   | "video_detection.status_submitting"
   | "video_detection.status_uploading"
+  | "video_detection.tier_onnx"
+  | "video_detection.tier_provenance"
+  | "video_detection.tier_ran"
+  | "video_detection.tier_score"
+  | "video_detection.tier_skipped"
+  | "video_detection.tier_unavailable"
+  | "video_detection.tier_vision"
+  | "video_detection.tiers_heading"
   | "video_detection.timeline_aria"
+  | "video_detection.timeline_heading"
   | "video_detection.title"
   | "video_detection.verdict_likely_ai"
   | "video_detection.verdict_likely_real"

@@ -21,6 +21,7 @@ import {
   submitYoutube,
   VideoDetectError,
   type VideoAnomaly,
+  type VideoDetectDetail,
   type VideoJobSource,
 } from '@/lib/videoDetectApi';
 
@@ -36,11 +37,13 @@ export type DetectPhase =
 export interface DetectResult {
   aiProbability?: number;
   anomalies: VideoAnomaly[];
-  /** Frames the ONNX model actually scored. 0 ⇒ provenance-only run → the page
-   *  shows the reduced-confidence notice. undefined ⇒ older backend (unknown). */
+  /** Frames the ONNX model actually scored. 0 ⇒ model-less run → the page
+   *  renders the tier story. undefined ⇒ older backend (unknown). */
   onnxScored?: number;
   /** Total frames aggregated into the verdict. */
   framesAnalyzed?: number;
+  /** Rich diagnostics (frame series, segments, tiers, evidence) — pipeline v2+. */
+  detail?: VideoDetectDetail;
 }
 
 export interface DetectState {
@@ -110,6 +113,7 @@ export function useAsyncVideoDetection() {
               anomalies: job.anomalies ?? [],
               onnxScored: job.onnx_scored,
               framesAnalyzed: job.frames_analyzed,
+              detail: job.detail,
             },
           });
           return;

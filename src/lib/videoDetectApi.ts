@@ -47,6 +47,33 @@ export interface VideoAnomaly {
   score: number;
 }
 
+/** One analysis tier's contribution (provenance / onnx_clip / vision_llm). */
+export interface VideoDetectTier {
+  engine: string;
+  status: 'ran' | 'skipped' | 'unavailable';
+  p_ai: number | null;
+  note: string;
+}
+
+/** Rich diagnostics block from the processor (pipeline v2+). All fields are
+ *  read defensively — older jobs simply have no `detail`. */
+export interface VideoDetectDetail {
+  verdict?: 'likely-ai' | 'uncertain' | 'likely-real';
+  frames: { t: number; score: number; llm: boolean }[];
+  segments: { start_s: number; end_s: number; mean_score: number; frame_count: number }[];
+  trimmed_mean?: number;
+  p80?: number;
+  tiers: VideoDetectTier[];
+  llm: {
+    frames_used: number;
+    mean: number | null;
+    evidence: string[];
+    cost_usd?: number;
+    budget_stopped?: boolean;
+  };
+  provenance: { c2pa_manifest: boolean; generator: string | null };
+}
+
 /** Shape of `data` on the poll response. */
 export interface VideoJobView {
   job_id: string;
@@ -63,6 +90,8 @@ export interface VideoJobView {
   onnx_scored?: number;
   /** Total frames aggregated into ai_probability. */
   frames_analyzed?: number;
+  /** Rich diagnostics (frame series, segments, tiers, evidence) — pipeline v2+. */
+  detail?: VideoDetectDetail;
   error?: string;
   error_code?: string;
 }
@@ -289,6 +318,7 @@ export async function getVideoJob(jobId: string, signal?: AbortSignal): Promise<
     anomalies: Array.isArray(data.anomalies) ? coerceAnomalies(data.anomalies) : undefined,
     onnx_scored: typeof data.onnx_scored === 'number' ? data.onnx_scored : undefined,
     frames_analyzed: typeof data.frames_analyzed === 'number' ? data.frames_analyzed : undefined,
+    detail: coerceDetail(data.detail),
     error: typeof data.error === 'string' ? data.error : undefined,
     error_code: typeof data.error_code === 'string' ? data.error_code : undefined,
   };
@@ -328,4 +358,77 @@ function coerceAnomalies(arr: unknown[]): VideoAnomaly[] {
     }
   }
   return out;
+}
+
+const DETAIL_VERDICTS = ['likely-ai', 'uncertain', 'likely-real'] as const;
+const TIER_STATUSES = ['ran', 'skipped', 'unavailable'] as const;
+
+/** Defensive parse of the processor's `detail` block — malformed → undefined. */
+function coerceDetail(v: unknown): VideoDetectDetail | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const d = v as Record<string, unknown>;
+
+  const frames = Array.isArray(d.frames)
+    ? d.frames.flatMap((f) => {
+        const o = f as { t?: unknown; score?: unknown; llm?: unknown };
+        return typeof o?.t === 'number' && typeof o?.score === 'number'
+          ? [{ t: o.t, score: o.score, llm: o.llm === true }]
+          : [];
+      })
+    : [];
+
+  const segments = Array.isArray(d.segments)
+    ? d.segments.flatMap((s) => {
+        const o = s as { start_s?: unknown; end_s?: unknown; mean_score?: unknown; frame_count?: unknown };
+        return typeof o?.start_s === 'number' && typeof o?.end_s === 'number' && typeof o?.mean_score === 'number'
+          ? [{
+              start_s: o.start_s,
+              end_s: o.end_s,
+              mean_score: o.mean_score,
+              frame_count: typeof o.frame_count === 'number' ? o.frame_count : 0,
+            }]
+          : [];
+      })
+    : [];
+
+  const tiers = Array.isArray(d.tiers)
+    ? d.tiers.flatMap((t) => {
+        const o = t as { engine?: unknown; status?: unknown; p_ai?: unknown; note?: unknown };
+        return typeof o?.engine === 'string' && (TIER_STATUSES as readonly string[]).includes(String(o?.status))
+          ? [{
+              engine: o.engine,
+              status: o.status as VideoDetectTier['status'],
+              p_ai: typeof o.p_ai === 'number' ? o.p_ai : null,
+              note: typeof o.note === 'string' ? o.note : '',
+            }]
+          : [];
+      })
+    : [];
+
+  const llmRaw = (d.llm ?? {}) as Record<string, unknown>;
+  const provRaw = (d.provenance ?? {}) as Record<string, unknown>;
+
+  return {
+    verdict: (DETAIL_VERDICTS as readonly string[]).includes(String(d.verdict))
+      ? (d.verdict as VideoDetectDetail['verdict'])
+      : undefined,
+    frames,
+    segments,
+    trimmed_mean: typeof d.trimmed_mean === 'number' ? d.trimmed_mean : undefined,
+    p80: typeof d.p80 === 'number' ? d.p80 : undefined,
+    tiers,
+    llm: {
+      frames_used: typeof llmRaw.frames_used === 'number' ? llmRaw.frames_used : 0,
+      mean: typeof llmRaw.mean === 'number' ? llmRaw.mean : null,
+      evidence: Array.isArray(llmRaw.evidence)
+        ? llmRaw.evidence.filter((e): e is string => typeof e === 'string').slice(0, 16)
+        : [],
+      cost_usd: typeof llmRaw.cost_usd === 'number' ? llmRaw.cost_usd : undefined,
+      budget_stopped: llmRaw.budget_stopped === true,
+    },
+    provenance: {
+      c2pa_manifest: provRaw.c2pa_manifest === true,
+      generator: typeof provRaw.generator === 'string' ? provRaw.generator : null,
+    },
+  };
 }
