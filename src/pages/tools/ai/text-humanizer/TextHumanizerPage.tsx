@@ -1271,6 +1271,11 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   // Safe by default: the backend only uses it when HIP_ENABLED=1 and falls through to the standard
   // corpus-RAG humanizer on a gated/unreachable result — so this never changes behavior until HIP is live.
   extraInputs.hip = true;
+  // Opt into async delivery (INFRA Layer 2). Safe by default: the backend only QUEUES when its
+  // HUMANIZE_QUEUE is bound — otherwise it runs synchronously and returns the result inline exactly
+  // as before. When the queue IS enabled (for scale), aiRunner transparently polls the job to
+  // completion, so this never changes behavior until the queue is turned on.
+  extraInputs.async = true;
   // 'auto' + 'polish' are sent explicitly; 'humanize' omits `mode` (backend's default whole-doc path).
   if (editMode === 'polish') extraInputs.mode = 'polish';
   else if (editMode === 'auto') extraInputs.mode = 'auto';

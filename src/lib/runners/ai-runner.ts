@@ -374,7 +374,61 @@ async function callBackend(toolId: string, inputs: RunInputs): Promise<RunOutput
     }
     throw new ValidationError(message ?? `Backend error: ${code}`);
   }
-  return body.outputs;
+  // Async humanize (INFRA Layer 2): when the backend QUEUES the slow HIP run (only when its queue is
+  // enabled), it returns { status:'queued', job_id, poll_url } instead of the result. Poll
+  // transparently until terminal so every caller receives the final outputs exactly as a sync run —
+  // the shell's existing loading state covers the wait. Inert when the backend runs synchronously.
+  const out = body.outputs;
+  if (out && out.status === 'queued' && typeof out.poll_url === 'string') {
+    return pollAsyncJob(out.poll_url);
+  }
+  return out;
+}
+
+/** Poll interval + overall ceiling for an async (queued) humanize run. */
+const ASYNC_POLL_INTERVAL_MS = 2000;
+const ASYNC_POLL_TIMEOUT_MS = 5 * 60_000;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * Poll a queued job's status endpoint until it reaches `done` (→ return its outputs) or `error`
+ * (→ throw). Transient network/parse hiccups are ignored and retried until the deadline, so a brief
+ * blip never fails a job that's still running.
+ */
+async function pollAsyncJob(pollUrl: string): Promise<RunOutputs> {
+  const deadline = Date.now() + ASYNC_POLL_TIMEOUT_MS;
+  for (;;) {
+    if (Date.now() > deadline) {
+      throw new ValidationError('This is taking longer than expected — please try again.');
+    }
+    await sleep(ASYNC_POLL_INTERVAL_MS);
+    let res: Response;
+    try {
+      res = await backendFetch(pollUrl, { method: 'GET' });
+    } catch {
+      continue; // transient network — keep polling until the deadline
+    }
+    if (!(res.headers.get('content-type') ?? '').includes('application/json')) continue;
+    let body: BackendSuccessBody | BackendFailureBody;
+    try {
+      body = (await res.json()) as BackendSuccessBody | BackendFailureBody;
+    } catch {
+      continue;
+    }
+    if (!body.success) {
+      // 404 (job/record gone) or 403 (not owner) — terminal, surface it.
+      const msg = typeof body.message === 'string' ? body.message : undefined;
+      throw new ValidationError(msg ?? 'The humanize job could not be found.');
+    }
+    const out = body.outputs;
+    const status = out?.status;
+    if (status === 'done') return out;
+    if (status === 'error') {
+      const code = typeof out.error_code === 'string' ? out.error_code : 'TOOL_RUN_FAILED';
+      throw new ValidationError(`Humanize failed: ${code}`);
+    }
+    // 'queued' | 'processing' → keep polling.
+  }
 }
 
 // ──────────────────────────────────────────────────────────────────────
