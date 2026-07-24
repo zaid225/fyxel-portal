@@ -1008,7 +1008,7 @@ function ThumbnailQuickCheck() {
         <CardDescription>
           {t('video_detection.thumb_intro', {
             defaultValue:
-              "Paste a YouTube link for an instant read on its thumbnail — no download needed. This checks the thumbnail image only, not the full video; upload the file above for a full frame-by-frame analysis.",
+              "Paste a YouTube or TikTok link for an instant read on its thumbnail — no download needed. This checks the thumbnail image only, not the full video; upload the file above for a full frame-by-frame analysis.",
           })}
         </CardDescription>
       </CardHeader>
@@ -1018,8 +1018,8 @@ function ThumbnailQuickCheck() {
             type="url"
             inputMode="url"
             data-testid="aivid-thumb-url"
-            placeholder={t('video_detection.youtube_placeholder', {
-              defaultValue: 'https://www.youtube.com/watch?v=…',
+            placeholder={t('video_detection.thumb_placeholder', {
+              defaultValue: 'YouTube, Shorts, or TikTok link…',
             })}
             value={url}
             disabled={phase === 'checking'}
