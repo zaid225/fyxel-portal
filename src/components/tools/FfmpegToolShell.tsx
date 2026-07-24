@@ -57,13 +57,18 @@ interface S {
 }
 const INITIAL: S = { status: 'idle', dataUrl: '', byteSize: null, originalSize: null, outputExt: '', errorCode: null, errorMessage: null };
 
+// Plans that satisfy plan_gate:'pro' (slug-keyed, per usePlan's "prefer
+// planKey" contract — mirrors AiVideoDetectorPage's PRO_SATISFYING_PLANS; no
+// shared export exists yet, so this is duplicated per-file until one lands).
+const PRO_SATISFYING_PLANS = new Set(['pro', 'pro_plus', 'team']);
+
 export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName, onRestore, file, serverJob }: FfmpegToolShellProps) {
   const { t } = useTranslation('tools');
   const [state, setState] = useState<S>(INITIAL);
   // Live ffmpeg encode progress (0..1), or null before the first tick arrives.
   const [progress, setProgress] = useState<number | null>(null);
-  const { name: planName } = usePlan();
-  const isPro = planName === 'Pro' || planName === 'Team';
+  const { planKey } = usePlan();
+  const isPro = PRO_SATISFYING_PLANS.has(planKey);
   const media = useMediaConvert();
   const [mode, setMode] = useState<'client' | 'server'>('client');
 

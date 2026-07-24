@@ -16,8 +16,10 @@ const MEDIA_BASE = (import.meta.env.VITE_MEDIA_API_URL ?? 'http://localhost:8080
   '',
 );
 
-/** True when the media server lane is configured (raw env set, not the
- *  localhost default). Callers use this to gate the large-file server route. */
+/** True when the media server lane is configured — i.e. the raw
+ *  `VITE_MEDIA_API_URL` env var is set to a non-empty string (this does NOT
+ *  distinguish a real deployment from an explicit localhost URL; it's purely
+ *  a presence check). Callers use this to gate the large-file server route. */
 export function isServerMediaAvailable(): boolean {
   const raw = import.meta.env.VITE_MEDIA_API_URL;
   return typeof raw === 'string' && raw.length > 0;
