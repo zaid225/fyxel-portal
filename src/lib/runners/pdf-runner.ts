@@ -16,6 +16,7 @@
 //   9. svg.svg_to_pdf         — convert SVG to PDF (via canvas → png → embed)
 
 import { PDFDocument, StandardFonts, degrees as pdfDegrees, rgb } from 'pdf-lib';
+import { sanitizeForWinAnsi } from '@/lib/tools/export-text';
 import { telemetry } from '@/lib/telemetry';
 import type {
   RunFailure, RunOptions, RunResult, RunSuccess, RunnerModule, RunInputs, RunOutputs,
@@ -181,7 +182,8 @@ function pdfPasswordRemove(_inputs: RunInputs): RunOutputs {
 // ──────────────────────────────────────────────────────────────────────
 async function pdfWatermark(inputs: RunInputs): Promise<RunOutputs> {
   const pdf = requireString(inputs, 'pdf');
-  const text = requireString(inputs, 'text');
+  // WinAnsi-safe: StandardFonts (Helvetica) throws on tabs/control chars/non-Latin.
+  const text = sanitizeForWinAnsi(requireString(inputs, 'text'));
   const opacity = Math.max(0, Math.min(1, asNumber(inputs.opacity, 0.3)));
   const fontSize = Math.max(8, asNumber(inputs.font_size, 48));
   const rotation = asNumber(inputs.rotation, 45);
@@ -305,7 +307,8 @@ async function svgToPdf(inputs: RunInputs): Promise<RunOutputs> {
 // 10. file_conversion.txt_to_pdf — wrap text into letter-sized pages.
 // ──────────────────────────────────────────────────────────────────────
 async function txtToPdf(inputs: RunInputs): Promise<RunOutputs> {
-  const text = requireString(inputs, 'text');
+  // WinAnsi-safe (Helvetica throws on tabs/control chars/non-Latin).
+  const text = sanitizeForWinAnsi(requireString(inputs, 'text'));
   const fontSize = Math.max(8, Math.min(24, asNumber(inputs.font_size, 11)));
   const pageSize = asString(inputs.page_size, 'a4'); // 'a4' or 'letter'
   const doc = await PDFDocument.create();
@@ -365,7 +368,9 @@ async function txtToPdf(inputs: RunInputs): Promise<RunOutputs> {
 // this version handles the common cases without requiring a server.
 // ──────────────────────────────────────────────────────────────────────
 async function markdownToPdf(inputs: RunInputs): Promise<RunOutputs> {
-  const md = requireString(inputs, 'markdown');
+  // WinAnsi-safe (Helvetica/Courier throw on tabs/control chars/non-Latin) — this
+  // covers the body text AND the fenced code-block branch downstream.
+  const md = sanitizeForWinAnsi(requireString(inputs, 'markdown'));
   const pageSize = asString(inputs.page_size, 'a4');
   const doc = await PDFDocument.create();
   const body = await doc.embedFont(StandardFonts.Helvetica);
@@ -657,7 +662,10 @@ async function renderHtmlToPdf(
   const sliceCanvas = document.createElement('canvas');
   const sliceCtx = sliceCanvas.getContext('2d');
   if (!sliceCtx) throw new Error('Canvas 2D context unavailable');
-  const sliceHeightPx = Math.floor(canvas.width / aspect * (pageImgH / imgW));
+  // px-per-page = PDF-units-per-page (pageImgH) × px-per-PDF-unit (canvas.width/imgW).
+  // The old `canvas.width / aspect` collapses to canvas.height, over-sizing the
+  // slice so a multi-page document was crammed into page 1 (rest truncated).
+  const sliceHeightPx = Math.floor(canvas.width * (pageImgH / imgW));
   let renderedPages = 0;
   for (let i = 0; i < totalPages; i++) {
     const srcY = i * sliceHeightPx;

@@ -198,6 +198,26 @@ describe('Wave-3 YELLOW — social fancy_text circled digits', () => {
   });
 });
 
+describe('Export sweep — file-conversion + json fixes', () => {
+  it('csv_to_xlsx produces a NON-empty workbook (ArrayBuffer bug)', async () => {
+    const o = await out(fileConvRun({ toolId: 'file_conversion.csv_to_xlsx', inputs: { csv: 'a,b\n1,2\n3,4' } } as any));
+    expect(o.byte_size).toBeGreaterThan(0);
+    // data URL must carry real base64 bytes, not `...base64,` with nothing after.
+    expect(String(o.data_url).split('base64,')[1]?.length ?? 0).toBeGreaterThan(20);
+  });
+  it('json_to_csv emits a value column for a primitive array (not blank lines)', async () => {
+    const o = await out(jsonRun({ toolId: 'json_data.json_to_csv', inputs: { json: '["a","b","c"]' } } as any));
+    expect(o.columns).toEqual(['value']);
+    expect(o.text).toContain('value');
+    expect(o.text).toMatch(/\ba\b/);
+  });
+  it('json_to_markdown reports VALIDATION_FAILED (not HANDLER_THREW) on bad JSON', async () => {
+    const r = await fileConvRun({ toolId: 'file_conversion.json_to_markdown', inputs: { json: '{' } } as any);
+    expect(r.ok).toBe(false);
+    expect(r.errorCode).toBe('VALIDATION_FAILED');
+  });
+});
+
 describe('Wave-2 YELLOW — tsv_converter row_count semantics', () => {
   it('reports the same data-row count for CSV and JSON targets (header excluded)', async () => {
     const tsv = 'name\tage\nAda\t36\nGrace\t41';

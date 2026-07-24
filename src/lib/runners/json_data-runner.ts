@@ -483,6 +483,16 @@ function jsonToCsv(inputs: RunInputs): RunOutputs {
   }
   if (parsed.length === 0) return { text: '' };
   const columns = collectColumns(parsed);
+  // Array of primitives/arrays (no object keys): collectColumns is empty, which
+  // used to yield blank rows and a silent "success". Emit a single `value`
+  // column so e.g. ["a","b","c"] → value\na\nb\nc instead of empty lines.
+  if (columns.length === 0) {
+    const primRows: (string | number | boolean | null)[][] = [
+      ['value'],
+      ...parsed.map((v) => [primitiveOrJson(v)]),
+    ];
+    return { text: serializeCsv(primRows), columns: ['value'], row_count: parsed.length };
+  }
   const rows: (string | number | boolean | null)[][] = [columns];
   for (const item of parsed) {
     const obj = item && typeof item === 'object' && !Array.isArray(item) ? (item as Record<string, unknown>) : {};

@@ -37,7 +37,7 @@ export function textToHtml(text: string, title: string): string {
  * ASCII first (so curly quotes / dashes survive as ' " -, not '?'), then replace
  * anything outside the WinAnsi printable set (0x20–0x7E, 0xA0–0xFF) with '?'.
  */
-function sanitizeForWinAnsi(s: string): string {
+export function sanitizeForWinAnsi(s: string): string {
   return s
     .replace(/[‘’‚′]/g, "'")
     .replace(/[“”„″]/g, '"')
@@ -45,7 +45,10 @@ function sanitizeForWinAnsi(s: string): string {
     .replace(/…/g, '...')
     .replace(/\t/g, '  ')
     .replace(/\r/g, '')
-    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+    // Keep \n so this is safe to apply to whole multi-line text (callers that
+    // draw line-by-line split on \n afterwards); replace everything else outside
+    // the WinAnsi printable set.
+    .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, '?');
 }
 
 /**

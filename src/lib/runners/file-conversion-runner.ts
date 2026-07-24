@@ -326,7 +326,11 @@ async function csvToXlsx(inputs: RunInputs): Promise<RunOutputs> {
   const wb = XLSX.utils.book_new();
   const sheet = XLSX.utils.aoa_to_sheet(parseCsv(csv, ','));
   XLSX.utils.book_append_sheet(wb, sheet, sheetName);
-  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as Uint8Array;
+  // XLSX.write({type:'array'}) returns an ArrayBuffer — wrap it in a Uint8Array
+  // so the byte loop actually runs. Casting it `as Uint8Array` made `out.length`
+  // undefined → the loop never executed → a 0-byte, unopenable .xlsx every time
+  // (jsonToXlsx already does this correctly).
+  const out = new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer);
   // Bytes → base64 data URL.
   let bin = '';
   for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]!);
@@ -514,7 +518,7 @@ async function pngToIco(inputs: RunInputs): Promise<RunOutputs> {
 function jsonToMarkdown(inputs: RunInputs): RunOutputs {
   const raw = requireString(inputs, 'json');
   let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch (e) { throw new Error(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  try { parsed = JSON.parse(raw); } catch (e) { throw new ValidationError(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
   function render(value: unknown, depth: number): string {
     const indent = '  '.repeat(depth);
     if (value === null) return `${indent}- _null_\n`;
@@ -555,7 +559,7 @@ function jsonToSql(inputs: RunInputs): RunOutputs {
   const raw = requireString(inputs, 'json');
   const table = sqlIdent(asString(inputs.table, 'data'));
   let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch (e) { throw new Error(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  try { parsed = JSON.parse(raw); } catch (e) { throw new ValidationError(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
   const rows = Array.isArray(parsed) ? parsed : [parsed];
   if (rows.length === 0) return { sql: `-- No rows`, output: '', row_count: 0 };
   // Collect columns across all rows for consistent INSERTs
@@ -580,7 +584,7 @@ function csvToSql(inputs: RunInputs): RunOutputs {
   const table = sqlIdent(asString(inputs.table, 'data'));
   const delim = asString(inputs.delimiter, ',');
   const rows = parseCsv(text, delim);
-  if (rows.length < 2) throw new Error('CSV must have a header row and at least one data row.');
+  if (rows.length < 2) throw new ValidationError('CSV must have a header row and at least one data row.');
   const headers = rows[0]!.map(sqlIdent);
   const colSql = headers.join(', ');
   const stmts: string[] = [];
@@ -673,7 +677,7 @@ function csvToXml(inputs: RunInputs): RunOutputs {
   const rowTag = asString(inputs.row_tag, 'row');
   const rootTag = asString(inputs.root_tag, 'rows');
   const rows = parseCsv(text, delim);
-  if (rows.length < 1) throw new Error('CSV must have at least a header row.');
+  if (rows.length < 1) throw new ValidationError('CSV must have at least a header row.');
   const headers = rows[0]!.map((h) => h.replace(/[^a-zA-Z0-9_]/g, '_') || 'col');
   const inner = rows.slice(1).map((r) => {
     const cells = headers.map((h, i) => `  <${h}>${escapeHtml(r[i] ?? '')}</${h}>`).join('\n');
@@ -691,7 +695,7 @@ function xmlToYaml(inputs: RunInputs): RunOutputs {
   if (typeof DOMParser === 'undefined') throw new Error('xml_to_yaml requires a browser environment.');
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const errEl = doc.querySelector('parsererror');
-  if (errEl) throw new Error(`XML parse error: ${errEl.textContent ?? 'unknown'}`);
+  if (errEl) throw new ValidationError(`XML parse error: ${errEl.textContent ?? 'unknown'}`);
   function elToObj(el: Element): unknown {
     const children = Array.from(el.children);
     if (children.length === 0) {
@@ -762,7 +766,7 @@ function htmlToJson(inputs: RunInputs): RunOutputs {
   if (typeof DOMParser === 'undefined') throw new Error('html_to_json requires a browser environment.');
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const root = doc.body?.firstElementChild ?? doc.body ?? doc.documentElement;
-  if (!root) throw new Error('No HTML elements found.');
+  if (!root) throw new ValidationError('No HTML elements found.');
   const obj = htmlElToObj(root);
   const json = JSON.stringify(obj, null, 2);
   return { json, output: json };
@@ -818,7 +822,7 @@ function htmlToPug(inputs: RunInputs): RunOutputs {
     return `${head}\n${sub}`;
   }
   const root = doc.body?.firstElementChild ?? doc.body ?? doc.documentElement;
-  if (!root) throw new Error('No HTML elements found.');
+  if (!root) throw new ValidationError('No HTML elements found.');
   const pug = renderEl(root, 0);
   return { pug, output: pug };
 }
@@ -850,9 +854,9 @@ async function xlsxToJson(inputs: RunInputs): Promise<RunOutputs> {
 async function jsonToXlsx(inputs: RunInputs): Promise<RunOutputs> {
   const raw = requireString(inputs, 'json');
   let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch (e) { throw new Error(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
+  try { parsed = JSON.parse(raw); } catch (e) { throw new ValidationError(`Invalid JSON: ${e instanceof Error ? e.message : String(e)}`); }
   const rows = Array.isArray(parsed) ? parsed : [parsed];
-  if (rows.length === 0) throw new Error('JSON must be a non-empty array of objects.');
+  if (rows.length === 0) throw new ValidationError('JSON must be a non-empty array of objects.');
   const XLSX = await import('xlsx');
   const ws = XLSX.utils.json_to_sheet(rows as Record<string, unknown>[]);
   const wb = XLSX.utils.book_new();
