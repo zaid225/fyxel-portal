@@ -8840,6 +8840,7 @@ export interface ToolsResource {
     buy_credits: string;
     char_count_aria: string;
     char_counter: string;
+    checking_plan: string;
     controls_heading: string;
     copied: string;
     copy_failed: string;
@@ -14561,6 +14562,7 @@ export type ToolsKey =
   | "shell.buy_credits"
   | "shell.char_count_aria"
   | "shell.char_counter"
+  | "shell.checking_plan"
   | "shell.controls_heading"
   | "shell.copied"
   | "shell.copy_failed"

@@ -16,7 +16,7 @@ import { mediaClientRunner, setFfmpegProgressListener } from '@/lib/runners/medi
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
 import { usePlan } from '@/hooks/usePlan';
-import { chooseLane } from '@/lib/media-routing';
+import { chooseLane, CLIENT_HARD_CAP_BYTES } from '@/lib/media-routing';
 import { useMediaConvert } from '@/hooks/useMediaConvert';
 import { isServerMediaAvailable, type MediaTool } from '@/lib/mediaApi';
 
@@ -67,8 +67,8 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
   const [state, setState] = useState<S>(INITIAL);
   // Live ffmpeg encode progress (0..1), or null before the first tick arrives.
   const [progress, setProgress] = useState<number | null>(null);
-  const { planKey } = usePlan();
-  const isPro = PRO_SATISFYING_PLANS.has(planKey);
+  const { planKey, isLoaded } = usePlan();
+  const isPro = isLoaded && PRO_SATISFYING_PLANS.has(planKey);
   const media = useMediaConvert();
   const [mode, setMode] = useState<'client' | 'server'>('client');
 
@@ -99,7 +99,11 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
     if (ms.phase === 'completed') {
       setState({ status: 'success', dataUrl: ms.downloadUrl ?? '', byteSize: null, originalSize: file?.size ?? null, outputExt: (ms.downloadName?.split('.').pop() ?? ''), errorCode: null, errorMessage: null });
     } else if (ms.phase === 'failed') {
-      setState({ ...INITIAL, status: 'error', errorCode: 'MEDIA_JOB_FAILED', errorMessage: ms.error ?? 'Processing failed.' });
+      const mapped = ms.errorCode === 'payment_required' ? 'QUOTA_EXCEEDED'
+        : ms.errorCode === 'too_many_requests' ? 'RATE_LIMIT_EXCEEDED'
+        : ms.errorCode === 'forbidden' ? 'PLAN_GATE_REQUIRED'
+        : 'MEDIA_JOB_FAILED';
+      setState({ ...INITIAL, status: 'error', errorCode: mapped, errorMessage: ms.error ?? 'Processing failed.' });
     } else {
       setProgress(ms.progress / 100);
     }
@@ -121,6 +125,11 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
         await media.run(file, tool, params);
         return;
       }
+    }
+    if (file && file.size > CLIENT_HARD_CAP_BYTES) {
+      setMode('client');
+      setState({ ...INITIAL, status: 'error', errorCode: 'PLAN_GATE_REQUIRED', errorMessage: t('shell.server_needs_pro', { defaultValue: 'This video is too large for in-browser processing. Upgrade to Pro to process large videos on our servers.' }) });
+      return;
     }
     setMode('client');
     setState({ ...INITIAL, status: 'running' });
@@ -183,6 +192,10 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
     ? Math.round(((state.originalSize - state.byteSize) / state.originalSize) * 1000) / 10
     : null;
   const filename = downloadName ?? (state.outputExt ? `output.${state.outputExt}` : 'output');
+  // A server-eligible file is picked but the plan hasn't resolved yet — hold
+  // Run so `run()` never has to guess isPro from a not-yet-loaded 'free'
+  // default (which would wrongly route a Pro user's large file to `blocked`).
+  const waitingOnPlan = !!file && !!serverJob && isServerMediaAvailable() && !isLoaded;
 
   return (
     <div className="space-y-6">
@@ -190,10 +203,15 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
         <CardHeader><CardTitle className="text-lg">{t('shell.input_heading')}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           {inputs}
-          <Button onClick={run} disabled={!canRun || state.status === 'running'} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
+          <Button onClick={run} disabled={!canRun || state.status === 'running' || waitingOnPlan} size="lg" className="gap-2" data-testid={`${testidPrefix}-run`}>
             {state.status === 'running' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
             {state.status === 'running' ? t('shell.running_cta') : t('shell.run_cta')}
           </Button>
+          {waitingOnPlan ? (
+            <p className="text-xs text-muted-foreground" data-testid={`${testidPrefix}-checking-plan`}>
+              {t('shell.checking_plan', { defaultValue: 'Checking your plan…' })}
+            </p>
+          ) : null}
           {state.status === 'running' ? (
             <div className="space-y-1.5" data-testid={`${testidPrefix}-progress`}>
               {progress !== null ? (

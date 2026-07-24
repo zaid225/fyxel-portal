@@ -341,6 +341,7 @@
     "server_processing": "Processing on server… {pct}%",
     "server_cancel_cta": "Cancel",
     "server_needs_pro": "This video is too large for in-browser processing. Upgrade to Pro to process large videos on our servers.",
+    "checking_plan": "Checking your plan…",
     "duration_ms": "{ms}ms",
     "generate_cta": "Generate image",
     "generating": "Generating your image…",

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { FfmpegToolShell } from '@/components/tools/FfmpegToolShell';
+import { CLIENT_HARD_CAP_BYTES } from '@/lib/media-routing';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 async function readFile(f: File): Promise<string> {
@@ -33,12 +34,13 @@ function Body({ slug }: { slug: string }) {
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
     setFile(f);
-    setData(await readFile(f)); setFileName(f.name);
+    setFileName(f.name);
+    if (f.size <= CLIENT_HARD_CAP_BYTES) { setData(await readFile(f)); } else { setData(''); }
   }
   function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_to_gif" toolFullSlug={slug} testidPrefix="video_to_gif"
-      canRun={!!data && Number(fps) > 0 && Number(width) > 0}
+      canRun={!!file && Number(fps) > 0 && Number(width) > 0}
       buildInputs={() => ({ video: data, fps: Number(fps), width: Number(width) })}
       file={file}
       serverJob={() => ({ tool: 'video_to_gif', params: { fps: Math.min(30, Math.max(5, Number(fps))), width: Math.min(1280, Math.max(64, Number(width))), highQuality: true, loop: true } })}

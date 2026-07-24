@@ -6,6 +6,7 @@
 // the node API verifies with the SAME Clerk secret fyxel-backend uses.
 import { useCallback, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { ApiError } from '@/lib/api';
 import {
   completeUpload,
   createJob,
@@ -49,6 +50,12 @@ export interface MediaConvertState {
    *  from `outputs[0]`; only set when a job reaches `completed`. */
   outputAssetId?: string;
   error?: string;
+  /** The media API's error code ('payment_required' | 'forbidden' |
+   *  'too_many_requests' | …) when `phase === 'failed'` from a thrown
+   *  `ApiError` — undefined for a job that failed server-side (no HTTP
+   *  error) or any other failure shape. Consumers (FfmpegToolShell) map this
+   *  to the shell's upsell error codes. */
+  errorCode?: string;
 }
 
 const POLL_MS = 1200;
@@ -163,6 +170,7 @@ export function useMediaConvert() {
           phase: 'failed',
           progress: 0,
           error: err instanceof Error ? err.message : 'Conversion failed',
+          errorCode: err instanceof ApiError ? err.code : undefined,
         });
       }
     },
@@ -200,6 +208,7 @@ export function useMediaConvert() {
           phase: 'failed',
           progress: 0,
           error: err instanceof Error ? err.message : 'Conversion failed',
+          errorCode: err instanceof ApiError ? err.code : undefined,
         });
       }
     },

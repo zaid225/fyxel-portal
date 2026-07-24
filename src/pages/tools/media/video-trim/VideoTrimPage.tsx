@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { FfmpegToolShell } from '@/components/tools/FfmpegToolShell';
+import { CLIENT_HARD_CAP_BYTES } from '@/lib/media-routing';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 async function readFile(f: File): Promise<string> {
@@ -33,15 +34,16 @@ function Body({ slug }: { slug: string }) {
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
     setFile(f);
-    setData(await readFile(f)); setFileName(f.name);
+    setFileName(f.name);
+    if (f.size <= CLIENT_HARD_CAP_BYTES) { setData(await readFile(f)); } else { setData(''); }
   }
   function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_trim" toolFullSlug={slug} testidPrefix="video_trim"
-      canRun={!!data && Number(end) > Number(start)}
+      canRun={!!file && Number(end) > Number(start)}
       buildInputs={() => ({ video: data, start: Number(start), end: Number(end) })}
       file={file}
-      serverJob={() => ({ tool: 'video_trim', params: { start: Number(start), ...(Number(end) > Number(start) ? { end: Number(end) } : {}), mode: 'precise' } })}
+      serverJob={() => ({ tool: 'video_trim', params: { start: Math.max(0, Number(start)), ...(Number(end) > Number(start) ? { end: Math.max(0, Number(end)) } : {}), mode: 'precise' } })}
       downloadName={fileName ? fileName.replace(/\.[^.]+$/, '') + '.trim.mp4' : 'trim.mp4'}
       inputs={
         <div className="space-y-3">

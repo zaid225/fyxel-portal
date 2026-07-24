@@ -13,6 +13,14 @@
 //    the download affordance via the state-sync effect.
 // 4. Cancelling a running server job calls `useMediaConvert().reset()` and
 //    reverts the shell out of the server lane.
+// 5. (Final-fix pass) A failed server job's media-API error code maps to the
+//    shell's upsell error code: 'payment_required' -> QUOTA_EXCEEDED, which
+//    surfaces the QuotaUpsellActions "Buy credits" CTA for a signed-in user.
+// 6. (Final-fix pass) The Run button is disabled — and a "Checking your
+//    plan…" hint shown — while a server-eligible file is picked but the
+//    plan hasn't loaded yet (`isLoaded: false`), so a Pro user's large file
+//    never gets misrouted to the blocked lane on the not-yet-loaded 'free'
+//    default.
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -23,6 +31,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 const mocks = vi.hoisted(() => ({
   plan: { name: 'Free', planKey: 'free', isLoaded: true } as { name: string; planKey: string; isLoaded: boolean },
   mediaState: { phase: 'idle', progress: 0 } as Record<string, unknown>,
+  auth: { isAuthenticated: false } as { isAuthenticated: boolean },
   run: vi.fn(),
   reset: vi.fn(),
 }));
@@ -37,8 +46,9 @@ vi.mock('@/hooks/useMediaConvert', () => ({
 // `@/hooks/useAuth()` — that hook wraps Clerk's hooks + `useQueryClient()`,
 // and Clerk hooks throw outside a ClerkProvider. Mock at the same module
 // boundary the rest of the shell-test suite uses (see
-// `ProxyToolShell.error.test.tsx`) rather than standing up Clerk.
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ isAuthenticated: false }) }));
+// `ProxyToolShell.error.test.tsx`) rather than standing up Clerk. Mutable via
+// `mocks.auth` so the QUOTA_EXCEEDED "Buy credits" test can flip it on.
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => mocks.auth }));
 
 import { FfmpegToolShell } from '@/components/tools/FfmpegToolShell';
 import { TestProviders } from '@/test/TestProviders';
@@ -62,6 +72,7 @@ function renderShell(file: File) {
 beforeEach(() => {
   mocks.plan = { name: 'Free', planKey: 'free', isLoaded: true };
   mocks.mediaState = { phase: 'idle', progress: 0 };
+  mocks.auth = { isAuthenticated: false };
   mocks.run.mockReset();
   mocks.reset.mockReset();
 });
@@ -110,5 +121,34 @@ describe('FfmpegToolShell server lane', () => {
     // Reverted to idle: the Cancel button (server-only, shown while running)
     // is gone and the run button is enabled again (not stuck 'running').
     expect(screen.queryByTestId('vc-cancel')).not.toBeInTheDocument();
+  });
+
+  it('maps a payment_required server failure to the QUOTA_EXCEEDED upsell (Buy credits shown for a signed-in user)', async () => {
+    mocks.plan = { name: 'Pro', planKey: 'pro', isLoaded: true };
+    mocks.auth = { isAuthenticated: true };
+    mocks.mediaState = { phase: 'failed', progress: 40, error: 'Video minutes exhausted', errorCode: 'payment_required' };
+    renderShell(bigFile(60 * 1024 * 1024));
+    fireEvent.click(screen.getByTestId('vc-run'));
+    // QuotaUpsellActions only renders "Buy credits" when errorCode === 'QUOTA_EXCEEDED'
+    // AND the user is signed in — confirms the mapping landed, not just any error.
+    expect(await screen.findByTestId('shell-buy-credits')).toBeInTheDocument();
+  });
+
+  it('maps a too_many_requests server failure to the rate-limit upsell copy ("See plans & pricing")', async () => {
+    mocks.plan = { name: 'Pro', planKey: 'pro', isLoaded: true };
+    mocks.mediaState = { phase: 'failed', progress: 10, error: 'Slow down', errorCode: 'too_many_requests' };
+    renderShell(bigFile(60 * 1024 * 1024));
+    fireEvent.click(screen.getByTestId('vc-run'));
+    expect(await screen.findByText(/See plans & pricing/i)).toBeInTheDocument();
+  });
+
+  it('disables Run and shows "Checking your plan…" for a server-eligible file while the plan is still loading', () => {
+    mocks.plan = { name: 'Free', planKey: 'free', isLoaded: false };
+    renderShell(bigFile(60 * 1024 * 1024));
+    expect(screen.getByTestId('vc-run')).toBeDisabled();
+    expect(screen.getByTestId('vc-checking-plan')).toBeInTheDocument();
+    // Never attempts to run while gated, regardless of click.
+    fireEvent.click(screen.getByTestId('vc-run'));
+    expect(mocks.run).not.toHaveBeenCalled();
   });
 });

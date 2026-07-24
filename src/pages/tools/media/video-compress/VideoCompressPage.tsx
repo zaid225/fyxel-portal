@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { FfmpegToolShell } from '@/components/tools/FfmpegToolShell';
+import { CLIENT_HARD_CAP_BYTES } from '@/lib/media-routing';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 async function readFile(f: File): Promise<string> {
@@ -45,12 +46,13 @@ function Body({ slug }: { slug: string }) {
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
     setFile(f);
-    setData(await readFile(f)); setFileName(f.name);
+    setFileName(f.name);
+    if (f.size <= CLIENT_HARD_CAP_BYTES) { setData(await readFile(f)); } else { setData(''); }
   }
   function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_compress" toolFullSlug={slug} testidPrefix="video_compress"
-      canRun={!!data && Number(crf) >= 18 && Number(crf) <= 40}
+      canRun={!!file && Number(crf) >= 18 && Number(crf) <= 40}
       buildInputs={() => ({ video: data, crf: Number(crf), preset, max_height: Number(maxHeight) })}
       file={file}
       serverJob={() => ({ tool: 'video_compress', params: toServerCompressParams({ crf: Number(crf), preset, maxHeight: Number(maxHeight) }) })}
