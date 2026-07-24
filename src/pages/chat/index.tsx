@@ -40,10 +40,14 @@ export default function ChatPage() {
   // would 404 for non-Team users).
   const roomsQuery = useChatRooms({ enabled: gate.canUseChat });
 
-  // A 404 anywhere in the chat tree means "not available for this plan" — treat
-  // it identically to the gate denying access.
+  // "Not available" signals from the backend — treat identically to the gate
+  // denying access (bounce to not-found rather than surface a raw error):
+  //   - 404: plan-gated existence-hiding (non-Team).
+  //   - ORG_REQUIRED: chat needs an active organization, which the single-user
+  //     MVP has none of. Belt-and-suspenders in case a rooms request still fires.
   const gated404 =
-    roomsQuery.error instanceof ApiError && roomsQuery.error.status === 404;
+    roomsQuery.error instanceof ApiError &&
+    (roomsQuery.error.status === 404 || roomsQuery.error.code === 'ORG_REQUIRED');
 
   const rooms = roomsQuery.data ?? [];
   const selectedRoomId = roomId ?? null;
