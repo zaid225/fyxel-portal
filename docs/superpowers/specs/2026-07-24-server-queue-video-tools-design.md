@@ -4,6 +4,10 @@
 **Status:** Approved (brainstorming) — ready for implementation plan
 **Repos touched:** `fyxel-portal` (all code), plus one env var + a possible CORS allowlist entry on the processor Fastify API. `fyxel-backend` and `fyxel-processor` job/billing code are **unchanged**.
 
+## Revision (2026-07-24)
+
+The server-side media client (`src/lib/mediaApi.ts` + `src/hooks/useMediaConvert.ts` powering the live `/media-lab` route) already existed in the codebase. The `FfmpegToolShell` large-file server lane implementation reused this existing media client infrastructure rather than building a new client. The only genuinely new library module is `media-routing.ts` (size×plan routing helper).
+
 ## Problem
 
 Heavy video tools (`video_compress`, `video_convert`, `video_trim`, `video_to_gif`) run **client-side in single-threaded ffmpeg.wasm** (`fyxel-portal/src/lib/runners/media-client-runner.ts`). The multi-threaded core needs `SharedArrayBuffer` → cross-origin isolation (COOP/COEP), which breaks Razorpay checkout and Clerk popups, so it can't be used. Result: large videos are ~10–30× slower than native ffmpeg and cap out at 250 MB.
