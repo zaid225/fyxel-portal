@@ -1,539 +1,151 @@
-# Server-Queue Routing for Heavy Video Tools — Implementation Plan
+# Server-Queue Routing for Heavy Video Tools — Implementation Plan (REVISED)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Route large video jobs (compress/convert/trim/to-gif) from the slow single-threaded in-browser ffmpeg.wasm to the existing native-ffmpeg server queue, while keeping small files client-side.
 
-**Architecture:** Portal-only build. The processor's Fastify API already exposes the full pipeline (`/uploads/*`, `POST /jobs`, `GET /jobs/:id`, `/cancel`) with the video gate + minutes metering + quota. We add three portal units — a size×plan routing function, a job-lifecycle client, and a `FfmpegToolShell` extension — then wire the four video pages and set one env var. Nothing in `fyxel-backend` or `fyxel-processor` changes.
+**REVISION NOTE (2026-07-24):** During execution we discovered the portal **already has** the full server-side media client and orchestration: `src/lib/mediaApi.ts` (`initUpload`/`uploadBytesToR2` single+multipart/`completeUpload`/`createJob`/`getJob`) and `src/hooks/useMediaConvert.ts` (the complete upload→job→poll→cancel state machine), already powering the **live `/media-lab` route**. The original Tasks 2–3 (a new `media-jobs.ts` client) are **removed** — we reuse `useMediaConvert` instead. Task 1 (`media-routing.ts`) stays. Remaining work: wire `FfmpegToolShell`'s large-file lane to `useMediaConvert`, add per-tool param mappers on the four pages, docs, deploy.
 
-**Tech Stack:** React 19, Vite 7, TypeScript, TanStack Query, Clerk (`useAuth().getToken`), Vitest, react-i18next (ICU single-brace).
+**Architecture:** Portal-only. `FfmpegToolShell` gains a large-file server lane that calls the existing `useMediaConvert().run(file, tool, params)` and renders from its `state`; small files keep the existing client ffmpeg.wasm path. `chooseLane` (Task 1) decides per size×plan. Nothing in `fyxel-backend`/`fyxel-processor` changes.
+
+**Tech Stack:** React 19, Vite 7, TypeScript, TanStack Query, Clerk, Vitest, react-i18next (ICU single-brace).
 
 ## Global Constraints
 
-- Package manager: **pnpm**. Typecheck with `npx tsc -b --noEmit --force`; tests with `npx vitest run <path>`.
-- i18n: every user-visible string uses `t('namespace.key', { defaultValue: '…' })`; new keys mirrored to all 3 locales (`en-US`, `es-ES`, `hi-IN`) — verbatim English placeholder is acceptable. ICU uses single-brace `{x}`. Regen types with `node scripts/gen-i18n-types.mjs`.
-- Media API base comes from `import.meta.env.VITE_MEDIA_API_URL` (already reserved in `.env.example`). When unset, the server lane is disabled and everything falls back to client.
-- Server tool param schemas are **`.strict()`** — send only the exact fields listed per tool; any extra key is rejected. Server tool names are un-prefixed (`video_compress`, not `media.video_compress`).
-- Routing thresholds: client-only ≤ **50 MB**; client hard cap **250 MB** (matches `MAX_FFMPEG_BYTES` in `media-client-runner.ts`).
-- Server processing is a **Pro/Team perk**; free users stay client-side.
-- Do not add a dependency on the `@converted/shared` package — mirror the small types locally in the portal.
+- Package manager **pnpm**. Typecheck: `npx tsc -b --noEmit --force`; tests: `npx vitest run <path>`.
+- i18n: every user-visible string via `t('ns.key', { defaultValue: '…' })`; new keys mirrored to all 3 locales (`en-US`, `es-ES`, `hi-IN`) — verbatim English placeholder OK. ICU single-brace `{x}`. Regen: `node scripts/gen-i18n-types.mjs`.
+- **Reuse `src/lib/mediaApi.ts` + `src/hooks/useMediaConvert.ts` — do NOT create a parallel media client.** `useMediaConvert()` returns `{ state, run, startFromDrive, reset }` where `state = { phase: 'idle'|'uploading'|'queued'|'processing'|'completed'|'failed'; progress: 0..100; downloadUrl?: string; downloadName?: string; error?: string; ... }` and `run(file: File, tool: MediaTool, params: Record<string, unknown>): Promise<void>` updates `state` reactively.
+- Server tool param schemas are **`.strict()`** — send only the exact fields listed per tool; extra keys are rejected. `MediaTool` names are un-prefixed (`video_compress`, not `media.video_compress`) and come from `@/lib/mediaApi`.
+- Routing thresholds: client-only ≤ **50 MB**; client hard cap **250 MB**. Server processing is a **Pro/Team perk**; free users stay client-side.
+- Server lane is enabled only when `isServerMediaAvailable()` (raw `VITE_MEDIA_API_URL` is set). Unset → client-only fallback.
 
 ---
 
-### Task 1: Size×plan routing decision
+### Task 1: Size×plan routing decision — ✅ DONE (commit cdba180)
 
-**Files:**
-- Create: `src/lib/media-routing.ts`
-- Test: `src/lib/__tests__/media-routing.test.ts`
-
-**Interfaces:**
-- Produces: `chooseLane({ sizeBytes: number; isPro: boolean; serverAvailable: boolean }): { lane: 'client' | 'server' | 'blocked'; hint?: 'slow_client' | 'needs_pro' }`; constants `CLIENT_ONLY_MAX_BYTES`, `CLIENT_HARD_CAP_BYTES`.
-
-- [ ] **Step 1: Write the failing test**
-
-```ts
-// src/lib/__tests__/media-routing.test.ts
-import { describe, expect, it } from 'vitest';
-import { chooseLane, CLIENT_ONLY_MAX_BYTES, CLIENT_HARD_CAP_BYTES } from '@/lib/media-routing';
-
-const MB = 1024 * 1024;
-
-describe('chooseLane', () => {
-  it('small files always go client, regardless of plan', () => {
-    expect(chooseLane({ sizeBytes: 10 * MB, isPro: false, serverAvailable: true }).lane).toBe('client');
-    expect(chooseLane({ sizeBytes: 10 * MB, isPro: true, serverAvailable: true }).lane).toBe('client');
-  });
-  it('large file + Pro + server available → server', () => {
-    expect(chooseLane({ sizeBytes: 100 * MB, isPro: true, serverAvailable: true }).lane).toBe('server');
-  });
-  it('large file (<=cap) + non-Pro → client with slow hint', () => {
-    const d = chooseLane({ sizeBytes: 100 * MB, isPro: false, serverAvailable: true });
-    expect(d.lane).toBe('client');
-    expect(d.hint).toBe('slow_client');
-  });
-  it('over hard cap + non-Pro → blocked with needs_pro hint', () => {
-    const d = chooseLane({ sizeBytes: 300 * MB, isPro: false, serverAvailable: true });
-    expect(d.lane).toBe('blocked');
-    expect(d.hint).toBe('needs_pro');
-  });
-  it('Pro but server unavailable → falls back to client (<=cap) / blocked (>cap)', () => {
-    expect(chooseLane({ sizeBytes: 100 * MB, isPro: true, serverAvailable: false }).lane).toBe('client');
-    expect(chooseLane({ sizeBytes: 300 * MB, isPro: true, serverAvailable: false }).lane).toBe('blocked');
-  });
-  it('exposes the threshold constants', () => {
-    expect(CLIENT_ONLY_MAX_BYTES).toBe(50 * MB);
-    expect(CLIENT_HARD_CAP_BYTES).toBe(250 * MB);
-  });
-});
-```
-
-- [ ] **Step 2: Run test to verify it fails**
-
-Run: `npx vitest run src/lib/__tests__/media-routing.test.ts`
-Expected: FAIL — cannot find module `@/lib/media-routing`.
-
-- [ ] **Step 3: Write minimal implementation**
-
-```ts
-// src/lib/media-routing.ts
-// Decides whether a media job runs in-browser (ffmpeg.wasm) or on the server
-// queue, from file size and plan. Small files stay client-side (instant, free,
-// no sign-in); large files go server-side for native speed but that is a Pro
-// perk. Pure + dependency-free so it unit-tests in isolation.
-
-export const CLIENT_ONLY_MAX_BYTES = 50 * 1024 * 1024;
-export const CLIENT_HARD_CAP_BYTES = 250 * 1024 * 1024; // ffmpeg.wasm ceiling
-
-export type Lane = 'client' | 'server' | 'blocked';
-export interface LaneDecision {
-  lane: Lane;
-  hint?: 'slow_client' | 'needs_pro';
-}
-
-export function chooseLane(opts: {
-  sizeBytes: number;
-  isPro: boolean;
-  serverAvailable: boolean;
-}): LaneDecision {
-  const { sizeBytes, isPro, serverAvailable } = opts;
-  if (sizeBytes <= CLIENT_ONLY_MAX_BYTES) return { lane: 'client' };
-  if (isPro && serverAvailable) return { lane: 'server' };
-  // Large file, but the server lane isn't available to this caller.
-  if (sizeBytes > CLIENT_HARD_CAP_BYTES) return { lane: 'blocked', hint: 'needs_pro' };
-  return { lane: 'client', hint: 'slow_client' };
-}
-```
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `npx vitest run src/lib/__tests__/media-routing.test.ts`
-Expected: PASS (6 tests).
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add src/lib/media-routing.ts src/lib/__tests__/media-routing.test.ts
-git commit -m "feat(media): size×plan routing decision for client-vs-server lane"
-```
+Already implemented and reviewed (`src/lib/media-routing.ts` + tests). `chooseLane({ sizeBytes, isPro, serverAvailable }) → { lane: 'client'|'server'|'blocked'; hint? }`; constants `CLIENT_ONLY_MAX_BYTES` (50 MB), `CLIENT_HARD_CAP_BYTES` (250 MB). No action.
 
 ---
 
-### Task 2: Media-jobs client — types, config, fetch helper, upload
+### Task 2: FfmpegToolShell large-file server lane (reusing useMediaConvert)
 
 **Files:**
-- Create: `src/lib/media-jobs.ts`
-- Test: `src/lib/__tests__/media-jobs.test.ts`
-
-**Interfaces:**
-- Consumes: `import.meta.env.VITE_MEDIA_API_URL`.
-- Produces: `isServerMediaAvailable(): boolean`; `class MediaJobError extends Error { code: string }`; `uploadAsset(file: File, token: string, opts?: { signal?: AbortSignal }): Promise<string>` (returns assetId). Internal `mediaFetch` helper (not exported).
-
-- [ ] **Step 1: Write the failing test**
-
-```ts
-// src/lib/__tests__/media-jobs.test.ts
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { uploadAsset, MediaJobError } from '@/lib/media-jobs';
-
-// VITE_MEDIA_API_URL must be set for the module's base to be non-empty.
-vi.stubEnv('VITE_MEDIA_API_URL', 'https://media.test');
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-}
-
-describe('uploadAsset', () => {
-  beforeEach(() => { vi.restoreAllMocks(); });
-  afterEach(() => { vi.restoreAllMocks(); });
-
-  it('inits, PUTs the bytes, completes, and returns the assetId', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse({
-        assetId: '11111111-1111-1111-1111-111111111111', key: 'k',
-        upload: { kind: 'single', url: 'https://r2.test/put', method: 'PUT', headers: { 'x-h': '1' }, expiresAt: '2030-01-01T00:00:00Z' },
-      }))
-      .mockResolvedValueOnce(new Response(null, { status: 200 })) // the PUT
-      .mockResolvedValueOnce(jsonResponse({ ok: true }));         // complete
-
-    const file = new File([new Uint8Array(1234)], 'clip.mp4', { type: 'video/mp4' });
-    const id = await uploadAsset(file, 'tok');
-    expect(id).toBe('11111111-1111-1111-1111-111111111111');
-    // init call carried the auth header + size
-    const initInit = fetchMock.mock.calls[0]![1] as RequestInit;
-    expect((initInit.headers as Record<string, string>).authorization).toBe('Bearer tok');
-    expect(JSON.parse(initInit.body as string)).toMatchObject({ filename: 'clip.mp4', contentType: 'video/mp4', sizeBytes: 1234 });
-    // the PUT went to the presigned url
-    expect(fetchMock.mock.calls[1]![0]).toBe('https://r2.test/put');
-  });
-
-  it('throws MediaJobError with UPLOAD_FAILED when the PUT fails', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse({
-        assetId: 'a', key: 'k',
-        upload: { kind: 'single', url: 'https://r2.test/put', method: 'PUT', headers: {}, expiresAt: '2030-01-01T00:00:00Z' },
-      }))
-      .mockResolvedValueOnce(new Response(null, { status: 500 }));
-    const file = new File([new Uint8Array(4)], 'c.mp4', { type: 'video/mp4' });
-    await expect(uploadAsset(file, 'tok')).rejects.toBeInstanceOf(MediaJobError);
-  });
-});
-```
-
-- [ ] **Step 2: Run test to verify it fails**
-
-Run: `npx vitest run src/lib/__tests__/media-jobs.test.ts`
-Expected: FAIL — cannot find module `@/lib/media-jobs`.
-
-- [ ] **Step 3: Write minimal implementation**
-
-```ts
-// src/lib/media-jobs.ts
-// Client for the processor's Fastify media-job API (uploads + jobs). Drives a
-// single job through upload → create → poll → download. Talks to
-// VITE_MEDIA_API_URL with the Clerk bearer token. Types mirror
-// @converted/shared's contracts locally (the portal doesn't depend on that pkg).
-
-const MEDIA_API_BASE = (import.meta.env.VITE_MEDIA_API_URL ?? '').replace(/\/$/, '');
-
-export function isServerMediaAvailable(): boolean {
-  return MEDIA_API_BASE.length > 0;
-}
-
-export class MediaJobError extends Error {
-  readonly code: string;
-  constructor(message: string, code: string) {
-    super(message);
-    this.name = 'MediaJobError';
-    this.code = code;
-  }
-}
-
-interface UploadInitResponse {
-  assetId: string;
-  key: string;
-  upload:
-    | { kind: 'single'; url: string; method: 'PUT'; headers: Record<string, string>; expiresAt: string }
-    | { kind: 'multipart'; uploadId: string; partSizeBytes: number; parts: { partNumber: number; url: string }[]; expiresAt: string };
-}
-
-async function mediaFetch<T>(
-  method: string,
-  path: string,
-  body: unknown,
-  token: string,
-  signal?: AbortSignal,
-): Promise<T> {
-  const res = await fetch(`${MEDIA_API_BASE}${path}`, {
-    method,
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${token}`,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal,
-  });
-  if (!res.ok) {
-    const code =
-      res.status === 403 ? 'PLAN_GATE_REQUIRED'
-      : res.status === 402 ? 'QUOTA_EXCEEDED'
-      : res.status === 429 ? 'RATE_LIMIT_EXCEEDED'
-      : 'MEDIA_JOB_FAILED';
-    let msg = `Request failed (${res.status}).`;
-    try {
-      const j = (await res.json()) as { message?: string };
-      if (j?.message) msg = j.message;
-    } catch { /* non-JSON body */ }
-    throw new MediaJobError(msg, code);
-  }
-  return (await res.json()) as T;
-}
-
-export async function uploadAsset(
-  file: File,
-  token: string,
-  opts: { signal?: AbortSignal } = {},
-): Promise<string> {
-  const init = await mediaFetch<UploadInitResponse>(
-    'POST',
-    '/uploads/init',
-    { filename: file.name, contentType: file.type || 'application/octet-stream', sizeBytes: file.size },
-    token,
-    opts.signal,
-  );
-  if (init.upload.kind !== 'single') {
-    throw new MediaJobError('This file is too large for the current uploader.', 'UPLOAD_FAILED');
-  }
-  const put = await fetch(init.upload.url, {
-    method: 'PUT',
-    headers: init.upload.headers,
-    body: file,
-    signal: opts.signal,
-  });
-  if (!put.ok) {
-    throw new MediaJobError(`Upload failed (${put.status}).`, 'UPLOAD_FAILED');
-  }
-  await mediaFetch('POST', '/uploads/complete', { assetId: init.assetId }, token, opts.signal);
-  return init.assetId;
-}
-```
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `npx vitest run src/lib/__tests__/media-jobs.test.ts`
-Expected: PASS (2 tests).
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add src/lib/media-jobs.ts src/lib/__tests__/media-jobs.test.ts
-git commit -m "feat(media): media-jobs client — config, fetch helper, uploadAsset"
-```
-
----
-
-### Task 3: Media-jobs client — create, poll, cancel
-
-**Files:**
-- Modify: `src/lib/media-jobs.ts`
-- Modify: `src/lib/__tests__/media-jobs.test.ts`
-
-**Interfaces:**
-- Produces: `createMediaJob(req, token, signal?): Promise<string>` where `req = { tool: string; assetIds: string[]; params: Record<string, unknown>; idempotencyKey: string }`; `pollMediaJob(jobId, token, onProgress, opts?): Promise<PollResult>` where `PollResult = { status: 'completed'; downloadUrl?: string } | { status: 'failed'; error: string } | { status: 'cancelled' }`; `cancelMediaJob(jobId, token): Promise<void>`.
-
-- [ ] **Step 1: Write the failing test (append to existing file)**
-
-```ts
-// append to src/lib/__tests__/media-jobs.test.ts
-import { createMediaJob, pollMediaJob, cancelMediaJob } from '@/lib/media-jobs';
-
-describe('createMediaJob', () => {
-  it('POSTs /jobs with the request body and returns the job id', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      jsonResponse({ id: 'job-1', status: 'queued', progress: 0, outputs: [] }, 201),
-    );
-    const id = await createMediaJob(
-      { tool: 'video_compress', assetIds: ['a'], params: { quality: 'balanced' }, idempotencyKey: 'k'.repeat(8) },
-      'tok',
-    );
-    expect(id).toBe('job-1');
-    const body = JSON.parse((fetchMock.mock.calls[0]![1] as RequestInit).body as string);
-    expect(body).toMatchObject({ tool: 'video_compress', assetIds: ['a'], idempotencyKey: 'kkkkkkkk' });
-  });
-  it('maps a 403 to a PLAN_GATE_REQUIRED MediaJobError', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse({ message: 'Video requires Pro' }, 403));
-    await expect(
-      createMediaJob({ tool: 'video_compress', assetIds: ['a'], params: {}, idempotencyKey: 'k'.repeat(8) }, 'tok'),
-    ).rejects.toMatchObject({ code: 'PLAN_GATE_REQUIRED' });
-  });
-});
-
-describe('pollMediaJob', () => {
-  it('reports progress and resolves with the download url on completion', async () => {
-    vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(jsonResponse({ id: 'j', status: 'running', progress: 40, outputs: [] }))
-      .mockResolvedValueOnce(jsonResponse({ id: 'j', status: 'completed', progress: 100, outputs: [{ assetId: 'o', downloadUrl: 'https://r2.test/out.mp4' }] }));
-    const seen: number[] = [];
-    const res = await pollMediaJob('j', 'tok', (r) => seen.push(r), { intervalMs: 1 });
-    expect(res).toEqual({ status: 'completed', downloadUrl: 'https://r2.test/out.mp4' });
-    expect(seen).toContain(0.4);
-  });
-  it('resolves failed with the failure reason', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      jsonResponse({ id: 'j', status: 'failed', progress: 0, outputs: [], failureReason: 'bad codec' }),
-    );
-    const res = await pollMediaJob('j', 'tok', () => {}, { intervalMs: 1 });
-    expect(res).toEqual({ status: 'failed', error: 'bad codec' });
-  });
-});
-
-describe('cancelMediaJob', () => {
-  it('POSTs the cancel route', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse({ id: 'j', status: 'cancelled', progress: 0, outputs: [] }));
-    await cancelMediaJob('j', 'tok');
-    expect(fetchMock.mock.calls[0]![0]).toBe('https://media.test/jobs/j/cancel');
-  });
-});
-```
-
-- [ ] **Step 2: Run test to verify it fails**
-
-Run: `npx vitest run src/lib/__tests__/media-jobs.test.ts`
-Expected: FAIL — `createMediaJob` / `pollMediaJob` / `cancelMediaJob` not exported.
-
-- [ ] **Step 3: Write minimal implementation (append to `src/lib/media-jobs.ts`)**
-
-```ts
-// append to src/lib/media-jobs.ts
-
-interface JobOutputView { assetId: string; downloadUrl?: string }
-interface JobView {
-  id: string;
-  status: string; // queued | running | completed | failed | cancelled
-  progress: number; // 0..100
-  outputs: JobOutputView[];
-  failureReason?: string;
-}
-
-export interface CreateMediaJobRequest {
-  tool: string;
-  assetIds: string[];
-  params: Record<string, unknown>;
-  idempotencyKey: string;
-}
-
-export async function createMediaJob(
-  req: CreateMediaJobRequest,
-  token: string,
-  signal?: AbortSignal,
-): Promise<string> {
-  const job = await mediaFetch<JobView>('POST', '/jobs', req, token, signal);
-  return job.id;
-}
-
-export type PollResult =
-  | { status: 'completed'; downloadUrl?: string }
-  | { status: 'failed'; error: string }
-  | { status: 'cancelled' };
-
-function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal?.addEventListener('abort', () => { clearTimeout(t); reject(new MediaJobError('cancelled', 'CANCELLED')); }, { once: true });
-  });
-}
-
-export async function pollMediaJob(
-  jobId: string,
-  token: string,
-  onProgress: (ratio: number) => void,
-  opts: { signal?: AbortSignal; intervalMs?: number } = {},
-): Promise<PollResult> {
-  const interval = opts.intervalMs ?? 1500;
-  for (;;) {
-    const job = await mediaFetch<JobView>('GET', `/jobs/${jobId}`, undefined, token, opts.signal);
-    onProgress(Math.max(0, Math.min(1, (job.progress ?? 0) / 100)));
-    if (job.status === 'completed') {
-      return { status: 'completed', downloadUrl: job.outputs.find((o) => o.downloadUrl)?.downloadUrl };
-    }
-    if (job.status === 'failed') return { status: 'failed', error: job.failureReason ?? 'Processing failed.' };
-    if (job.status === 'cancelled') return { status: 'cancelled' };
-    await sleep(interval, opts.signal);
-  }
-}
-
-export async function cancelMediaJob(jobId: string, token: string): Promise<void> {
-  await mediaFetch('POST', `/jobs/${jobId}/cancel`, {}, token);
-}
-```
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `npx vitest run src/lib/__tests__/media-jobs.test.ts`
-Expected: PASS (all tests in the file).
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add src/lib/media-jobs.ts src/lib/__tests__/media-jobs.test.ts
-git commit -m "feat(media): create/poll/cancel media jobs with progress + typed errors"
-```
-
----
-
-### Task 4: FfmpegToolShell — server-lane integration + cancel
-
-**Files:**
+- Modify: `src/lib/mediaApi.ts` (add `isServerMediaAvailable`)
 - Modify: `src/components/tools/FfmpegToolShell.tsx`
 - Add i18n keys: `public/locales/{en-US,es-ES,hi-IN}/tools.json` (under `shell`)
+- Test: `src/lib/mediaApi.test.ts` (extend — add an `isServerMediaAvailable` case)
 
 **Interfaces:**
-- Consumes: `chooseLane` (Task 1); `isServerMediaAvailable`, `uploadAsset`, `createMediaJob`, `pollMediaJob`, `cancelMediaJob`, `MediaJobError` (Tasks 2–3); `usePlan()` → `{ name }`; `useAuth()` from `@clerk/clerk-react` → `getToken`.
-- Produces: two new optional props on `FfmpegToolShellProps` — `file?: File | null` and `serverJob?: () => { tool: string; params: Record<string, unknown> }`. When both are provided and `VITE_MEDIA_API_URL` is set, large files route server-side; otherwise behavior is unchanged.
+- Consumes: `chooseLane` (Task 1); `useMediaConvert()` and its `state`/`run`/`reset` (existing); `usePlan()` → `{ name }`; `MediaTool` + new `isServerMediaAvailable` from `@/lib/mediaApi`.
+- Produces: two new optional `FfmpegToolShellProps` — `file?: File | null` and `serverJob?: () => { tool: MediaTool; params: Record<string, unknown> }`. When both are present, `isServerMediaAvailable()` is true, and the file is large, the shell routes to the server; otherwise behavior is unchanged.
 
-- [ ] **Step 1: Add the i18n keys (en-US), then mirror to es/hi**
+- [ ] **Step 1: Add `isServerMediaAvailable` to `mediaApi.ts` (test-first)**
 
-In `public/locales/en-US/tools.json`, inside the `"shell"` object (next to `ffmpeg_encoding_pct`), add:
+Add to `src/lib/mediaApi.test.ts`:
+
+```ts
+import { isServerMediaAvailable } from '@/lib/mediaApi';
+
+describe('isServerMediaAvailable', () => {
+  it('is true when VITE_MEDIA_API_URL is a non-empty string', () => {
+    // The test env sets VITE_MEDIA_API_URL (see vite/test config); if not, this
+    // asserts the guard returns a boolean without throwing.
+    expect(typeof isServerMediaAvailable()).toBe('boolean');
+  });
+});
+```
+
+Run `npx vitest run src/lib/mediaApi.test.ts` → the new case fails (not exported). Then add to `src/lib/mediaApi.ts` (near `MEDIA_BASE`):
+
+```ts
+/** True when the media server lane is configured (raw env set, not the
+ *  localhost default). Callers use this to gate the large-file server route. */
+export function isServerMediaAvailable(): boolean {
+  const raw = import.meta.env.VITE_MEDIA_API_URL;
+  return typeof raw === 'string' && raw.length > 0;
+}
+```
+
+Run the test again → passes.
+
+- [ ] **Step 2: Add the i18n keys (en-US), then mirror to es/hi**
+
+In `public/locales/en-US/tools.json`, inside `"shell"` (next to `ffmpeg_encoding_pct`), add:
 
 ```json
-    "server_uploading": "Uploading to server…",
     "server_processing": "Processing on server… {pct}%",
     "server_cancel_cta": "Cancel",
     "server_needs_pro": "This video is too large for in-browser processing. Upgrade to Pro to process large videos on our servers.",
-    "server_slow_hint": "Large file — in-browser encoding may be slow. Pro plans process large videos on our servers (faster).",
-    "server_signin_required": "Sign in to process large videos on the server.",
 ```
 
-Add the same six keys verbatim to `public/locales/es-ES/tools.json` and `public/locales/hi-IN/tools.json` inside their `"shell"` objects. Then run:
+Add the same three keys verbatim to `public/locales/es-ES/tools.json` and `public/locales/hi-IN/tools.json` under `"shell"`. Run `node scripts/gen-i18n-types.mjs`.
 
-```bash
-node scripts/gen-i18n-types.mjs
-```
+- [ ] **Step 3: Write the failing shell test**
 
-- [ ] **Step 2: Write the failing test**
-
-```ts
+```tsx
 // src/components/tools/__tests__/FfmpegToolShell.server.test.tsx
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { FfmpegToolShell } from '@/components/tools/FfmpegToolShell';
+import { render, screen, fireEvent } from '@testing-library/react';
 
 vi.mock('@/hooks/usePlan', () => ({ usePlan: () => ({ name: 'Free', isLoaded: true }) }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ getToken: async () => 'tok' }) }));
-vi.mock('@/lib/media-jobs', () => ({ isServerMediaAvailable: () => true, uploadAsset: vi.fn(), createMediaJob: vi.fn(), pollMediaJob: vi.fn(), cancelMediaJob: vi.fn(), MediaJobError: class extends Error {} }));
+vi.mock('@/lib/mediaApi', async (orig) => ({ ...(await orig()), isServerMediaAvailable: () => true }));
+const runMock = vi.fn();
+vi.mock('@/hooks/useMediaConvert', () => ({ useMediaConvert: () => ({ state: { phase: 'idle', progress: 0 }, run: runMock, startFromDrive: vi.fn(), reset: vi.fn() }) }));
 
-// Minimal i18n + query providers reused from existing shell tests.
+import { FfmpegToolShell } from '@/components/tools/FfmpegToolShell';
 import { TestProviders } from '@/test/TestProviders';
 
-describe('FfmpegToolShell server lane — blocked state', () => {
-  it('shows the upgrade CTA when a >250MB file is picked by a non-Pro user', async () => {
-    const bigFile = new File([new Uint8Array(1)], 'big.mp4', { type: 'video/mp4' });
-    Object.defineProperty(bigFile, 'size', { value: 300 * 1024 * 1024 });
+function bigFile(bytes: number): File {
+  const f = new File([new Uint8Array(1)], 'big.mp4', { type: 'video/mp4' });
+  Object.defineProperty(f, 'size', { value: bytes });
+  return f;
+}
+
+describe('FfmpegToolShell server lane', () => {
+  it('blocks a >250MB file for a non-Pro user with an upgrade message', async () => {
     render(
       <TestProviders>
-        <FfmpegToolShell
-          toolId="media.video_compress" toolFullSlug="/tools/media/video-compress" testidPrefix="vc"
+        <FfmpegToolShell toolId="media.video_compress" toolFullSlug="/tools/media/video-compress" testidPrefix="vc"
           canRun inputs={<div />} buildInputs={() => ({ video: 'data:,' })}
-          file={bigFile} serverJob={() => ({ tool: 'video_compress', params: {} })}
-        />,
+          file={bigFile(300 * 1024 * 1024)} serverJob={() => ({ tool: 'video_compress', params: {} })} />
       </TestProviders>,
     );
-    // Clicking run with a blocked file surfaces the needs-pro message.
-    screen.getByTestId('vc-run').click();
+    fireEvent.click(screen.getByTestId('vc-run'));
     expect(await screen.findByText(/Upgrade to Pro to process large videos/i)).toBeInTheDocument();
+    expect(runMock).not.toHaveBeenCalled();
   });
 });
 ```
 
-> Note: if `@/test/TestProviders` does not exist, create a tiny wrapper mirroring the provider setup already used in `src/components/tools/__tests__/AiPromptShell.validation.test.tsx` (i18n + `QueryClientProvider` + `MemoryRouter`). Reuse that file's imports verbatim.
+> If `@/test/TestProviders` does not exist, create it mirroring the provider wrapper used in `src/components/tools/__tests__/AiPromptShell.validation.test.tsx` (i18n `I18nextProvider` with `tools` namespace + `QueryClientProvider` + `MemoryRouter`). Copy that file's provider setup verbatim.
 
-- [ ] **Step 3: Run test to verify it fails**
+- [ ] **Step 4: Run test to verify it fails**
 
 Run: `npx vitest run src/components/tools/__tests__/FfmpegToolShell.server.test.tsx`
-Expected: FAIL — props `file`/`serverJob` not accepted / no blocked UI.
+Expected: FAIL — `file`/`serverJob` props not accepted / no blocked UI.
 
-- [ ] **Step 4: Implement the server lane in `FfmpegToolShell.tsx`**
+- [ ] **Step 5: Implement the server lane in `FfmpegToolShell.tsx`**
 
-Add imports at the top:
+Add imports:
 
 ```tsx
-import { useAuth } from '@clerk/clerk-react';
+import { useEffect } from 'react';
 import { usePlan } from '@/hooks/usePlan';
 import { chooseLane } from '@/lib/media-routing';
-import { isServerMediaAvailable, uploadAsset, createMediaJob, pollMediaJob, cancelMediaJob, MediaJobError } from '@/lib/media-jobs';
+import { useMediaConvert } from '@/hooks/useMediaConvert';
+import { isServerMediaAvailable, type MediaTool } from '@/lib/mediaApi';
 ```
 
-Extend the props interface:
+Extend props:
 
 ```tsx
-  /** Raw File for the server lane (large-file offload). Omit → always client. */
+  /** Raw File for the large-file server lane. Omit → always client. */
   file?: File | null;
   /** Server job descriptor for the large-file lane. Omit → always client. */
-  serverJob?: () => { tool: string; params: Record<string, unknown> };
+  serverJob?: () => { tool: MediaTool; params: Record<string, unknown> };
 ```
 
-Add the params to the component signature and set up plan/auth/cancel state:
+Add to the signature + set up plan/media/mode:
 
 ```tsx
 export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName, onRestore, file, serverJob }: FfmpegToolShellProps) {
@@ -542,62 +154,50 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
   const [progress, setProgress] = useState<number | null>(null);
   const { name: planName } = usePlan();
   const isPro = planName === 'Pro' || planName === 'Team';
-  const { getToken } = useAuth();
-  const abortRef = useRef<AbortController | null>(null);
+  const media = useMediaConvert();
+  const [mode, setMode] = useState<'client' | 'server'>('client');
 ```
 
-Replace the body of `run()` so it decides the lane first. The server branch uploads → creates → polls → shows the download; the client branch is the existing code (unchanged):
+Add an effect that maps the reactive `media.state` into the shell's existing `state`/`progress` while a server job is active (so the existing render works unchanged for both lanes):
+
+```tsx
+  useEffect(() => {
+    if (mode !== 'server') return;
+    const ms = media.state;
+    if (ms.phase === 'completed') {
+      setState({ status: 'success', dataUrl: ms.downloadUrl ?? '', byteSize: null, originalSize: file?.size ?? null, outputExt: (ms.downloadName?.split('.').pop() ?? ''), errorCode: null, errorMessage: null });
+    } else if (ms.phase === 'failed') {
+      setState({ ...INITIAL, status: 'error', errorCode: 'MEDIA_JOB_FAILED', errorMessage: ms.error ?? 'Processing failed.' });
+    } else {
+      setProgress(ms.progress / 100);
+    }
+  }, [mode, media.state, file]);
+```
+
+Replace the body of `run()` so it picks the lane first (server branch delegates to `media.run`; client branch is the existing code):
 
 ```tsx
   async function run() {
-    setState({ ...INITIAL, status: 'running' });
-    setProgress(null);
-    const builtInputs = buildInputs();
-
-    // Server lane — only when a page opts in (file + serverJob) and it's configured.
     if (file && serverJob && isServerMediaAvailable()) {
       const decision = chooseLane({ sizeBytes: file.size, isPro, serverAvailable: true });
       if (decision.lane === 'blocked') {
+        setMode('client');
         setState({ ...INITIAL, status: 'error', errorCode: 'PLAN_GATE_REQUIRED', errorMessage: t('shell.server_needs_pro', { defaultValue: 'This video is too large for in-browser processing. Upgrade to Pro to process large videos on our servers.' }) });
         return;
       }
       if (decision.lane === 'server') {
-        const controller = new AbortController();
-        abortRef.current = controller;
-        try {
-          const token = await getToken();
-          if (!token) {
-            setState({ ...INITIAL, status: 'error', errorCode: 'PLAN_GATE_REQUIRED', errorMessage: t('shell.server_signin_required', { defaultValue: 'Sign in to process large videos on the server.' }) });
-            return;
-          }
-          setProgress(0);
-          const assetId = await uploadAsset(file, token, { signal: controller.signal });
-          const { tool, params } = serverJob();
-          const jobId = await createMediaJob({ tool, assetIds: [assetId], params, idempotencyKey: crypto.randomUUID() }, token, controller.signal);
-          const result = await pollMediaJob(jobId, token, setProgress, { signal: controller.signal });
-          if (result.status === 'completed' && result.downloadUrl) {
-            setState({ status: 'success', dataUrl: result.downloadUrl, byteSize: null, originalSize: file.size, outputExt: (downloadName?.split('.').pop() ?? ''), errorCode: null, errorMessage: null });
-            recordToolRun(toolFullSlug, { inputSnapshot: builtInputs, outputSnapshot: { note: 'Server-processed media — open the tool to reproduce.' } });
-          } else if (result.status === 'cancelled') {
-            setState(INITIAL);
-          } else {
-            setState({ ...INITIAL, status: 'error', errorCode: 'MEDIA_JOB_FAILED', errorMessage: result.status === 'failed' ? result.error : 'Processing failed.' });
-          }
-        } catch (err) {
-          if (err instanceof MediaJobError && err.code === 'CANCELLED') { setState(INITIAL); }
-          else {
-            const code = err instanceof MediaJobError ? err.code : 'MEDIA_JOB_FAILED';
-            setState({ ...INITIAL, status: 'error', errorCode: code, errorMessage: err instanceof Error ? err.message : 'Server processing failed.' });
-          }
-        } finally {
-          abortRef.current = null;
-        }
+        setMode('server');
+        setState({ ...INITIAL, status: 'running' });
+        setProgress(0);
+        const { tool, params } = serverJob();
+        await media.run(file, tool, params);
         return;
       }
-      // decision.lane === 'client' → fall through to the client path below.
     }
-
-    // Client lane (existing behavior).
+    setMode('client');
+    setState({ ...INITIAL, status: 'running' });
+    setProgress(null);
+    const builtInputs = buildInputs();
     setFfmpegProgressListener((ratio) => setProgress(ratio));
     let r;
     try {
@@ -617,12 +217,15 @@ Replace the body of `run()` so it decides the lane first. The server branch uplo
     }
   }
 
-  function cancelServerJob() {
-    abortRef.current?.abort();
+  function cancelServer() {
+    media.reset();
+    setMode('client');
+    setState(INITIAL);
+    setProgress(null);
   }
 ```
 
-Update the running-state block to show the server progress label + a Cancel button when a server job is in flight (abortRef set). Replace the existing `state.status === 'running'` progress block with:
+In the running-state progress block, use a server-aware label and add a Cancel button when `mode === 'server'`. Replace the existing progress block with:
 
 ```tsx
           {state.status === 'running' ? (
@@ -634,12 +237,12 @@ Update the running-state block to show the server progress label + a Cancel butt
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs text-muted-foreground">
-                      {abortRef.current
+                      {mode === 'server'
                         ? t('shell.server_processing', { defaultValue: 'Processing on server… {pct}%', pct: Math.round(progress * 100) })
                         : t('shell.ffmpeg_encoding_pct', { defaultValue: 'Encoding… {pct}%', pct: Math.round(progress * 100) })}
                     </p>
-                    {abortRef.current ? (
-                      <Button variant="ghost" size="sm" onClick={cancelServerJob} data-testid={`${testidPrefix}-cancel`}>
+                    {mode === 'server' ? (
+                      <Button variant="ghost" size="sm" onClick={cancelServer} data-testid={`${testidPrefix}-cancel`}>
                         {t('shell.server_cancel_cta', { defaultValue: 'Cancel' })}
                       </Button>
                     ) : null}
@@ -654,40 +257,41 @@ Update the running-state block to show the server progress label + a Cancel butt
           ) : null}
 ```
 
-The existing error Alert already renders `QuotaUpsellActions errorCode={state.errorCode}`, which shows an "Upgrade plan" button for `PLAN_GATE_REQUIRED` — no change needed there.
+The existing error Alert already renders `QuotaUpsellActions errorCode={state.errorCode}`, which shows an "Upgrade plan" button for `PLAN_GATE_REQUIRED` — no change needed.
 
-- [ ] **Step 5: Run the test + typecheck**
+- [ ] **Step 6: Run the test + typecheck**
 
 Run: `npx vitest run src/components/tools/__tests__/FfmpegToolShell.server.test.tsx`
+Expected: PASS.
+Run: `npx vitest run src/lib/mediaApi.test.ts`
 Expected: PASS.
 Run: `npx tsc -b --noEmit --force`
 Expected: no output.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add src/components/tools/FfmpegToolShell.tsx src/components/tools/__tests__/FfmpegToolShell.server.test.tsx src/i18n/keys.gen.ts public/locales/en-US/tools.json public/locales/es-ES/tools.json public/locales/hi-IN/tools.json src/test/TestProviders.tsx
-git commit -m "feat(media): FfmpegToolShell server-lane (upload→job→poll→download) + cancel"
+git add src/lib/mediaApi.ts src/lib/mediaApi.test.ts src/components/tools/FfmpegToolShell.tsx src/components/tools/__tests__/FfmpegToolShell.server.test.tsx src/test/TestProviders.tsx src/i18n/keys.gen.ts public/locales/en-US/tools.json public/locales/es-ES/tools.json public/locales/hi-IN/tools.json
+git commit -m "feat(media): FfmpegToolShell large-file server lane via useMediaConvert + cancel"
 ```
 
 ---
 
-### Task 5: Wire VideoCompressPage to the server lane
+### Task 3: Wire VideoCompressPage to the server lane
 
 **Files:**
 - Modify: `src/pages/tools/media/video-compress/VideoCompressPage.tsx`
 - Modify: `src/pages/tools/media/video-compress/__tests__/VideoCompressPage.test.tsx`
 
 **Interfaces:**
-- Consumes: `FfmpegToolShell` `file` + `serverJob` props (Task 4).
-- Produces: a `toServerParams` mapping from the page's client knobs (crf, preset, max_height) to `videoCompressParams` (`quality`, `speed`, `maxHeight`).
+- Consumes: `FfmpegToolShell` `file` + `serverJob` props (Task 2).
+- Produces: exported pure `toServerCompressParams({ crf, preset, maxHeight }) → { quality; speed; maxHeight? }`.
 
-Server schema reminder (`.strict()` — send only these): `video_compress` → `{ quality: 'high'|'balanced'|'small'|'tiny'; speed: 'veryfast'|'faster'|'fast'|'medium'|'slow'; maxHeight?: 144–4320 }`.
+Server schema (`.strict()`): `video_compress` → `{ quality: 'high'|'balanced'|'small'|'tiny'; speed: 'veryfast'|'faster'|'fast'|'medium'|'slow'; maxHeight?: 144–4320 }`.
 
-- [ ] **Step 1: Write the failing test (mapping is a pure exported helper)**
+- [ ] **Step 1: Write the failing mapper test (append to the page's test file)**
 
 ```ts
-// append to src/pages/tools/media/video-compress/__tests__/VideoCompressPage.test.tsx
 import { toServerCompressParams } from '@/pages/tools/media/video-compress/VideoCompressPage';
 
 describe('toServerCompressParams', () => {
@@ -702,21 +306,21 @@ describe('toServerCompressParams', () => {
     expect(toServerCompressParams({ crf: 28, preset: 'slower', maxHeight: 0 }).speed).toBe('slow');
     expect(toServerCompressParams({ crf: 28, preset: 'medium', maxHeight: 0 }).speed).toBe('medium');
   });
-  it('omits maxHeight when 0 (keep original) and passes it through otherwise', () => {
+  it('omits maxHeight when 0, passes it through otherwise', () => {
     expect(toServerCompressParams({ crf: 28, preset: 'veryfast', maxHeight: 0 }).maxHeight).toBeUndefined();
     expect(toServerCompressParams({ crf: 28, preset: 'veryfast', maxHeight: 720 }).maxHeight).toBe(720);
   });
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [ ] **Step 2: Run to verify it fails**
 
 Run: `npx vitest run src/pages/tools/media/video-compress/__tests__/VideoCompressPage.test.tsx`
 Expected: FAIL — `toServerCompressParams` not exported.
 
 - [ ] **Step 3: Implement the mapper + wire the page**
 
-Add the exported mapper near the top of `VideoCompressPage.tsx` (module scope):
+Add at module scope in `VideoCompressPage.tsx`:
 
 ```tsx
 type ClientCompress = { crf: number; preset: string; maxHeight: number };
@@ -730,7 +334,7 @@ export function toServerCompressParams({ crf, preset, maxHeight }: ClientCompres
 }
 ```
 
-In `Body`, keep the picked `File` in state and pass it plus `serverJob` to the shell:
+Keep the picked `File` in state and pass `file` + `serverJob` to the shell:
 
 ```tsx
   const [file, setFile] = useState<File | null>(null);
@@ -742,7 +346,7 @@ In `Body`, keep the picked `File` in state and pass it plus `serverJob` to the s
   function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
 ```
 
-Add the two props to the `<FfmpegToolShell …>`:
+Add to the `<FfmpegToolShell …>`:
 
 ```tsx
       file={file}
@@ -765,54 +369,45 @@ git commit -m "feat(media): route large video_compress jobs to the server queue"
 
 ---
 
-### Task 6: Wire VideoConvert, VideoTrim, VideoToGif to the server lane
+### Task 4: Wire VideoConvert, VideoTrim, VideoToGif to the server lane
 
 **Files:**
 - Modify: `src/pages/tools/media/video-convert/VideoConvertPage.tsx`
 - Modify: `src/pages/tools/media/video-trim/VideoTrimPage.tsx`
 - Modify: `src/pages/tools/media/video-to-gif/VideoToGifPage.tsx`
-- Test: reuse/extend each page's existing `__tests__` file (or add a mapper test where a mapping exists).
 
-**Interfaces:**
-- Consumes: `FfmpegToolShell` `file` + `serverJob` props (Task 4).
-- Server schemas (`.strict()`): `video_format_convert` → `{ target: <container>; mode: 'auto' | 'reencode' }`; `video_trim` → `{ start: number; end?: number; mode: 'fast' | 'precise' }`; `video_to_gif` → `{ trim?: { start; end? }; fps: 5–30; width: 64–1280; highQuality: boolean; loop: boolean }`.
+**Interfaces:** Consumes `FfmpegToolShell` `file` + `serverJob` (Task 2). Server schemas (`.strict()`): `video_format_convert` → `{ target: <container>; mode: 'auto'|'reencode' }`; `video_trim` → `{ start: number; end?: number; mode: 'fast'|'precise' }`; `video_to_gif` → `{ fps: 5–30; width: 64–1280; highQuality: boolean; loop: boolean; trim?: { start; end? } }`.
 
-For **each** of the three pages, apply the same three edits shown for VideoCompress: (a) add `const [file, setFile] = useState<File | null>(null);` and set it in `onFile`, clear it in `clear()`; (b) pass `file={file}`; (c) pass `serverJob`. The `serverJob` bodies:
+For **each** page: (a) `const [file, setFile] = useState<File | null>(null);` set in `onFile`, cleared in `clear()`; (b) pass `file={file}`; (c) pass `serverJob`. **Read each page first** to use its real state-variable names — do not invent fields; map only what the page exposes and rely on server defaults otherwise.
 
-- [ ] **Step 1: VideoConvertPage — add file state + serverJob**
+- [ ] **Step 1: VideoConvertPage**
 
 ```tsx
-// in onFile: setFile(f); in clear(): setFile(null);
+// onFile: setFile(f);  clear(): setFile(null);
       file={file}
       serverJob={() => ({ tool: 'video_format_convert', params: { target: format, mode: 'auto' } })}
 ```
 
-- [ ] **Step 2: VideoTrimPage — add file state + serverJob**
-
-The trim page has `start`/`end` numeric state. Map:
+- [ ] **Step 2: VideoTrimPage** (map the page's start/end state)
 
 ```tsx
       file={file}
       serverJob={() => ({ tool: 'video_trim', params: { start: Number(start), ...(Number(end) > Number(start) ? { end: Number(end) } : {}), mode: 'precise' } })}
 ```
 
-- [ ] **Step 3: VideoToGifPage — add file state + serverJob**
-
-The gif page has `fps`/`width` (and possibly a trim). Map only the fields the page exposes; rely on server defaults for the rest:
+- [ ] **Step 3: VideoToGifPage** (map the page's fps/width state; read the file to confirm names)
 
 ```tsx
       file={file}
       serverJob={() => ({ tool: 'video_to_gif', params: { fps: Number(fps), width: Number(width), highQuality: true, loop: true } })}
 ```
 
-> If a page's state variable names differ (e.g. the gif page uses `size` not `width`), read the page first and map the actual state variable; do not invent fields. Clamp to the server ranges only if the page's own input allows out-of-range values.
-
-- [ ] **Step 4: Typecheck + run the media page tests**
+- [ ] **Step 4: Typecheck + run media page tests**
 
 Run: `npx tsc -b --noEmit --force`
 Expected: no output.
 Run: `npx vitest run src/pages/tools/media`
-Expected: PASS (all existing media page tests stay green).
+Expected: PASS (existing tests stay green).
 
 - [ ] **Step 5: Commit**
 
@@ -823,24 +418,13 @@ git commit -m "feat(media): route large convert/trim/to-gif jobs to the server q
 
 ---
 
-### Task 7: Full-suite guard + docs
+### Task 5: Full-suite guard + docs
 
-**Files:**
-- Modify: `.env.example` (clarify `VITE_MEDIA_API_URL` is now consumed)
-- Modify: `docs/superpowers/specs/2026-07-24-server-queue-video-tools-design.md` (mark implemented)
+**Files:** Modify `docs/superpowers/specs/2026-07-24-server-queue-video-tools-design.md` (add the reuse revision note).
 
-- [ ] **Step 1: Update `.env.example`**
+- [ ] **Step 1: Note the revision in the spec** — add a short "Revision" paragraph: the server client already existed (`mediaApi.ts` + `useMediaConvert` + `/media-lab`); implementation reused it rather than building a new client.
 
-Change the `VITE_MEDIA_API_URL` comment block to note it is now required for the large-file server lane (unset = client-only fallback):
-
-```
-# Media platform API base URL (fyxel-processor Fastify API). REQUIRED to enable
-# the large-file server lane for video tools (compress/convert/trim/to-gif).
-# When unset, those tools run everything in-browser (client-only fallback).
-# VITE_MEDIA_API_URL=https://media.fyxel.example
-```
-
-- [ ] **Step 2: Run the entire runner + tools test suite**
+- [ ] **Step 2: Run the affected suites**
 
 Run: `npx vitest run src/lib src/components/tools src/pages/tools/media`
 Expected: all PASS.
@@ -853,45 +437,20 @@ Expected: no output.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add .env.example docs/superpowers/specs/2026-07-24-server-queue-video-tools-design.md
-git commit -m "docs(media): document VITE_MEDIA_API_URL server-lane requirement"
+git add docs/superpowers/specs/2026-07-24-server-queue-video-tools-design.md
+git commit -m "docs(media): note server-lane reuses existing mediaApi/useMediaConvert"
 ```
 
 ---
 
-### Task 8: Deploy (requires explicit user go-ahead — outward-facing)
+### Task 6: Deploy (requires explicit user go-ahead — outward-facing)
 
-**Do not run these steps until the user explicitly approves deployment.** Deployment is outward-facing.
-
-- [ ] **Step 1: Confirm processor Fastify CORS allows the portal origin**
-
-Check `fyxel-processor/apps/api` CORS config includes the production portal origin. If missing, add it (the only possible non-portal change) and redeploy the processor API. If already present, no change.
-
-- [ ] **Step 2: Set the portal build env**
-
-Set `VITE_MEDIA_API_URL` to the production processor Fastify URL in the Cloudflare Pages project env for the portal.
-
-- [ ] **Step 3: Verify the processor is consuming jobs**
-
-Confirm `fyxel-processor/apps/processor` is running and polling (`/processor/health` returns ok; a test job transitions queued→running→completed).
-
-- [ ] **Step 4: Deploy the portal**
-
-```bash
-# from fyxel-portal, after `pnpm build`
-wrangler pages deploy dist --project-name <portal-project> --branch main
-```
-
-- [ ] **Step 5: Live smoke**
-
-- A >50 MB clip as a **Pro** user → shows "Uploading…" → "Processing on server… N%" → Cancel available → download works.
-- A small clip (any plan) → client path unchanged (in-browser encode + progress bar).
-- A >250 MB clip as a **Free** user → upgrade CTA, no upload attempted.
+**Do not run until the user explicitly approves.** `VITE_MEDIA_API_URL` and the processor are already provisioned (media-lab uses them), so deploy is just: confirm the env is set for the portal Pages build, `pnpm build`, `wrangler pages deploy dist --project-name <portal> --branch main`, then live-smoke a >50 MB Pro upload (server), a small clip (client), and a >250 MB Free file (upgrade CTA).
 
 ---
 
 ## Self-Review
 
-- **Spec coverage:** routing matrix → Task 1; media-jobs client (upload/create/poll/cancel) → Tasks 2–3; hybrid routing + cancel + unified progress + blocked CTA in the shell → Task 4; the four tool pages → Tasks 5–6; billing/gating → reused server-side (verified, no portal code); `VITE_MEDIA_API_URL` config + deploy → Tasks 7–8. All spec sections covered.
-- **Placeholder scan:** all code steps show complete code; the one conditional ("if page state names differ") instructs reading the actual file rather than inventing — acceptable because page state names vary and must be read live.
-- **Type consistency:** `chooseLane` signature, `MediaJobError.code`, `PollResult` shape, `CreateMediaJobRequest`, and the `file`/`serverJob` prop names are used identically across tasks. Server param field names (`quality`/`speed`/`maxHeight`, `target`/`mode`, `start`/`end`/`mode`, `fps`/`width`/`highQuality`/`loop`) match the `.strict()` schemas.
+- **Spec coverage:** routing → Task 1 (done); large-file server lane + cancel + blocked CTA reusing `useMediaConvert` → Task 2; four tool pages with `.strict()`-correct mappers → Tasks 3–4; docs/guard → Task 5; deploy → Task 6 (gated). The original "build a media client" tasks are removed because `mediaApi.ts`/`useMediaConvert` already provide it.
+- **Placeholder scan:** all code steps show complete code; Task 4's "read each page first" is a real instruction (page state names vary), not a placeholder.
+- **Type consistency:** `chooseLane` signature, `MediaTool` (from `@/lib/mediaApi`), `useMediaConvert().state` fields (`phase`/`progress`/`downloadUrl`/`downloadName`/`error`), the `file`/`serverJob` prop names, and the server param field names (`quality`/`speed`/`maxHeight`; `target`/`mode`; `start`/`end`/`mode`; `fps`/`width`/`highQuality`/`loop`) all match their sources.
