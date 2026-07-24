@@ -31,9 +31,20 @@ export interface QuotaUpsellActionsProps {
   onPurchased?: () => void;
 }
 
+// Error codes that genuinely indicate a plan/quota/rate-limit wall — the only
+// ones for which an "Upgrade plan" / "Buy credits" action makes sense.
+const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
+
 export function QuotaUpsellActions({ errorCode, onPurchased }: QuotaUpsellActionsProps) {
   const { t } = useTranslation('tools');
   const { isAuthenticated } = useAuth();
+
+  // Only surface an upsell for a real plan/quota/rate-limit failure. Every other
+  // error (validation, a handler crash, an upstream/network failure, a
+  // not-implemented backend, a blocked YouTube fetch, …) is NOT a plan problem —
+  // rendering "Upgrade plan" there wrongly tells the user a broken tool needs a
+  // paid plan. Return nothing so the shell shows only the error, no CTA.
+  if (!errorCode || !UPSELL_CODES.has(errorCode)) return null;
 
   const isRateLimit = errorCode === 'RATE_LIMIT_EXCEEDED';
   // Credits only make sense for a spent AI quota, and only for a signed-in user.
