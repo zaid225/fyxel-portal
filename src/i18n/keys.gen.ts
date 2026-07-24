@@ -9382,6 +9382,40 @@ export interface ToolsResource {
     classification_full_human: string;
     classification_inconclusive: string;
     classification_mix: string;
+    coach_analyze: string;
+    coach_cleared: string;
+    coach_copied: string;
+    coach_copy: string;
+    coach_copy_done: string;
+    coach_entry_label: string;
+    coach_entry_placeholder: string;
+    coach_guidance: string;
+    coach_input_help: string;
+    coach_input_label: string;
+    coach_input_placeholder: string;
+    coach_none_body: string;
+    coach_none_title: string;
+    coach_output_note: string;
+    coach_output_title: string;
+    coach_progress: string;
+    coach_reason_ai_words: string;
+    coach_reason_generic_opener: string;
+    coach_reason_hedge: string;
+    coach_reason_impersonal: string;
+    coach_reason_negation_parallel: string;
+    coach_reason_participial_tail: string;
+    coach_reason_rule_of_three: string;
+    coach_restart: string;
+    coach_row_cleared_hint: string;
+    coach_row_remaining_hint: string;
+    coach_todo_hint: string;
+    coach_why_ai_words: string;
+    coach_why_generic_opener: string;
+    coach_why_hedge: string;
+    coach_why_impersonal: string;
+    coach_why_negation_parallel: string;
+    coach_why_participial_tail: string;
+    coach_why_rule_of_three: string;
     copied: string;
     copy_aria: string;
     copy_cta: string;
@@ -9452,6 +9486,8 @@ export interface ToolsResource {
     moderation_warning: string;
     original_heading: string;
     pagemode_anchor: string;
+    pagemode_coach: string;
+    pagemode_coach_help: string;
     pagemode_guide: string;
     pagemode_guide_help: string;
     pagemode_text_help: string;
@@ -14956,6 +14992,40 @@ export type ToolsKey =
   | "text_humanizer.classification_full_human"
   | "text_humanizer.classification_inconclusive"
   | "text_humanizer.classification_mix"
+  | "text_humanizer.coach_analyze"
+  | "text_humanizer.coach_cleared"
+  | "text_humanizer.coach_copied"
+  | "text_humanizer.coach_copy"
+  | "text_humanizer.coach_copy_done"
+  | "text_humanizer.coach_entry_label"
+  | "text_humanizer.coach_entry_placeholder"
+  | "text_humanizer.coach_guidance"
+  | "text_humanizer.coach_input_help"
+  | "text_humanizer.coach_input_label"
+  | "text_humanizer.coach_input_placeholder"
+  | "text_humanizer.coach_none_body"
+  | "text_humanizer.coach_none_title"
+  | "text_humanizer.coach_output_note"
+  | "text_humanizer.coach_output_title"
+  | "text_humanizer.coach_progress"
+  | "text_humanizer.coach_reason_ai_words"
+  | "text_humanizer.coach_reason_generic_opener"
+  | "text_humanizer.coach_reason_hedge"
+  | "text_humanizer.coach_reason_impersonal"
+  | "text_humanizer.coach_reason_negation_parallel"
+  | "text_humanizer.coach_reason_participial_tail"
+  | "text_humanizer.coach_reason_rule_of_three"
+  | "text_humanizer.coach_restart"
+  | "text_humanizer.coach_row_cleared_hint"
+  | "text_humanizer.coach_row_remaining_hint"
+  | "text_humanizer.coach_todo_hint"
+  | "text_humanizer.coach_why_ai_words"
+  | "text_humanizer.coach_why_generic_opener"
+  | "text_humanizer.coach_why_hedge"
+  | "text_humanizer.coach_why_impersonal"
+  | "text_humanizer.coach_why_negation_parallel"
+  | "text_humanizer.coach_why_participial_tail"
+  | "text_humanizer.coach_why_rule_of_three"
   | "text_humanizer.copied"
   | "text_humanizer.copy_aria"
   | "text_humanizer.copy_cta"
@@ -15026,6 +15096,8 @@ export type ToolsKey =
   | "text_humanizer.moderation_warning"
   | "text_humanizer.original_heading"
   | "text_humanizer.pagemode_anchor"
+  | "text_humanizer.pagemode_coach"
+  | "text_humanizer.pagemode_coach_help"
   | "text_humanizer.pagemode_guide"
   | "text_humanizer.pagemode_guide_help"
   | "text_humanizer.pagemode_text_help"

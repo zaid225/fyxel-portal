@@ -14,7 +14,7 @@
 //   • No inline components defined inside render (rerender-no-inline-components).
 
 import { useTranslation } from 'react-i18next';
-import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers, ChevronDown, PenLine, Fingerprint } from 'lucide-react';
+import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers, ChevronDown, PenLine, Fingerprint, ScanSearch } from 'lucide-react';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -50,6 +50,7 @@ import {
 import { DocumentPreservePanel } from './DocumentPreservePanel';
 import { MarkdownInputPreview } from './MarkdownInputPreview';
 import { GuidedRewriteTab } from './GuidedRewriteTab';
+import { CoachTab } from './CoachTab';
 import { AnchorEditTab } from './AnchorEditTab';
 import { ClarityQuickAction } from './ClarityQuickAction';
 
@@ -1065,7 +1066,11 @@ function HumanizerKnobs({
 // It sits beside the one-click path rather than replacing it — settled 2026-07-16, no automated
 // rewrite flips real GPTZero on faithful English prose, but text a student genuinely rewrites is
 // human text and passes permanently. Both doors stay open; only this one makes an honest promise.
-type PageMode = 'text' | 'guide' | 'anchor' | 'document';
+// 'coach' = Coach mode: a fully CLIENT-SIDE, deterministic detector (no backend, no LLM, no cost) that
+// finds the AI fingerprint in each sentence and guides the user to rewrite those spots in their own
+// words, re-checking live. Sibling to 'guide' (which calls the dormant backend) — the honest, offline
+// path that always works.
+type PageMode = 'text' | 'guide' | 'coach' | 'anchor' | 'document';
 
 interface PageModeTabsProps {
   mode: PageMode;
@@ -1091,6 +1096,20 @@ function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
         >
           <PenLine className="h-3.5 w-3.5" />
           {t('text_humanizer.pagemode_guide', { defaultValue: 'Rewrite it yourself' })}
+        </button>
+        {/* Coach — the offline twin of Guided Rewrite: same honest premise (you rewrite the AI tells),
+            but runs entirely in the browser so it never depends on a backend flag. */}
+        <button
+          type="button"
+          onClick={() => onMode('coach')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
+            mode === 'coach' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+          data-testid="hm-pagemode-coach"
+        >
+          <ScanSearch className="h-3.5 w-3.5" />
+          {t('text_humanizer.pagemode_coach', { defaultValue: 'Find the AI tells' })}
         </button>
         <button
           type="button"
@@ -1134,6 +1153,13 @@ function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
           {t('text_humanizer.pagemode_guide_help', {
             defaultValue:
               'Recommended. We mark the sentences that read as machine-written, and you rewrite them in your own words — the only thing that reads as genuinely human, because it is.',
+          })}
+        </p>
+      ) : mode === 'coach' ? (
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.pagemode_coach_help', {
+            defaultValue:
+              'Runs entirely in your browser — no upload, no cost. We flag the AI tells in each sentence and you rewrite them in your own voice, watching each fingerprint clear as you type.',
           })}
         </p>
       ) : mode === 'text' ? (
@@ -1242,6 +1268,8 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
       </div>
       {pageMode === 'guide' ? (
         <GuidedRewriteTab />
+      ) : pageMode === 'coach' ? (
+        <CoachTab />
       ) : pageMode === 'anchor' ? (
         <AnchorEditTab />
       ) : pageMode === 'document' ? (
