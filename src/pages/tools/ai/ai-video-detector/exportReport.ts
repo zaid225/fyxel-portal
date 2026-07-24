@@ -10,7 +10,7 @@
 // All labels arrive from the page (built with t()) so exports follow the UI
 // locale; the builders never hardcode display copy beyond structural glyphs.
 
-import { downloadBlob } from '@/lib/tools/export-text';
+import { downloadBlob, sanitizeForWinAnsi } from '@/lib/tools/export-text';
 import type { VideoDetectDetail } from '@/lib/videoDetectApi';
 
 export interface ReportLabels {
@@ -230,7 +230,9 @@ export async function downloadPdfReport(input: ReportInput, L: ReportLabels): Pr
   const ink = rgb(0.12, 0.12, 0.13);
   const mut = rgb(0.42, 0.42, 0.46);
 
-  const safe = (s: string) => s.replace(/[^\x00-\xFF]/g, '?');
+  // Shared WinAnsi sanitizer — the old `[^\x00-\xFF]` filter let tabs/control
+  // chars and the 0x80-0x9F gap through, crashing pdf-lib on LLM evidence text.
+  const safe = sanitizeForWinAnsi;
   let page = doc.addPage([W, H]);
   let y = H;
 

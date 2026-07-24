@@ -517,6 +517,19 @@ function collectColumns(arr: unknown[]): string[] {
   return cols;
 }
 
+// Disambiguate duplicate CSV/TSV header names so no column is silently dropped
+// when mapping rows to objects (a,a,b → a, a_2, b instead of the 2nd 'a' clobbering
+// the 1st). Empty header names get a positional fallback.
+function dedupeHeaders(headers: string[]): string[] {
+  const seen = new Map<string, number>();
+  return headers.map((h, i) => {
+    const name = h === '' ? `column_${i + 1}` : h;
+    const n = seen.get(name) ?? 0;
+    seen.set(name, n + 1);
+    return n === 0 ? name : `${name}_${n + 1}`;
+  });
+}
+
 function primitiveOrJson(v: unknown): string | number | boolean | null {
   if (v === null || v === undefined) return '';
   if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return v;
@@ -532,7 +545,7 @@ function csvToJson(inputs: RunInputs): RunOutputs {
   const rows = parseCsv(csv, { delimiter });
   if (rows.length === 0) return { json: [], row_count: 0 };
   if (hasHeader) {
-    const headers = rows[0]!;
+    const headers = dedupeHeaders(rows[0]!);
     const data: Record<string, string>[] = [];
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i]!;
@@ -552,7 +565,7 @@ function tsvToJson(inputs: RunInputs): RunOutputs {
   const rows = parseCsv(tsv, { delimiter: '\t' });
   if (rows.length === 0) return { json: [], row_count: 0 };
   if (hasHeader) {
-    const headers = rows[0]!;
+    const headers = dedupeHeaders(rows[0]!);
     const data: Record<string, string>[] = [];
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i]!;

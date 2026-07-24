@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { fileConversionRunner } from '@/lib/runners/file-conversion-runner';
+import { readFileAsDataUrl, FileTooLargeError, formatBytes, DEFAULT_UPLOAD_MAX_BYTES } from '@/lib/file-read';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 
 export interface XlsxToHtmlPageProps { category: PublicCategory; tool: PublicTool; }
@@ -44,10 +45,16 @@ function Body({ slug }: { slug: string }) {
     });
     return () => { cancelled = true; };
   }, [state.html]);
-  function pick(f: File) {
-    const reader = new FileReader();
-    reader.onload = () => { if (typeof reader.result === 'string') { setXlsx(reader.result); setFileName(f.name); setState(I); } };
-    reader.readAsDataURL(f);
+  async function pick(f: File) {
+    try {
+      const dataUrl = await readFileAsDataUrl(f);
+      setXlsx(dataUrl); setFileName(f.name); setState(I);
+    } catch (err) {
+      const em = err instanceof FileTooLargeError
+        ? t('shell.error_file_too_large', { defaultValue: `File is too large. Maximum size is ${formatBytes(DEFAULT_UPLOAD_MAX_BYTES)}.`, size: formatBytes(DEFAULT_UPLOAD_MAX_BYTES) })
+        : t('shell.error_file_read', { defaultValue: 'Could not read the file — it may be corrupt.' });
+      setState({ ...I, status: 'error', ec: 'VALIDATION_FAILED', em });
+    }
   }
   function clear() { setXlsx(''); setFileName(''); setState(I); if (fileRef.current) fileRef.current.value = ''; }
   async function run() {

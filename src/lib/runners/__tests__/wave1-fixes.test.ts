@@ -216,6 +216,10 @@ describe('Export sweep — file-conversion + json fixes', () => {
     expect(r.ok).toBe(false);
     expect(r.errorCode).toBe('VALIDATION_FAILED');
   });
+  it('csv_to_json disambiguates duplicate headers instead of dropping columns', async () => {
+    const o = await out(jsonRun({ toolId: 'json_data.csv_to_json', inputs: { csv: 'a,a,b\n1,2,3' } } as any));
+    expect(o.json).toEqual([{ a: '1', a_2: '2', b: '3' }]);
+  });
 });
 
 describe('Wave-2 YELLOW — tsv_converter row_count semantics', () => {
