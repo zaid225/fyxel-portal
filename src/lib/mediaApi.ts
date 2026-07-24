@@ -16,6 +16,13 @@ const MEDIA_BASE = (import.meta.env.VITE_MEDIA_API_URL ?? 'http://localhost:8080
   '',
 );
 
+/** True when the media server lane is configured (raw env set, not the
+ *  localhost default). Callers use this to gate the large-file server route. */
+export function isServerMediaAvailable(): boolean {
+  const raw = import.meta.env.VITE_MEDIA_API_URL;
+  return typeof raw === 'string' && raw.length > 0;
+}
+
 export type MediaTool =
   | 'video_format_convert'
   | 'video_compress'

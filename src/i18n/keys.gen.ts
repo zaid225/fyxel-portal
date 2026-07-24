@@ -8901,6 +8901,9 @@ export interface ToolsResource {
     reset: string;
     run_cta: string;
     running_cta: string;
+    server_cancel_cta: string;
+    server_needs_pro: string;
+    server_processing: string;
     source_image_alt: string;
     transcribe_cta: string;
     transcribing: string;
@@ -14617,6 +14620,9 @@ export type ToolsKey =
   | "shell.reset"
   | "shell.run_cta"
   | "shell.running_cta"
+  | "shell.server_cancel_cta"
+  | "shell.server_needs_pro"
+  | "shell.server_processing"
   | "shell.source_image_alt"
   | "shell.transcribe_cta"
   | "shell.transcribing"

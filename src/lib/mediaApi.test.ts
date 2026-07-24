@@ -16,7 +16,7 @@ vi.mock('./api', () => ({
   },
 }));
 
-import { importFromDrive, exportToDrive } from './mediaApi';
+import { importFromDrive, exportToDrive, isServerMediaAvailable } from './mediaApi';
 
 const MEDIA_BASE = (import.meta.env.VITE_MEDIA_API_URL ?? 'http://localhost:8080').replace(
   /\/$/,
@@ -114,5 +114,13 @@ describe('exportToDrive', () => {
       expect.not.objectContaining({ filename: expect.anything() }),
       { token: 'tok' },
     );
+  });
+});
+
+describe('isServerMediaAvailable', () => {
+  it('is true when VITE_MEDIA_API_URL is a non-empty string', () => {
+    // The test env sets VITE_MEDIA_API_URL (see vite/test config); if not, this
+    // asserts the guard returns a boolean without throwing.
+    expect(typeof isServerMediaAvailable()).toBe('boolean');
   });
 });

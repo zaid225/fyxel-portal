@@ -4,7 +4,7 @@
 // progress hint while the ffmpeg core (~30 MB) downloads + processes →
 // downloadable result with byte-size delta. The first run is slow (core
 // download); subsequent runs reuse the cached FFmpeg instance.
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Loader2, Play } from 'lucide-react';
 
@@ -15,6 +15,10 @@ import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { mediaClientRunner, setFfmpegProgressListener } from '@/lib/runners/media-client-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
+import { usePlan } from '@/hooks/usePlan';
+import { chooseLane } from '@/lib/media-routing';
+import { useMediaConvert } from '@/hooks/useMediaConvert';
+import { isServerMediaAvailable, type MediaTool } from '@/lib/mediaApi';
 
 export interface FfmpegToolShellProps {
   toolId: string;
@@ -36,6 +40,10 @@ export interface FfmpegToolShellProps {
    *  absent the shell doesn't subscribe, so the history panel keeps its
    *  Restore button hidden for this tool. */
   onRestore?: (input: Record<string, unknown>) => void;
+  /** Raw File for the large-file server lane. Omit → always client. */
+  file?: File | null;
+  /** Server job descriptor for the large-file lane. Omit → always client. */
+  serverJob?: () => { tool: MediaTool; params: Record<string, unknown> };
 }
 
 interface S {
@@ -49,11 +57,15 @@ interface S {
 }
 const INITIAL: S = { status: 'idle', dataUrl: '', byteSize: null, originalSize: null, outputExt: '', errorCode: null, errorMessage: null };
 
-export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName, onRestore }: FfmpegToolShellProps) {
+export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName, onRestore, file, serverJob }: FfmpegToolShellProps) {
   const { t } = useTranslation('tools');
   const [state, setState] = useState<S>(INITIAL);
   // Live ffmpeg encode progress (0..1), or null before the first tick arrives.
   const [progress, setProgress] = useState<number | null>(null);
+  const { name: planName } = usePlan();
+  const isPro = planName === 'Pro' || planName === 'Team';
+  const media = useMediaConvert();
+  const [mode, setMode] = useState<'client' | 'server'>('client');
 
   // History "Restore" — forwarded to the page via `onRestore` (the page owns
   // the config state). Latest-ref keeps the subscribed handler stable without
@@ -73,7 +85,39 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
     }, []),
   );
 
+  // Maps the reactive `media.state` (useMediaConvert) into this shell's own
+  // `state`/`progress` while a server job is active, so the existing render
+  // below works unchanged for both lanes.
+  useEffect(() => {
+    if (mode !== 'server') return;
+    const ms = media.state;
+    if (ms.phase === 'completed') {
+      setState({ status: 'success', dataUrl: ms.downloadUrl ?? '', byteSize: null, originalSize: file?.size ?? null, outputExt: (ms.downloadName?.split('.').pop() ?? ''), errorCode: null, errorMessage: null });
+    } else if (ms.phase === 'failed') {
+      setState({ ...INITIAL, status: 'error', errorCode: 'MEDIA_JOB_FAILED', errorMessage: ms.error ?? 'Processing failed.' });
+    } else {
+      setProgress(ms.progress / 100);
+    }
+  }, [mode, media.state, file]);
+
   async function run() {
+    if (file && serverJob && isServerMediaAvailable()) {
+      const decision = chooseLane({ sizeBytes: file.size, isPro, serverAvailable: true });
+      if (decision.lane === 'blocked') {
+        setMode('client');
+        setState({ ...INITIAL, status: 'error', errorCode: 'PLAN_GATE_REQUIRED', errorMessage: t('shell.server_needs_pro', { defaultValue: 'This video is too large for in-browser processing. Upgrade to Pro to process large videos on our servers.' }) });
+        return;
+      }
+      if (decision.lane === 'server') {
+        setMode('server');
+        setState({ ...INITIAL, status: 'running' });
+        setProgress(0);
+        const { tool, params } = serverJob();
+        await media.run(file, tool, params);
+        return;
+      }
+    }
+    setMode('client');
     setState({ ...INITIAL, status: 'running' });
     setProgress(null);
     // Subscribe to encode progress for the duration of this run only.
@@ -117,6 +161,13 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
     }
   }
 
+  function cancelServer() {
+    media.reset();
+    setMode('client');
+    setState(INITIAL);
+    setProgress(null);
+  }
+
   const errorBlurb = state.errorCode === 'NOT_IMPLEMENTED'
     ? t('shell.error_ffmpeg_blocked', { defaultValue: 'ffmpeg.wasm unavailable in this environment' })
     : state.errorCode === 'VALIDATION_FAILED'
@@ -148,9 +199,18 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
                       style={{ width: `${Math.round(progress * 100)}%` }}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {t('shell.ffmpeg_encoding_pct', { defaultValue: 'Encoding… {pct}%', pct: Math.round(progress * 100) })}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">
+                      {mode === 'server'
+                        ? t('shell.server_processing', { defaultValue: 'Processing on server… {pct}%', pct: Math.round(progress * 100) })
+                        : t('shell.ffmpeg_encoding_pct', { defaultValue: 'Encoding… {pct}%', pct: Math.round(progress * 100) })}
+                    </p>
+                    {mode === 'server' ? (
+                      <Button variant="ghost" size="sm" onClick={cancelServer} data-testid={`${testidPrefix}-cancel`}>
+                        {t('shell.server_cancel_cta', { defaultValue: 'Cancel' })}
+                      </Button>
+                    ) : null}
+                  </div>
                 </>
               ) : (
                 <p className="text-xs text-muted-foreground">

@@ -282,7 +282,10 @@
     "text_humanizer.guided_input_help",
     "text_humanizer.guided_analyze",
     "text_humanizer.guided_too_short",
-    "shell.char_count_aria"
+    "shell.char_count_aria",
+    "shell.server_processing",
+    "shell.server_cancel_cta",
+    "shell.server_needs_pro"
   ],
-  "pendingKeyCount": 247
+  "pendingKeyCount": 250
 }
