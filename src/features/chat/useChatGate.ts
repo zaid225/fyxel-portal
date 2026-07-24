@@ -14,6 +14,7 @@
 // "unknown — don't show yet" for nav (avoids a flash) and "still loading" for
 // the route.
 
+import { useAuth } from '@clerk/clerk-react';
 import { useIsTeamsPlan } from '@/hooks/useIsTeamsPlan';
 
 export interface ChatGate {
@@ -25,8 +26,17 @@ export interface ChatGate {
 
 export function useChatGate(): ChatGate {
   const { isTeamsPlan, isLoaded } = useIsTeamsPlan();
+  // Chat requires BOTH a Team plan AND an active organization context — the
+  // backend's chat routes read `activeOrgId` (Clerk's session `org_id`) and
+  // return ORG_REQUIRED without one. Organizations aren't shipped yet (no
+  // org-picker in the single-user MVP), so a Team user still has no active org
+  // and previously dead-ended on ORG_REQUIRED. Gating on the org too keeps chat
+  // hidden until organizations are enabled, at which point it lights up for Team
+  // users who have selected an org.
+  const { orgId, isLoaded: authLoaded } = useAuth();
+  const hasActiveOrg = typeof orgId === 'string' && orgId.length > 0;
   return {
-    canUseChat: isTeamsPlan === true,
-    isResolved: isLoaded,
+    canUseChat: isTeamsPlan === true && hasActiveOrg,
+    isResolved: isLoaded && authLoaded,
   };
 }
