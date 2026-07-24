@@ -16,6 +16,41 @@ import { ConsentManager } from '@/components/consent/ConsentManager';
 import { useThemeStore } from '@/stores/themeStore';
 import { consumeCurrencyParam } from '@/hooks/useCurrency';
 
+// Auto-recover from stale-deploy chunk failures. Tool pages are lazy-loaded, so
+// a tab that still holds the PREVIOUS build's index.html will try to fetch a
+// route chunk whose content-hashed filename changed after a redeploy → the
+// dynamic import 404s and the page breaks (switching tools "breaks every page"
+// until a hard refresh). Vite fires `vite:preloadError` in exactly that case;
+// reload ONCE to pick up the fresh index.html + chunk map instead of showing the
+// error boundary. Guarded by a short sessionStorage window so a genuinely
+// missing chunk can't loop-reload.
+window.addEventListener('vite:preloadError', (event) => {
+  const KEY = 'fyxel:chunk-reload-at';
+  const now = Date.now();
+  const last = Number(sessionStorage.getItem(KEY) ?? '0');
+  if (now - last > 10_000) {
+    sessionStorage.setItem(KEY, String(now));
+    event.preventDefault();
+    window.location.reload();
+  }
+});
+
+// Belt-and-suspenders: some browsers surface a failed dynamic import as an
+// unhandled rejection ("Failed to fetch dynamically imported module") rather
+// than `vite:preloadError`. Treat that the same way.
+window.addEventListener('unhandledrejection', (event) => {
+  const msg = String((event.reason as { message?: string })?.message ?? event.reason ?? '');
+  if (/dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(msg)) {
+    const KEY = 'fyxel:chunk-reload-at';
+    const now = Date.now();
+    const last = Number(sessionStorage.getItem(KEY) ?? '0');
+    if (now - last > 10_000) {
+      sessionStorage.setItem(KEY, String(now));
+      window.location.reload();
+    }
+  }
+});
+
 // Apply persisted theme mode before first paint (avoids flash).
 useThemeStore.getState().initializeMode();
 
