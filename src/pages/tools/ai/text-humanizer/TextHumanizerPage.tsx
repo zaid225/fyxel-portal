@@ -1267,6 +1267,10 @@ export default function TextHumanizerPage({ category, tool }: TextHumanizerPageP
   // For editMode, only send `mode: 'polish'` for the surgical minimal-edit path;
   // omit `mode` entirely on 'humanize' so the default full-humanize is byte-identical.
   const extraInputs: Record<string, unknown> = {};
+  // Opt into the HIP engine (local iterative-paraphrase that reads human to GPTZero's Basic scan).
+  // Safe by default: the backend only uses it when HIP_ENABLED=1 and falls through to the standard
+  // corpus-RAG humanizer on a gated/unreachable result — so this never changes behavior until HIP is live.
+  extraInputs.hip = true;
   // 'auto' + 'polish' are sent explicitly; 'humanize' omits `mode` (backend's default whole-doc path).
   if (editMode === 'polish') extraInputs.mode = 'polish';
   else if (editMode === 'auto') extraInputs.mode = 'auto';
