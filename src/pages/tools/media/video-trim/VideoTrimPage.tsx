@@ -27,17 +27,21 @@ function Body({ slug }: { slug: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState('');
   const [fileName, setFileName] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [start, setStart] = useState('0');
   const [end, setEnd] = useState('10');
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
+    setFile(f);
     setData(await readFile(f)); setFileName(f.name);
   }
-  function clear() { setData(''); setFileName(''); if (fileRef.current) fileRef.current.value = ''; }
+  function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_trim" toolFullSlug={slug} testidPrefix="video_trim"
       canRun={!!data && Number(end) > Number(start)}
       buildInputs={() => ({ video: data, start: Number(start), end: Number(end) })}
+      file={file}
+      serverJob={() => ({ tool: 'video_trim', params: { start: Number(start), ...(Number(end) > Number(start) ? { end: Number(end) } : {}), mode: 'precise' } })}
       downloadName={fileName ? fileName.replace(/\.[^.]+$/, '') + '.trim.mp4' : 'trim.mp4'}
       inputs={
         <div className="space-y-3">

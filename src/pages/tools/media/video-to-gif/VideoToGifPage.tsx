@@ -27,17 +27,21 @@ function Body({ slug }: { slug: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState('');
   const [fileName, setFileName] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [fps, setFps] = useState('12');
   const [width, setWidth] = useState('480');
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
+    setFile(f);
     setData(await readFile(f)); setFileName(f.name);
   }
-  function clear() { setData(''); setFileName(''); if (fileRef.current) fileRef.current.value = ''; }
+  function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_to_gif" toolFullSlug={slug} testidPrefix="video_to_gif"
       canRun={!!data && Number(fps) > 0 && Number(width) > 0}
       buildInputs={() => ({ video: data, fps: Number(fps), width: Number(width) })}
+      file={file}
+      serverJob={() => ({ tool: 'video_to_gif', params: { fps: Math.min(30, Math.max(5, Number(fps))), width: Math.min(1280, Math.max(64, Number(width))), highQuality: true, loop: true } })}
       downloadName={fileName ? fileName.replace(/\.[^.]+$/, '') + '.gif' : 'animation.gif'}
       inputs={
         <div className="space-y-3">

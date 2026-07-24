@@ -27,15 +27,19 @@ function Body({ slug }: { slug: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState('');
   const [fileName, setFileName] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState('mp4');
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
+    setFile(f);
     setData(await readFile(f)); setFileName(f.name);
   }
-  function clear() { setData(''); setFileName(''); if (fileRef.current) fileRef.current.value = ''; }
+  function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_convert" toolFullSlug={slug} testidPrefix="video_convert"
       canRun={!!data} buildInputs={() => ({ video: data, format })}
+      file={file}
+      serverJob={() => ({ tool: 'video_format_convert', params: { target: format, mode: 'auto' } })}
       downloadName={fileName ? fileName.replace(/\.[^.]+$/, '') + `.${format}` : `converted.${format}`}
       inputs={
         <div className="space-y-3">
