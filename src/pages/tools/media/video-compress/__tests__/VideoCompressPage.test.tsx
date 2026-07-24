@@ -6,7 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18next, { type i18n as I18nInstance } from 'i18next';
 import ICU from 'i18next-icu';
 
-import VideoCompressPage from '@/pages/tools/media/video-compress/VideoCompressPage';
+import VideoCompressPage, { toServerCompressParams } from '@/pages/tools/media/video-compress/VideoCompressPage';
 import { SHIPPED_TOOL_PAGES } from '@/pages/tools/_shipped';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
 import toolsEn from '../../../../../../public/locales/en-US/tools.json';
@@ -44,5 +44,23 @@ describe('VideoCompressPage', () => {
     }
     const shell = (toolsEn as Record<string, unknown>).shell as Record<string, unknown>;
     expect(shell).toHaveProperty('ffmpeg_encoding_pct');
+  });
+});
+
+describe('toServerCompressParams', () => {
+  it('maps CRF to a quality bucket', () => {
+    expect(toServerCompressParams({ crf: 19, preset: 'veryfast', maxHeight: 0 }).quality).toBe('high');
+    expect(toServerCompressParams({ crf: 24, preset: 'veryfast', maxHeight: 0 }).quality).toBe('balanced');
+    expect(toServerCompressParams({ crf: 30, preset: 'veryfast', maxHeight: 0 }).quality).toBe('small');
+    expect(toServerCompressParams({ crf: 38, preset: 'veryfast', maxHeight: 0 }).quality).toBe('tiny');
+  });
+  it('maps client preset to the server speed enum', () => {
+    expect(toServerCompressParams({ crf: 28, preset: 'ultrafast', maxHeight: 0 }).speed).toBe('veryfast');
+    expect(toServerCompressParams({ crf: 28, preset: 'slower', maxHeight: 0 }).speed).toBe('slow');
+    expect(toServerCompressParams({ crf: 28, preset: 'medium', maxHeight: 0 }).speed).toBe('medium');
+  });
+  it('omits maxHeight when 0, passes it through otherwise', () => {
+    expect(toServerCompressParams({ crf: 28, preset: 'veryfast', maxHeight: 0 }).maxHeight).toBeUndefined();
+    expect(toServerCompressParams({ crf: 28, preset: 'veryfast', maxHeight: 720 }).maxHeight).toBe(720);
   });
 });

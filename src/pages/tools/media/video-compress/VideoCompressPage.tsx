@@ -19,6 +19,16 @@ async function readFile(f: File): Promise<string> {
   });
 }
 
+type ClientCompress = { crf: number; preset: string; maxHeight: number };
+export function toServerCompressParams({ crf, preset, maxHeight }: ClientCompress): { quality: 'high' | 'balanced' | 'small' | 'tiny'; speed: 'veryfast' | 'faster' | 'fast' | 'medium' | 'slow'; maxHeight?: number } {
+  const quality = crf <= 20 ? 'high' : crf <= 26 ? 'balanced' : crf <= 32 ? 'small' : 'tiny';
+  const speed = preset === 'ultrafast' ? 'veryfast'
+    : preset === 'slower' ? 'slow'
+    : (['veryfast', 'faster', 'fast', 'medium', 'slow'] as const).includes(preset as never) ? (preset as 'veryfast' | 'faster' | 'fast' | 'medium' | 'slow')
+    : 'medium';
+  return { quality, speed, ...(maxHeight > 0 ? { maxHeight } : {}) };
+}
+
 export interface VideoCompressPageProps { category: PublicCategory; tool: PublicTool; }
 export default function VideoCompressPage({ category, tool }: VideoCompressPageProps) {
   return (<ToolPageShell category={category} tool={tool}><Body slug={`/tools/${category.slug}/${tool.slug}`} /></ToolPageShell>);
@@ -28,18 +38,22 @@ function Body({ slug }: { slug: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [data, setData] = useState('');
   const [fileName, setFileName] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [crf, setCrf] = useState('28');
   const [preset, setPreset] = useState('veryfast');
   const [maxHeight, setMaxHeight] = useState('0');
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
+    setFile(f);
     setData(await readFile(f)); setFileName(f.name);
   }
-  function clear() { setData(''); setFileName(''); if (fileRef.current) fileRef.current.value = ''; }
+  function clear() { setData(''); setFileName(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; }
   return (
     <FfmpegToolShell toolId="media.video_compress" toolFullSlug={slug} testidPrefix="video_compress"
       canRun={!!data && Number(crf) >= 18 && Number(crf) <= 40}
       buildInputs={() => ({ video: data, crf: Number(crf), preset, max_height: Number(maxHeight) })}
+      file={file}
+      serverJob={() => ({ tool: 'video_compress', params: toServerCompressParams({ crf: Number(crf), preset, maxHeight: Number(maxHeight) }) })}
       onRestore={(input) => {
         if (typeof input.crf === 'number') setCrf(String(input.crf));
         if (typeof input.preset === 'string') setPreset(input.preset);
