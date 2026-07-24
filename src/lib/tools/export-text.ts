@@ -29,6 +29,26 @@ export function textToHtml(text: string, title: string): string {
 }
 
 /**
+ * Make a string safe for pdf-lib's Standard Helvetica (WinAnsi) encoder, which
+ * THROWS on any character it can't encode — not just non-Latin (> 0xFF) but also
+ * control chars (tab, CR, …) and the undefined 0x80–0x9F gap, all <= 0xFF. The
+ * old `[^\x00-\xFF]` filter let those through, so a tab or stray control byte in
+ * the output crashed the whole PDF export. Normalize common typographic chars to
+ * ASCII first (so curly quotes / dashes survive as ' " -, not '?'), then replace
+ * anything outside the WinAnsi printable set (0x20–0x7E, 0xA0–0xFF) with '?'.
+ */
+function sanitizeForWinAnsi(s: string): string {
+  return s
+    .replace(/[‘’‚′]/g, "'")
+    .replace(/[“”„″]/g, '"')
+    .replace(/[–—]/g, '-')
+    .replace(/…/g, '...')
+    .replace(/\t/g, '  ')
+    .replace(/\r/g, '')
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+}
+
+/**
  * Render `text` into a simple A4 PDF (pdf-lib). Standard Helvetica only encodes
  * Latin-1, so non-Latin characters are replaced with '?' — the TXT/MD/JSON/HTML
  * exports preserve every script; PDF is best for Latin content.
@@ -45,18 +65,38 @@ export async function textToPdfBlob(text: string): Promise<Blob> {
   const pageH = 841.89; // A4
   const maxW = pageW - margin * 2;
 
+  // Break a single token that is wider than the text column into character-level
+  // chunks, so a long URL / base64 blob wraps instead of overflowing the page.
+  const breakLongWord = (w: string): string[] => {
+    if (font.widthOfTextAtSize(w, size) <= maxW) return [w];
+    const parts: string[] = [];
+    let chunk = '';
+    for (const ch of w) {
+      if (chunk && font.widthOfTextAtSize(chunk + ch, size) > maxW) {
+        parts.push(chunk);
+        chunk = ch;
+      } else {
+        chunk += ch;
+      }
+    }
+    if (chunk) parts.push(chunk);
+    return parts;
+  };
+
   const wrap = (para: string): string[] => {
-    const safe = para.replace(/[^\x00-\xFF]/g, '?');
+    const safe = sanitizeForWinAnsi(para);
     const words = safe.split(/\s+/).filter(Boolean);
     const lines: string[] = [];
     let cur = '';
-    for (const w of words) {
-      const test = cur ? `${cur} ${w}` : w;
-      if (cur && font.widthOfTextAtSize(test, size) > maxW) {
-        lines.push(cur);
-        cur = w;
-      } else {
-        cur = test;
+    for (const word of words) {
+      for (const w of breakLongWord(word)) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (cur && font.widthOfTextAtSize(test, size) > maxW) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = test;
+        }
       }
     }
     if (cur) lines.push(cur);
