@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
-import { mediaClientRunner } from '@/lib/runners/media-client-runner';
+import { mediaClientRunner, setFfmpegProgressListener } from '@/lib/runners/media-client-runner';
 import { recordToolRun } from '@/lib/sharing/share-snapshot';
 import { useToolRestore } from '@/hooks/useToolRestore';
 
@@ -52,6 +52,8 @@ const INITIAL: S = { status: 'idle', dataUrl: '', byteSize: null, originalSize: 
 export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, buildInputs, canRun, downloadName, onRestore }: FfmpegToolShellProps) {
   const { t } = useTranslation('tools');
   const [state, setState] = useState<S>(INITIAL);
+  // Live ffmpeg encode progress (0..1), or null before the first tick arrives.
+  const [progress, setProgress] = useState<number | null>(null);
 
   // History "Restore" — forwarded to the page via `onRestore` (the page owns
   // the config state). Latest-ref keeps the subscribed handler stable without
@@ -73,8 +75,16 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
 
   async function run() {
     setState({ ...INITIAL, status: 'running' });
+    setProgress(null);
+    // Subscribe to encode progress for the duration of this run only.
+    setFfmpegProgressListener((ratio) => setProgress(ratio));
     const builtInputs = buildInputs();
-    const r = await mediaClientRunner.run({ toolId, toolSlug: toolFullSlug, inputs: builtInputs });
+    let r;
+    try {
+      r = await mediaClientRunner.run({ toolId, toolSlug: toolFullSlug, inputs: builtInputs });
+    } finally {
+      setFfmpegProgressListener(null);
+    }
     if (r.ok) {
       const o = r.outputs as Record<string, unknown>;
       const byteSize = typeof o.byte_size === 'number' ? o.byte_size : null;
@@ -129,9 +139,25 @@ export function FfmpegToolShell({ toolId, toolFullSlug, testidPrefix, inputs, bu
             {state.status === 'running' ? t('shell.running_cta') : t('shell.run_cta')}
           </Button>
           {state.status === 'running' ? (
-            <p className="text-xs text-muted-foreground">
-              {t('shell.ffmpeg_progress_hint', { defaultValue: 'First run downloads the ffmpeg.wasm core (~30 MB). Subsequent runs are instant.' })}
-            </p>
+            <div className="space-y-1.5" data-testid={`${testidPrefix}-progress`}>
+              {progress !== null ? (
+                <>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary transition-[width] duration-200"
+                      style={{ width: `${Math.round(progress * 100)}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {t('shell.ffmpeg_encoding_pct', { defaultValue: 'Encoding… {pct}%', pct: Math.round(progress * 100) })}
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t('shell.ffmpeg_progress_hint', { defaultValue: 'First run downloads the ffmpeg.wasm core (~30 MB). Subsequent runs are instant.' })}
+                </p>
+              )}
+            </div>
           ) : null}
         </CardContent>
       </Card>

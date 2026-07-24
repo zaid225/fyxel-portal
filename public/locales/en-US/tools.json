@@ -337,6 +337,7 @@
     "error_ffmpeg_blocked": "ffmpeg.wasm unavailable in this environment",
     "download_cta": "Download",
     "ffmpeg_progress_hint": "First run downloads the ffmpeg.wasm core (~30 MB). Subsequent runs are instant.",
+    "ffmpeg_encoding_pct": "Encoding… {pct}%",
     "duration_ms": "{ms}ms",
     "generate_cta": "Generate image",
     "generating": "Generating your image…",
@@ -5253,7 +5254,16 @@
     "title": "Video Compress",
     "description": "Server-bound video compression via ffmpeg (CRF-based). Requires backend route.",
     "file_label": "Upload video",
-    "upload_hint": "Drop a video file."
+    "upload_hint": "Drop a video file.",
+    "crf_label": "CRF 18–40 (lower = higher quality, 28 = default)",
+    "speed_label": "Speed",
+    "speed_fastest": "Fastest (larger file)",
+    "speed_fast": "Fast (recommended)",
+    "speed_balanced": "Balanced",
+    "speed_smallest": "Smallest (slowest)",
+    "resolution_label": "Max resolution",
+    "resolution_source": "Keep original",
+    "speed_hint": "In-browser encoding is single-threaded — a faster speed or a lower max resolution finishes sooner. Downscaling large (4K/phone) videos is the biggest time saver."
   },
   "video_convert": {
     "title": "Video Convert",
@@ -6342,12 +6352,13 @@
     "tier_no_audio": "No audio track",
     "tier_user_off": "Turned off",
     "thumb_heading": "Quick thumbnail check",
-    "thumb_intro": "Paste a YouTube link for an instant read on its thumbnail — no download needed. This checks the thumbnail image only, not the full video; upload the file above for a full frame-by-frame analysis.",
+    "thumb_intro": "Paste a YouTube or TikTok link for an instant read on its thumbnail — no download needed. This checks the thumbnail image only, not the full video; upload the file above for a full frame-by-frame analysis.",
     "thumb_cta": "Check thumbnail",
     "thumb_checking": "Checking…",
     "thumb_readout": "Thumbnail AI-likelihood: {ai}%",
     "thumb_alt": "Video thumbnail",
-    "thumb_caveat": "This is the thumbnail only — often a custom image, not a real frame. For a real verdict on the video itself, upload the file above."
+    "thumb_caveat": "This is the thumbnail only — often a custom image, not a real frame. For a real verdict on the video itself, upload the file above.",
+    "thumb_placeholder": "YouTube, Shorts, or TikTok link…"
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

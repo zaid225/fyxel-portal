@@ -195,6 +195,16 @@ interface FfmpegInstance {
 
 let ffmpegCache: FfmpegInstance | null = null;
 
+// Encode-progress fan-out. ffmpeg.wasm emits a `progress` event (0..1) during
+// exec; the shell subscribes so a long single-threaded transcode shows a live
+// bar instead of looking frozen. Module-level (not threaded through RunOptions)
+// so the RunResult contract stays unchanged.
+type FfmpegProgressListener = (ratio: number) => void;
+let progressListener: FfmpegProgressListener | null = null;
+export function setFfmpegProgressListener(cb: FfmpegProgressListener | null): void {
+  progressListener = cb;
+}
+
 async function getFfmpeg(): Promise<FfmpegInstance> {
   if (ffmpegCache && ffmpegCache.loaded) return ffmpegCache;
   if (typeof window === 'undefined') {
@@ -213,6 +223,14 @@ async function getFfmpeg(): Promise<FfmpegInstance> {
   await ff.load({
     coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
     wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+  });
+  // Registered once on the cached instance; forwards each progress tick to the
+  // current subscriber (if any).
+  ff.on('progress', (e: unknown) => {
+    const ratio = (e as { progress?: number }).progress;
+    if (typeof ratio === 'number' && Number.isFinite(ratio) && progressListener) {
+      progressListener(Math.max(0, Math.min(1, ratio)));
+    }
   });
   ffmpegCache = ff;
   return ff;
@@ -331,13 +349,29 @@ async function videoResize(inputs: RunInputs): Promise<RunOutputs> {
   return runFfmpeg(bytes, ext, ext, (i, o) => ['-i', i, '-vf', `scale=${w}:${h}`, '-c:a', 'copy', o]);
 }
 
+const X264_PRESETS = new Set([
+  'ultrafast', 'superfast', 'veryfast', 'faster', 'fast', 'medium', 'slow', 'slower', 'veryslow',
+]);
+
 async function videoCompress(inputs: RunInputs): Promise<RunOutputs> {
   const video = requireString(inputs, 'video');
   const crf = Math.max(18, Math.min(40, Math.round(asNumber(inputs.crf, 28))));
+  // Preset is the single biggest client-side speed lever. Default to `veryfast`
+  // (was `fast`): on single-threaded wasm that's a meaningful speedup for a
+  // small size increase at the same CRF. Let callers override toward
+  // ultrafast (speed) or slower (smaller files).
+  const presetRaw = asString(inputs.preset, 'veryfast').toLowerCase();
+  const preset = X264_PRESETS.has(presetRaw) ? presetRaw : 'veryfast';
+  // Optional downscale cap — huge win for 4K / phone footage. 0 = keep source.
+  // scale=-2 keeps aspect + even width; min(ih,H) never upscales. The comma in
+  // min() must be \,-escaped so ffmpeg's filtergraph parser doesn't read it as
+  // a filter separator.
+  const maxHeight = Math.max(0, Math.round(asNumber(inputs.max_height, 0)));
+  const vf = maxHeight > 0 ? ['-vf', `scale=-2:min(ih\\,${maxHeight})`] : [];
   const { mime, bytes } = dataUrlMimeAndBytes(video);
   const ext = inferExtension(mime, 'mp4');
   // libx264 with CRF — higher CRF = smaller file, lower quality.
-  return runFfmpeg(bytes, ext, 'mp4', (i, o) => ['-i', i, '-c:v', 'libx264', '-crf', String(crf), '-preset', 'fast', '-c:a', 'aac', '-b:a', '128k', o]);
+  return runFfmpeg(bytes, ext, 'mp4', (i, o) => ['-i', i, ...vf, '-c:v', 'libx264', '-crf', String(crf), '-preset', preset, '-c:a', 'aac', '-b:a', '128k', o]);
 }
 
 async function videoConvert(inputs: RunInputs): Promise<RunOutputs> {

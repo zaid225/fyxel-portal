@@ -37,4 +37,12 @@ describe('VideoCompressPage', () => {
     expect(block).toBeDefined();
     expect(block).toHaveProperty('title');
   });
+  it('has copy for the speed + resolution controls', () => {
+    const block = (toolsEn as Record<string, unknown>).video_compress as Record<string, unknown>;
+    for (const k of ['speed_label', 'speed_fast', 'resolution_label', 'resolution_source', 'speed_hint']) {
+      expect(block).toHaveProperty(k);
+    }
+    const shell = (toolsEn as Record<string, unknown>).shell as Record<string, unknown>;
+    expect(shell).toHaveProperty('ffmpeg_encoding_pct');
+  });
 });

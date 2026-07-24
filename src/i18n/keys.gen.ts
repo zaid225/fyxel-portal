@@ -8863,6 +8863,7 @@ export interface ToolsResource {
     error_validation: string;
     explain_output: string;
     explanation_heading: string;
+    ffmpeg_encoding_pct: string;
     ffmpeg_progress_hint: string;
     generate_cta: string;
     generated_image_alt: string;
@@ -9996,8 +9997,17 @@ export interface ToolsResource {
     title: string;
   };
   video_compress: {
+    crf_label: string;
     description: string;
     file_label: string;
+    resolution_label: string;
+    resolution_source: string;
+    speed_balanced: string;
+    speed_fast: string;
+    speed_fastest: string;
+    speed_hint: string;
+    speed_label: string;
+    speed_smallest: string;
     title: string;
     upload_hint: string;
   };
@@ -10078,6 +10088,7 @@ export interface ToolsResource {
     thumb_cta: string;
     thumb_heading: string;
     thumb_intro: string;
+    thumb_placeholder: string;
     thumb_readout: string;
     tier_audio: string;
     tier_no_audio: string;
@@ -14526,6 +14537,7 @@ export type ToolsKey =
   | "shell.error_validation"
   | "shell.explain_output"
   | "shell.explanation_heading"
+  | "shell.ffmpeg_encoding_pct"
   | "shell.ffmpeg_progress_hint"
   | "shell.generate_cta"
   | "shell.generated_image_alt"
@@ -15441,8 +15453,17 @@ export type ToolsKey =
   | "vehicle_reg_parser.input_label"
   | "vehicle_reg_parser.input_placeholder"
   | "vehicle_reg_parser.title"
+  | "video_compress.crf_label"
   | "video_compress.description"
   | "video_compress.file_label"
+  | "video_compress.resolution_label"
+  | "video_compress.resolution_source"
+  | "video_compress.speed_balanced"
+  | "video_compress.speed_fast"
+  | "video_compress.speed_fastest"
+  | "video_compress.speed_hint"
+  | "video_compress.speed_label"
+  | "video_compress.speed_smallest"
   | "video_compress.title"
   | "video_compress.upload_hint"
   | "video_convert.description"
@@ -15519,6 +15540,7 @@ export type ToolsKey =
   | "video_detection.thumb_cta"
   | "video_detection.thumb_heading"
   | "video_detection.thumb_intro"
+  | "video_detection.thumb_placeholder"
   | "video_detection.thumb_readout"
   | "video_detection.tier_audio"
   | "video_detection.tier_no_audio"

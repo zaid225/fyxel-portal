@@ -5,6 +5,7 @@ import { Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ToolPageShell } from '@/components/tools/ToolPageShell';
 import { FfmpegToolShell } from '@/components/tools/FfmpegToolShell';
 import type { PublicCategory, PublicTool } from '@/hooks/useToolsCatalog';
@@ -28,6 +29,8 @@ function Body({ slug }: { slug: string }) {
   const [data, setData] = useState('');
   const [fileName, setFileName] = useState('');
   const [crf, setCrf] = useState('28');
+  const [preset, setPreset] = useState('veryfast');
+  const [maxHeight, setMaxHeight] = useState('0');
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
     setData(await readFile(f)); setFileName(f.name);
@@ -36,7 +39,12 @@ function Body({ slug }: { slug: string }) {
   return (
     <FfmpegToolShell toolId="media.video_compress" toolFullSlug={slug} testidPrefix="video_compress"
       canRun={!!data && Number(crf) >= 18 && Number(crf) <= 40}
-      buildInputs={() => ({ video: data, crf: Number(crf) })}
+      buildInputs={() => ({ video: data, crf: Number(crf), preset, max_height: Number(maxHeight) })}
+      onRestore={(input) => {
+        if (typeof input.crf === 'number') setCrf(String(input.crf));
+        if (typeof input.preset === 'string') setPreset(input.preset);
+        if (typeof input.max_height === 'number') setMaxHeight(String(input.max_height));
+      }}
       downloadName={fileName ? fileName.replace(/\.[^.]+$/, '') + '.compressed.mp4' : 'compressed.mp4'}
       inputs={
         <div className="space-y-3">
@@ -48,10 +56,39 @@ function Body({ slug }: { slug: string }) {
                 : <span className="text-xs text-muted-foreground"><Upload className="inline h-3.5 w-3.5" /> {t('video_compress.upload_hint')}</span>}
             </div>
           </div>
-          <div className="space-y-1.5 sm:w-1/3">
-            <Label htmlFor="video_compress-crf" className="text-xs">{t('video_compress.crf_label', { defaultValue: 'CRF 18–40 (lower = higher quality, 28 = default)' })}</Label>
-            <Input id="video_compress-crf" data-testid="video_compress-crf" type="number" min={18} max={40} value={crf} onChange={(e) => setCrf(e.target.value)} />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="video_compress-crf" className="text-xs">{t('video_compress.crf_label', { defaultValue: 'CRF 18–40 (lower = higher quality, 28 = default)' })}</Label>
+              <Input id="video_compress-crf" data-testid="video_compress-crf" type="number" min={18} max={40} value={crf} onChange={(e) => setCrf(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">{t('video_compress.speed_label', { defaultValue: 'Speed' })}</Label>
+              <Select value={preset} onValueChange={setPreset}>
+                <SelectTrigger data-testid="video_compress-preset"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ultrafast">{t('video_compress.speed_fastest', { defaultValue: 'Fastest (larger file)' })}</SelectItem>
+                  <SelectItem value="veryfast">{t('video_compress.speed_fast', { defaultValue: 'Fast (recommended)' })}</SelectItem>
+                  <SelectItem value="medium">{t('video_compress.speed_balanced', { defaultValue: 'Balanced' })}</SelectItem>
+                  <SelectItem value="slower">{t('video_compress.speed_smallest', { defaultValue: 'Smallest (slowest)' })}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">{t('video_compress.resolution_label', { defaultValue: 'Max resolution' })}</Label>
+              <Select value={maxHeight} onValueChange={setMaxHeight}>
+                <SelectTrigger data-testid="video_compress-resolution"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="0">{t('video_compress.resolution_source', { defaultValue: 'Keep original' })}</SelectItem>
+                  <SelectItem value="1080">1080p</SelectItem>
+                  <SelectItem value="720">720p</SelectItem>
+                  <SelectItem value="480">480p</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            {t('video_compress.speed_hint', { defaultValue: 'In-browser encoding is single-threaded — a faster speed or a lower max resolution finishes sooner. Downscaling large (4K/phone) videos is the biggest time saver.' })}
+          </p>
         </div>
       }
     />
