@@ -9390,6 +9390,10 @@ export interface ToolsResource {
     coach_entry_label: string;
     coach_entry_placeholder: string;
     coach_guidance: string;
+    coach_inline_header: string;
+    coach_inline_header_clear: string;
+    coach_inline_intro: string;
+    coach_inline_none: string;
     coach_input_help: string;
     coach_input_label: string;
     coach_input_placeholder: string;
@@ -9485,7 +9489,9 @@ export interface ToolsResource {
     moderation_suspended: string;
     moderation_warning: string;
     original_heading: string;
+    other_tools: string;
     pagemode_anchor: string;
+    pagemode_back: string;
     pagemode_coach: string;
     pagemode_coach_help: string;
     pagemode_guide: string;
@@ -9501,6 +9507,8 @@ export interface ToolsResource {
     surprise_label: string;
     surprise_low: string;
     surprise_mid: string;
+    target_help: string;
+    target_label: string;
     text_help: string;
     text_label: string;
     text_placeholder: string;
@@ -15000,6 +15008,10 @@ export type ToolsKey =
   | "text_humanizer.coach_entry_label"
   | "text_humanizer.coach_entry_placeholder"
   | "text_humanizer.coach_guidance"
+  | "text_humanizer.coach_inline_header"
+  | "text_humanizer.coach_inline_header_clear"
+  | "text_humanizer.coach_inline_intro"
+  | "text_humanizer.coach_inline_none"
   | "text_humanizer.coach_input_help"
   | "text_humanizer.coach_input_label"
   | "text_humanizer.coach_input_placeholder"
@@ -15095,7 +15107,9 @@ export type ToolsKey =
   | "text_humanizer.moderation_suspended"
   | "text_humanizer.moderation_warning"
   | "text_humanizer.original_heading"
+  | "text_humanizer.other_tools"
   | "text_humanizer.pagemode_anchor"
+  | "text_humanizer.pagemode_back"
   | "text_humanizer.pagemode_coach"
   | "text_humanizer.pagemode_coach_help"
   | "text_humanizer.pagemode_guide"
@@ -15111,6 +15125,8 @@ export type ToolsKey =
   | "text_humanizer.surprise_label"
   | "text_humanizer.surprise_low"
   | "text_humanizer.surprise_mid"
+  | "text_humanizer.target_help"
+  | "text_humanizer.target_label"
   | "text_humanizer.text_help"
   | "text_humanizer.text_label"
   | "text_humanizer.text_placeholder"

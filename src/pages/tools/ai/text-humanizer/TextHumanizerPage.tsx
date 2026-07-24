@@ -14,7 +14,7 @@
 //   • No inline components defined inside render (rerender-no-inline-components).
 
 import { useTranslation } from 'react-i18next';
-import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers, ChevronDown, PenLine, Fingerprint, ScanSearch } from 'lucide-react';
+import { Copy, Check, Download, Upload, ClipboardType, Wand2, Layers, ChevronDown, PenLine, Fingerprint, ScanSearch, ArrowLeft, type LucideIcon } from 'lucide-react';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -51,6 +51,7 @@ import { DocumentPreservePanel } from './DocumentPreservePanel';
 import { MarkdownInputPreview } from './MarkdownInputPreview';
 import { GuidedRewriteTab } from './GuidedRewriteTab';
 import { CoachTab } from './CoachTab';
+import { CoachInline } from './CoachInline';
 import { AnchorEditTab } from './AnchorEditTab';
 import { ClarityQuickAction } from './ClarityQuickAction';
 
@@ -559,6 +560,13 @@ function HumanizedPanel({ data }: HumanizedPanelProps) {
         ) : null}
       </div>
 
+      {/* BOTH-IN-ONE: the algorithm cleaned up the draft; now the client-side coach marks any AI tells
+          that remain in that humanized text so the user can rewrite them into their own voice. Optional
+          (collapsible), honest — the one step that actually makes text read as human. */}
+      {data.humanized_text !== undefined ? (
+        <CoachInline text={data.humanized_text} collapsible />
+      ) : null}
+
       {hasMetrics ? (
         <>
           <Separator />
@@ -863,39 +871,42 @@ function HumanizerKnobs({
   const { t } = useTranslation('tools');
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-1.5">
-        <ChipGroup
-          label={t('text_humanizer.purpose_label', { defaultValue: 'What are you writing?' })}
-          value={purpose}
-          onChange={onPurpose}
-          options={PURPOSES}
-          testidPrefix="hm-purpose"
-          renderLabel={(p) =>
-            t(`text_humanizer.purpose_${p}`, {
-              defaultValue:
-                p === 'general' ? 'General'
-                : p === 'cover_letter' ? 'Cover letter'
-                : p === 'social_post' ? 'Social post'
-                : p.charAt(0).toUpperCase() + p.slice(1),
-            })
-          }
-        />
+      {/* THE ONE VISIBLE CONTROL — Target. By default the user sees only paste + this + Humanize.
+          It reuses the TONE options: 'auto' matches the source; any other choice rewrites for that
+          audience (facts and meaning always kept). Every other knob lives one click away under
+          Advanced, so the simple flow stays a single decision. */}
+      <div className="space-y-1.5">
+        <Label className="text-xs text-muted-foreground" htmlFor="hm-target-trigger">
+          {t('text_humanizer.target_label', { defaultValue: 'Target' })}
+        </Label>
+        <Select value={tone} onValueChange={(v) => onTone(v as Tone)}>
+          <SelectTrigger
+            id="hm-target-trigger"
+            className="h-9 w-full max-w-[260px] text-sm"
+            data-testid="hm-target"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TONES.map((tn) => (
+              <SelectItem key={tn} value={tn} className="text-sm">
+                {t(`text_humanizer.tone_${tn}`, {
+                  defaultValue: tn === 'auto' ? 'Auto' : tn.charAt(0).toUpperCase() + tn.slice(1),
+                })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <p className="text-[11px] text-muted-foreground">
-          {t('text_humanizer.purpose_help', {
-            defaultValue: 'Shapes the format for the kind of document you are writing. Facts and meaning are always kept; it never invents names or details.',
+          {t('text_humanizer.target_help', {
+            defaultValue:
+              'Who the writing is for. Auto matches your text; any other choice rewrites for that audience. Facts and meaning are always kept.',
           })}
         </p>
       </div>
 
-      {/* ADVANCED — collapsed by default (2026-07-17).
-          The page showed SEVEN option groups: 31,104 combinations, seven decisions before a
-          student could press one button. Our own measurements say almost none of them change the
-          outcome — register/dialect only touch spelling, tone and purpose are the same prompt
-          guidance twice, and strength trades fidelity rather than detectability. Every visible
-          dropdown is an implicit promise that tuning it will help; when the result disappoints,
-          that promise quietly blames the student ("you picked the wrong strength"). Purpose stays
-          visible because it genuinely reshapes the output. Nothing is deleted — power users keep
-          every control, one click away. */}
+      {/* ADVANCED — everything else, collapsed. The simple flow is one Target dropdown; power users
+          keep purpose, mode, register, strength, dialect, and "match my voice" one click away. */}
       <Collapsible open={advancedOpen} onOpenChange={onToggleAdvanced}>
         <CollapsibleTrigger asChild>
           <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground" data-testid="hm-advanced-toggle">
@@ -904,6 +915,30 @@ function HumanizerKnobs({
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-3 pt-3">
+          <div className="flex flex-col gap-1.5">
+            <ChipGroup
+              label={t('text_humanizer.purpose_label', { defaultValue: 'What are you writing?' })}
+              value={purpose}
+              onChange={onPurpose}
+              options={PURPOSES}
+              testidPrefix="hm-purpose"
+              renderLabel={(p) =>
+                t(`text_humanizer.purpose_${p}`, {
+                  defaultValue:
+                    p === 'general' ? 'General'
+                    : p === 'cover_letter' ? 'Cover letter'
+                    : p === 'social_post' ? 'Social post'
+                    : p.charAt(0).toUpperCase() + p.slice(1),
+                })
+              }
+            />
+            <p className="text-[11px] text-muted-foreground">
+              {t('text_humanizer.purpose_help', {
+                defaultValue: 'Shapes the format for the kind of document you are writing. Facts and meaning are always kept; it never invents names or details.',
+              })}
+            </p>
+          </div>
+
           <div className="flex flex-col gap-1.5">
             <ChipGroup
               label={t('text_humanizer.editmode_label', { defaultValue: 'Mode' })}
@@ -947,26 +982,6 @@ function HumanizerKnobs({
               })
             }
           />
-
-          <div className="flex flex-col gap-1.5">
-            <ChipGroup
-              label={t('text_humanizer.tone_label', { defaultValue: 'Rewrite for…' })}
-              value={tone}
-              onChange={onTone}
-              options={TONES}
-              testidPrefix="hm-tone"
-              renderLabel={(tn) =>
-                t(`text_humanizer.tone_${tn}`, {
-                  defaultValue: tn === 'auto' ? 'Auto' : tn.charAt(0).toUpperCase() + tn.slice(1),
-                })
-              }
-            />
-            <p className="text-[11px] text-muted-foreground">
-              {t('text_humanizer.tone_help', {
-                defaultValue: 'Auto detects your content’s style and picks the best tone. Or choose one — it overrides the source tone; facts and meaning are always kept.',
-              })}
-            </p>
-          </div>
 
           <div className="flex flex-col gap-1.5">
             <ChipGroup
@@ -1014,48 +1029,49 @@ function HumanizerKnobs({
               })}
             </p>
           </div>
+
+          {/* "Match my voice" — moved into Advanced so the default view stays a single control. */}
+          <div className="space-y-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onToggleStyle}
+              className="h-7 gap-1.5 px-2 text-xs"
+              data-testid="hm-style-toggle"
+            >
+              <Wand2 className="h-3.5 w-3.5" />
+              {styleOpen
+                ? t('text_humanizer.style_hide', { defaultValue: 'Hide "match my voice"' })
+                : t('text_humanizer.style_show', { defaultValue: 'Match my writing voice (optional)' })}
+            </Button>
+            {styleOpen ? (
+              <>
+                <Textarea
+                  rows={4}
+                  value={styleSample}
+                  onChange={(e) => onStyleSample(e.target.value)}
+                  placeholder={t('text_humanizer.style_placeholder', {
+                    defaultValue: 'Paste 1–3 paragraphs of your own writing. We mirror its rhythm and tone — never its content.',
+                  })}
+                  className="resize-y text-sm"
+                  spellCheck={false}
+                  aria-invalid={styleError ? true : undefined}
+                  data-testid="hm-style-sample"
+                />
+                {styleError ? (
+                  <p className="text-xs font-medium text-destructive" role="alert" data-testid="hm-style-error">
+                    {t(`text_humanizer.validation_${styleError}`, {
+                      defaultValue: 'Style sample is too long — keep it under {max} characters.',
+                      max: HUMANIZER_STYLE_MAX,
+                    })}
+                  </p>
+                ) : null}
+              </>
+            ) : null}
+          </div>
         </CollapsibleContent>
       </Collapsible>
-
-      <div className="space-y-1.5">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onToggleStyle}
-          className="h-7 gap-1.5 px-2 text-xs"
-          data-testid="hm-style-toggle"
-        >
-          <Wand2 className="h-3.5 w-3.5" />
-          {styleOpen
-            ? t('text_humanizer.style_hide', { defaultValue: 'Hide "match my voice"' })
-            : t('text_humanizer.style_show', { defaultValue: 'Match my writing voice (optional)' })}
-        </Button>
-        {styleOpen ? (
-          <>
-            <Textarea
-              rows={4}
-              value={styleSample}
-              onChange={(e) => onStyleSample(e.target.value)}
-              placeholder={t('text_humanizer.style_placeholder', {
-                defaultValue: 'Paste 1–3 paragraphs of your own writing. We mirror its rhythm and tone — never its content.',
-              })}
-              className="resize-y text-sm"
-              spellCheck={false}
-              aria-invalid={styleError ? true : undefined}
-              data-testid="hm-style-sample"
-            />
-            {styleError ? (
-              <p className="text-xs font-medium text-destructive" role="alert" data-testid="hm-style-error">
-                {t(`text_humanizer.validation_${styleError}`, {
-                  defaultValue: 'Style sample is too long — keep it under {max} characters.',
-                  max: HUMANIZER_STYLE_MAX,
-                })}
-              </p>
-            ) : null}
-          </>
-        ) : null}
-      </div>
     </div>
   );
 }
@@ -1077,78 +1093,94 @@ interface PageModeTabsProps {
   onMode: (mode: PageMode) => void;
 }
 
+// The alternate modes — everything EXCEPT the default one-click 'text' flow. They stay reachable, but
+// tucked behind a single "Other tools" menu so the simple paste → Target → Humanize path leads.
+interface OtherModeMeta {
+  mode: Exclude<PageMode, 'text'>;
+  icon: LucideIcon;
+  labelKey: string;
+  labelDefault: string;
+}
+const OTHER_MODES: OtherModeMeta[] = [
+  { mode: 'guide', icon: PenLine, labelKey: 'pagemode_guide', labelDefault: 'Rewrite it yourself' },
+  { mode: 'coach', icon: ScanSearch, labelKey: 'pagemode_coach', labelDefault: 'Find the AI tells' },
+  { mode: 'anchor', icon: Fingerprint, labelKey: 'pagemode_anchor', labelDefault: 'Write like me' },
+  { mode: 'document', icon: Layers, labelKey: 'pagemode_document', labelDefault: 'Preserve document formatting' },
+];
+
 function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
   const { t } = useTranslation('tools');
+  const activeOther = OTHER_MODES.find((m) => m.mode === mode);
+  const ActiveIcon = activeOther?.icon;
   return (
     <div className="space-y-2">
-      <div className="inline-flex flex-wrap rounded-md border p-0.5">
-        {/* Guided Rewrite leads: it is the ONLY path that produces text a detector reads as human,
-            because the student's own words go in. The one-click rewrite sits beside it as a fast
-            first pass, honestly labelled — never as a detector bypass (proven undeliverable). */}
-        <button
-          type="button"
-          onClick={() => onMode('guide')}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
-            mode === 'guide' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-          data-testid="hm-pagemode-guide"
-        >
-          <PenLine className="h-3.5 w-3.5" />
-          {t('text_humanizer.pagemode_guide', { defaultValue: 'Rewrite it yourself' })}
-        </button>
-        {/* Coach — the offline twin of Guided Rewrite: same honest premise (you rewrite the AI tells),
-            but runs entirely in the browser so it never depends on a backend flag. */}
-        <button
-          type="button"
-          onClick={() => onMode('coach')}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
-            mode === 'coach' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-          data-testid="hm-pagemode-coach"
-        >
-          <ScanSearch className="h-3.5 w-3.5" />
-          {t('text_humanizer.pagemode_coach', { defaultValue: 'Find the AI tells' })}
-        </button>
-        <button
-          type="button"
-          onClick={() => onMode('text')}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
-            mode === 'text' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-          data-testid="hm-pagemode-text"
-        >
-          <ClipboardType className="h-3.5 w-3.5" />
-          {t('text_humanizer.pagemode_text', { defaultValue: 'Humanize text' })}
-        </button>
-        <button
-          type="button"
-          onClick={() => onMode('anchor')}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
-            mode === 'anchor' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-          data-testid="hm-pagemode-anchor"
-        >
-          <Fingerprint className="h-3.5 w-3.5" />
-          {t('text_humanizer.pagemode_anchor', { defaultValue: 'Write like me' })}
-        </button>
-        <button
-          type="button"
-          onClick={() => onMode('document')}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors',
-            mode === 'document' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-          data-testid="hm-pagemode-document"
-        >
-          <Layers className="h-3.5 w-3.5" />
-          {t('text_humanizer.pagemode_document', { defaultValue: 'Preserve document formatting' })}
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Left: the primary tool identity, with a back affordance when in a secondary mode. */}
+        {mode === 'text' ? (
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium">
+            <ClipboardType className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            {t('text_humanizer.pagemode_text', { defaultValue: 'Humanize text' })}
+          </div>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 gap-1.5 px-2 text-xs"
+            onClick={() => onMode('text')}
+            data-testid="hm-pagemode-text"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('text_humanizer.pagemode_back', { defaultValue: 'Humanize text' })}
+          </Button>
+        )}
+
+        {/* Right: every other mode, one menu deep so it never competes with the simple flow. */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" data-testid="hm-othertools">
+              {ActiveIcon && activeOther ? (
+                <>
+                  <ActiveIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t(`text_humanizer.${activeOther.labelKey}`, { defaultValue: activeOther.labelDefault })}
+                </>
+              ) : (
+                t('text_humanizer.other_tools', { defaultValue: 'Other tools' })
+              )}
+              <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {OTHER_MODES.map((m) => {
+              const Icon = m.icon;
+              return (
+                <DropdownMenuItem
+                  key={m.mode}
+                  onClick={() => onMode(m.mode)}
+                  data-testid={`hm-pagemode-${m.mode}`}
+                  className="gap-2 text-xs"
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="flex-1">
+                    {t(`text_humanizer.${m.labelKey}`, { defaultValue: m.labelDefault })}
+                  </span>
+                  {mode === m.mode ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      {mode === 'guide' ? (
+
+      {/* Current-mode help. The honest 'text' note MUST stay visible — the algorithm is a fast first
+          pass, not a detector bypass; the "Make it yours" coach under the output is the honest step. */}
+      {mode === 'text' ? (
+        <p className="text-xs text-muted-foreground">
+          {t('text_humanizer.pagemode_text_help', {
+            defaultValue:
+              'A fast first pass — it cleans up an AI draft, but it cannot make the text read as human to a detector. Rewrite the flagged sentences in "Make it yours" (below the result) for that.',
+          })}
+        </p>
+      ) : mode === 'guide' ? (
         <p className="text-xs text-muted-foreground">
           {t('text_humanizer.pagemode_guide_help', {
             defaultValue:
@@ -1160,13 +1192,6 @@ function PageModeTabs({ mode, onMode }: PageModeTabsProps) {
           {t('text_humanizer.pagemode_coach_help', {
             defaultValue:
               'Runs entirely in your browser — no upload, no cost. We flag the AI tells in each sentence and you rewrite them in your own voice, watching each fingerprint clear as you type.',
-          })}
-        </p>
-      ) : mode === 'text' ? (
-        <p className="text-xs text-muted-foreground">
-          {t('text_humanizer.pagemode_text_help', {
-            defaultValue:
-              'A fast first pass — it cleans up an AI draft, but it cannot make the text read as human to a detector. Use "Rewrite it yourself" for that.',
           })}
         </p>
       ) : mode === 'document' ? (
@@ -1192,10 +1217,11 @@ export interface TextHumanizerPageProps {
 
 export default function TextHumanizerPage({ category, tool }: TextHumanizerPageProps) {
   const { t } = useTranslation('tools');
-  // Guided Rewrite is the flagship: it opens by default because it is the only path that yields text
-  // a detector reads as human (the student's own words). Landing here shows a normal paste form — not
-  // an error — even when GUIDED_REWRITE_ENABLED is off, so no availability probe is needed.
-  const [pageMode, setPageMode] = useState<PageMode>('guide');
+  // ONE simple flow is what the user sees first: paste → Target → Humanize → output, with the
+  // client-side "Make it yours" coach folded UNDER that output (both-in-one). The other modes
+  // (guide / coach / anchor / document) stay reachable behind a secondary "Other tools" menu, but
+  // the algorithm-humanize path is the default landing so the tool reads as one thing, not five.
+  const [pageMode, setPageMode] = useState<PageMode>('text');
   const [mode, setMode] = useState<'paste' | 'upload'>('paste');
   const [editMode, setEditMode] = useState<EditMode>('auto');
   const [register, setRegister] = useState<Register>('auto');
