@@ -34,7 +34,17 @@ export type MediaTool =
   | 'extract_audio'
   | 'video_trim'
   | 'audio_cut_merge'
-  | 'video_detect';
+  | 'video_detect'
+  // 4-tools program (Phase 0) — params-only jobs on the same lane. Mirrors
+  // fyxel-processor/packages/shared/src/constants/index.ts TOOLS. Phase 1+
+  // wires the UI; until then these ids exist so createJob() typechecks.
+  | 'export_pptx'
+  | 'export_pdf_print'
+  | 'export_png_print'
+  | 'template_thumbnail'
+  | 'valuation_bulk'
+  | 'portfolio_revalue'
+  | 'report_pdf';
 
 export type JobStatus =
   | 'queued'

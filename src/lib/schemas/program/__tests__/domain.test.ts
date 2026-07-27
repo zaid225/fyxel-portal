@@ -33,6 +33,18 @@ describe('normalizeDomain', () => {
     expect(normalizeDomain(raw)).toEqual({ error: 'too_long' });
   });
 
+  it('accepts exactly 253 chars and rejects exactly 254 (RFC boundary)', () => {
+    const label63 = 'a'.repeat(63);
+    // 63+63+63+61 label chars + 3 dots = 253 — the RFC 1035 maximum.
+    const max = `${label63}.${label63}.${label63}.${'a'.repeat(61)}`;
+    expect(max.length).toBe(253);
+    expect(normalizeDomain(max)).toEqual({ ascii: max, unicode: max });
+    // One char more (62-char final label) = 254 → too_long.
+    const over = `${label63}.${label63}.${label63}.${'a'.repeat(62)}`;
+    expect(over.length).toBe(254);
+    expect(normalizeDomain(over)).toEqual({ error: 'too_long' });
+  });
+
   it('accepts a multi-level subdomain with a valid ccTLD', () => {
     const r = normalizeDomain('sub.domain.co.in');
     expect(r).toEqual({ ascii: 'sub.domain.co.in', unicode: 'sub.domain.co.in' });
