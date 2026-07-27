@@ -314,11 +314,16 @@ interface BackendFailureBody {
 }
 
 async function callBackend(toolId: string, inputs: RunInputs): Promise<RunOutputs> {
+  // Humanizer: opt into async mode. The backend queues the run ONLY when HIP is its primary engine
+  // (HIP_PRIMARY=1) — those GPU runs are slow (30-120s) and would time out a sync connection — and
+  // returns { status:'queued', poll_url } that callBackend polls transparently below. When HIP is
+  // off the backend ignores the flag and runs synchronously, so fast runs keep zero poll latency.
+  const requestInputs: RunInputs = toolId === 'ai.text_humanizer' ? { ...inputs, async: true } : inputs;
   let res: Response;
   try {
     res = await backendFetch(`/api/ai/run/${encodeURIComponent(toolId)}`, {
       method: 'POST',
-      jsonBody: { inputs },
+      jsonBody: { inputs: requestInputs },
     });
   } catch (e) {
     throw new NotImplementedError(`AI backend is not reachable. The fyxel-backend Hono Worker at /api/ai/* must be deployed before AI tools work. (${e instanceof Error ? e.message : String(e)})`);
