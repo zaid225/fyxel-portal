@@ -92,6 +92,22 @@
     "csv": "Export CSV",
     "pdf": "Export PDF"
   },
+  "connections": {
+    "title": "Vendor connections",
+    "subtitle": "Auto-pull real cost from vendors with a billing API. Others are tracked per-run or entered manually.",
+    "auto": "Auto",
+    "manual": "Manual",
+    "connected": "Credentials set",
+    "notConfigured": "No credentials",
+    "manualNote": "No billing API — cost is tracked per-run and reconciled by manual invoice.",
+    "enable": "Enabled",
+    "sync": "Sync now",
+    "syncing": "Syncing…",
+    "lastSync": "Last sync",
+    "never": "Never synced",
+    "synced": "Synced",
+    "syncError": "Sync failed"
+  },
   "common": {
     "loading": "Loading…",
     "error": "Couldn't load this section.",

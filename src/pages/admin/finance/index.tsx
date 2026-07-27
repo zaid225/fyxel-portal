@@ -3,7 +3,7 @@
 // Charts are plain Tailwind bars (no chart dependency). All copy via the `finance` i18n namespace.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Loader2, Printer, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, Loader2, Printer, RefreshCw, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,10 +18,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import {
   Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
+import { Switch } from '@/components/ui/switch';
 import {
   useRevenue, useMargin, useRecurringCosts, useVendorCosts, useTimeseries,
   useAddRecurringCost, useDeleteRecurringCost, useAddVendorCost,
-  VENDOR_PROVIDERS, type RangeDays, type Granularity,
+  useConnections, useToggleConnection, useSyncConnection,
+  VENDOR_PROVIDERS, type RangeDays, type Granularity, type VendorConnection,
 } from '@/hooks/useAdminFinance';
 
 const usd = (n: number) =>
@@ -210,6 +212,96 @@ export default function AdminFinancePage() {
         error={!!vendor.error}
         rows={vendor.data?.rows ?? []}
       />
+
+      <ConnectionsSection t={t} />
+    </div>
+  );
+}
+
+function ConnectionsSection({ t }: { t: T }) {
+  const q = useConnections();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('connections.title')}</CardTitle>
+        <CardDescription>{t('connections.subtitle')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {q.isLoading ? (
+          <SkeletonRows n={3} />
+        ) : q.error ? (
+          <ErrorLine>{t('common.error')}</ErrorLine>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(q.data?.connections ?? []).map((conn) => (
+              <ConnectionCard key={conn.provider} conn={conn} t={t} />
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function ConnectionCard({ conn, t }: { conn: VendorConnection; t: T }) {
+  const toggle = useToggleConnection();
+  const sync = useSyncConnection();
+  const isAuto = conn.capability === 'auto';
+  const canEnable = isAuto && conn.secret_present;
+  const providerLabel = t(`provider.${conn.provider}`, { defaultValue: conn.provider });
+
+  const onSync = () => {
+    sync.mutate(conn.provider, {
+      onSuccess: (r) => (r.success ? toast.success(providerLabel) : toast.error(r.error ?? t('connections.syncError'))),
+      onError: () => toast.error(t('connections.syncError')),
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate font-medium">{providerLabel}</span>
+        <Badge variant={isAuto ? 'secondary' : 'outline'}>{isAuto ? t('connections.auto') : t('connections.manual')}</Badge>
+      </div>
+
+      {isAuto ? (
+        <>
+          <div className="flex items-center gap-1.5 text-xs">
+            {conn.secret_present ? (
+              <><CheckCircle2 className="text-emerald-600 h-3.5 w-3.5 dark:text-emerald-400" aria-hidden="true" />{t('connections.connected')}</>
+            ) : (
+              <><AlertCircle className="text-muted-foreground h-3.5 w-3.5" aria-hidden="true" />{t('connections.notConfigured')}</>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-sm">
+              <Switch
+                checked={conn.enabled}
+                disabled={!canEnable || toggle.isPending}
+                onCheckedChange={(v) => toggle.mutate({ provider: conn.provider, enabled: v })}
+                aria-label={t('connections.enable')}
+              />
+              {t('connections.enable')}
+            </label>
+            <Button size="sm" variant="outline" className="h-8" disabled={!canEnable || sync.isPending} onClick={onSync}>
+              {sync.isPending ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="mr-1 h-3.5 w-3.5" aria-hidden="true" />}
+              {sync.isPending ? t('connections.syncing') : t('connections.sync')}
+            </Button>
+          </div>
+          <div className="text-muted-foreground text-xs">
+            {t('connections.lastSync')}: {conn.last_synced_at ? (
+              <>{new Date(conn.last_synced_at).toLocaleDateString()} {conn.last_amount_usd != null && <span className="text-foreground font-medium">· {usd(Number(conn.last_amount_usd))}</span>}</>
+            ) : (
+              t('connections.never')
+            )}
+          </div>
+          {conn.status === 'error' && conn.last_error && (
+            <p className="text-destructive text-xs" role="alert">{conn.last_error}</p>
+          )}
+        </>
+      ) : (
+        <p className="text-muted-foreground text-xs">{t('connections.manualNote')}</p>
+      )}
     </div>
   );
 }

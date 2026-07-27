@@ -211,6 +211,58 @@ export function useDeleteRecurringCost() {
   });
 }
 
+export interface VendorConnection {
+  provider: string;
+  capability: 'auto' | 'manual';
+  secret_hint: string | null;
+  secret_present: boolean;
+  enabled: boolean;
+  status: string;
+  last_synced_at: string | null;
+  last_amount_usd: string | null;
+  last_error: string | null;
+}
+export interface ConnectionsResponse { connections: VendorConnection[] }
+
+export function useConnections(): UseQueryResult<ConnectionsResponse, ApiError> {
+  const { isSignedIn, getToken } = useToken();
+  return useQuery<ConnectionsResponse, ApiError>({
+    queryKey: ['admin-finance', 'connections'],
+    enabled: isSignedIn,
+    staleTime: 30_000,
+    retry: noRetryOnAuth,
+    queryFn: async ({ signal }) => {
+      const token = await getToken();
+      return api.get<ConnectionsResponse>(`${BASE}/connections`, { token: token ?? undefined, signal });
+    },
+  });
+}
+
+export function useToggleConnection() {
+  const { getToken } = useToken();
+  const invalidate = useInvalidateFinance();
+  return useMutation({
+    mutationFn: async ({ provider, enabled }: { provider: string; enabled: boolean }) => {
+      const token = await getToken();
+      return api.post(`${BASE}/connections/${provider}`, { enabled }, { token: token ?? undefined });
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export interface SyncResult { success: boolean; amount_usd: number | null; additive: boolean; note: string | null; error: string | null }
+export function useSyncConnection() {
+  const { getToken } = useToken();
+  const invalidate = useInvalidateFinance();
+  return useMutation<SyncResult, ApiError, string>({
+    mutationFn: async (provider: string) => {
+      const token = await getToken();
+      return api.post<SyncResult>(`${BASE}/connections/${provider}/sync`, {}, { token: token ?? undefined });
+    },
+    onSuccess: invalidate,
+  });
+}
+
 export function useAddVendorCost() {
   const { getToken } = useToken();
   const invalidate = useInvalidateFinance();
