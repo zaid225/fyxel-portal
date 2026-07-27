@@ -1,0 +1,92 @@
+{
+  "page": {
+    "title": "Financial dashboard",
+    "subtitle": "Revenue, third-party costs, and margin across every vendor."
+  },
+  "range": {
+    "label": "Window",
+    "d7": "7 days",
+    "d30": "30 days",
+    "d90": "90 days"
+  },
+  "kpi": {
+    "mrr": "MRR",
+    "mrrDesc": "Monthly recurring revenue (active subscriptions)",
+    "revenue": "Revenue",
+    "revenueDesc": "Captured in the selected window",
+    "cost": "All-in cost",
+    "costDesc": "Per-run usage + prorated fixed vendors",
+    "margin": "Margin",
+    "marginDesc": "Revenue − all-in cost"
+  },
+  "cost": {
+    "title": "Cost by vendor",
+    "subtitle": "Per-run usage (OpenRouter, GPU) plus prorated fixed monthly vendors.",
+    "perRun": "Per-run",
+    "recurring": "Recurring",
+    "empty": "No costs recorded in this window yet.",
+    "reconciledTitle": "Reconciled actuals",
+    "reconciledSubtitle": "Entered invoices — use these to true-up estimates for closed months."
+  },
+  "provider": {
+    "openrouter": "OpenRouter (LLM)",
+    "gpu": "GPU compute",
+    "modal": "Modal (GPU)",
+    "runpod": "RunPod (GPU)",
+    "clerk": "Clerk (auth)",
+    "supabase": "Supabase (database)",
+    "cloudflare": "Cloudflare (Workers/R2/KV)",
+    "razorpay": "Razorpay (fees)",
+    "postmark": "Postmark (email)",
+    "langfuse": "Langfuse (observability)",
+    "other": "Other"
+  },
+  "plan": {
+    "title": "Margin by plan",
+    "subtitle": "Revenue vs cost attributed by the plan at run time.",
+    "colPlan": "Plan",
+    "colRevenue": "Revenue",
+    "colCost": "Cost",
+    "colMargin": "Margin",
+    "colStatus": "Status",
+    "underwater": "Underwater",
+    "healthy": "Healthy",
+    "empty": "No plan activity in this window."
+  },
+  "recurring": {
+    "title": "Recurring vendor costs",
+    "subtitle": "Flat monthly bills (Clerk, Supabase, Cloudflare, …). Set once; prorated into margin.",
+    "monthlyTotal": "Active monthly total",
+    "provider": "Vendor",
+    "label": "Label",
+    "labelPlaceholder": "e.g. Clerk Pro",
+    "monthly": "Monthly (USD)",
+    "add": "Add vendor cost",
+    "active": "Active",
+    "delete": "Delete",
+    "empty": "No recurring vendor costs yet. Add Clerk, Supabase, Cloudflare, etc."
+  },
+  "vendor": {
+    "title": "Reconciled invoices",
+    "subtitle": "Enter a real monthly invoice (Modal/RunPod GPU, Razorpay fees) to true-up estimates.",
+    "provider": "Vendor",
+    "amount": "Amount (USD)",
+    "periodStart": "Period start",
+    "periodEnd": "Period end",
+    "note": "Note",
+    "add": "Add invoice",
+    "empty": "No reconciled invoices entered yet."
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Couldn't load this section.",
+    "perMonth": "/mo",
+    "estimate": "est.",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "setup": {
+    "title": "Waiting on data",
+    "body": "Numbers populate once the cost migrations are applied and vendor amounts are entered."
+  }
+}

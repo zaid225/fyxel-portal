@@ -1,0 +1,383 @@
+// /admin/finance — operator financial dashboard (FINANCE-01/02).
+// Revenue + all-vendor cost + margin, gated to admins in App.tsx. Reads /api/admin/analytics/finance/*.
+// Charts are plain Tailwind bars (no chart dependency). All copy via the `finance` i18n namespace.
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Loader2, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  useRevenue, useMargin, useRecurringCosts, useVendorCosts,
+  useAddRecurringCost, useDeleteRecurringCost, useAddVendorCost,
+  VENDOR_PROVIDERS, type RangeDays,
+} from '@/hooks/useAdminFinance';
+
+const usd = (n: number) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(n || 0);
+
+export default function AdminFinancePage() {
+  const { t } = useTranslation('finance');
+  const [days, setDays] = useState<RangeDays>(30);
+
+  const revenue = useRevenue(days);
+  const margin = useMargin(days);
+  const recurring = useRecurringCosts();
+  const vendor = useVendorCosts();
+
+  return (
+    <div className="container mx-auto max-w-6xl space-y-6 px-4 py-6" data-testid="admin-finance">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('page.title')}</h1>
+          <p className="text-muted-foreground text-sm">{t('page.subtitle')}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground text-sm">{t('range.label')}</span>
+          <Select value={String(days)} onValueChange={(v) => setDays(Number(v) as RangeDays)}>
+            <SelectTrigger className="w-32" aria-label={t('range.label')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="7">{t('range.d7')}</SelectItem>
+              <SelectItem value="30">{t('range.d30')}</SelectItem>
+              <SelectItem value="90">{t('range.d90')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </header>
+
+      {/* KPI tiles */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Kpi title={t('kpi.mrr')} desc={t('kpi.mrrDesc')} loading={revenue.isLoading} error={!!revenue.error}
+          value={usd(revenue.data?.mrr_usd ?? 0)} />
+        <Kpi title={t('kpi.revenue')} desc={t('kpi.revenueDesc')} loading={revenue.isLoading} error={!!revenue.error}
+          value={usd(revenue.data?.revenue_usd_in_window ?? 0)} />
+        <Kpi title={t('kpi.cost')} desc={t('kpi.costDesc')} loading={margin.isLoading} error={!!margin.error}
+          value={usd(margin.data?.cost_all_in_usd ?? 0)} />
+        <Kpi title={t('kpi.margin')} desc={t('kpi.marginDesc')} loading={margin.isLoading} error={!!margin.error}
+          value={usd(margin.data?.margin_all_in_usd ?? 0)}
+          tone={(margin.data?.margin_all_in_usd ?? 0) < 0 ? 'bad' : 'good'} />
+      </div>
+
+      {/* Cost by vendor */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('cost.title')}</CardTitle>
+          <CardDescription>{t('cost.subtitle')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {margin.isLoading ? (
+            <SkeletonRows n={4} />
+          ) : margin.error ? (
+            <ErrorLine>{t('common.error')}</ErrorLine>
+          ) : (margin.data?.cost_by_provider.filter((p) => p.usd > 0).length ?? 0) === 0 ? (
+            <Empty>{t('cost.empty')}</Empty>
+          ) : (
+            <CostBars items={margin.data!.cost_by_provider.filter((p) => p.usd > 0)} t={t} />
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Margin by plan */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('plan.title')}</CardTitle>
+          <CardDescription>{t('plan.subtitle')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {margin.isLoading ? (
+            <SkeletonRows n={4} />
+          ) : margin.error ? (
+            <ErrorLine>{t('common.error')}</ErrorLine>
+          ) : (margin.data?.per_plan.length ?? 0) === 0 ? (
+            <Empty>{t('plan.empty')}</Empty>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('plan.colPlan')}</TableHead>
+                  <TableHead className="text-right">{t('plan.colRevenue')}</TableHead>
+                  <TableHead className="text-right">{t('plan.colCost')}</TableHead>
+                  <TableHead className="text-right">{t('plan.colMargin')}</TableHead>
+                  <TableHead className="text-right">{t('plan.colStatus')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {margin.data!.per_plan.map((p) => (
+                  <TableRow key={p.plan}>
+                    <TableCell className="font-medium">{p.plan}</TableCell>
+                    <TableCell className="text-right">{usd(p.revenue_usd)}</TableCell>
+                    <TableCell className="text-right">{usd(p.cost_usd)}</TableCell>
+                    <TableCell className={`text-right ${p.margin_usd < 0 ? 'text-destructive' : ''}`}>
+                      {usd(p.margin_usd)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Badge variant={p.underwater ? 'destructive' : 'secondary'}>
+                        {p.underwater ? (
+                          <><TrendingDown className="mr-1 h-3 w-3" aria-hidden="true" />{t('plan.underwater')}</>
+                        ) : (
+                          <><TrendingUp className="mr-1 h-3 w-3" aria-hidden="true" />{t('plan.healthy')}</>
+                        )}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <RecurringSection
+        t={t}
+        loading={recurring.isLoading}
+        error={!!recurring.error}
+        rows={recurring.data?.rows ?? []}
+        monthlyTotal={recurring.data?.active_monthly_total_usd ?? 0}
+      />
+
+      <VendorSection
+        t={t}
+        loading={vendor.isLoading}
+        error={!!vendor.error}
+        rows={vendor.data?.rows ?? []}
+      />
+    </div>
+  );
+}
+
+type T = ReturnType<typeof useTranslation>['t'];
+
+function Kpi(props: { title: string; desc: string; value: string; loading: boolean; error: boolean; tone?: 'good' | 'bad' }) {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-muted-foreground text-sm font-medium">{props.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {props.loading ? (
+          <Skeleton className="h-8 w-24" />
+        ) : props.error ? (
+          <span className="text-destructive text-sm">—</span>
+        ) : (
+          <div className={`text-2xl font-semibold ${props.tone === 'bad' ? 'text-destructive' : props.tone === 'good' ? 'text-emerald-600 dark:text-emerald-400' : ''}`}>
+            {props.value}
+          </div>
+        )}
+        <p className="text-muted-foreground mt-1 text-xs">{props.desc}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function CostBars({ items, t }: { items: { provider: string; type?: string; usd: number }[]; t: T }) {
+  const max = Math.max(...items.map((i) => i.usd), 0.000001);
+  const providerLabel = (p: string) => t(`provider.${p}`, { defaultValue: p });
+  return (
+    <div className="space-y-3">
+      {items.map((i) => (
+        <div key={`${i.provider}-${i.type}`} className="space-y-1">
+          <div className="flex items-center justify-between text-sm">
+            <span className="flex items-center gap-2">
+              {providerLabel(i.provider)}
+              {i.type === 'recurring' && <Badge variant="outline" className="text-xs">{t('cost.recurring')}</Badge>}
+              {i.type === 'per_run' && <Badge variant="outline" className="text-xs">{t('cost.perRun')}</Badge>}
+            </span>
+            <span className="font-medium tabular-nums">{usd(i.usd)}</span>
+          </div>
+          <div className="bg-muted h-2 w-full overflow-hidden rounded">
+            <div className="bg-primary h-full rounded" style={{ width: `${Math.max(2, (i.usd / max) * 100)}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RecurringSection(props: { t: T; loading: boolean; error: boolean; rows: import('@/hooks/useAdminFinance').RecurringCost[]; monthlyTotal: number }) {
+  const { t } = props;
+  const add = useAddRecurringCost();
+  const del = useDeleteRecurringCost();
+  const [provider, setProvider] = useState<string>('clerk');
+  const [monthly, setMonthly] = useState('');
+  const [label, setLabel] = useState('');
+
+  const submit = () => {
+    const m = Number(monthly);
+    if (!Number.isFinite(m) || m < 0) return;
+    add.mutate(
+      { provider, monthly_usd: m, label: label || undefined },
+      { onSuccess: () => { setMonthly(''); setLabel(''); }, onError: () => toast.error(t('common.error')) },
+    );
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('recurring.title')}</CardTitle>
+        <CardDescription>{t('recurring.subtitle')}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-end gap-2">
+          <Select value={provider} onValueChange={setProvider}>
+            <SelectTrigger className="w-44" aria-label={t('recurring.provider')}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {VENDOR_PROVIDERS.map((p) => (
+                <SelectItem key={p} value={p}>{t(`provider.${p}`, { defaultValue: p })}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Input className="w-32" type="number" min="0" step="0.01" inputMode="decimal"
+            placeholder={t('recurring.monthly')} value={monthly} onChange={(e) => setMonthly(e.target.value)}
+            aria-label={t('recurring.monthly')} />
+          <Input className="w-44" placeholder={t('recurring.labelPlaceholder')} value={label}
+            onChange={(e) => setLabel(e.target.value)} aria-label={t('recurring.label')} />
+          <Button onClick={submit} disabled={add.isPending || !monthly}>
+            {add.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+            {t('recurring.add')}
+          </Button>
+          <span className="text-muted-foreground ml-auto text-sm">
+            {t('recurring.monthlyTotal')}: <span className="text-foreground font-medium">{usd(props.monthlyTotal)}</span>{t('common.perMonth')}
+          </span>
+        </div>
+
+        {props.loading ? (
+          <SkeletonRows n={3} />
+        ) : props.error ? (
+          <ErrorLine>{t('common.error')}</ErrorLine>
+        ) : props.rows.length === 0 ? (
+          <Empty>{t('recurring.empty')}</Empty>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('recurring.provider')}</TableHead>
+                <TableHead>{t('recurring.label')}</TableHead>
+                <TableHead className="text-right">{t('recurring.monthly')}</TableHead>
+                <TableHead className="text-right">{t('recurring.active')}</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {props.rows.map((r) => (
+                <TableRow key={r.id} className={r.active ? '' : 'opacity-50'}>
+                  <TableCell className="font-medium">{t(`provider.${r.provider}`, { defaultValue: r.provider })}</TableCell>
+                  <TableCell>{r.label ?? '—'}</TableCell>
+                  <TableCell className="text-right">{usd(Number(r.monthly_usd))}{t('common.perMonth')}</TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant={r.active ? 'secondary' : 'outline'}>{r.active ? t('recurring.active') : '—'}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button size="icon" variant="ghost" aria-label={t('recurring.delete')}
+                      disabled={del.isPending} onClick={() => del.mutate(r.id, { onError: () => toast.error(t('common.error')) })}>
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function VendorSection(props: { t: T; loading: boolean; error: boolean; rows: import('@/hooks/useAdminFinance').VendorCost[] }) {
+  const { t } = props;
+  const add = useAddVendorCost();
+  const [provider, setProvider] = useState<string>('modal');
+  const [amount, setAmount] = useState('');
+  const [periodStart, setPeriodStart] = useState('');
+
+  const submit = () => {
+    const a = Number(amount);
+    if (!Number.isFinite(a) || a <= 0) return;
+    add.mutate(
+      { provider, amount_usd: a, period_start: periodStart || undefined },
+      { onSuccess: () => { setAmount(''); setPeriodStart(''); }, onError: () => toast.error(t('common.error')) },
+    );
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('vendor.title')}</CardTitle>
+        <CardDescription>{t('vendor.subtitle')}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-end gap-2">
+          <Select value={provider} onValueChange={setProvider}>
+            <SelectTrigger className="w-44" aria-label={t('vendor.provider')}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {VENDOR_PROVIDERS.map((p) => (
+                <SelectItem key={p} value={p}>{t(`provider.${p}`, { defaultValue: p })}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Input className="w-32" type="number" min="0" step="0.01" inputMode="decimal"
+            placeholder={t('vendor.amount')} value={amount} onChange={(e) => setAmount(e.target.value)}
+            aria-label={t('vendor.amount')} />
+          <Input className="w-40" type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)}
+            aria-label={t('vendor.periodStart')} />
+          <Button onClick={submit} disabled={add.isPending || !amount}>
+            {add.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+            {t('vendor.add')}
+          </Button>
+        </div>
+
+        {props.loading ? (
+          <SkeletonRows n={3} />
+        ) : props.error ? (
+          <ErrorLine>{t('common.error')}</ErrorLine>
+        ) : props.rows.length === 0 ? (
+          <Empty>{t('vendor.empty')}</Empty>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('vendor.provider')}</TableHead>
+                <TableHead className="text-right">{t('vendor.amount')}</TableHead>
+                <TableHead>{t('vendor.periodStart')}</TableHead>
+                <TableHead>{t('vendor.note')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {props.rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="font-medium">{t(`provider.${r.provider}`, { defaultValue: r.provider })}</TableCell>
+                  <TableCell className="text-right">{usd(Number(r.amount_usd))}</TableCell>
+                  <TableCell>{r.period_start ?? '—'}</TableCell>
+                  <TableCell className="text-muted-foreground">{r.note ?? '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SkeletonRows({ n }: { n: number }) {
+  return (
+    <div className="space-y-2">
+      {Array.from({ length: n }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
+    </div>
+  );
+}
+function ErrorLine({ children }: { children: React.ReactNode }) {
+  return <p role="alert" className="text-destructive text-sm">{children}</p>;
+}
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="text-muted-foreground rounded border border-dashed p-6 text-center text-sm">{children}</p>;
+}

@@ -40,6 +40,7 @@ import { SessionExpiryListener } from '@/components/SessionExpiryListener';
 import { CatalogPrefetcher } from '@/components/CatalogPrefetcher';
 import { OnboardingGate } from '@/components/onboarding/OnboardingGate';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { PERMISSIONS } from '@/lib/permissions';
 import { PublicRoute } from '@/routes/PublicRoute';
 import { VerifiedEmailGate } from '@/routes/VerifiedEmailGate';
 import { Placeholder } from '@/pages/Placeholder';
@@ -124,6 +125,7 @@ const History = lazy(() => import('@/pages/history'));
 // Dashboard (T-248; PRD-14 §5.5). Protected — signed-in landing.
 // Four widgets: favorites preview, recent, trending, quick actions.
 const Dashboard = lazy(() => import('@/pages/dashboard'));
+const AdminFinance = lazy(() => import('@/pages/admin/finance'));
 // /media-lab — server-side video/audio conversion via the standalone Node media
 // platform (node-processor-app). Protected (uploads + jobs are user-scoped); the
 // node API verifies the same Clerk JWT the portal issues.
@@ -319,6 +321,19 @@ function App() {
           }
           path="/dashboard"
         />
+        {/* Admin-only financial dashboard — gated by ADMIN_ACCESS or BILLING_VIEW (super_admin bypasses). */}
+        <Route element={<ProtectedRoute requiresAny={[PERMISSIONS.ADMIN_ACCESS, PERMISSIONS.BILLING_VIEW]} />}>
+          <Route
+            element={
+              <Layout>
+                <S>
+                  <AdminFinance />
+                </S>
+              </Layout>
+            }
+            path="/admin/finance"
+          />
+        </Route>
         <Route
           element={
             <Layout>
