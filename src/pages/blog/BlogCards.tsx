@@ -184,6 +184,26 @@ export function MetaRow({
           )}
           data-testid="blog-card-author"
         >
+          {/* Author avatar (users.avatar_url ← Clerk image_url via sync/webhook);
+              identity-color disc fallback while no Clerk URL is stored yet. */}
+          {card.author?.avatarUrl ? (
+            <img
+              src={card.author.avatarUrl}
+              alt=""
+              width={18}
+              height={18}
+              loading="lazy"
+              className="h-[18px] w-[18px] shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              style={identityColor(card.authorUsername)}
+              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white"
+            >
+              {(authorName || '?').slice(0, 1).toUpperCase()}
+            </span>
+          )}
           <span>{authorName}</span>
           {typeof postCount === 'number' && postCount > 0 ? (
             <span
