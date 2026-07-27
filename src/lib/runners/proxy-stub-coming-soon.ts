@@ -63,6 +63,15 @@ export const PROXY_STUB_COMING_SOON: ReadonlySet<string> = Object.freeze(
     // SEO — no free data source; can't be honestly built (2026-07-11).
     'seo.serp_rank',
     'seo.backlink_checker',
+    // 2026-07-24 reachability audit: 4 more live-rendered tools with NO backend
+    // route anywhere (the backend has no `pdf` proxy category at all, and
+    // media.ts explicitly scopes animated_convert OUT of the proxy family while
+    // the FE still dispatches it through ProxyToolShell). Until real routes
+    // ship, present them honestly as coming-soon instead of a 100%-failing Run.
+    'pdf.password_add',
+    'pdf.password_remove',
+    'pdf.to_docx',
+    'media.animated_convert',
   ]),
 );
 

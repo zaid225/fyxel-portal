@@ -73,7 +73,7 @@ function Body({ slug }: { slug: string }) {
                 <div className="rounded-md border bg-green-500/10 px-3 py-2"><div className="uppercase text-muted-foreground">{t('image_compress.reduction_chip')}</div><div className="font-mono tabular-nums" data-testid="icmp-reduction">{state.reduction ?? 0}%</div></div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download={`compressed.${format}`} data-testid="icmp-download"><Download className="h-4 w-4" />{t('shell.copy_output')}</a></Button>
+                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download={`compressed.${format}`} data-testid="icmp-download"><Download className="h-4 w-4" />{t('shell.download_cta', { defaultValue: 'Download' })}</a></Button>
                 {state.ms !== null ? <span className="text-xs text-muted-foreground" data-testid="icmp-duration">{t('shell.duration_ms', { ms: Math.round(state.ms) })}</span> : null}
               </div>
             </>

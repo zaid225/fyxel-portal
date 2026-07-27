@@ -501,7 +501,7 @@ function ipFormatConverter(inputs: RunInputs): RunOutputs {
     octets = raw.split('.').map(Number);
   } else if (/^\d+$/.test(raw)) {
     const n = BigInt(raw);
-    if (n > 4294967295n) throw new Error('Integer exceeds IPv4 range.');
+    if (n > 4294967295n) throw new ValidationError('Integer exceeds IPv4 range.');
     octets = [Number((n >> 24n) & 0xffn), Number((n >> 16n) & 0xffn), Number((n >> 8n) & 0xffn), Number(n & 0xffn)];
   } else if (/^0x[0-9a-f]{8}$/i.test(raw)) {
     const n = parseInt(raw, 16);
@@ -509,9 +509,9 @@ function ipFormatConverter(inputs: RunInputs): RunOutputs {
   } else if (/^[01]{32}$/.test(raw)) {
     octets = [parseInt(raw.slice(0, 8), 2), parseInt(raw.slice(8, 16), 2), parseInt(raw.slice(16, 24), 2), parseInt(raw.slice(24, 32), 2)];
   } else {
-    throw new Error(`Invalid IP. Accepted formats: dotted-decimal (192.168.1.1), integer (3232235777), hex (0xC0A80101), 32-bit binary.`);
+    throw new ValidationError(`Invalid IP. Accepted formats: dotted-decimal (192.168.1.1), integer (3232235777), hex (0xC0A80101), 32-bit binary.`);
   }
-  if (octets.some((o) => o < 0 || o > 255)) throw new Error('Octets out of range 0-255.');
+  if (octets.some((o) => o < 0 || o > 255)) throw new ValidationError('Octets out of range 0-255.');
   const dotted = octets.join('.');
   // Apply >>>0 to the WHOLE expression — applying it only to the first shift let
   // the subsequent `|` ops run JS ToInt32, so any IP >= 128.x.x.x (e.g. the
@@ -611,7 +611,7 @@ const OUI_TABLE: Record<string, string> = {
 function macAddressLookup(inputs: RunInputs): RunOutputs {
   const raw = requireString(inputs, 'mac').toUpperCase().replace(/[-]/g, ':');
   if (!/^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(raw)) {
-    throw new Error('Invalid MAC. Use AA:BB:CC:DD:EE:FF or AA-BB-CC-DD-EE-FF.');
+    throw new ValidationError('Invalid MAC. Use AA:BB:CC:DD:EE:FF or AA-BB-CC-DD-EE-FF.');
   }
   const oui = raw.slice(0, 8); // First 3 octets
   const vendor = OUI_TABLE[oui] ?? null;
@@ -646,17 +646,17 @@ async function sslCertDecoder(inputs: RunInputs): Promise<RunOutputs> {
     der = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) der[i] = bin.charCodeAt(i);
   } catch (e) {
-    throw new Error(`Failed to decode base64: ${e instanceof Error ? e.message : String(e)}`);
+    throw new ValidationError(`Failed to decode base64: ${e instanceof Error ? e.message : String(e)}`);
   }
   const asn1Mod = await import('asn1js');
   const pkiMod = await import('pkijs');
   const asn1 = asn1Mod.fromBER(der.buffer.slice(der.byteOffset, der.byteOffset + der.byteLength) as ArrayBuffer);
-  if (asn1.offset === -1) throw new Error('Failed to parse certificate ASN.1');
+  if (asn1.offset === -1) throw new ValidationError('Failed to parse certificate ASN.1');
   let cert: import('pkijs').Certificate;
   try {
     cert = new pkiMod.Certificate({ schema: asn1.result });
   } catch (e) {
-    throw new Error(`Not a valid X.509 certificate: ${e instanceof Error ? e.message : String(e)}`);
+    throw new ValidationError(`Not a valid X.509 certificate: ${e instanceof Error ? e.message : String(e)}`);
   }
   // Subject / Issuer — render the RDN sequence as CN=…, O=…, …
   function rdnToString(rdn: import('pkijs').RelativeDistinguishedNames): string {
@@ -735,7 +735,7 @@ async function sslCertDecoder(inputs: RunInputs): Promise<RunOutputs> {
 function sslCertFormatConverter(inputs: RunInputs): RunOutputs {
   const raw = requireString(inputs, 'input').trim();
   const target = asString(inputs.to, 'pem').toLowerCase();
-  if (target !== 'pem' && target !== 'der') throw new Error(`'to' must be 'pem' or 'der'.`);
+  if (target !== 'pem' && target !== 'der') throw new ValidationError(`'to' must be 'pem' or 'der'.`);
   // Detect source: if it has PEM headers, treat as PEM; else as bare base64 DER.
   const pemMatch = raw.match(/-----BEGIN ([A-Z ]+)-----\s*([\s\S]+?)\s*-----END \1-----/);
   let label = 'CERTIFICATE';
@@ -748,15 +748,15 @@ function sslCertFormatConverter(inputs: RunInputs): RunOutputs {
     body = raw.replace(/[\s\r\n]+/g, '');
     // Validate it's base64
     if (!/^[A-Za-z0-9+/=]+$/.test(body)) {
-      throw new Error('Input is not PEM or base64 DER.');
+      throw new ValidationError('Input is not PEM or base64 DER.');
     }
   }
   // Verify decode works
   try {
     const bin = typeof atob === 'function' ? atob(body) : Buffer.from(body, 'base64').toString('binary');
-    if (bin.length === 0) throw new Error('Empty payload.');
+    if (bin.length === 0) throw new ValidationError('Empty payload.');
   } catch (e) {
-    throw new Error(`Invalid base64: ${e instanceof Error ? e.message : String(e)}`);
+    throw new ValidationError(`Invalid base64: ${e instanceof Error ? e.message : String(e)}`);
   }
   if (target === 'pem') {
     // Re-wrap to 64-char lines

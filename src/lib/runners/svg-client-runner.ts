@@ -1153,18 +1153,21 @@ function svgStrokeToFill(inputs: { input?: unknown; svg?: unknown }): { svg: str
     const stroke = el.getAttribute('stroke');
     const strokeWidth = el.getAttribute('stroke-width');
     if (stroke && stroke !== 'none') {
-      // Promote stroke to fill
+      // Promote stroke to fill — ONLY when the fill slot is free. An element
+      // that already has a real fill AND a stroke previously fell through to
+      // the attribute-stripping below, silently deleting its visible outline
+      // while reporting changed_count 0. Leave those elements untouched.
       if (!el.hasAttribute('fill') || el.getAttribute('fill') === 'none') {
         el.setAttribute('fill', stroke);
         changed++;
+        el.removeAttribute('stroke');
+        if (strokeWidth) el.removeAttribute('stroke-width');
+        el.removeAttribute('stroke-linecap');
+        el.removeAttribute('stroke-linejoin');
+        el.removeAttribute('stroke-miterlimit');
+        el.removeAttribute('stroke-dasharray');
+        el.removeAttribute('stroke-dashoffset');
       }
-      el.removeAttribute('stroke');
-      if (strokeWidth) el.removeAttribute('stroke-width');
-      el.removeAttribute('stroke-linecap');
-      el.removeAttribute('stroke-linejoin');
-      el.removeAttribute('stroke-miterlimit');
-      el.removeAttribute('stroke-dasharray');
-      el.removeAttribute('stroke-dashoffset');
     }
   });
   const serializer = new XMLSerializer();

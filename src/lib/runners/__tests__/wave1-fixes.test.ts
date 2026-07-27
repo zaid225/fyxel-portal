@@ -17,6 +17,7 @@ import { run as socialRun } from '@/lib/runners/social-media-runner';
 import { run as svgRun } from '@/lib/runners/svg-client-runner';
 import { run as seoRun } from '@/lib/runners/seo-runner';
 import { run as netRun } from '@/lib/runners/networking-runner';
+import { run as randRun } from '@/lib/runners/random-data';
 
 async function out(p: Promise<any>): Promise<any> {
   const r = await p;
@@ -47,6 +48,39 @@ describe('Deep-tail — text bionic_reading non-Latin scripts', () => {
   it('bolds a Cyrillic word (not just Latin)', async () => {
     const o = await out(textRun({ toolId: 'text.bionic_reading', inputs: { text: 'Привет' } } as any));
     expect(o.html).toMatch(/<b>.+<\/b>/);
+  });
+});
+
+describe('Tool-sweep 2026-07-24 — generators/india/networking fixes', () => {
+  it('number_list primes rejects a huge absolute end instead of allocating a ~1GB sieve', async () => {
+    const r = await randRun({
+      toolId: 'generators.number_list_generator',
+      inputs: { mode: 'primes', start: 999_900_000, end: 1_000_000_000 },
+    } as any);
+    expect(r.ok).toBe(false); // clean error, not a tab-killing allocation
+  });
+  it('number_list even mode with step=2 from an odd start still lists evens', async () => {
+    const o = await out(randRun({
+      toolId: 'generators.number_list_generator',
+      inputs: { mode: 'even', start: 1, end: 10, step: 1 },
+    } as any));
+    expect(o.list).toEqual([2, 4, 6, 8, 10]);
+    const strided = await out(randRun({
+      toolId: 'generators.number_list_generator',
+      inputs: { mode: 'even', start: 1, end: 10, step: 2 },
+    } as any));
+    expect(strided.list).toEqual([2, 6, 10]); // every 2nd match, never empty
+  });
+  it('vehicle_reg_parser rejects an unknown state code (ZZ01AB1234)', async () => {
+    const o = await out(indiaRun({ toolId: 'india.vehicle_reg_parser', inputs: { plate: 'ZZ01AB1234' } } as any));
+    expect(o.valid).toBe(false);
+    const ok = await out(indiaRun({ toolId: 'india.vehicle_reg_parser', inputs: { plate: 'MH12AB1234' } } as any));
+    expect(ok.valid).toBe(true);
+  });
+  it('ip_format_converter reports VALIDATION_FAILED (not HANDLER_THREW) on out-of-range octets', async () => {
+    const r = await netRun({ toolId: 'networking.ip_format_converter', inputs: { ip: '999.999.999.999' } } as any);
+    expect(r.ok).toBe(false);
+    expect(r.errorCode).toBe('VALIDATION_FAILED');
   });
 });
 

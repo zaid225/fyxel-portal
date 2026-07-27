@@ -87,7 +87,7 @@ function Body({ toolFullSlug }: BodyProps) {
             </div>
           </div>
           <div>
-            <Button data-testid="tth-run" size="lg" onClick={handleRun} disabled={isRunning} className="gap-2">
+            <Button data-testid="tth-run" size="lg" onClick={handleRun} disabled={isRunning || text.trim().length === 0} className="gap-2">
               <Play className="h-4 w-4" aria-hidden="true" />{isRunning ? t('shell.running_cta') : t('shell.run_cta')}
             </Button>
           </div>

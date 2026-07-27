@@ -121,7 +121,7 @@ function Body({ slug }: { slug: string }) {
             <>
               <img src={state.dataUrl} alt={t('image_filters.output_alt')} data-testid="ifilt-preview" className="mx-auto max-h-96 rounded-md border bg-muted/20" />
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download="filtered.png" data-testid="ifilt-download"><Download className="h-4 w-4" />{t('shell.copy_output')}</a></Button>
+                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download="filtered.png" data-testid="ifilt-download"><Download className="h-4 w-4" />{t('shell.download_cta', { defaultValue: 'Download' })}</a></Button>
                 {state.ms !== null ? <span className="text-xs text-muted-foreground" data-testid="ifilt-duration">{t('shell.duration_ms', { ms: Math.round(state.ms) })}</span> : null}
               </div>
             </>

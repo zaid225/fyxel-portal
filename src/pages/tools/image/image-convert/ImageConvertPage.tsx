@@ -63,7 +63,7 @@ function Body({ slug }: { slug: string }) {
             <>
               <img src={state.dataUrl} alt="converted" data-testid="icv-preview" className="mx-auto max-h-96 rounded-md border bg-muted/20" />
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download={`converted.${format}`} data-testid="icv-download"><Download className="h-4 w-4" />{t('shell.copy_output')}</a></Button>
+                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download={`converted.${format}`} data-testid="icv-download"><Download className="h-4 w-4" />{t('shell.download_cta', { defaultValue: 'Download' })}</a></Button>
                 <div className="flex gap-3 text-xs text-muted-foreground">
                   {state.w !== null ? <span data-testid="icv-dims">{state.w}×{state.h}</span> : null}
                   {state.ms !== null ? <span data-testid="icv-duration">{t('shell.duration_ms', { ms: Math.round(state.ms) })}</span> : null}

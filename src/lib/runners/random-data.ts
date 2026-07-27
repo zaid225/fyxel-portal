@@ -549,15 +549,29 @@ function numberListGenerator(inputs: RunInputs): RunOutputs {
   if (end - start > 100_000) throw new Error('Range too large (max 100k items)');
   const list: number[] = [];
   if (mode === 'primes') {
+    // The sieve is sized off the ABSOLUTE end (not the start..end diff), so an
+    // end like 1e9 would allocate a ~1GB Uint8Array and hang/crash the tab even
+    // though the diff guard above passed. Cap the absolute bound for this mode.
+    const PRIME_SIEVE_MAX = 10_000_000;
+    if (end > PRIME_SIEVE_MAX) {
+      throw new Error(`Primes mode supports numbers up to ${PRIME_SIEVE_MAX.toLocaleString('en-US')}.`);
+    }
     const sieveCap = Math.max(end, 2);
     const sieve = new Uint8Array(sieveCap + 1);
     for (let i = 2; i <= sieveCap; i++) sieve[i] = 1;
     for (let i = 2; i * i <= sieveCap; i++) if (sieve[i]) for (let j = i * i; j <= sieveCap; j += i) sieve[j] = 0;
     for (let n = Math.max(2, start); n <= end; n++) if (sieve[n]) list.push(n);
-  } else if (mode === 'even') {
-    for (let n = start; n <= end; n += step) if (n % 2 === 0) list.push(n);
-  } else if (mode === 'odd') {
-    for (let n = start; n <= end; n += step) if (Math.abs(n) % 2 === 1) list.push(n);
+  } else if (mode === 'even' || mode === 'odd') {
+    // Walk by 1 and FILTER by parity — advancing by `step` before filtering
+    // could skip every qualifying number (start=1, step=2, mode=even → empty).
+    // `step` instead strides over the MATCHED sequence (every step-th match),
+    // which is the intuitive meaning of "step" for a parity list.
+    const wantOdd = mode === 'odd';
+    const matches: number[] = [];
+    for (let n = start; n <= end; n++) {
+      if ((Math.abs(n) % 2 === 1) === wantOdd) matches.push(n);
+    }
+    for (let i = 0; i < matches.length; i += step) list.push(matches[i]!);
   } else if (mode === 'fibonacci') {
     let a = 0, b = 1;
     while (a <= end && list.length < 1000) {

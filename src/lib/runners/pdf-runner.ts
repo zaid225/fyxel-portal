@@ -197,9 +197,17 @@ async function pdfWatermark(inputs: RunInputs): Promise<RunOutputs> {
     const { width, height } = page.getSize();
     const textWidth = font.widthOfTextAtSize(text, fontSize);
     const textHeight = font.heightAtSize(fontSize);
+    // pdf-lib rotates the text around its (x,y) anchor, NOT its visual center —
+    // anchoring at the unrotated-centered position swung a rotated watermark
+    // (default 45°) visibly off-center. Place the anchor so the text's CENTER
+    // (offset (w/2, h/2) from the anchor, rotated by θ) lands at page center.
+    // Reduces to the plain centering formula when rotation = 0.
+    const theta = (rotation * Math.PI) / 180;
+    const cos = Math.cos(theta);
+    const sin = Math.sin(theta);
     page.drawText(text, {
-      x: (width - textWidth) / 2,
-      y: (height - textHeight) / 2,
+      x: width / 2 - (textWidth / 2) * cos + (textHeight / 2) * sin,
+      y: height / 2 - (textWidth / 2) * sin - (textHeight / 2) * cos,
       size: fontSize,
       font,
       color: rgb(0.5, 0.5, 0.5),
@@ -318,10 +326,28 @@ async function txtToPdf(inputs: RunInputs): Promise<RunOutputs> {
   const MARGIN = 48;
   const lineHeight = fontSize * 1.4;
   const maxLineWidth = PAGE_W - MARGIN * 2;
+  // A single token wider than the column (a long URL / base64 run) previously
+  // stayed on one line and rendered past the right margin — split it into
+  // column-width character chunks so it wraps instead of overflowing the page.
+  function breakLongToken(w: string): string[] {
+    if (font.widthOfTextAtSize(w, fontSize) <= maxLineWidth) return [w];
+    const parts: string[] = [];
+    let chunk = '';
+    for (const ch of w) {
+      if (chunk && font.widthOfTextAtSize(chunk + ch, fontSize) > maxLineWidth) {
+        parts.push(chunk);
+        chunk = ch;
+      } else {
+        chunk += ch;
+      }
+    }
+    if (chunk) parts.push(chunk);
+    return parts;
+  }
   // Manually word-wrap each input line at pdf-lib font metrics.
   function wrapLine(line: string): string[] {
     if (line === '') return [''];
-    const words = line.split(/\s+/);
+    const words = line.split(/\s+/).flatMap(breakLongToken);
     const out: string[] = [];
     let cur = '';
     for (const w of words) {
@@ -390,8 +416,21 @@ async function markdownToPdf(inputs: RunInputs): Promise<RunOutputs> {
       y = PAGE_H - MARGIN;
     }
   }
+  // Char-split a token wider than the column so long URLs/base64 wrap instead
+  // of rendering past the right margin (same fix as txt_to_pdf's wrapLine).
+  function breakLong(w: string, font: typeof body, size: number): string[] {
+    if (font.widthOfTextAtSize(w, size) <= maxWidth) return [w];
+    const parts: string[] = [];
+    let chunk = '';
+    for (const ch of w) {
+      if (chunk && font.widthOfTextAtSize(chunk + ch, size) > maxWidth) { parts.push(chunk); chunk = ch; }
+      else chunk += ch;
+    }
+    if (chunk) parts.push(chunk);
+    return parts;
+  }
   function wrap(text: string, font: typeof body, size: number): string[] {
-    const words = text.split(/\s+/);
+    const words = text.split(/\s+/).flatMap((w) => breakLong(w, font, size));
     const out: string[] = [];
     let cur = '';
     for (const w of words) {

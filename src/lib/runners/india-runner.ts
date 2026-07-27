@@ -855,17 +855,24 @@ function vehicleRegParser(inputs: RunInputs): RunOutputs {
     };
   }
   const [, state, district, series, number] = standard;
-  const stateName = RTO_STATES[state!] ?? 'Unknown state';
+  // A structurally-plausible plate with a state code that isn't a real RTO
+  // prefix (e.g. "ZZ01AB1234") is NOT a valid registration — gate `valid` on
+  // the lookup (mirrors gstValidator's state check) instead of reporting a
+  // contradictory valid:true + "Unknown state".
+  const stateName = RTO_STATES[state!];
   return {
-    valid: true,
+    valid: stateName !== undefined,
     plate: raw,
     format: 'standard',
     state_code: state,
-    state_name: stateName,
+    state_name: stateName ?? 'Unknown state code',
     district_code: district,
     series,
     serial_number: number,
     formatted: `${state} ${district} ${series} ${number}`,
+    ...(stateName === undefined
+      ? { reason: `'${state}' is not a recognized Indian state/UT RTO code` }
+      : {}),
   };
 }
 

@@ -69,7 +69,7 @@ function Body({ slug }: { slug: string }) {
             <>
               <div className="flex items-center justify-center rounded-md bg-white p-4 border"><img src={state.dataUrl} alt="barcode" data-testid="bcg-preview" /></div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download={`barcode-${format.toLowerCase()}.png`} data-testid="bcg-download"><Download className="h-4 w-4" />{t('shell.copy_output')}</a></Button>
+                <Button asChild variant="outline" size="sm" className="gap-2"><a href={state.dataUrl} download={`barcode-${format.toLowerCase()}.png`} data-testid="bcg-download"><Download className="h-4 w-4" />{t('shell.download_cta', { defaultValue: 'Download' })}</a></Button>
                 {state.ms !== null ? <span className="text-xs text-muted-foreground" data-testid="bcg-duration">{t('shell.duration_ms', { ms: Math.round(state.ms) })}</span> : null}
               </div>
             </>
