@@ -41,7 +41,6 @@ import { ActivityTracker } from '@/components/ActivityTracker';
 import { CatalogPrefetcher } from '@/components/CatalogPrefetcher';
 import { OnboardingGate } from '@/components/onboarding/OnboardingGate';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
-import { PERMISSIONS } from '@/lib/permissions';
 import { PublicRoute } from '@/routes/PublicRoute';
 import { VerifiedEmailGate } from '@/routes/VerifiedEmailGate';
 import { Placeholder } from '@/pages/Placeholder';
@@ -143,9 +142,6 @@ const History = lazy(() => import('@/pages/history'));
 // Dashboard (T-248; PRD-14 §5.5). Protected — signed-in landing.
 // Four widgets: favorites preview, recent, trending, quick actions.
 const Dashboard = lazy(() => import('@/pages/dashboard'));
-const AdminFinance = lazy(() => import('@/pages/admin/finance'));
-const AdminActivity = lazy(() => import('@/pages/admin/activity'));
-const AdminSessions = lazy(() => import('@/pages/admin/sessions'));
 // /media-lab — server-side video/audio conversion via the standalone Node media
 // platform (node-processor-app). Protected (uploads + jobs are user-scoped); the
 // node API verifies the same Clerk JWT the portal issues.
@@ -368,44 +364,8 @@ function App() {
           }
           path="/dashboard"
         />
-        {/* Admin-only financial dashboard — gated by ADMIN_ACCESS (super_admin bypasses). Every finance
-            API also requires ADMIN_ACCESS and the sidebar link is ADMIN_ACCESS-gated, so keeping the
-            route in lockstep avoids a BILLING_VIEW-only user landing on an all-403 dashboard. */}
-        <Route element={<ProtectedRoute requires={PERMISSIONS.ADMIN_ACCESS} />}>
-          <Route
-            element={
-              <Layout>
-                <S>
-                  <AdminFinance />
-                </S>
-              </Layout>
-            }
-            path="/admin/finance"
-          />
-        </Route>
-        {/* Admin activity-log viewer — gated by ADMIN_ACCESS (super_admin bypasses). */}
-        <Route element={<ProtectedRoute requires={PERMISSIONS.ADMIN_ACCESS} />}>
-          <Route
-            element={
-              <Layout>
-                <S>
-                  <AdminActivity />
-                </S>
-              </Layout>
-            }
-            path="/admin/activity"
-          />
-          <Route
-            element={
-              <Layout>
-                <S>
-                  <AdminSessions />
-                </S>
-              </Layout>
-            }
-            path="/admin/sessions"
-          />
-        </Route>
+        {/* Operator analytics (financial dashboard, activity log, session replays) moved to the
+            fyxel-admin console where they belong — see fyxel-admin /admin/{finance,activity,sessions}. */}
         <Route
           element={
             <Layout>

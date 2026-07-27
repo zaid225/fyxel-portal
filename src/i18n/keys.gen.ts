@@ -15,63 +15,6 @@
 /* eslint-disable */
 
 
-export interface ActivityResource {
-  anon: string;
-  col: {
-    detail: string;
-    event: string;
-    time: string;
-    user: string;
-  };
-  common: {
-    error: string;
-    loading: string;
-  };
-  empty: string;
-  export: {
-    csv: string;
-  };
-  filter: {
-    all: string;
-    clear: string;
-    userPlaceholder: string;
-  };
-  page: {
-    subtitle: string;
-    title: string;
-  };
-  range: {
-    d1: string;
-    d30: string;
-    d7: string;
-    label: string;
-  };
-  summary: {
-    title: string;
-  };
-}
-
-export type ActivityKey =
-  | "anon"
-  | "col.detail"
-  | "col.event"
-  | "col.time"
-  | "col.user"
-  | "common.error"
-  | "common.loading"
-  | "empty"
-  | "export.csv"
-  | "filter.all"
-  | "filter.clear"
-  | "filter.userPlaceholder"
-  | "page.subtitle"
-  | "page.title"
-  | "range.d1"
-  | "range.d30"
-  | "range.d7"
-  | "range.label"
-  | "summary.title";
-
 export interface AuthResource {
   errors: {
     email_taken: string;
@@ -569,6 +512,8 @@ export interface BlogResource {
   rail_your_posts: string;
   reactions_summary_aria: string;
   read_time: string;
+  related_heading: string;
+  related_more_on_tag: string;
   retry: string;
   search_aria: string;
   search_clear: string;
@@ -693,6 +638,8 @@ export type BlogKey =
   | "rail_your_posts"
   | "reactions_summary_aria"
   | "read_time"
+  | "related_heading"
+  | "related_more_on_tag"
   | "retry"
   | "search_aria"
   | "search_clear"
@@ -2475,253 +2422,6 @@ export type FavoritesKey =
   | "page.subtitle"
   | "page.title";
 
-export interface FinanceResource {
-  chart: {
-    cost: string;
-    empty: string;
-    granDay: string;
-    granMonth: string;
-    granWeek: string;
-    margin: string;
-    revenue: string;
-    subtitle: string;
-    title: string;
-  };
-  common: {
-    error: string;
-    estimate: string;
-    loading: string;
-    perMonth: string;
-    save: string;
-    saving: string;
-  };
-  connections: {
-    accountTotal: string;
-    auto: string;
-    connected: string;
-    enable: string;
-    lastSync: string;
-    manual: string;
-    manualNote: string;
-    never: string;
-    notConfigured: string;
-    subtitle: string;
-    sync: string;
-    syncError: string;
-    synced: string;
-    syncing: string;
-    title: string;
-  };
-  cost: {
-    empty: string;
-    perRun: string;
-    reconciledSubtitle: string;
-    reconciledTitle: string;
-    recurring: string;
-    subtitle: string;
-    title: string;
-  };
-  export: {
-    csv: string;
-    pdf: string;
-  };
-  kpi: {
-    cost: string;
-    costDesc: string;
-    margin: string;
-    marginDesc: string;
-    mrr: string;
-    mrrDesc: string;
-    mrrUnpriced: string;
-    revenue: string;
-    revenueDesc: string;
-  };
-  page: {
-    subtitle: string;
-    title: string;
-  };
-  plan: {
-    colCost: string;
-    colMargin: string;
-    colPlan: string;
-    colRevenue: string;
-    colStatus: string;
-    empty: string;
-    healthy: string;
-    subtitle: string;
-    title: string;
-    underwater: string;
-  };
-  provider: {
-    clerk: string;
-    cloudflare: string;
-    cloudflare_r2: string;
-    cloudflare_workers: string;
-    gpu: string;
-    langfuse: string;
-    modal: string;
-    openrouter: string;
-    other: string;
-    postmark: string;
-    razorpay: string;
-    runpod: string;
-    supabase: string;
-  };
-  range: {
-    d30: string;
-    d365: string;
-    d7: string;
-    d90: string;
-    label: string;
-  };
-  reconciliation: {
-    colActual: string;
-    colDrift: string;
-    colProvider: string;
-    colTracked: string;
-    noInvoice: string;
-    subtitle: string;
-    title: string;
-  };
-  recurring: {
-    active: string;
-    add: string;
-    delete: string;
-    empty: string;
-    label: string;
-    labelPlaceholder: string;
-    monthly: string;
-    monthlyTotal: string;
-    provider: string;
-    subtitle: string;
-    title: string;
-  };
-  setup: {
-    body: string;
-    title: string;
-  };
-  vendor: {
-    add: string;
-    amount: string;
-    empty: string;
-    note: string;
-    periodEnd: string;
-    periodStart: string;
-    provider: string;
-    subtitle: string;
-    title: string;
-  };
-}
-
-export type FinanceKey =
-  | "chart.cost"
-  | "chart.empty"
-  | "chart.granDay"
-  | "chart.granMonth"
-  | "chart.granWeek"
-  | "chart.margin"
-  | "chart.revenue"
-  | "chart.subtitle"
-  | "chart.title"
-  | "common.error"
-  | "common.estimate"
-  | "common.loading"
-  | "common.perMonth"
-  | "common.save"
-  | "common.saving"
-  | "connections.accountTotal"
-  | "connections.auto"
-  | "connections.connected"
-  | "connections.enable"
-  | "connections.lastSync"
-  | "connections.manual"
-  | "connections.manualNote"
-  | "connections.never"
-  | "connections.notConfigured"
-  | "connections.subtitle"
-  | "connections.sync"
-  | "connections.syncError"
-  | "connections.synced"
-  | "connections.syncing"
-  | "connections.title"
-  | "cost.empty"
-  | "cost.perRun"
-  | "cost.reconciledSubtitle"
-  | "cost.reconciledTitle"
-  | "cost.recurring"
-  | "cost.subtitle"
-  | "cost.title"
-  | "export.csv"
-  | "export.pdf"
-  | "kpi.cost"
-  | "kpi.costDesc"
-  | "kpi.margin"
-  | "kpi.marginDesc"
-  | "kpi.mrr"
-  | "kpi.mrrDesc"
-  | "kpi.mrrUnpriced"
-  | "kpi.revenue"
-  | "kpi.revenueDesc"
-  | "page.subtitle"
-  | "page.title"
-  | "plan.colCost"
-  | "plan.colMargin"
-  | "plan.colPlan"
-  | "plan.colRevenue"
-  | "plan.colStatus"
-  | "plan.empty"
-  | "plan.healthy"
-  | "plan.subtitle"
-  | "plan.title"
-  | "plan.underwater"
-  | "provider.clerk"
-  | "provider.cloudflare"
-  | "provider.cloudflare_r2"
-  | "provider.cloudflare_workers"
-  | "provider.gpu"
-  | "provider.langfuse"
-  | "provider.modal"
-  | "provider.openrouter"
-  | "provider.other"
-  | "provider.postmark"
-  | "provider.razorpay"
-  | "provider.runpod"
-  | "provider.supabase"
-  | "range.d30"
-  | "range.d365"
-  | "range.d7"
-  | "range.d90"
-  | "range.label"
-  | "reconciliation.colActual"
-  | "reconciliation.colDrift"
-  | "reconciliation.colProvider"
-  | "reconciliation.colTracked"
-  | "reconciliation.noInvoice"
-  | "reconciliation.subtitle"
-  | "reconciliation.title"
-  | "recurring.active"
-  | "recurring.add"
-  | "recurring.delete"
-  | "recurring.empty"
-  | "recurring.label"
-  | "recurring.labelPlaceholder"
-  | "recurring.monthly"
-  | "recurring.monthlyTotal"
-  | "recurring.provider"
-  | "recurring.subtitle"
-  | "recurring.title"
-  | "setup.body"
-  | "setup.title"
-  | "vendor.add"
-  | "vendor.amount"
-  | "vendor.empty"
-  | "vendor.note"
-  | "vendor.periodEnd"
-  | "vendor.periodStart"
-  | "vendor.provider"
-  | "vendor.subtitle"
-  | "vendor.title";
-
 export interface HistoryResource {
   document_title: string;
   empty: {
@@ -3487,7 +3187,6 @@ export interface NavResource {
   };
   group: {
     account: string;
-    admin: string;
     chat: string;
     recent: string;
     tools: string;
@@ -3518,9 +3217,6 @@ export interface NavResource {
     theme_toggle: string;
   };
   item: {
-    adminActivity: string;
-    adminFinance: string;
-    adminSessions: string;
     billing: string;
     chat: string;
     dashboard: string;
@@ -3587,7 +3283,6 @@ export type NavKey =
   | "badge.pro"
   | "badge.pro_tool"
   | "group.account"
-  | "group.admin"
   | "group.chat"
   | "group.recent"
   | "group.tools"
@@ -3614,9 +3309,6 @@ export type NavKey =
   | "header.theme_reset_default"
   | "header.theme_search_placeholder"
   | "header.theme_toggle"
-  | "item.adminActivity"
-  | "item.adminFinance"
-  | "item.adminSessions"
   | "item.billing"
   | "item.chat"
   | "item.dashboard"
@@ -4441,65 +4133,6 @@ export type ReportsKey =
   | "status.open"
   | "status.resolved";
 
-export interface SessionsResource {
-  anon: string;
-  col: {
-    events: string;
-    user: string;
-    when: string;
-  };
-  common: {
-    error: string;
-    loading: string;
-  };
-  delete: {
-    action: string;
-    cancel: string;
-    confirm: string;
-    confirmBody: string;
-    confirmTitle: string;
-    error: string;
-    success: string;
-  };
-  empty: string;
-  list: {
-    title: string;
-  };
-  page: {
-    subtitle: string;
-    title: string;
-  };
-  player: {
-    loading: string;
-    partial: string;
-    select: string;
-    short: string;
-  };
-}
-
-export type SessionsKey =
-  | "anon"
-  | "col.events"
-  | "col.user"
-  | "col.when"
-  | "common.error"
-  | "common.loading"
-  | "delete.action"
-  | "delete.cancel"
-  | "delete.confirm"
-  | "delete.confirmBody"
-  | "delete.confirmTitle"
-  | "delete.error"
-  | "delete.success"
-  | "empty"
-  | "list.title"
-  | "page.subtitle"
-  | "page.title"
-  | "player.loading"
-  | "player.partial"
-  | "player.select"
-  | "player.short";
-
 export interface SettingsResource {
   preferences: {
     card_appearance_title: string;
@@ -5292,11 +4925,21 @@ export interface ToolsResource {
     block_switch_markdown: string;
     calendar_capped: string;
     calendar_day_empty: string;
+    calendar_draft_chip_aria: string;
+    calendar_drafts_heading: string;
+    calendar_drag_hint: string;
     calendar_legend_published: string;
     calendar_legend_scheduled: string;
     calendar_next: string;
+    calendar_pick_active: string;
+    calendar_pick_cancel: string;
     calendar_pick_hint: string;
     calendar_prev: string;
+    calendar_schedule_failed: string;
+    calendar_schedule_need_title: string;
+    calendar_schedule_past: string;
+    calendar_scheduled_toast: string;
+    calendar_tap_hint: string;
     calendar_today: string;
     calendar_upcoming_heading: string;
     cancel_writing: string;
@@ -11944,11 +11587,21 @@ export type ToolsKey =
   | "blog_writer.block_switch_markdown"
   | "blog_writer.calendar_capped"
   | "blog_writer.calendar_day_empty"
+  | "blog_writer.calendar_draft_chip_aria"
+  | "blog_writer.calendar_drafts_heading"
+  | "blog_writer.calendar_drag_hint"
   | "blog_writer.calendar_legend_published"
   | "blog_writer.calendar_legend_scheduled"
   | "blog_writer.calendar_next"
+  | "blog_writer.calendar_pick_active"
+  | "blog_writer.calendar_pick_cancel"
   | "blog_writer.calendar_pick_hint"
   | "blog_writer.calendar_prev"
+  | "blog_writer.calendar_schedule_failed"
+  | "blog_writer.calendar_schedule_need_title"
+  | "blog_writer.calendar_schedule_past"
+  | "blog_writer.calendar_scheduled_toast"
+  | "blog_writer.calendar_tap_hint"
   | "blog_writer.calendar_today"
   | "blog_writer.calendar_upcoming_heading"
   | "blog_writer.cancel_writing"
@@ -17072,7 +16725,6 @@ export type ToolsKey =
   | "youtube_transcript.transcript_heading";
 
 export type Namespace =
-  | "activity"
   | "auth"
   | "billing"
   | "blog"
@@ -17086,7 +16738,6 @@ export type Namespace =
   | "domains"
   | "errors"
   | "favorites"
-  | "finance"
   | "history"
   | "integrations.drive"
   | "invitations"
@@ -17098,7 +16749,6 @@ export type Namespace =
   | "pricing"
   | "profile"
   | "reports"
-  | "sessions"
   | "settings"
   | "settings.connections"
   | "sharing"
@@ -17106,7 +16756,6 @@ export type Namespace =
   | "tools";
 
 export type TranslationKeyOf<Ns extends Namespace> =
-  Ns extends "activity" ? ActivityKey :
   Ns extends "auth" ? AuthKey :
   Ns extends "billing" ? BillingKey :
   Ns extends "blog" ? BlogKey :
@@ -17120,7 +16769,6 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "domains" ? DomainsKey :
   Ns extends "errors" ? ErrorsKey :
   Ns extends "favorites" ? FavoritesKey :
-  Ns extends "finance" ? FinanceKey :
   Ns extends "history" ? HistoryKey :
   Ns extends "integrations.drive" ? IntegrationsDriveKey :
   Ns extends "invitations" ? InvitationsKey :
@@ -17132,7 +16780,6 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "pricing" ? PricingKey :
   Ns extends "profile" ? ProfileKey :
   Ns extends "reports" ? ReportsKey :
-  Ns extends "sessions" ? SessionsKey :
   Ns extends "settings" ? SettingsKey :
   Ns extends "settings.connections" ? SettingsConnectionsKey :
   Ns extends "sharing" ? SharingKey :
@@ -17150,7 +16797,6 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     defaultNS: 'common';
  *     returnNull: false;
  *     resources: {
- *     activity: ActivityResource;
  *     auth: AuthResource;
  *     billing: BillingResource;
  *     blog: BlogResource;
@@ -17164,7 +16810,6 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     domains: DomainsResource;
  *     errors: ErrorsResource;
  *     favorites: FavoritesResource;
- *     finance: FinanceResource;
  *     history: HistoryResource;
  *     integrations.drive: IntegrationsDriveResource;
  *     invitations: InvitationsResource;
@@ -17176,7 +16821,6 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     pricing: PricingResource;
  *     profile: ProfileResource;
  *     reports: ReportsResource;
- *     sessions: SessionsResource;
  *     settings: SettingsResource;
  *     settings.connections: SettingsConnectionsResource;
  *     sharing: SharingResource;
