@@ -11,12 +11,12 @@
 // friendly empty state (no error wall). Tag chips + rail self-hide when the tag
 // directory endpoint is absent.
 
-import { Suspense, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Suspense, useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useUser } from '@clerk/clerk-react';
-import { Flame, Home, Loader2, MessageCircle, PenLine, Search, SearchX, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck, X } from 'lucide-react';
+import { Bookmark, Flame, Home, Loader2, MessageCircle, PenLine, Search, SearchX, Sparkles, Tag as TagIcon, ThumbsUp, UserRoundCheck, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,12 +29,13 @@ import { GridSkeleton, LeadCard, LeadSkeleton, PostCard, SectionHeading } from '
 import { TagChipRow, useBlogTags } from './BlogTagChips';
 import { FollowButton } from './FollowButton';
 import { FollowingFeed } from './FollowingFeed';
+import { SavedFeed } from './SavedFeed';
 import { useBlogWindowScrollbar, useMyBlogCounts, useUserBlogAccent } from './useBlogHubPersonalization';
 import { useMyUsername } from './engagement/useBlogEngagement';
 import { useBlogSearch, BLOG_SEARCH_MIN_CHARS } from './useBlogSearch';
 
-/** Feed sort/scope: keyset-newest, engagement re-sort, or the follow graph. */
-type BlogFeed = 'latest' | 'top' | 'following';
+/** Feed sort/scope: keyset-newest, engagement re-sort, the follow graph, or saved. */
+type BlogFeed = 'latest' | 'top' | 'following' | 'saved';
 
 const PAGE_SIZE = 12;
 
@@ -166,6 +167,12 @@ function BlogLeftNav({
             {t('feed_following', { defaultValue: 'Following' })}
           </button>
         ) : null}
+        {isSignedIn ? (
+          <button type="button" onClick={() => setFeed('saved')} className={itemClass(feed === 'saved')} aria-current={feed === 'saved' ? 'page' : undefined}>
+            <Bookmark className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {t('feed_saved', { defaultValue: 'Saved' })}
+          </button>
+        ) : null}
 
         <Button asChild size="sm" className="mt-4 justify-start gap-2" data-testid="blog-left-nav-write">
           <Link to="/tools/ai/ai-blog-writer">
@@ -205,8 +212,40 @@ export default function BlogIndexPage() {
   const tagsQuery = useBlogTags();
   const tags = tagsQuery.data ?? [];
   const { isSignedIn, user } = useUser();
-  const [feed, setFeed] = useState<BlogFeed>('latest');
+
+  // Active feed lives in the URL (?feed=top|following; Latest = no param) so the
+  // browser Back button and shared links preserve the tab — a local useState
+  // reset to Latest whenever the reader returned from a post. Derived (not
+  // mirrored into state): the param is the single source of truth. Unknown
+  // values, and `following` while signed-out, degrade to Latest.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const feedParam = searchParams.get('feed');
+  const feed: BlogFeed =
+    feedParam === 'top'
+      ? 'top'
+      : feedParam === 'following' && isSignedIn
+        ? 'following'
+        : feedParam === 'saved' && isSignedIn
+          ? 'saved'
+          : 'latest';
+  const setFeed = useCallback(
+    (next: BlogFeed) => {
+      // Replace-style so switching tabs doesn't push a new history entry (only
+      // navigating INTO the blog, or Back OUT of it, should move history).
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          if (next === 'latest') params.delete('feed');
+          else params.set('feed', next);
+          return params;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
   const isFollowingFeed = feed === 'following';
+  const isSavedFeed = feed === 'saved';
 
   // Reader search — debounced query against the public search endpoint. The
   // input value lives here so both the sub-header field and the results panel
@@ -237,7 +276,7 @@ export default function BlogIndexPage() {
 
   // Visible feed tabs, in DOM order (Following is signed-in only) — drives the
   // tablist roving-focus keyboard model (arrow/Home/End) below.
-  const feedTabs: BlogFeed[] = isSignedIn ? ['latest', 'top', 'following'] : ['latest', 'top'];
+  const feedTabs: BlogFeed[] = isSignedIn ? ['latest', 'top', 'following', 'saved'] : ['latest', 'top'];
   const onFeedTabsKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = feedTabs.indexOf(feed);
     if (i === -1) return;
@@ -436,6 +475,25 @@ export default function BlogIndexPage() {
                 {t('feed_following', { defaultValue: 'Following' })}
               </button>
             ) : null}
+            {/* Saved — signed-in only; hidden entirely when anonymous. */}
+            {isSignedIn ? (
+              <button
+                type="button"
+                role="tab"
+                id="blog-feed-tab-saved"
+                aria-selected={feed === 'saved'}
+                aria-controls="blog-feed-panel"
+                tabIndex={feed === 'saved' ? 0 : -1}
+                onClick={() => setFeed('saved')}
+                className={`inline-flex items-center gap-1.5 rounded-[0.4rem] px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  feed === 'saved' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+                data-testid="blog-feed-saved"
+              >
+                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('feed_saved', { defaultValue: 'Saved' })}
+              </button>
+            ) : null}
           </div>
           <TagChipRow tags={tags} className="min-w-0 xl:hidden" />
 
@@ -618,6 +676,8 @@ export default function BlogIndexPage() {
           </section>
         ) : isFollowingFeed ? (
           <FollowingFeed />
+        ) : isSavedFeed ? (
+          <SavedFeed />
         ) : query.isPending ? (
           <div className="space-y-8">
             <LeadSkeleton />

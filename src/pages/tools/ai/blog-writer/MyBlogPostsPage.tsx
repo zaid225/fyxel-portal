@@ -15,16 +15,18 @@
 // Keyset "Load more". Degrades before the backend ships GET /api/blog/posts: a
 // BlogApiUnavailableError renders the empty state (no error wall).
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { DayButtonProps } from 'react-day-picker';
 import {
   CalendarClock,
   CalendarDays,
   Clock,
   ExternalLink,
   FileText,
+  GripVertical,
   LayoutGrid,
   Loader2,
   PenLine,
@@ -58,13 +60,39 @@ import {
   deleteBlogPost,
   listOwnBlogPosts,
   restoreBlogPost,
+  scheduleBlogPost,
   unscheduleBlogPost,
   type BlogOwnPostsPage,
 } from './blog-api';
-import type { BlogOwnPostProjection } from '@/lib/schemas/blog';
+import { isValidBlogSlug, slugifyBlogTitle, type BlogOwnPostProjection } from '@/lib/schemas/blog';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const WRITER_PATH = '/tools/ai/ai-blog-writer';
 const PAGE_SIZE = 12;
+
+/** Default local time-of-day a drag-to-schedule assigns (09:00). */
+const SCHEDULE_HOUR = 9;
+
+/** Midnight (local) of the given date — for calendar-day comparisons. */
+function startOfLocalDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+/** True only for calendar days strictly AFTER today (drag/pick targets). */
+function isFutureDay(d: Date): boolean {
+  return startOfLocalDay(d).getTime() > startOfLocalDay(new Date()).getTime();
+}
+
+/**
+ * The slug a schedule will publish under: a live/prior slug when present, else
+ * one derived from the title. Empty when the draft has no usable title yet — the
+ * schedule action then prompts the author to add one (the Worker needs a slug).
+ */
+function deriveScheduleSlug(post: BlogOwnPostProjection): string {
+  const existing = post.slug?.trim();
+  if (existing) return existing;
+  return slugifyBlogTitle(post.title ?? '');
+}
 
 type PostState = 'published' | 'scheduled' | 'draft';
 
@@ -319,6 +347,56 @@ function DayChip({ post, onOpen }: { post: BlogOwnPostProjection; onOpen: (p: Bl
   );
 }
 
+/**
+ * A draggable/tappable draft chip in the calendar's "Unscheduled drafts" strip.
+ * On a fine pointer it is HTML5-draggable onto a calendar day; everywhere
+ * (touch, keyboard, mouse) a click enters "pick a day" mode — so the schedule
+ * action is fully operable without drag. ≥40px tall for a comfortable target.
+ */
+function DraftChip({
+  post,
+  coarse,
+  active,
+  disabled,
+  onPick,
+  onDragStart,
+  onDragEnd,
+}: {
+  post: BlogOwnPostProjection;
+  coarse: boolean;
+  active: boolean;
+  disabled: boolean;
+  onPick: (p: BlogOwnPostProjection) => void;
+  onDragStart: (p: BlogOwnPostProjection, e: React.DragEvent) => void;
+  onDragEnd: () => void;
+}) {
+  const { t } = useTranslation('tools');
+  const title = post.title?.trim() || t('blog_writer.myposts_untitled', { defaultValue: 'Untitled draft' });
+  return (
+    <button
+      type="button"
+      draggable={!coarse && !disabled}
+      onClick={() => onPick(post)}
+      onDragStart={!coarse ? (e) => onDragStart(post, e) : undefined}
+      onDragEnd={!coarse ? onDragEnd : undefined}
+      disabled={disabled}
+      aria-pressed={active}
+      title={title}
+      aria-label={t('blog_writer.calendar_draft_chip_aria', { title, defaultValue: 'Schedule draft “{title}”' })}
+      className={`inline-flex min-h-[40px] max-w-full items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+        active
+          ? 'border-primary bg-primary/10 text-foreground'
+          : 'bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+      } ${coarse ? '' : 'cursor-grab active:cursor-grabbing'}`}
+      data-testid="blog-draft-chip"
+      data-state={active ? 'picking' : undefined}
+    >
+      <GripVertical className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+      <span className="max-w-[11rem] truncate">{title}</span>
+    </button>
+  );
+}
+
 function CalendarView({ posts, capped = false }: { posts: BlogOwnPostProjection[]; capped?: boolean }) {
   const { t, i18n } = useTranslation('tools');
   const navigate = useNavigate();
@@ -329,10 +407,140 @@ function CalendarView({ posts, capped = false }: { posts: BlogOwnPostProjection[
   });
   const [selectedDay, setSelectedDay] = useState<Date | undefined>(undefined);
 
+  // Touch/pen (no hover drag) → tap-to-pick instead of drag-and-drop.
+  const coarse = useMediaQuery('(pointer: coarse)');
+
+  // Drag payload lives in a ref (read synchronously by the day drop handler);
+  // `draggingId` mirrors it into state ONLY to drive the droppable-day highlight.
+  // The day cell component stays referentially stable so a re-render never
+  // remounts it mid-drag (which would cancel the drag).
+  const draggingRef = useRef<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  // "Pick a day" mode — the draft awaiting a day tap (touch/keyboard path).
+  const [pickPost, setPickPost] = useState<BlogOwnPostProjection | null>(null);
+
   const unschedule = useMutation({
     mutationFn: (id: string) => unscheduleBlogPost(id),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] }),
   });
+
+  // Drag/tap → schedule. Reuses the same scheduleBlogPost mutation PublishPanel
+  // calls, and invalidates the same queries so the calendar + lists refresh.
+  const scheduleMutation = useMutation({
+    mutationFn: (vars: { id: string; slug: string; iso: string; title: string }) =>
+      scheduleBlogPost(vars.id, vars.slug, vars.iso),
+    onSuccess: (res, vars) => {
+      const when = new Date(res.scheduledAt).toLocaleDateString(i18n.language, { dateStyle: 'medium' });
+      toast.success(
+        t('blog_writer.calendar_scheduled_toast', {
+          title: vars.title,
+          datetime: when,
+          defaultValue: 'Scheduled “{title}” for {datetime}.',
+        }),
+      );
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] });
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'monthly-quota'] });
+    },
+    onError: () =>
+      toast.error(
+        t('blog_writer.calendar_schedule_failed', {
+          defaultValue: "Couldn't schedule the post — please try again.",
+        }),
+      ),
+  });
+
+  const drafts = useMemo(() => posts.filter((p) => postState(p) === 'draft'), [posts]);
+  const activePick = pickPost !== null || draggingId !== null;
+
+  const beginDrag = (post: BlogOwnPostProjection, e: React.DragEvent) => {
+    draggingRef.current = post.id;
+    setDraggingId(post.id);
+    try {
+      e.dataTransfer.setData('text/plain', post.id);
+      e.dataTransfer.effectAllowed = 'move';
+    } catch {
+      // Some environments restrict dataTransfer writes — the ref still carries it.
+    }
+  };
+  const endDrag = () => {
+    draggingRef.current = null;
+    setDraggingId(null);
+  };
+  const handlePick = (post: BlogOwnPostProjection) =>
+    setPickPost((cur) => (cur?.id === post.id ? null : post));
+
+  // Validate + schedule a draft onto a day. Past/today → reject with a toast;
+  // a titleless draft (no derivable slug) → prompt for a title. Default 09:00.
+  const attemptSchedule = (post: BlogOwnPostProjection, day: Date) => {
+    if (!isFutureDay(day)) {
+      toast.error(
+        t('blog_writer.calendar_schedule_past', {
+          defaultValue: 'You can only schedule posts on a future day.',
+        }),
+      );
+      return;
+    }
+    const slug = deriveScheduleSlug(post);
+    if (!isValidBlogSlug(slug)) {
+      toast.error(
+        t('blog_writer.calendar_schedule_need_title', {
+          defaultValue: 'Add a title to this draft before scheduling it.',
+        }),
+      );
+      return;
+    }
+    const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), SCHEDULE_HOUR, 0, 0, 0);
+    const title = post.title?.trim() || t('blog_writer.myposts_untitled', { defaultValue: 'Untitled draft' });
+    scheduleMutation.mutate({ id: post.id, slug, iso: at.toISOString(), title });
+  };
+
+  // Reassigned each render so it always sees the latest posts/handlers; the
+  // stable day-cell component below reads it through the ref.
+  const dropHandlerRef = useRef<(date: Date) => void>(() => {});
+  dropHandlerRef.current = (date: Date) => {
+    const id = draggingRef.current;
+    endDrag();
+    if (!id) return;
+    const post = posts.find((p) => p.id === id);
+    if (post) attemptSchedule(post, date);
+  };
+
+  // Tapping a day while in pick mode schedules the picked draft there.
+  const handleDayClick = (day: Date) => {
+    if (!pickPost) return;
+    const target = pickPost;
+    setPickPost(null);
+    attemptSchedule(target, day);
+  };
+
+  // Referentially STABLE day-cell override (empty deps): adds drop handling to
+  // each day while forwarding react-day-picker's own button props (selection,
+  // aria, the day number). Reads live drag state through refs, so it never
+  // remounts on a state change.
+  const DayButton = useMemo(() => {
+    return function ScheduleDayButton({ day, modifiers, ...buttonProps }: DayButtonProps) {
+      void modifiers; // omit from the DOM spread; state comes via refs
+      const date = day.date;
+      return (
+        <button
+          {...buttonProps}
+          onDragOver={(e) => {
+            if (draggingRef.current && isFutureDay(date)) {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'move';
+            }
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            dropHandlerRef.current(date);
+          }}
+        />
+      );
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const cancelPick = useCallback(() => setPickPost(null), []);
 
   const openPost = (post: BlogOwnPostProjection) => {
     if (postState(post) === 'published' && post.slug) navigate(`/blog/${post.slug}`);
@@ -389,6 +597,70 @@ function CalendarView({ posts, capped = false }: { posts: BlogOwnPostProjection[
           {t('blog_writer.calendar_capped', { defaultValue: 'Calendar shows your most recent 120 posts.' })}
         </p>
       ) : null}
+
+      {/* Unscheduled drafts — drag onto a future day (fine pointer), or tap to
+          enter pick-a-day mode (touch/keyboard). Hidden when there are none. */}
+      {drafts.length > 0 ? (
+        <div className="rounded-3xl border bg-card p-4 sm:p-6" data-testid="blog-drafts-strip">
+          <div className="mb-1 flex items-center gap-2">
+            <FileText className="h-4 w-4 text-primary" aria-hidden="true" />
+            <h2 className="text-sm font-semibold tracking-tight">
+              {t('blog_writer.calendar_drafts_heading', { defaultValue: 'Unscheduled drafts' })}
+            </h2>
+          </div>
+          <p className="mb-3 text-xs text-muted-foreground">
+            {coarse
+              ? t('blog_writer.calendar_tap_hint', {
+                  defaultValue: 'Tap a draft, then tap a future day to schedule it.',
+                })
+              : t('blog_writer.calendar_drag_hint', {
+                  defaultValue: 'Drag a draft onto a future day — or tap it, then tap a day — to schedule it.',
+                })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {drafts.map((post) => (
+              <DraftChip
+                key={post.id}
+                post={post}
+                coarse={coarse}
+                active={pickPost?.id === post.id}
+                disabled={scheduleMutation.isPending}
+                onPick={handlePick}
+                onDragStart={beginDrag}
+                onDragEnd={endDrag}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Pick-a-day mode indicator — visible target + a way out. */}
+      {pickPost ? (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-primary/[0.06] px-4 py-3"
+          role="status"
+          data-testid="blog-calendar-pick-banner"
+        >
+          <p className="inline-flex items-center gap-2 text-sm font-medium">
+            <CalendarClock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            {t('blog_writer.calendar_pick_active', {
+              title: pickPost.title?.trim() || t('blog_writer.myposts_untitled', { defaultValue: 'Untitled draft' }),
+              defaultValue: 'Scheduling “{title}” — pick a future day.',
+            })}
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="min-h-[40px] gap-1.5"
+            onClick={cancelPick}
+            data-testid="blog-calendar-pick-cancel"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('blog_writer.calendar_pick_cancel', { defaultValue: 'Cancel' })}
+          </Button>
+        </div>
+      ) : null}
+
       <div className="rounded-3xl border bg-card p-4 sm:p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           {/* Themed shadcn calendar (react-day-picker) — published/scheduled
@@ -400,13 +672,21 @@ function CalendarView({ posts, capped = false }: { posts: BlogOwnPostProjection[
               onMonthChange={setViewMonth}
               selected={selectedDay}
               onSelect={setSelectedDay}
+              onDayClick={handleDayClick}
               showOutsideDays={false}
-              modifiers={{ published: publishedDays, scheduled: scheduledDays }}
+              components={{ DayButton }}
+              modifiers={{
+                published: publishedDays,
+                scheduled: scheduledDays,
+                // While dragging/picking, mark future days as valid targets.
+                ...(activePick ? { schedulable: (d: Date) => isFutureDay(d) } : {}),
+              }}
               modifiersClassNames={{
                 published:
                   "font-semibold text-primary after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']",
                 scheduled:
                   "font-semibold after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:border after:border-primary after:content-['']",
+                schedulable: 'rounded-md ring-1 ring-inset ring-primary/50',
               }}
               className="rounded-2xl border p-3"
               data-testid="blog-calendar"

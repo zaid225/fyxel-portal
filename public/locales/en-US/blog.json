@@ -27,7 +27,16 @@
       "search_count",
       "search_empty",
       "search_unavailable",
-      "search_clear"
+      "search_clear",
+      "related_heading",
+      "related_more_on_tag",
+      "save_post",
+      "saved_post",
+      "save_signin_prompt",
+      "save_failed",
+      "feed_saved",
+      "saved.empty_title",
+      "saved.empty_body"
     ]
   },
   "brand": "Fyxel Blog",
@@ -66,6 +75,10 @@
   "end_of_list": "You're all caught up.",
   "share": "Share",
   "share_copied": "Link copied.",
+  "save_post": "Save",
+  "saved_post": "Saved",
+  "save_signin_prompt": "Sign in to save this post",
+  "save_failed": "Couldn't save — please try again.",
   "feed_latest": "Latest",
   "feed_all": "All",
   "nav_label": "Blog navigation",
@@ -74,10 +87,13 @@
   "rail_write_title": "Write with Fyxel",
   "rail_write_body": "Turn any topic into a polished, published post in minutes.",
   "more_from_author": "More from {author}",
+  "related_heading": "Related reads",
+  "related_more_on_tag": "More on {tag}",
   "reactions_summary_aria": "Jump to reactions and comments",
   "feed_tabs_label": "Sort posts",
   "feed_top": "Top",
   "feed_following": "Following",
+  "feed_saved": "Saved",
   "follow": {
     "follow": "Follow",
     "following": "Following",
@@ -95,6 +111,10 @@
     "empty_title": "Your feed is empty",
     "empty_body": "Follow authors to build your feed.",
     "empty_cta": "Discover posts"
+  },
+  "saved": {
+    "empty_title": "No saved posts yet",
+    "empty_body": "Tap Save on any post to keep it here for later."
   },
   "rail_featured_heading": "Featured",
   "rail_personal_heading": "Your writing",

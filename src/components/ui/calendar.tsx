@@ -17,6 +17,7 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  components,
   ...props
 }: CalendarProps) {
   return (
@@ -62,6 +63,9 @@ function Calendar({
           const Icon = orientation === "left" ? ChevronLeft : ChevronRight
           return <Icon className={cn("size-4", chevronClassName)} {...chevronProps} />
         },
+        // Callers may override/extend day rendering (e.g. drop targets) without
+        // losing the themed Chevron above.
+        ...components,
       }}
       {...props}
     />

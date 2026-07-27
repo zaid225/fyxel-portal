@@ -867,6 +867,13 @@ const blogPublicPostObjectSchema = z.object({
   publishedAt: z.string().nullable().optional().default(null),
   images: z.array(blogPublicImageSchema).optional().default([]),
   sources: z.array(blogPublicSourceSchema).optional().default([]),
+  /**
+   * Post tags (P2) — {slug,name}[]. Additive: the reader's "Related reads"
+   * end-cap reads the first tag to fetch topically-related posts. `.catch([])`
+   * so a malformed/absent tag list from an older Worker degrades to `[]`
+   * (the block hides) instead of rejecting the whole post projection.
+   */
+  tags: z.array(blogTagSchema).catch([]).default([]),
   counts: blogPublicCountsSchema.optional().default({ likes: 0, dislikes: 0, comments: 0 }),
   /**
    * Total views (view-beacon spec §3b) — flushed from KV on a cron, so the
@@ -904,6 +911,14 @@ const blogPublicPostObjectSchema = z.object({
    * instead surface the lock via `visibility` + session inference).
    */
   teaser: z.boolean().nullable().optional().default(null),
+  /**
+   * The signed-in viewer's own bookmark edge on this post (blog bookmarks /
+   * save-for-later). Present ONLY for authenticated requests — the Worker omits
+   * it for anonymous readers, so zod would strip the unknown key without this
+   * declaration. Defaults false so the reader's Save button seeds "not saved"
+   * when absent (anonymous, or an older Worker that predates bookmarks).
+   */
+  viewerBookmarked: z.boolean().optional().default(false),
   seo: z
     .object({
       title: z.string().nullable().optional().default(null),

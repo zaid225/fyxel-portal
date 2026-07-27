@@ -42,9 +42,18 @@
       "search_count",
       "search_empty",
       "search_unavailable",
-      "search_clear"
+      "search_clear",
+      "related_heading",
+      "related_more_on_tag",
+      "save_post",
+      "saved_post",
+      "save_signin_prompt",
+      "save_failed",
+      "feed_saved",
+      "saved.empty_title",
+      "saved.empty_body"
     ],
-    "pendingKeyCount": 37
+    "pendingKeyCount": 46
   },
   "brand": "Fyxel ब्लॉग",
   "back_to_blog": "सभी पोस्ट",
@@ -82,6 +91,10 @@
   "end_of_list": "You're all caught up.",
   "share": "Share",
   "share_copied": "Link copied.",
+  "save_post": "Save",
+  "saved_post": "Saved",
+  "save_signin_prompt": "Sign in to save this post",
+  "save_failed": "Couldn't save — please try again.",
   "feed_latest": "ताज़ा",
   "feed_all": "सभी",
   "nav_label": "ब्लॉग नेविगेशन",
@@ -90,10 +103,13 @@
   "rail_write_title": "Fyxel से लिखें",
   "rail_write_body": "किसी भी विषय को मिनटों में एक परिष्कृत, प्रकाशित पोस्ट में बदलें।",
   "more_from_author": "{author} की और पोस्ट",
+  "related_heading": "Related reads",
+  "related_more_on_tag": "More on {tag}",
   "reactions_summary_aria": "प्रतिक्रियाओं और टिप्पणियों पर जाएँ",
   "feed_tabs_label": "पोस्ट क्रमबद्ध करें",
   "feed_top": "टॉप",
   "feed_following": "Following",
+  "feed_saved": "Saved",
   "follow": {
     "follow": "Follow",
     "following": "Following",
@@ -111,6 +127,10 @@
     "empty_title": "Your feed is empty",
     "empty_body": "Follow authors to build your feed.",
     "empty_cta": "Discover posts"
+  },
+  "saved": {
+    "empty_title": "No saved posts yet",
+    "empty_body": "Tap Save on any post to keep it here for later."
   },
   "rail_featured_heading": "विशेष",
   "rail_personal_heading": "आपका लेखन",

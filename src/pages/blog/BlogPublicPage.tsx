@@ -23,19 +23,21 @@ import { useAuth } from '@clerk/clerk-react';
 import { useAuthLinks } from '@/hooks/useAuthLinks';
 import DOMPurify from 'dompurify';
 import { toast } from 'sonner';
-import { ExternalLink, Eye, Library, Link2, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, Eye, Library, Link2, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BlogEngagement } from './engagement/BlogEngagement';
 import { BlogFaqSection } from './BlogFaqSection';
 import { MoreFromAuthor } from './MoreFromAuthor';
+import { RelatedReads } from './RelatedReads';
 import { FollowButton } from './FollowButton';
 import { ListenToArticle } from './ListenToArticle';
 // Per-layout reader signatures (the Worker /b render is canonical; this carries
 // the same look onto the SPA route, keyed off the root's data-blog-layout).
 import './blog-reader-layouts.css';
 import { useMyUsername } from './engagement/useBlogEngagement';
+import { useBookmark } from './useBookmark';
 import { applyOgMeta } from '@/lib/og-meta';
 import { backendFetch, backendUrl } from '@/lib/runners/backend-fetch';
 import { cn } from '@/lib/utils';
@@ -293,6 +295,70 @@ function OwnerVisibilityBadge({ visibility }: { visibility: string | null | unde
         {t('owner_visibility.note', { defaultValue: "Only you can see this — you're the author." })}
       </span>
     </span>
+  );
+}
+
+// Shared pill styling for the masthead action buttons (Save + Share) so the two
+// controls are visually identical — Save adds `ml-auto` to anchor the pair to
+// the right; Share sits directly beside it separated by the meta row's gap.
+const BLOG_ACTION_BTN_CLASS =
+  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+/**
+ * Save-for-later toggle. Signed-in: an optimistic bookmark toggle (rollback +
+ * toast on failure), seeded from `post.viewerBookmarked`; a feature-detected
+ * missing backend freezes the control. Signed-out: a Link to the app's OWN
+ * sign-in page (deep-link preserved via useAuthLinks) — the same posture as the
+ * reader's FollowButton / members gate, never the Clerk modal. Renders nothing
+ * without a post id (bookmarking needs one).
+ */
+function SaveButton({ postId, initialBookmarked }: { postId: string | null; initialBookmarked: boolean }) {
+  const { t } = useTranslation('blog');
+  const { isSignedIn } = useAuth();
+  const authLinks = useAuthLinks();
+  const { bookmarked, pending, disabled, toggle } = useBookmark(postId, initialBookmarked, {
+    onError: () => toast.error(t('save_failed', { defaultValue: "Couldn't save — please try again." })),
+  });
+
+  if (!postId) return null;
+
+  const saveLabel = t('save_post', { defaultValue: 'Save' });
+  const savedLabel = t('saved_post', { defaultValue: 'Saved' });
+
+  // Signed-out — route to OUR sign-in page; the save happens on the next
+  // signed-in visit (state seeds from the post's viewerBookmarked then).
+  if (!isSignedIn) {
+    return (
+      <Link
+        to={authLinks.signInHref}
+        state={authLinks.linkState}
+        aria-label={t('save_signin_prompt', { defaultValue: 'Sign in to save this post' })}
+        className={cn('ml-auto', BLOG_ACTION_BTN_CLASS)}
+        data-testid="blog-post-save"
+      >
+        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+        {saveLabel}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={pending || disabled}
+      aria-pressed={bookmarked}
+      aria-label={bookmarked ? savedLabel : saveLabel}
+      className={cn('ml-auto', BLOG_ACTION_BTN_CLASS, bookmarked && 'border-primary/40 text-primary')}
+      data-testid="blog-post-save"
+    >
+      {bookmarked ? (
+        <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+      ) : (
+        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
+      {bookmarked ? savedLabel : saveLabel}
+    </button>
   );
 }
 
@@ -854,12 +920,14 @@ export default function BlogPublicPage() {
                 </span>
               </>
             ) : null}
+            {/* Save-for-later — anchors the action pair to the right (ml-auto). */}
+            <SaveButton postId={post.id} initialBookmarked={post.viewerBookmarked} />
             {/* Share — native sheet on mobile, copy-link fallback elsewhere. */}
             <button
               type="button"
               onClick={() => void onShare()}
               aria-label={t('share', { defaultValue: 'Share' })}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="blog-post-share"
             >
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1103,7 +1171,9 @@ export default function BlogPublicPage() {
           </>
         ) : null}
 
-        {/* Reader end-cap — more posts by this author (fail-soft). */}
+        {/* Reader end-cap — topically-related posts (by tag), then more posts by
+            this author. Both fail-soft (render nothing when they have no data). */}
+        <RelatedReads tags={post.tags} excludeSlug={slug} />
         <MoreFromAuthor
           username={authorUsername}
           displayLabel={post.author?.username?.trim() || null}
