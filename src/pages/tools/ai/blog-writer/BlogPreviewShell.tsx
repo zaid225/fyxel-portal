@@ -120,7 +120,7 @@ export function BlogPreviewShell({ markdown, appendSkeleton = false }: BlogPrevi
     t('blog_writer.preview_anonymous', { defaultValue: 'Anonymous' });
   // has_image contract: only a REAL upload (never Clerk's auto-generated
   // default) becomes the avatar; otherwise AuthorAvatar renders the monogram.
-  const avatarUrl = isSignedIn && user?.hasImage ? user.imageUrl : null;
+  const avatarUrl = isSignedIn ? (user?.imageUrl ?? null) : null; // Clerk URL always — 2026-07-23 directive
 
   const dateLabel = useMemo(
     () =>

@@ -101,7 +101,9 @@ export default function BlogAuthorPage() {
 
   // has_image contract: for the owner, trust Clerk's live signal (only a real
   // upload, never the auto-generated default); otherwise the backend snapshot.
-  const clerkAvatar = clerkUser?.hasImage ? clerkUser.imageUrl : null;
+  // Clerk imageUrl ALWAYS (uploaded photo OR Clerk's generated avatar) —
+  // user directive 2026-07-23, mirrors the header chip.
+  const clerkAvatar = clerkUser?.imageUrl ?? null;
   const rawAvatar = isOwner ? clerkAvatar : author?.avatarUrl;
   const avatarSrc = rawAvatar && rawAvatar.trim() !== '' ? rawAvatar : null;
   const initials = getInitials(displayName || username, null);
