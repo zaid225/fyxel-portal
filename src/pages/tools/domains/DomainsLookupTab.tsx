@@ -31,6 +31,7 @@ import { captureProgramEvent } from '@/lib/analytics/program-events';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { DomainsResultsTable } from './DomainsResultsTable';
 import { DeepReportDialog } from './DeepReportDialog';
+import { SelectionReportBar } from './SelectionReportBar';
 import { tldOf } from './domains-time';
 
 const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
@@ -58,6 +59,7 @@ export function DomainsLookupTab() {
   const [submit, setSubmit] = useState<SubmitState>(SUBMIT_INITIAL);
   const [refreshingDomain, setRefreshingDomain] = useState<string | null>(null);
   const [deepDomain, setDeepDomain] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const parsed = useMemo(() => parseDomainsInput(inputText), [inputText]);
 
@@ -102,6 +104,7 @@ export function DomainsLookupTab() {
       const data = await runValue(parsed.items, false);
       if (!data) return; // FORBIDDEN already recorded by runValue
       setRows(data.results);
+      setSelected(new Set());
       setQuota(data.quota);
       setSubmit({ status: 'success', errorCode: null, errorMessage: null });
       for (const row of data.results) {
@@ -154,6 +157,23 @@ export function DomainsLookupTab() {
       e.preventDefault();
       void handleSubmit();
     }
+  }
+
+  function toggleRow(domain: string, checked: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(domain);
+      else next.delete(domain);
+      return next;
+    });
+  }
+
+  function toggleAll(checked: boolean) {
+    if (!checked) {
+      setSelected(new Set());
+      return;
+    }
+    setSelected(new Set(rows.filter(isValuationRow).map((r) => r.domain)));
   }
 
   const isRunning = submit.status === 'running';
@@ -268,12 +288,19 @@ export function DomainsLookupTab() {
         ) : null
       ) : null}
 
+      {selected.size > 0 ? (
+        <SelectionReportBar selectedDomains={[...selected]} onClear={() => setSelected(new Set())} />
+      ) : null}
+
       {rows.length > 0 ? (
         <DomainsResultsTable
           rows={rows}
           refreshingDomain={refreshingDomain}
           onRefresh={(d) => void handleRefresh(d)}
           onOpenDeepReport={(d) => setDeepDomain(d)}
+          selected={selected}
+          onToggleRow={toggleRow}
+          onToggleAll={toggleAll}
         />
       ) : null}
 

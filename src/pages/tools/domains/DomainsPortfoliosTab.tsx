@@ -30,6 +30,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 import { useAuth } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
@@ -49,6 +55,7 @@ import {
   type BulkJobStatus,
   type PortfolioMember,
   type PortfolioSummary,
+  type ReportFormat,
 } from '@/lib/domainsApi';
 import { captureProgramEvent } from '@/lib/analytics/program-events';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
@@ -410,7 +417,7 @@ function PortfolioRow({
    * `program-events.ts`'s `ProgramEvent` union fits a PDF-export lifecycle
    * (`report_shared` is for the public share-link mint, a different action).
    */
-  async function handleGenerateReport() {
+  async function handleGenerateReport(format: ReportFormat) {
     if (reportPhase === 'submitting' || reportPhase === 'polling') return;
     setReportPhase('submitting');
     setReportExportId(null);
@@ -424,7 +431,7 @@ function PortfolioRow({
         return;
       }
       const idempotencyKey = crypto.randomUUID();
-      const submitted = await requestPortfolioReport(token, portfolio.id, { idempotency_key: idempotencyKey });
+      const submitted = await requestPortfolioReport(token, portfolio.id, { idempotency_key: idempotencyKey, format });
 
       if (!isServerMediaAvailable()) {
         setReportPhase('lane_unavailable');
@@ -520,18 +527,35 @@ function PortfolioRow({
                 {t('portfolios.pdf_report_download_cta')}
               </Button>
             ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5"
-                disabled={isReportBusy}
-                onClick={() => void handleGenerateReport()}
-                aria-label={t('portfolios.pdf_report_aria', { name: portfolio.name })}
-                data-testid={`portfolio-pdf-report-${portfolio.id}`}
-              >
-                <FileText className={isReportBusy ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} aria-hidden="true" />
-                {t('portfolios.pdf_report_cta')}
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5"
+                    disabled={isReportBusy}
+                    aria-label={t('portfolios.pdf_report_aria', { name: portfolio.name })}
+                    data-testid={`portfolio-pdf-report-${portfolio.id}`}
+                  >
+                    <FileText className={isReportBusy ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} aria-hidden="true" />
+                    {t('portfolios.pdf_report_cta')}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onClick={() => void handleGenerateReport('report_pdf')}
+                    data-testid={`portfolio-pdf-report-format-pdf-${portfolio.id}`}
+                  >
+                    {t('format.pdf')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => void handleGenerateReport('report_docx')}
+                    data-testid={`portfolio-pdf-report-format-docx-${portfolio.id}`}
+                  >
+                    {t('format.docx')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
             {isReportBusy && reportStatus ? (
               <Badge variant="secondary" data-testid={`portfolio-pdf-status-${portfolio.id}`}>

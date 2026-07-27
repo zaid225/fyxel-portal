@@ -340,6 +340,9 @@ export function revaluePortfolio(token: string, portfolioId: string): Promise<Re
     .then((res) => res.data);
 }
 
+/** Both report formats render via the SAME media-API tool id (`report_pdf`) — the `export_records.format` column picked at intake decides what the processor renders (see `reportPdf.ts`'s doc comment). Never a separate `MediaTool` value for DOCX. */
+export type ReportFormat = 'report_pdf' | 'report_docx';
+
 export interface RequestPortfolioReportResponseData {
   export_record_id: string;
   /** True when this call reused an in-flight (queued|processing) row for the same idempotency_key rather than creating a new one — mirrors submitBulkValuation's `reused`. */
@@ -347,18 +350,19 @@ export interface RequestPortfolioReportResponseData {
 }
 
 /**
- * POST /api/domains/portfolios/:id/report — intakes a portfolio PDF report
- * export (metered against the plan's MONTHLY export cap, not the daily
- * domain-lookup one — `QUOTA_EXCEEDED` on `checkExports`). Mirrors
+ * POST /api/domains/portfolios/:id/report — intakes a portfolio report
+ * export, PDF or DOCX (metered against the plan's MONTHLY export cap, not
+ * the daily domain-lookup one — `QUOTA_EXCEEDED` on `checkExports`). Mirrors
  * `submitBulkValuation`'s intake shape exactly (SELECT-first idempotent
  * reuse, 23505-catch race fallback), just for a single portfolio instead of
  * a domain list. Bills nothing itself — the caller still has to
- * `createJob(tool:'report_pdf', ...)` on the media API to actually render.
+ * `createJob(tool:'report_pdf', ...)` on the media API to actually render
+ * (same tool id for both formats — see `ReportFormat`'s doc comment).
  */
 export function requestPortfolioReport(
   token: string,
   portfolioId: string,
-  args: { idempotency_key: string },
+  args: { idempotency_key: string; format?: ReportFormat },
 ): Promise<RequestPortfolioReportResponseData> {
   return api
     .post<{ success: true; data: RequestPortfolioReportResponseData }>(
@@ -367,6 +371,52 @@ export function requestPortfolioReport(
       { token },
     )
     .then((res) => res.data);
+}
+
+export interface RequestSelectionReportResponseData {
+  export_record_id: string;
+  valid_count: number;
+  invalid: BulkInvalidRow[];
+  reused?: boolean;
+}
+
+/**
+ * POST /api/domains/report — combined report for a user-picked list of
+ * domains (checked rows in the Lookup tab table, or a single domain from
+ * the Deep Report dialog's Export action), up to 50. No portfolio required.
+ * Same metered-export shape as `requestPortfolioReport` (monthly export cap,
+ * idempotent reuse) — bills nothing itself; still needs
+ * `createJob(tool:'report_pdf', ...)` to actually render.
+ */
+export function requestSelectionReport(
+  token: string,
+  args: { domains: string[]; format?: ReportFormat; idempotency_key: string },
+): Promise<RequestSelectionReportResponseData> {
+  return api
+    .post<{ success: true; data: RequestSelectionReportResponseData }>('/api/domains/report', args, { token })
+    .then((res) => res.data);
+}
+
+// ── Generated reports (exports) list ────────────────────────────────────────
+
+export interface ExportRecordSummary {
+  id: string;
+  format: 'pptx' | 'pdf' | 'png' | 'zip' | 'csv' | 'report_pdf' | 'report_docx';
+  status: BulkJobStatus;
+  /** Server-derived from `progress_json`'s shape: 'portfolio' | 'selection (N domains)' | 'bulk csv'. Free text, not an i18n key — rendered verbatim with a light client-side re-format (see DomainsReportsTab.tsx). */
+  label: string;
+  created_at: string;
+  completed_at: string | null;
+  error: string | null;
+}
+
+/** GET /api/domains/exports?limit=N — every export lane (bulk CSV, portfolio report, selection report), newest first. Powers the "Generated reports" panel. */
+export function listExports(token: string, limit = 50): Promise<ExportRecordSummary[]> {
+  return api
+    .get<{ success: true; data: { exports: ExportRecordSummary[] } }>(`/api/domains/exports?limit=${limit}`, {
+      token,
+    })
+    .then((res) => res.data.exports);
 }
 
 // ── Alerts ───────────────────────────────────────────────────────────────────

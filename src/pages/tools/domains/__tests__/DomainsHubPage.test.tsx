@@ -39,6 +39,8 @@ vi.mock('@/lib/domainsApi', async () => {
     submitBulkValuation: vi.fn(),
     getPortfolioMembers: vi.fn().mockResolvedValue([]),
     requestPortfolioReport: vi.fn(),
+    requestSelectionReport: vi.fn(),
+    listExports: vi.fn().mockResolvedValue([]),
   };
 });
 vi.mock('@/lib/mediaApi', async () => {
@@ -47,7 +49,7 @@ vi.mock('@/lib/mediaApi', async () => {
 });
 
 import DomainsHubPageUnderTest from '@/pages/tools/domains/DomainsHubPage';
-import { getPortfolioMembers, listPortfolios, requestPortfolioReport } from '@/lib/domainsApi';
+import { getPortfolioMembers, listExports, listPortfolios, requestPortfolioReport, valueDomains } from '@/lib/domainsApi';
 
 function makeI18n(): I18nInstance {
   const instance = i18next.createInstance();
@@ -225,11 +227,83 @@ describe('DomainsPortfoliosTab — PDF report button', () => {
     const user = userEvent.setup();
     renderPage();
     await user.click(screen.getByTestId('domains-tab-portfolios'));
+    // The report action is now a format menu (PDF | DOCX) — open it, then pick PDF.
     const pdfButton = await screen.findByTestId('portfolio-pdf-report-pf-2');
     await user.click(pdfButton);
+    const pdfItem = await screen.findByTestId('portfolio-pdf-report-format-pdf-pf-2');
+    await user.click(pdfItem);
     expect(await screen.findByTestId('portfolio-pdf-lane-unavailable-pf-2')).toBeInTheDocument();
     expect(requestPortfolioReport).toHaveBeenCalledWith('test-token', 'pf-2', {
       idempotency_key: expect.any(String),
+      format: 'report_pdf',
     });
+  });
+});
+
+describe('DomainsReportsTab', () => {
+  beforeAll(() => {
+    mockAuth = { isAuthenticated: true, isLoading: false, getAuthToken: async () => 'test-token' };
+  });
+
+  it('shows the empty state when there are no exports', async () => {
+    vi.mocked(listExports).mockResolvedValueOnce([]);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-reports'));
+    expect(await screen.findByText(domainsEn.reports_panel.empty_title)).toBeInTheDocument();
+  });
+
+  it('renders a done export with a download button', async () => {
+    vi.mocked(listExports).mockResolvedValueOnce([
+      {
+        id: 'exp-9',
+        format: 'report_pdf',
+        status: 'done',
+        label: 'portfolio',
+        created_at: new Date().toISOString(),
+        completed_at: new Date().toISOString(),
+        error: null,
+      },
+    ]);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-reports'));
+    expect(await screen.findByTestId('reports-panel-row-exp-9')).toBeInTheDocument();
+    expect(screen.getByTestId('reports-panel-download-exp-9')).toBeInTheDocument();
+  });
+});
+
+describe('DomainsLookupTab — multi-select combined report', () => {
+  beforeAll(() => {
+    mockAuth = { isAuthenticated: true, isLoading: false, getAuthToken: async () => 'test-token' };
+  });
+
+  it('shows the selection-report toolbar once a row is checked', async () => {
+    vi.mocked(valueDomains).mockResolvedValueOnce({
+      results: [
+        {
+          input: 'example.com',
+          domain: 'example.com',
+          domain_id: 'dom-1',
+          unicode: 'example.com',
+          auction_usd: 100,
+          marketplace_usd: 250,
+          brokerage_usd: 300,
+          cached: true,
+          valued_at: new Date().toISOString(),
+          model_version: 'v1',
+          source: 'replicate',
+        },
+      ],
+      quota: { used: 1, limit: 10, remaining: 9 },
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await user.type(screen.getByTestId('domains-input'), 'example.com');
+    await user.click(screen.getByTestId('domains-submit'));
+    await screen.findByTestId('domains-row-example.com');
+    await user.click(screen.getByTestId('domains-select-example.com'));
+    expect(await screen.findByTestId('selection-report-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('selection-report-bar')).toHaveTextContent('1');
   });
 });

@@ -42,12 +42,13 @@ import { DomainsBulkTab } from './DomainsBulkTab';
 import { DomainsPortfoliosTab } from './DomainsPortfoliosTab';
 import { DomainsAlertsTab } from './DomainsAlertsTab';
 import { DomainsHistoryTab } from './DomainsHistoryTab';
+import { DomainsReportsTab } from './DomainsReportsTab';
 
 /** `tools.slug` for this program (mirrors fyxel-backend's DOMAIN_TOOL_SLUG). Rendered as a slug chip per PRD-19 §25. */
 export const DOMAIN_TOOL_SLUG = 'domain-valuation';
 const CANONICAL_PATH = '/tools/domains';
 
-const DOMAIN_TABS = ['lookup', 'bulk', 'portfolios', 'alerts', 'history'] as const;
+const DOMAIN_TABS = ['lookup', 'bulk', 'portfolios', 'alerts', 'history', 'reports'] as const;
 type DomainTab = (typeof DOMAIN_TABS)[number];
 const DEFAULT_TAB: DomainTab = 'lookup';
 
@@ -129,6 +130,9 @@ export default function DomainsHubPage() {
           <TabsTrigger value="history" data-testid="domains-tab-history">
             {t('tabs.history')}
           </TabsTrigger>
+          <TabsTrigger value="reports" data-testid="domains-tab-reports">
+            {t('tabs.reports')}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="lookup" className="mt-4">
@@ -145,6 +149,9 @@ export default function DomainsHubPage() {
         </TabsContent>
         <TabsContent value="history" className="mt-4">
           <DomainsHistoryTab />
+        </TabsContent>
+        <TabsContent value="reports" className="mt-4">
+          <DomainsReportsTab />
         </TabsContent>
       </Tabs>
     </div>

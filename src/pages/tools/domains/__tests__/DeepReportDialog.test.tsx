@@ -10,6 +10,7 @@ import i18next, { type i18n as I18nInstance } from 'i18next';
 import ICU from 'i18next-icu';
 
 import domainsEn from '../../../../../public/locales/en-US/domains.json';
+import { ApiError } from '@/lib/api';
 import type { DeepAnalysisResult } from '@/lib/domainsApi';
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -98,5 +99,40 @@ describe('DeepReportDialog — domain-kind share visibility', () => {
     renderDialog('example.com');
     await waitFor(() => expect(screen.getByTestId('domains-deep-body')).toBeInTheDocument());
     expect(screen.queryByTestId('domains-deep-share')).not.toBeInTheDocument();
+  });
+});
+
+describe('DeepReportDialog — redesigned success body', () => {
+  it('renders the score ring and the Export action', async () => {
+    getDeepAnalysisMock.mockResolvedValueOnce(baseResult('dom-uuid-123'));
+    renderDialog('example.com');
+    await waitFor(() => expect(screen.getByTestId('domains-deep-score-ring')).toBeInTheDocument());
+    expect(screen.getByTestId('domains-deep-score')).toHaveTextContent('62');
+    expect(screen.getByTestId('domains-deep-export')).toBeInTheDocument();
+  });
+});
+
+describe('DeepReportDialog — provider auth/billing error', () => {
+  it('shows the distinct provider-unavailable note for a provider_auth VALIDATION_ERROR', async () => {
+    getDeepAnalysisMock.mockRejectedValueOnce(
+      new ApiError(400, 'VALIDATION_ERROR', 'invalid domain: provider_auth'),
+    );
+    renderDialog('example.com');
+    expect(await screen.findByTestId('domains-deep-provider-unavailable')).toBeInTheDocument();
+  });
+
+  it('shows the distinct provider-unavailable note for a provider_billing VALIDATION_ERROR', async () => {
+    getDeepAnalysisMock.mockRejectedValueOnce(
+      new ApiError(400, 'VALIDATION_ERROR', 'invalid domain: provider_billing'),
+    );
+    renderDialog('example.com');
+    expect(await screen.findByTestId('domains-deep-provider-unavailable')).toBeInTheDocument();
+  });
+
+  it('falls back to the generic validation alert for an unrelated VALIDATION_ERROR', async () => {
+    getDeepAnalysisMock.mockRejectedValueOnce(new ApiError(400, 'VALIDATION_ERROR', 'invalid domain: no_tld'));
+    renderDialog('example.com');
+    expect(await screen.findByTestId('domains-deep-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('domains-deep-provider-unavailable')).not.toBeInTheDocument();
   });
 });

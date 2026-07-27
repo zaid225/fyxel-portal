@@ -443,6 +443,7 @@ export interface BlogResource {
   feed_all: string;
   feed_following: string;
   feed_latest: string;
+  feed_saved: string;
   feed_tabs_label: string;
   feed_top: string;
   follow: {
@@ -515,6 +516,14 @@ export interface BlogResource {
   related_heading: string;
   related_more_on_tag: string;
   retry: string;
+  save_failed: string;
+  save_post: string;
+  save_signin_prompt: string;
+  saved: {
+    empty_body: string;
+    empty_title: string;
+  };
+  saved_post: string;
   search_aria: string;
   search_clear: string;
   search_count: string;
@@ -575,6 +584,7 @@ export type BlogKey =
   | "feed_all"
   | "feed_following"
   | "feed_latest"
+  | "feed_saved"
   | "feed_tabs_label"
   | "feed_top"
   | "follow.error"
@@ -641,6 +651,12 @@ export type BlogKey =
   | "related_heading"
   | "related_more_on_tag"
   | "retry"
+  | "save_failed"
+  | "save_post"
+  | "save_signin_prompt"
+  | "saved.empty_body"
+  | "saved.empty_title"
+  | "saved_post"
   | "search_aria"
   | "search_clear"
   | "search_count"
@@ -1848,15 +1864,21 @@ export interface DomainsResource {
       untapped: string;
     };
     dialog_title: string;
+    export_aria: string;
+    export_cta: string;
     footer_cached: string;
     footer_fresh: string;
     insight_heading: string;
     liquidity_horizon: string;
     loading_hint: string;
+    loading_stage_1: string;
+    loading_stage_2: string;
     neglected_badge: string;
     neglected_icp_label: string;
     obvious_icp_label: string;
     opportunity_heading: string;
+    provider_unavailable_body: string;
+    provider_unavailable_title: string;
     reasoning_heading: string;
     recommendation: {
       drop: {
@@ -1876,6 +1898,8 @@ export interface DomainsResource {
     score_label: string;
     share_aria: string;
     share_cta: string;
+    stat_horizon_label: string;
+    stat_value_label: string;
     subject_dna_heading: string;
     value_level: {
       high: string;
@@ -1893,6 +1917,10 @@ export interface DomainsResource {
     not_implemented_title: string;
     unknown_title: string;
     validation_title: string;
+  };
+  format: {
+    docx: string;
+    pdf: string;
   };
   history: {
     col_billed: string;
@@ -1974,6 +2002,41 @@ export interface DomainsResource {
     remaining: string;
     unlimited: string;
   };
+  reports_panel: {
+    col_actions: string;
+    col_created: string;
+    col_report: string;
+    col_status: string;
+    download_cta: string;
+    download_failed: string;
+    empty_body: string;
+    empty_title: string;
+    format: {
+      csv: string;
+      pdf: string;
+      png: string;
+      pptx: string;
+      report_docx: string;
+      report_pdf: string;
+      zip: string;
+    };
+    intro: string;
+    refresh_cta: string;
+  };
+  selection_report: {
+    clear_selection: string;
+    download_cta: string;
+    download_failed: string;
+    generate_cta: string;
+    job_failed: string;
+    lane_unavailable_body: string;
+    lane_unavailable_title: string;
+    new_report_cta: string;
+    select_all_aria: string;
+    select_row_aria: string;
+    submitted_summary: string;
+    toolbar_count: string;
+  };
   share: {
     copied: string;
     copy_failed: string;
@@ -2005,6 +2068,7 @@ export interface DomainsResource {
     history: string;
     lookup: string;
     portfolios: string;
+    reports: string;
   };
   title: string;
   tool_slug_label: string;
@@ -2074,15 +2138,21 @@ export type DomainsKey =
   | "deep.competition_level.saturated"
   | "deep.competition_level.untapped"
   | "deep.dialog_title"
+  | "deep.export_aria"
+  | "deep.export_cta"
   | "deep.footer_cached"
   | "deep.footer_fresh"
   | "deep.insight_heading"
   | "deep.liquidity_horizon"
   | "deep.loading_hint"
+  | "deep.loading_stage_1"
+  | "deep.loading_stage_2"
   | "deep.neglected_badge"
   | "deep.neglected_icp_label"
   | "deep.obvious_icp_label"
   | "deep.opportunity_heading"
+  | "deep.provider_unavailable_body"
+  | "deep.provider_unavailable_title"
   | "deep.reasoning_heading"
   | "deep.recommendation.drop.description"
   | "deep.recommendation.drop.label"
@@ -2094,6 +2164,8 @@ export type DomainsKey =
   | "deep.score_label"
   | "deep.share_aria"
   | "deep.share_cta"
+  | "deep.stat_horizon_label"
+  | "deep.stat_value_label"
   | "deep.subject_dna_heading"
   | "deep.value_level.high"
   | "deep.value_level.low"
@@ -2107,6 +2179,8 @@ export type DomainsKey =
   | "errors.not_implemented_title"
   | "errors.unknown_title"
   | "errors.validation_title"
+  | "format.docx"
+  | "format.pdf"
   | "history.col_billed"
   | "history.col_cached"
   | "history.col_domains"
@@ -2175,6 +2249,35 @@ export type DomainsKey =
   | "quota.label"
   | "quota.remaining"
   | "quota.unlimited"
+  | "reports_panel.col_actions"
+  | "reports_panel.col_created"
+  | "reports_panel.col_report"
+  | "reports_panel.col_status"
+  | "reports_panel.download_cta"
+  | "reports_panel.download_failed"
+  | "reports_panel.empty_body"
+  | "reports_panel.empty_title"
+  | "reports_panel.format.csv"
+  | "reports_panel.format.pdf"
+  | "reports_panel.format.png"
+  | "reports_panel.format.pptx"
+  | "reports_panel.format.report_docx"
+  | "reports_panel.format.report_pdf"
+  | "reports_panel.format.zip"
+  | "reports_panel.intro"
+  | "reports_panel.refresh_cta"
+  | "selection_report.clear_selection"
+  | "selection_report.download_cta"
+  | "selection_report.download_failed"
+  | "selection_report.generate_cta"
+  | "selection_report.job_failed"
+  | "selection_report.lane_unavailable_body"
+  | "selection_report.lane_unavailable_title"
+  | "selection_report.new_report_cta"
+  | "selection_report.select_all_aria"
+  | "selection_report.select_row_aria"
+  | "selection_report.submitted_summary"
+  | "selection_report.toolbar_count"
   | "share.copied"
   | "share.copy_failed"
   | "signin.body"
@@ -2199,6 +2302,7 @@ export type DomainsKey =
   | "tabs.history"
   | "tabs.lookup"
   | "tabs.portfolios"
+  | "tabs.reports"
   | "title"
   | "tool_slug_label";
 

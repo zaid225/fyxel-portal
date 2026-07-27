@@ -6,6 +6,7 @@ import { RefreshCw, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Table,
   TableBody,
@@ -25,6 +26,10 @@ export interface DomainsResultsTableProps {
   refreshingDomain: string | null;
   onRefresh: (domain: string) => void;
   onOpenDeepReport: (domain: string) => void;
+  /** Ascii domains checked for the multi-select combined-report toolbar (Lookup tab). */
+  selected: Set<string>;
+  onToggleRow: (domain: string, checked: boolean) => void;
+  onToggleAll: (checked: boolean) => void;
 }
 
 function MoneyCell({ amount }: { amount: number }) {
@@ -67,11 +72,16 @@ export function DomainsResultsTable({
   refreshingDomain,
   onRefresh,
   onOpenDeepReport,
+  selected,
+  onToggleRow,
+  onToggleAll,
 }: DomainsResultsTableProps) {
   const { t, i18n } = useTranslation('domains');
 
   const validRows = rows.filter(isValuationRow);
   const invalidRows = rows.filter((r): r is DomainInvalidRow => !isValuationRow(r));
+  const allSelected = validRows.length > 0 && validRows.every((r) => selected.has(r.domain));
+  const someSelected = validRows.some((r) => selected.has(r.domain));
 
   return (
     <div className="space-y-4">
@@ -80,6 +90,14 @@ export function DomainsResultsTable({
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <Checkbox
+                    checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                    onCheckedChange={(checked) => onToggleAll(checked === true)}
+                    aria-label={t('selection_report.select_all_aria')}
+                    data-testid="domains-select-all"
+                  />
+                </TableHead>
                 <TableHead>{t('table.domain')}</TableHead>
                 <TableHead className="text-right">{t('table.auction')}</TableHead>
                 <TableHead className="text-right">{t('table.marketplace')}</TableHead>
@@ -94,6 +112,14 @@ export function DomainsResultsTable({
                 const isRefreshing = refreshingDomain === row.domain;
                 return (
                   <TableRow key={row.domain} data-testid={`domains-row-${row.domain}`}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selected.has(row.domain)}
+                        onCheckedChange={(checked) => onToggleRow(row.domain, checked === true)}
+                        aria-label={t('selection_report.select_row_aria', { domain: row.domain })}
+                        data-testid={`domains-select-${row.domain}`}
+                      />
+                    </TableCell>
                     <TableCell className="max-w-[16rem]">
                       <div className="font-medium truncate">{row.domain}</div>
                       {row.unicode !== row.domain ? (

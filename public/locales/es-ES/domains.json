@@ -15,7 +15,12 @@
     "bulk": "Bulk",
     "portfolios": "Portfolios",
     "alerts": "Alerts",
-    "history": "History"
+    "history": "History",
+    "reports": "Reports"
+  },
+  "format": {
+    "pdf": "PDF",
+    "docx": "DOCX"
   },
   "signin": {
     "title": "Sign in to value domains",
@@ -110,9 +115,52 @@
     "footer_fresh": "Analyzed {time}",
     "regenerate_cta": "Regenerate (premium)",
     "loading_hint": "Running the DNA analysis — this can take 10–20 seconds…",
+    "loading_stage_1": "Analyzing signals…",
+    "loading_stage_2": "Synthesizing DNA…",
     "close": "Close",
     "share_cta": "Share",
-    "share_aria": "Share this domain report"
+    "share_aria": "Share this domain report",
+    "export_cta": "Export",
+    "export_aria": "Export this domain as a report",
+    "stat_value_label": "Est. value",
+    "stat_horizon_label": "Liquidity horizon",
+    "provider_unavailable_title": "Valuation provider unavailable",
+    "provider_unavailable_body": "The domain appraisal service is temporarily unavailable right now (an authentication or billing issue on our end) — try again shortly."
+  },
+  "selection_report": {
+    "select_all_aria": "Select all rows",
+    "select_row_aria": "Select {domain}",
+    "toolbar_count": "{count, plural, one {# domain selected} other {# domains selected}}",
+    "generate_cta": "Generate report",
+    "clear_selection": "Clear selection",
+    "submitted_summary": "{count, plural, one {Report started for # domain} other {Report started for # domains}}",
+    "download_cta": "Download report",
+    "download_failed": "Couldn't get the download link",
+    "job_failed": "The report failed to generate",
+    "lane_unavailable_title": "Processing lane not configured",
+    "lane_unavailable_body": "Your report was queued but the background processor isn't configured in this environment yet.",
+    "new_report_cta": "Start another report"
+  },
+  "reports_panel": {
+    "intro": "Every export you've generated — bulk valuations, portfolio reports, and selection reports.",
+    "empty_title": "No reports yet",
+    "empty_body": "Generate one from the Lookup, Portfolios, or Bulk tab to see it here.",
+    "refresh_cta": "Refresh",
+    "col_report": "Report",
+    "col_status": "Status",
+    "col_created": "Created",
+    "col_actions": "Actions",
+    "download_cta": "Download",
+    "download_failed": "Couldn't get the download link",
+    "format": {
+      "report_pdf": "PDF",
+      "report_docx": "DOCX",
+      "csv": "CSV",
+      "pptx": "PPTX",
+      "pdf": "PDF",
+      "png": "PNG",
+      "zip": "ZIP"
+    }
   },
   "bulk": {
     "intro": "Value larger lists as a background export — up to 5,000 domains per batch. Free plan: up to 50 domains per batch. Pro: up to 2,000.",
@@ -168,11 +216,11 @@
     "member_added": "Added {time}",
     "share_cta": "Share",
     "no_valuation": "Not yet valued",
-    "pdf_report_cta": "PDF report",
-    "pdf_report_aria": "Generate a PDF report for {name}",
-    "pdf_report_download_cta": "Download PDF",
+    "pdf_report_cta": "Report",
+    "pdf_report_aria": "Generate a report for {name}",
+    "pdf_report_download_cta": "Download report",
     "pdf_report_download_failed": "Couldn't get the download link",
-    "pdf_report_job_failed": "The PDF report failed to generate",
+    "pdf_report_job_failed": "The report failed to generate",
     "pdf_report_not_found": "This portfolio couldn't be found",
     "pdf_report_lane_unavailable_title": "Processing lane not configured",
     "pdf_report_lane_unavailable_body": "Your report was queued but the background processor isn't configured in this environment yet. Check back once it's set up."
