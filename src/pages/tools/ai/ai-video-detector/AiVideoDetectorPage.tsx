@@ -1105,9 +1105,10 @@ interface DetectorShellProps {
 function DetectorShell({ toolFullSlug }: DetectorShellProps) {
   const { t } = useTranslation('tools');
   const { name: planName, planKey, isLoaded: planLoaded } = usePlan();
-  const { state, runUpload, reset } = useAsyncVideoDetection();
+  const { state, runUpload, runYoutube, reset } = useAsyncVideoDetection();
 
   const [file, setFile] = useState<File | null>(null);
+  const [youtubeUrl, setYoutubeUrl] = useState('');
   // Analysis options: video-frame + vision review are the always-on core;
   // the audio-track tier is the user's choice (default ON — fusion wins).
   const [analyzeAudio, setAnalyzeAudio] = useState(true);
@@ -1142,6 +1143,16 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
       void runUpload(file, { analyzeAudio });
     },
     [file, gated, busy, runUpload, analyzeAudio],
+  );
+
+  const submitYoutube = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = youtubeUrl.trim();
+      if (!trimmed || gated || busy) return;
+      void runYoutube(trimmed);
+    },
+    [youtubeUrl, gated, busy, runYoutube],
   );
 
   const canReset = state.phase !== 'idle';
@@ -1221,6 +1232,46 @@ function DetectorShell({ toolFullSlug }: DetectorShellProps) {
                 : t('video_detection.analyze', { defaultValue: 'Analyze video' })}
             </Button>
           </form>
+
+          {/* Full YouTube analysis via the residential home-worker (downloads on
+              a residential IP, then runs the same frame+audio pipeline). */}
+          <div className="space-y-2 rounded-md border border-dashed border-border bg-muted/10 p-3">
+            <Label htmlFor="aivid-yt-url" className="flex items-center gap-1.5">
+              <Youtube className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              {t('video_detection.youtube_full_label', { defaultValue: 'Or analyze a YouTube link' })}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {t('video_detection.youtube_full_help', {
+                defaultValue:
+                  'Paste a YouTube URL — it downloads through the residential worker and gets the same full frame + audio analysis. (For an instant, no-download peek, use the thumbnail check below.)',
+              })}
+            </p>
+            <form onSubmit={submitYoutube} className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                id="aivid-yt-url"
+                data-testid="aivid-yt-url"
+                type="url"
+                inputMode="url"
+                placeholder={t('video_detection.youtube_placeholder', {
+                  defaultValue: 'https://www.youtube.com/watch?v=…',
+                })}
+                value={youtubeUrl}
+                disabled={busy || gated}
+                onChange={(e) => setYoutubeUrl(e.target.value)}
+                className="flex-1"
+              />
+              <Button
+                type="submit"
+                variant="secondary"
+                className="gap-1.5"
+                disabled={!youtubeUrl.trim() || busy || gated}
+                data-testid="aivid-run-youtube"
+              >
+                <ScanSearch className="h-4 w-4" />
+                {t('video_detection.youtube_full_cta', { defaultValue: 'Analyze link' })}
+              </Button>
+            </form>
+          </div>
 
           {canReset ? (
             <Button

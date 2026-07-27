@@ -10918,6 +10918,9 @@ export interface ToolsResource {
     video_upload_help: string;
     video_upload_label: string;
     what_this_means: string;
+    youtube_full_cta: string;
+    youtube_full_help: string;
+    youtube_full_label: string;
     youtube_help: string;
     youtube_label: string;
     youtube_placeholder: string;
@@ -16526,6 +16529,9 @@ export type ToolsKey =
   | "video_detection.video_upload_help"
   | "video_detection.video_upload_label"
   | "video_detection.what_this_means"
+  | "video_detection.youtube_full_cta"
+  | "video_detection.youtube_full_help"
+  | "video_detection.youtube_full_label"
   | "video_detection.youtube_help"
   | "video_detection.youtube_label"
   | "video_detection.youtube_placeholder"

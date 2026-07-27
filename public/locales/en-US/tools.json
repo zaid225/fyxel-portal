@@ -6485,7 +6485,10 @@
     "thumb_readout": "Thumbnail AI-likelihood: {ai}%",
     "thumb_alt": "Video thumbnail",
     "thumb_caveat": "This is the thumbnail only — often a custom image, not a real frame. For a real verdict on the video itself, upload the file above.",
-    "thumb_placeholder": "YouTube, Shorts, or TikTok link…"
+    "thumb_placeholder": "YouTube, Shorts, or TikTok link…",
+    "youtube_full_label": "Or analyze a YouTube link",
+    "youtube_full_help": "Paste a YouTube URL — it downloads through the residential worker and gets the same full frame + audio analysis. (For an instant, no-download peek, use the thumbnail check below.)",
+    "youtube_full_cta": "Analyze link"
   },
   "blog_writer": {
     "appearance_heading": "Appearance",

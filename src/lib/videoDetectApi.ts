@@ -35,6 +35,8 @@ export type VideoJobSource = 'youtube' | 'upload';
 /** Terminal + in-flight statuses the poll endpoint can report. */
 export type VideoJobStatus =
   | 'awaiting_upload'
+  /** A pasted URL waiting for the residential home-worker to download it. */
+  | 'awaiting_download'
   | 'queued'
   | 'processing'
   | 'done'
@@ -380,6 +382,7 @@ function getField(body: Envelope, key: string): unknown {
 
 const KNOWN_STATUSES: VideoJobStatus[] = [
   'awaiting_upload',
+  'awaiting_download',
   'queued',
   'processing',
   'done',
