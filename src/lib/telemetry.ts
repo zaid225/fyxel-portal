@@ -48,6 +48,9 @@
 // `isConsentGranted('analytics')` so the SDK never sets a cookie pre-consent.
 
 import { isConsentGranted } from '@/stores/consentStore';
+// LOG-01 — first-party operational activity log (our own DB, not PostHog). Mirrors the un-gated
+// `page.view` in ActivityTracker; carries only the tool slug + event name (no user input).
+import { logActivity } from './activity';
 
 export type HeaderViewport = 'desktop' | 'mobile';
 
@@ -279,6 +282,7 @@ export const telemetry = {
     runnerKey: string;
   }) {
     capture('tool.run.started', props);
+    logActivity('tool.run.started', { tool_slug: props.toolSlug });
   },
 
   /**
@@ -321,6 +325,7 @@ export const telemetry = {
     errorMessage: string;
   }) {
     capture('tool.run.failed', props);
+    logActivity('tool.run.failed', { tool_slug: props.toolSlug, metadata: { code: props.errorCode } });
   },
 
   // ──────────────────────────────────────────────────────────────────────
