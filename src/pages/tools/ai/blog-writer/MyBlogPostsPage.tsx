@@ -40,7 +40,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TruncateWithTooltip } from '@/components/blog/TruncateWithTooltip';
 import { CoverArt, coverOf } from '@/pages/blog/BlogCards';
-import { backendFetch } from '@/lib/runners/backend-fetch';
+import { syncAvatarOnce } from '@/lib/avatar-sync';
 import { toast } from 'sonner';
 
 import {
@@ -697,13 +697,10 @@ export default function MyBlogPostsPage() {
 
   // Self-healing avatar sync (Clerk Backend API → users.avatar_url): pull the
   // caller's CURRENT Clerk photo so every blog surface (author page, comments)
-  // serves it. Previously only the own-author-page visit triggered this — an
-  // author who uploads a photo and works from My Posts never synced
-  // (user-reported 2026-07-23). Fire-and-forget, once per mount.
+  // serves it. Shared session-gated helper so bouncing between My Posts and the
+  // author page doesn't double-POST (fires once per ~10 min). Fire-and-forget.
   useEffect(() => {
-    void backendFetch('/api/me/profile/avatar-sync', { method: 'POST' }).catch(() => {
-      // fail-soft — initials fallback remains
-    });
+    void syncAvatarOnce();
   }, []);
 
   const query = useInfiniteQuery<BlogOwnPostsPage, Error>({

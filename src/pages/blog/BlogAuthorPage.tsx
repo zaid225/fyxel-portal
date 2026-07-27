@@ -13,12 +13,12 @@
 // a NON-uploader always falls back to the initials monogram (never a Clerk
 // auto-generated default). <UserAvatar> renders that monogram.
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '@clerk/clerk-react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { backendFetch } from '@/lib/runners/backend-fetch';
+import { syncAvatarOnce } from '@/lib/avatar-sync';
 import { Loader2, PenLine, UserRound } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -73,20 +73,15 @@ export default function BlogAuthorPage() {
 
   // Self-healing avatar sync (Clerk Backend API): when the OWNER views their own
   // page, ask the backend to pull the current Clerk photo into users.avatar_url
-  // (covers dev where the Clerk webhook isn't wired). Fire-and-forget, once per
-  // mount; on success refetch so the synced photo paints for everyone.
+  // (covers dev where the Clerk webhook isn't wired). Session-gated shared helper
+  // so bouncing between here and My Posts doesn't double-POST; on a sync that
+  // actually ran, refetch so the synced photo paints for everyone.
   const queryClient = useQueryClient();
-  const syncedRef = useRef(false);
   useEffect(() => {
-    if (!isOwner || syncedRef.current) return;
-    syncedRef.current = true;
-    void backendFetch('/api/me/profile/avatar-sync', { method: 'POST' })
-      .then((res) => {
-        if (res.ok) void queryClient.invalidateQueries({ queryKey: ['blog', 'public', 'author'] });
-      })
-      .catch(() => {
-        // fail-soft — the initials fallback stays
-      });
+    if (!isOwner) return;
+    void syncAvatarOnce().then((synced) => {
+      if (synced) void queryClient.invalidateQueries({ queryKey: ['blog', 'public', 'author'] });
+    });
   }, [isOwner, queryClient]);
 
   // A deployed-but-unknown username surfaces as BlogApiError('NOT_FOUND'); a

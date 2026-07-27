@@ -18,9 +18,18 @@ interface BlogEngagementProps {
   commentCount?: number;
   /** Post uuid — enables the realtime comment channel (absent → polling only). */
   postId?: string | null;
+  /** Bubbles the reader's reconciled like/dislike totals up to the page pill. */
+  onReactionCountsChange?: (likes: number, dislikes: number) => void;
 }
 
-export function BlogEngagement({ slug, likes, dislikes, commentCount, postId }: BlogEngagementProps) {
+export function BlogEngagement({
+  slug,
+  likes,
+  dislikes,
+  commentCount,
+  postId,
+  onReactionCountsChange,
+}: BlogEngagementProps) {
   // Touch the namespace here so the whole region suspends together (not once
   // per child) under the caller's Suspense boundary.
   useTranslation('blog-community');
@@ -28,7 +37,12 @@ export function BlogEngagement({ slug, likes, dislikes, commentCount, postId }: 
   return (
     <>
       <div className="mx-auto mt-10 w-full max-w-[68ch] px-4">
-        <ReactionsBar slug={slug} initialLikes={likes} initialDislikes={dislikes} />
+        <ReactionsBar
+          slug={slug}
+          initialLikes={likes}
+          initialDislikes={dislikes}
+          onCountsChange={onReactionCountsChange}
+        />
       </div>
 
       <CommentsSection slug={slug} totalCount={commentCount} postId={postId} />

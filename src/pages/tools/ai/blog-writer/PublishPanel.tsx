@@ -561,7 +561,13 @@ export function PublishPanel({
               </span>
               <Select
                 value={liveVisibility}
-                onValueChange={(v) => liveVisMutation.mutate(v as BlogVisibility)}
+                onValueChange={(v) => {
+                  // Clear any prior success/error first so a stale green "Saved"
+                  // can't sit beside a freshly-picked value before this mutation
+                  // settles.
+                  liveVisMutation.reset();
+                  liveVisMutation.mutate(v as BlogVisibility);
+                }}
                 disabled={liveVisMutation.isPending}
               >
                 <SelectTrigger className="h-8 w-44 text-xs" data-testid="blog-live-visibility-select">

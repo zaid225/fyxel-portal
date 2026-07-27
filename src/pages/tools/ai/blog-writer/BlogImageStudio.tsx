@@ -229,7 +229,18 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
   const runImport = useCallback(async () => {
     if (!draftId) return;
     const url = importUrl.trim();
-    if (!/^https:\/\//i.test(url)) {
+    // Strengthened client gate (the backend still sniffs the actual bytes, so we
+    // deliberately do NOT require an image extension): the value must parse as a
+    // URL, be https, and point at a real dotted host. This rejects obvious
+    // non-URLs early instead of round-tripping them to the importer.
+    let validUrl = false;
+    try {
+      const parsed = new URL(url);
+      validUrl = parsed.protocol === 'https:' && parsed.hostname.includes('.');
+    } catch {
+      validUrl = false;
+    }
+    if (!validUrl) {
       toast.error(t('errors.INVALID_URL', { defaultValue: 'Enter a valid https:// image URL.' }));
       return;
     }

@@ -14,7 +14,7 @@
 //   • Editorial: big-type hero, ~68ch measure, theme-aware tokens, tiny
 //     reading-progress bar (rAF scroll hook, no lib).
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -515,6 +515,14 @@ export default function BlogPublicPage() {
   useSeoHead(seoTitle, seoDescription, post?.seo?.canonicalUrl?.trim() || canonicalUrl);
   useReaderFonts(post?.fontsHref ?? null);
 
+  // Reconciled reaction totals lifted from ReactionsBar (below). The cached post
+  // payload is a point-in-time snapshot, so after the reader reacts the pill must
+  // read this override instead of the stale `post.counts` to avoid a wrong total.
+  const [reactionOverride, setReactionOverride] = useState<{ likes: number; dislikes: number } | null>(null);
+  const handleReactionCounts = useCallback((likes: number, dislikes: number) => {
+    setReactionOverride({ likes, dislikes });
+  }, []);
+
   useEffect(() => {
     if (!post) return;
     return applyOgMeta({
@@ -602,8 +610,11 @@ export default function BlogPublicPage() {
   const readMinutes = estimateReadMinutes(post.html);
   // Floating engagement summary — only when the post already has reactions or
   // comments (fail-soft: a quiet post shows no pill). It scrolls to the full
-  // engagement region below.
-  const totalReactions = post.counts.likes + post.counts.dislikes;
+  // engagement region below. Prefer the reconciled override (set once the reader
+  // reacts) over the cached snapshot so the pill can't go stale.
+  const pillLikes = reactionOverride?.likes ?? post.counts.likes;
+  const pillDislikes = reactionOverride?.dislikes ?? post.counts.dislikes;
+  const totalReactions = pillLikes + pillDislikes;
   const showEngagementSummary = totalReactions > 0 || post.counts.comments > 0;
   const scrollToEngagement = () => {
     const el = document.getElementById('blog-engagement');
@@ -1062,6 +1073,7 @@ export default function BlogPublicPage() {
               dislikes={post.counts.dislikes}
               commentCount={post.counts.comments}
               postId={post.id}
+              onReactionCountsChange={handleReactionCounts}
             />
           </Suspense>
         </div>

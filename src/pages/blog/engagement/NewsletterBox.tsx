@@ -105,6 +105,9 @@ export function NewsletterBox({ variant = 'card', className }: NewsletterBoxProp
           id={`newsletter-email-${variant}`}
           type="email"
           autoComplete="email"
+          // RFC 5321 caps an email address at 254 chars — bound the field so a
+          // paste can't push an absurd value at the tolerant client validator.
+          maxLength={254}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           onBlur={() => setTouched(true)}

@@ -649,6 +649,16 @@ export function CommentsSection({
   const [reportingId, setReportingId] = useState<string | null>(null);
   const [reportedIds, setReportedIds] = useState<Set<string>>(() => new Set());
 
+  // Header count — never regress below the loaded reality. The server's
+  // `totalCount` snapshot omits replies (and lags a just-posted comment), so
+  // take the max of it and the loaded top-level rows PLUS their reply counts, so
+  // threads are counted and a fresh reply/comment can only push the number up.
+  const loadedCount = useMemo(
+    () => list.comments.reduce((sum, c) => sum + 1 + Math.max(0, c.replyCount), 0),
+    [list.comments],
+  );
+  const headerCount = Math.max(totalCount ?? 0, loadedCount);
+
   // Feature-detect: the whole surface hides when the backend isn't deployed.
   if (list.unavailable) return null;
 
@@ -703,7 +713,7 @@ export function CommentsSection({
         {t('blog-community:comments.heading', { defaultValue: 'Comments' })}
         <span className="ml-2 text-sm font-normal text-muted-foreground">
           {t('blog-community:comments.count', {
-            count: Math.max(totalCount ?? 0, list.comments.length),
+            count: headerCount,
             defaultValue: '{count, plural, =0 {No comments yet} one {# comment} other {# comments}}',
           })}
         </span>

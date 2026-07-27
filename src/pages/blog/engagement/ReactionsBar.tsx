@@ -8,7 +8,7 @@
 import { useTranslation } from 'react-i18next';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { cn } from '@/lib/utils';
 import { useReactions } from './useBlogEngagement';
@@ -18,14 +18,27 @@ interface ReactionsBarProps {
   slug: string;
   initialLikes: number;
   initialDislikes: number;
+  /**
+   * Fires on every reconciled count change (optimistic click AND server
+   * reconcile), so an out-of-band summary — the reader's floating engagement
+   * pill — can reflect a reaction without re-reading the cached post payload.
+   */
+  onCountsChange?: (likes: number, dislikes: number) => void;
 }
 
-export function ReactionsBar({ slug, initialLikes, initialDislikes }: ReactionsBarProps) {
+export function ReactionsBar({ slug, initialLikes, initialDislikes, onCountsChange }: ReactionsBarProps) {
   const { t } = useTranslation('blog-community');
   const { likes, dislikes, mine, disabled, react } = useReactions(slug, {
     likes: initialLikes,
     dislikes: initialDislikes,
   });
+
+  // Lift the reconciled totals to any interested parent. The hook's `state` is
+  // the single source of truth (optimistic delta → server reconcile), so
+  // mirroring it here keeps the pill honest without a second fetch.
+  useEffect(() => {
+    onCountsChange?.(likes, dislikes);
+  }, [likes, dislikes, onCountsChange]);
 
   // Surface a single error toast per session if the endpoint is missing, so a
   // frozen control is explained rather than silently inert.
