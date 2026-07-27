@@ -37,6 +37,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Layout, FullWidthLayout } from '@/components/layout/Layout';
 import { SessionExpiryListener } from '@/components/SessionExpiryListener';
+import { ActivityTracker } from '@/components/ActivityTracker';
 import { CatalogPrefetcher } from '@/components/CatalogPrefetcher';
 import { OnboardingGate } from '@/components/onboarding/OnboardingGate';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
@@ -126,6 +127,7 @@ const History = lazy(() => import('@/pages/history'));
 // Four widgets: favorites preview, recent, trending, quick actions.
 const Dashboard = lazy(() => import('@/pages/dashboard'));
 const AdminFinance = lazy(() => import('@/pages/admin/finance'));
+const AdminActivity = lazy(() => import('@/pages/admin/activity'));
 // /media-lab — server-side video/audio conversion via the standalone Node media
 // platform (node-processor-app). Protected (uploads + jobs are user-scoped); the
 // node API verifies the same Clerk JWT the portal issues.
@@ -181,6 +183,8 @@ function App() {
       {/* T-AUTH-09: subscribe once to `session.expired` events fired by lib/api.ts.
           Lives outside <Routes> so the subscription survives route changes. */}
       <SessionExpiryListener />
+      {/* LOG-01: activity tracker — wires the auth token + logs page views. Renders nothing. */}
+      <ActivityTracker />
       {/* T-68: prefetch the public tool catalog on app mount so the sidebar has
           data on first paint of any route (sidebar-navigation-prd.md v2 §12.1). */}
       <CatalogPrefetcher />
@@ -332,6 +336,19 @@ function App() {
               </Layout>
             }
             path="/admin/finance"
+          />
+        </Route>
+        {/* Admin activity-log viewer — gated by ADMIN_ACCESS (super_admin bypasses). */}
+        <Route element={<ProtectedRoute requires={PERMISSIONS.ADMIN_ACCESS} />}>
+          <Route
+            element={
+              <Layout>
+                <S>
+                  <AdminActivity />
+                </S>
+              </Layout>
+            }
+            path="/admin/activity"
           />
         </Route>
         <Route
