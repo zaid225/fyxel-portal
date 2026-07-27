@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient, type UseQueryResult } from '@tan
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { api, ApiError } from '@/lib/api';
 
-export type RangeDays = 7 | 30 | 90;
+export type RangeDays = 7 | 30 | 90 | 365;
 
 export interface RevenueResponse {
   window_days: number;

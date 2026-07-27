@@ -2100,6 +2100,7 @@ export interface FinanceResource {
   };
   range: {
     d30: string;
+    d365: string;
     d7: string;
     d90: string;
     label: string;
@@ -2214,6 +2215,7 @@ export type FinanceKey =
   | "provider.runpod"
   | "provider.supabase"
   | "range.d30"
+  | "range.d365"
   | "range.d7"
   | "range.d90"
   | "range.label"

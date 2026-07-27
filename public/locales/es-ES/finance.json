@@ -7,7 +7,8 @@
     "label": "Window",
     "d7": "7 days",
     "d30": "30 days",
-    "d90": "90 days"
+    "d90": "90 days",
+    "d365": "1 año"
   },
   "kpi": {
     "mrr": "MRR",

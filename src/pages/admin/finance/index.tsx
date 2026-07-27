@@ -72,6 +72,18 @@ export default function AdminFinancePage() {
     lines.push(row('Cost by provider', 'Provider', 'Type', 'USD'));
     (m?.cost_by_provider ?? []).forEach((c) => lines.push(row('', c.provider, c.type ?? '', c.usd)));
     lines.push('');
+    // Estimate vs. actuals — tracked per-run vs reconciled invoice + drift (mirrors the dashboard card).
+    const perRun = (m?.cost_by_provider ?? []).filter((c) => c.type === 'per_run');
+    const trackedOf = (p: string) => perRun.find((c) => c.provider === p)?.usd ?? 0;
+    const recon = m?.cost_reconciled_by_provider ?? [];
+    if (recon.length > 0) {
+      const orActual = recon.find((x) => x.provider === 'openrouter')?.actual_usd ?? 0;
+      const gpuActual = recon.filter((x) => x.provider === 'modal' || x.provider === 'runpod').reduce((s, x) => s + x.actual_usd, 0);
+      lines.push(row('Estimate vs actuals', 'Provider', 'Tracked USD', 'Actual USD', 'Drift USD'));
+      lines.push(row('', 'openrouter', trackedOf('openrouter'), orActual, orActual - trackedOf('openrouter')));
+      lines.push(row('', 'gpu', trackedOf('gpu'), gpuActual, gpuActual - trackedOf('gpu')));
+      lines.push('');
+    }
     lines.push(row('Per-plan margin', 'Plan', 'Revenue USD', 'Cost USD', 'Margin USD', 'Underwater'));
     (m?.per_plan ?? []).forEach((p) => lines.push(row('', p.plan, p.revenue_usd, p.cost_usd, p.margin_usd, p.underwater)));
     lines.push('');
@@ -100,6 +112,7 @@ export default function AdminFinancePage() {
               <SelectItem value="7">{t('range.d7')}</SelectItem>
               <SelectItem value="30">{t('range.d30')}</SelectItem>
               <SelectItem value="90">{t('range.d90')}</SelectItem>
+              <SelectItem value="365">{t('range.d365')}</SelectItem>
             </SelectContent>
           </Select>
           <Button variant="outline" size="sm" onClick={onCsv}>
