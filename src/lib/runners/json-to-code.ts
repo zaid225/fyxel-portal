@@ -441,8 +441,10 @@ function jsonToPython(inputs: RunInputs): RunOutputs {
   if (root.kind !== 'object') {
     const rootName = pascalCase(asString(inputs.root_name, 'Root'));
     const alias = `${rootName} = ${renderPythonType(root, needsTyping, needsAny)}`;
-    // If the alias introduced new imports, the existing `imports` block
-    // is already correct because `needsTyping` is shared. Recompute.
+    // The alias render can set needsAny AFTER the earlier Any-add ran — without
+    // re-adding here, a null/[] root emitted `Optional[Any]` with `Any` missing
+    // from the import line (NameError at import time). Recompute with it.
+    if (needsAny.v) needsTyping.add('Any');
     const recomputed =
       needsTyping.size > 0
         ? `from typing import ${[...needsTyping].sort().join(', ')}\n\n`

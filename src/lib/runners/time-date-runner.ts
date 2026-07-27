@@ -38,6 +38,20 @@ function asNumber(v: unknown, dflt: number): number {
   return dflt;
 }
 
+/**
+ * Make offset-less ISO datetimes deterministic: `new Date('2024-06-15T10:30')`
+ * parses in the BROWSER'S local zone, so the same displayed input produced
+ * different unix/rfc outputs per viewer timezone. Treat a zone-less datetime as
+ * UTC by appending 'Z' (date-only strings already parse as UTC per spec;
+ * strings carrying Z or ±hh:mm pass through untouched).
+ */
+function normalizeOffsetlessIso(s: string): string {
+  const t = s.trim();
+  return /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(t)
+    ? `${t.replace(' ', 'T')}Z`
+    : t;
+}
+
 // ──────────────────────────────────────────────────────────────────────
 // 1. unix_timestamp_converter
 //    direction = 'to_iso' | 'to_unix'
@@ -60,7 +74,7 @@ function unixTimestampConverter(inputs: RunInputs): RunOutputs {
   }
   if (direction === 'to_unix') {
     const iso = requireString(inputs, 'iso');
-    const d = new Date(iso);
+    const d = new Date(normalizeOffsetlessIso(iso));
     if (isNaN(d.getTime())) throw new ValidationError(`'${iso}' is not a valid date string`);
     return {
       timestamp_seconds: Math.floor(d.getTime() / 1000),
@@ -196,7 +210,7 @@ function dateDifference(inputs: RunInputs): RunOutputs {
 function isoDateFormatter(inputs: RunInputs): RunOutputs {
   const input = requireString(inputs, 'datetime');
   const format = asString(inputs.format, 'iso');
-  const d = new Date(input);
+  const d = new Date(normalizeOffsetlessIso(input));
   if (isNaN(d.getTime())) throw new ValidationError(`'${input}' is not a valid date`);
   let formatted: string;
   switch (format) {
@@ -228,7 +242,16 @@ function ageCalculator(inputs: RunInputs): RunOutputs {
   const refStr = asString(inputs.reference_date, '');
   const birth = new Date(birthStr);
   if (isNaN(birth.getTime())) throw new ValidationError(`'birth_date' is invalid`);
-  const ref = refStr === '' ? new Date() : new Date(refStr);
+  // birth_date arrives date-only (<input type="date">) → parses as UTC midnight,
+  // and the math below reads getUTC* fields. The default "today" must therefore
+  // be the user's LOCAL calendar date lifted into UTC-field space — a bare
+  // `new Date()` is a local instant whose UTC date is YESTERDAY for positive
+  // offsets until the offset passes (e.g. IST: age didn't increment until
+  // 05:30 on the user's birthday morning).
+  const now = new Date();
+  const ref = refStr === ''
+    ? new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
+    : new Date(refStr);
   if (isNaN(ref.getTime())) throw new ValidationError(`'reference_date' is invalid`);
   if (ref < birth) throw new ValidationError(`Reference date cannot be earlier than birth date`);
 

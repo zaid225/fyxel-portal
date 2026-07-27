@@ -57,7 +57,7 @@ function Body({ slug }: { slug: string }) {
           </div>
           <Button onClick={run} disabled={state.status === 'running'} size="lg" className="gap-2" data-testid="mtp-run"><Play className="h-4 w-4" />{t('meeting_time_planner.plan_cta')}</Button>
         </CardContent></Card>
-      {state.status === 'error' ? <Alert variant="destructive"><AlertTitle>{t('shell.error_unknown')}</AlertTitle>{state.em ? <AlertDescription>{state.em}</AlertDescription> : null}</Alert> : null}
+      {state.status === 'error' ? <Alert variant="destructive"><AlertTitle>{t(state.ec === 'VALIDATION_FAILED' ? 'shell.error_validation' : 'shell.error_unknown')}</AlertTitle>{state.em ? <AlertDescription>{state.em}</AlertDescription> : null}</Alert> : null}
       {slots ? (
         <Card><CardHeader><CardTitle className="text-lg">{t('meeting_time_planner.grid_heading')}</CardTitle></CardHeader>
           <CardContent className="space-y-3">

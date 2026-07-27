@@ -96,6 +96,11 @@ function Body() {
   const [recording, setRecording] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
+  // The onresult closure captures state at start() time — reading appendMode
+  // through a ref keeps the "Append to existing text" toggle live during a
+  // recording session (it's the one knob NOT disabled while recording).
+  const appendModeRef = useRef(appendMode);
+  appendModeRef.current = appendMode;
 
   // Clean up on unmount.
   useEffect(() => {
@@ -125,7 +130,7 @@ function Body() {
         else interimChunk += text;
       }
       if (finalChunk) {
-        setTranscript((prev) => (appendMode ? prev + finalChunk : finalChunk));
+        setTranscript((prev) => (appendModeRef.current ? prev + finalChunk : finalChunk));
         setInterimText('');
       } else {
         setInterimText(interimChunk);
@@ -295,6 +300,11 @@ function Body() {
             data-testid="stt-transcript"
             value={transcript + (interimText ? `\n${interimText}` : '')}
             onChange={(e) => setTranscript(e.target.value)}
+            // While recording, the value blends `transcript + interim`; a manual
+            // edit would bake interim words into `transcript` and the next final
+            // result would append them AGAIN (duplicated text). Read-only during
+            // capture; editable the moment recording stops.
+            readOnly={recording}
             rows={10}
             placeholder={t('speech_to_text.empty_placeholder', { defaultValue: 'Click "Start recording" and speak. Transcript appears here.' })}
             className="font-sans text-sm resize-y"

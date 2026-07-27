@@ -37,7 +37,11 @@ function Body() {
     return () => clearInterval(id);
   }, []);
 
-  const targetMs = new Date(target).getTime();
+  // A cleared/invalid datetime-local field yields NaN, and NaN propagates
+  // through Math.max → the grid rendered literal "NaN" in all four cells.
+  // Treat an invalid target as "no countdown" (zeroed → shows the done state).
+  const rawTargetMs = new Date(target).getTime();
+  const targetMs = Number.isFinite(rawTargetMs) ? rawTargetMs : now;
   const remainMs = Math.max(0, targetMs - now);
   const sec = Math.floor(remainMs / 1000);
   const days = Math.floor(sec / 86400);

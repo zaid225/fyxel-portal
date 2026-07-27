@@ -96,6 +96,10 @@ function factorial(n: number): number {
   if (Number.isInteger(n) && n >= 0 && n < 171) {
     let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
   }
+  // Gamma has poles at non-positive integers, but floating-point sin(πn) isn't
+  // exactly 0 — (-3)! returned huge finite garbage that slipped past the
+  // "not finite" guard. Reject explicitly.
+  if (Number.isInteger(n) && n < 0) return NaN;
   return gamma(n + 1);
 }
 

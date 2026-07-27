@@ -29,10 +29,20 @@ function Body({ slug }: { slug: string }) {
   const [paper, setPaper] = useState('#fefce8');
   const [out, setOut] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
   async function run() {
+    if (running) return;
     setErr(null);
-    const r = await textRunner.run({ toolId: 'text.text_to_handwriting', toolSlug: slug, inputs: { text, font, size: Number(size), ink, paper } });
-    if (r.ok) setOut(String((r.outputs as Record<string, unknown>).png_data_url ?? '')); else { setOut(''); setErr(r.errorMessage); }
+    setRunning(true);
+    try {
+      // Clamp client-side too — the Input's min/max only affects the native
+      // spinner, not typed values (the runner clamps as well, belt+suspenders).
+      const clampedSize = Math.max(12, Math.min(96, Number(size) || 32));
+      const r = await textRunner.run({ toolId: 'text.text_to_handwriting', toolSlug: slug, inputs: { text, font, size: clampedSize, ink, paper } });
+      if (r.ok) setOut(String((r.outputs as Record<string, unknown>).png_data_url ?? '')); else { setOut(''); setErr(r.errorMessage); }
+    } finally {
+      setRunning(false);
+    }
   }
   return (
     <div className="space-y-6">
@@ -50,13 +60,13 @@ function Body({ slug }: { slug: string }) {
             <div className="space-y-1.5"><Label htmlFor="tth-ink" className="text-xs">{t('text_to_handwriting.ink_label')}</Label><ColorInput id="tth-ink" value={ink} onChange={setInk} data-testid="tth-ink" /></div>
             <div className="space-y-1.5"><Label htmlFor="tth-paper" className="text-xs">{t('text_to_handwriting.paper_label')}</Label><ColorInput id="tth-paper" value={paper} onChange={setPaper} data-testid="tth-paper" /></div>
           </div>
-          <Button onClick={run} disabled={!text.trim()} size="lg" className="gap-2" data-testid="tth-run"><Play className="h-4 w-4" />{t('shell.run_cta')}</Button>
+          <Button onClick={run} disabled={!text.trim() || running} size="lg" className="gap-2" data-testid="tth-run"><Play className="h-4 w-4" />{running ? t('shell.running_cta') : t('shell.run_cta')}</Button>
         </CardContent></Card>
       {err ? <Alert variant="destructive"><AlertTitle>{t('shell.error_validation')}</AlertTitle><AlertDescription>{err}</AlertDescription></Alert> : null}
       {out ? (
         <Card><CardHeader><CardTitle className="text-lg">{t('shell.output_heading')}</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <img src={out} alt="" className="mx-auto rounded-md border max-w-full" data-testid="tth-image" />
+            <img src={out} alt={t('text_to_handwriting.output_alt', { defaultValue: 'Your text rendered as handwriting' })} className="mx-auto rounded-md border max-w-full" data-testid="tth-image" />
             <Button asChild variant="outline" size="sm" className="gap-2" data-testid="tth-download"><a href={out} download="handwriting.png"><Download className="h-4 w-4" />{t('text_to_handwriting.download_cta')}</a></Button>
           </CardContent></Card>
       ) : null}

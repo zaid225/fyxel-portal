@@ -122,16 +122,20 @@ function Body() {
             </div>
             <div className="space-y-1">
               <Label htmlFor="tb-start">{t('timetable_builder.start', { defaultValue: 'Start' })}</Label>
-              <Input id="tb-start" data-testid="tb-start" type="number" min={0} max={23} step={1}
+              {/* Clamped to the grid's visible window (HOURS = 8..20) — an
+                  out-of-window block previously saved fine but never rendered
+                  in the grid or the PNG export, and with no clear-all it was
+                  unremovable orphaned state. */}
+              <Input id="tb-start" data-testid="tb-start" type="number" min={8} max={20} step={1}
                 value={form.start}
-                onChange={(e) => setForm({ ...form, start: Math.max(0, Math.min(23, Number(e.target.value) || 0)) })}
+                onChange={(e) => setForm({ ...form, start: Math.max(8, Math.min(20, Number(e.target.value) || 8)) })}
               />
             </div>
             <div className="space-y-1">
               <Label htmlFor="tb-end">{t('timetable_builder.end', { defaultValue: 'End' })}</Label>
-              <Input id="tb-end" data-testid="tb-end" type="number" min={1} max={24} step={1}
+              <Input id="tb-end" data-testid="tb-end" type="number" min={9} max={21} step={1}
                 value={form.end}
-                onChange={(e) => setForm({ ...form, end: Math.max(1, Math.min(24, Number(e.target.value) || 0)) })}
+                onChange={(e) => setForm({ ...form, end: Math.max(9, Math.min(21, Number(e.target.value) || 9)) })}
               />
             </div>
             <div className="space-y-1">

@@ -39,8 +39,11 @@ const GRADE_LETTER_4_0: Record<string, number> = {
   'F': 0.0,
 };
 
+// Keys uppercase so the case-insensitive lookup below works — the natural
+// typings "hd" / "cr" / "p" previously missed the mixed-case 'Cr' key and the
+// row was silently dropped from the GPA as an unrecognized grade.
 const GRADE_LETTER_5_0: Record<string, number> = {
-  HD: 5.0, D: 4.0, Cr: 3.0, P: 2.0, F: 0.0,
+  HD: 5.0, D: 4.0, CR: 3.0, P: 2.0, F: 0.0,
 };
 
 const GRADE_LETTER_10_0: Record<string, number> = {
@@ -60,7 +63,7 @@ function gradeToPoints(grade: string, scale: Scale): number | null {
     return n;
   }
   if (scale === '4.0') return GRADE_LETTER_4_0[g.toUpperCase()] ?? null;
-  if (scale === '5.0') return GRADE_LETTER_5_0[g] ?? null;
+  if (scale === '5.0') return GRADE_LETTER_5_0[g.toUpperCase()] ?? null;
   if (scale === '10.0') return GRADE_LETTER_10_0[g.toUpperCase()] ?? null;
   return null;
 }

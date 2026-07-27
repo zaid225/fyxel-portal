@@ -94,9 +94,13 @@ function Body() {
       setError(t('handwriting_ocr.err_unsupported', { defaultValue: 'Unsupported file type. Pick an image or a PDF.' }));
       return;
     }
-    // Clean up any previously-issued object URLs.
-    if (imageUrl !== null) URL.revokeObjectURL(imageUrl);
-
+    // Size cap before arrayBuffer()/Tesseract — an unbounded upload can hang or
+    // crash the tab mid-OCR with no feedback (50 MB is generous for a scan).
+    const MAX_OCR_BYTES = 50 * 1024 * 1024;
+    if (f.size > MAX_OCR_BYTES) {
+      setError(t('handwriting_ocr.err_too_large', { defaultValue: 'File is too large. Maximum size is 50 MB.' }));
+      return;
+    }
     setFile(f);
     setFileKind(kind);
     resetResult();

@@ -55,18 +55,20 @@ interface RunState {
 }
 const INITIAL: RunState = { status: 'idle', css: null, variant: null, errorCode: null, errorMessage: null, durationMs: null };
 
-// Markup for each loader variant. The runner outputs CSS for class
-// names like `.spinner`, `.dual-ring`, etc. — we render the matching DOM.
+// Markup for each loader variant. The runner scopes ALL of its CSS to the
+// `.loader` class regardless of variant — every preview root must carry it
+// (previously only variant-specific classes were rendered, so the preview
+// stayed unstyled/empty for all 8 variants).
 function previewMarkup(variant: Variant): React.ReactElement {
   switch (variant) {
-    case 'spinner': return <div className="spinner" />;
-    case 'dual_ring': return <div className="dual-ring" />;
-    case 'dots_bounce': return <div className="dots-bounce"><div /><div /><div /></div>;
-    case 'pulse': return <div className="pulse" />;
-    case 'bars': return <div className="bars"><div /><div /><div /><div /></div>;
-    case 'ripple': return <div className="ripple"><div /><div /></div>;
-    case 'ellipsis': return <div className="ellipsis"><div /><div /><div /><div /></div>;
-    case 'fading_circle': return <div className="fading-circle" />;
+    case 'spinner': return <div className="loader spinner" />;
+    case 'dual_ring': return <div className="loader dual-ring" />;
+    case 'dots_bounce': return <div className="loader dots-bounce"><div /><div /><div /></div>;
+    case 'pulse': return <div className="loader pulse" />;
+    case 'bars': return <div className="loader bars"><div /><div /><div /><div /></div>;
+    case 'ripple': return <div className="loader ripple"><div /><div /></div>;
+    case 'ellipsis': return <div className="loader ellipsis"><div /><div /><div /><div /></div>;
+    case 'fading_circle': return <div className="loader fading-circle" />;
   }
 }
 

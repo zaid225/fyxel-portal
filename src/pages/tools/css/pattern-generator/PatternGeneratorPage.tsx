@@ -65,7 +65,13 @@ function Body({ toolFullSlug }: BodyProps) {
     const result = await cssRunner.run({
       toolId: 'css.pattern_generator',
       toolSlug: toolFullSlug,
-      inputs: { pattern, color_a: colorA, color_b: colorB, size: Number(size) },
+      // Map UI option values to the runner's enum — 'checkered'/'diagonal'
+      // previously reached the runner verbatim and ALWAYS threw
+      // ValidationError (2 of the 5 options were broken by construction).
+      inputs: {
+        pattern: pattern === 'checkered' ? 'checkerboard' : pattern === 'diagonal' ? 'diagonal_lines' : pattern,
+        color_a: colorA, color_b: colorB, size: Number(size),
+      },
     });
     if (result.ok) {
       const css = typeof result.outputs.css === 'string' ? result.outputs.css : null;

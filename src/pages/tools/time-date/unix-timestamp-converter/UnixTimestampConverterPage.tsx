@@ -75,7 +75,14 @@ function Body({ toolFullSlug }: BodyProps) {
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="utc-dir">{t('unix_timestamp_converter.direction_label')}</Label>
-              <Select value={direction} onValueChange={(v) => setDirection(v as Dir)}>
+              <Select value={direction} onValueChange={(v) => {
+                const dir = v as Dir;
+                setDirection(dir);
+                // Re-seed the value for the new mode — keeping the old one sent
+                // a unix digit-string as `iso` (confusing "not a valid date").
+                setValue(dir === 'to_iso' ? String(Math.floor(Date.now() / 1000)) : new Date().toISOString());
+                setState(INITIAL);
+              }}>
                 <SelectTrigger id="utc-dir" data-testid="utc-dir"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {DIRS.map((d) => <SelectItem key={d} value={d}>{t(`unix_timestamp_converter.direction_options.${d}`)}</SelectItem>)}

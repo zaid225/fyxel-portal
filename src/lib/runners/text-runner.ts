@@ -930,11 +930,15 @@ function textToHandwriting(inputs: { text?: unknown; font?: unknown; size?: unkn
   const text = typeof inputs.text === 'string' ? inputs.text : '';
   if (!text) throw new Error(`Input 'text' is required.`);
   const font = typeof inputs.font === 'string' ? inputs.font : 'Caveat';
-  const size = typeof inputs.size === 'number' ? inputs.size : 32;
+  // Clamp every numeric knob: the page's <Input min/max> only styles native
+  // spinners — typed values pass through unclamped, and an unbounded size
+  // (e.g. 5000) or huge text blows canvas.height past browser limits
+  // (~32k px) → blank image or a tab-freezing allocation.
+  const size = Math.max(12, Math.min(96, typeof inputs.size === 'number' ? inputs.size : 32));
   const ink = typeof inputs.ink === 'string' ? inputs.ink : '#1e3a8a';
   const paper = typeof inputs.paper === 'string' ? inputs.paper : '#fefce8';
-  const lineHeightFactor = typeof inputs.line_height === 'number' ? inputs.line_height : 1.6;
-  const jitter = typeof inputs.jitter === 'number' ? inputs.jitter : 1.5;
+  const lineHeightFactor = Math.max(1, Math.min(3, typeof inputs.line_height === 'number' ? inputs.line_height : 1.6));
+  const jitter = Math.max(0, Math.min(10, typeof inputs.jitter === 'number' ? inputs.jitter : 1.5));
   if (typeof document === 'undefined') throw new Error(`text_to_handwriting requires a browser.`);
   // Build canvas. Pick a width that suits typical browser inserts.
   const canvas = document.createElement('canvas');
@@ -966,7 +970,18 @@ function textToHandwriting(inputs: { text?: unknown; font?: unknown; size?: unkn
   }
   if (current) lines.push(current);
   const lineHeight = size * lineHeightFactor;
-  canvas.height = padding * 2 + lines.length * lineHeight;
+  // Hard height ceiling: browsers cap canvas dimensions (~32k px) and a huge
+  // paste allocates hundreds of MB before failing — reject with a clean
+  // validation error instead of a blank image / frozen tab.
+  const MAX_CANVAS_H = 16_000;
+  const neededH = padding * 2 + lines.length * lineHeight;
+  if (neededH > MAX_CANVAS_H) {
+    const maxLines = Math.floor((MAX_CANVAS_H - padding * 2) / lineHeight);
+    throw new ValidationError(
+      `Text is too long for one image (${lines.length} lines at this size; max ${maxLines}). Shorten the text or reduce the font size.`,
+    );
+  }
+  canvas.height = neededH;
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   // Draw faint horizontal guidelines (notebook-paper effect).

@@ -84,6 +84,22 @@ describe('Tool-sweep 2026-07-24 — generators/india/networking fixes', () => {
   });
 });
 
+describe('Tool-sweep 2026-07-24 — age_calculator local-today default', () => {
+  it('empty reference_date behaves exactly like an explicit local-today date', async () => {
+    // The default "today" must be the user's LOCAL calendar date lifted into
+    // UTC-field space (birth dates parse as UTC midnight). Pre-fix, a bare
+    // new Date() read via getUTC* lagged a day behind in positive-offset
+    // timezones (IST) until the offset passed.
+    const now = new Date();
+    const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const implicit = await out(timeRun({ toolId: 'time_date.age_calculator', inputs: { birth_date: '1990-05-15' } } as any));
+    const explicit = await out(timeRun({ toolId: 'time_date.age_calculator', inputs: { birth_date: '1990-05-15', reference_date: localToday } } as any));
+    expect(implicit.years).toBe(explicit.years);
+    expect(implicit.months).toBe(explicit.months);
+    expect(implicit.days).toBe(explicit.days);
+  });
+});
+
 describe('Deep-tail — networking query_string unique_keys', () => {
   it('separates total pair count from unique-key count for repeated params', async () => {
     const o = await out(netRun({ toolId: 'networking.query_string_parser', inputs: { query: '?a=1&a=3&b=2' } } as any));

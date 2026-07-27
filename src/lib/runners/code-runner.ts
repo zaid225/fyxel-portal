@@ -712,7 +712,17 @@ function curlConverter(inputs: RunInputs): RunOutputs {
       if (method === 'GET') method = 'POST';
     } else if (t === '--url') {
       url = tokens[++i] ?? '';
-    } else if (!t.startsWith('-') && !url) {
+    } else if (t.startsWith('-')) {
+      // Unrecognized flag: if it takes a value (next token isn't a flag and
+      // isn't the only URL-looking token), skip that value too — otherwise
+      // `curl -A "Mozilla/5.0" https://api.example.com` grabbed the user-agent
+      // string as the URL. Known no-value flags pass through harmlessly.
+      const NO_VALUE_FLAGS = new Set(['-s', '-S', '-v', '-i', '-I', '-L', '-k', '--insecure', '--compressed', '--silent', '--verbose', '--location', '--include', '--head', '-f', '--fail', '-G', '--get']);
+      const next = tokens[i + 1];
+      if (!NO_VALUE_FLAGS.has(t) && next !== undefined && !next.startsWith('-') && !/^https?:\/\//i.test(next)) {
+        i++; // consume the flag's value
+      }
+    } else if (!url) {
       url = t;
     }
   }
@@ -785,7 +795,15 @@ function dockerRunToCompose(inputs: RunInputs): RunOutputs {
       name = tokens[++i] ?? null;
     } else if (t === '--restart') {
       restart = tokens[++i] ?? null;
-    } else if (t === '-d' || t === '--detach' || t === '-it' || t === '-i' || t === '-t' || t === '--rm') {
+    } else if (
+      t === '-d' || t === '--detach' || t === '-it' || t === '-i' || t === '-t' || t === '--rm' ||
+      // Common boolean flags that take NO value — previously fell into the
+      // "consume next token" branch, which ate the IMAGE NAME and made valid
+      // commands like `docker run --tty nginx` fail with 'Could not find image'.
+      t === '--tty' || t === '--interactive' || t === '--privileged' || t === '--init' ||
+      t === '-P' || t === '--publish-all' || t === '--read-only' || t === '--no-healthcheck' ||
+      t === '--sig-proxy' || t === '-q' || t === '--quiet'
+    ) {
       // boolean flags — drop
     } else if (t.startsWith('-')) {
       // unknown flag — try to consume potential value

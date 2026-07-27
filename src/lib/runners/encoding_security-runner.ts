@@ -626,7 +626,11 @@ function passwordStrengthChecker(inputs: RunInputs): RunOutputs {
     score = Math.max(0, score - 2);
     feedback.push('Avoid common passwords');
   }
-  const finalScore = Math.min(4, score);
+  // Length is a hard gate, not just a bonus point: character variety alone let
+  // a 4-char password ("Ab1!") score 3 → "Strong" while the feedback list
+  // simultaneously said "Use at least 8 characters". Cap short passwords at
+  // Weak regardless of composition.
+  const finalScore = password.length < 8 ? Math.min(1, score) : Math.min(4, score);
   const label = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'][finalScore]!;
   return {
     score: finalScore,
