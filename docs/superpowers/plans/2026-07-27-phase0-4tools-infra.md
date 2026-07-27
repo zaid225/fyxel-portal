@@ -407,7 +407,9 @@ Steps: write test → fail → implement → `python -m pytest services/inferenc
 
 ---
 
-### Task 8: PostHog typed event union (portal)
+### Task 8: Typed program event union (portal — IN-HOUSE telemetry, NOT PostHog)
+
+> **User decision 2026-07-27:** PostHog is dropped program-wide — Fyxel uses its own event tracking + rrweb session replay (built in other pipelines). This task wraps the EXISTING in-house telemetry client (`src/lib/telemetry.ts`) with the typed event names below. No PostHog SDK, no ingest proxy, no new vendor. The §14 event NAMES/props stay as the canonical taxonomy.
 
 **Files:**
 - Create: `fyxel-portal/src/lib/analytics/program-events.ts`
