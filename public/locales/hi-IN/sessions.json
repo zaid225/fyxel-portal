@@ -1,0 +1,12 @@
+{
+  "page": {
+    "title": "Session replays",
+    "subtitle": "Watch recorded user sessions (30-day retention)."
+  },
+  "list": { "title": "Sessions" },
+  "col": { "when": "When", "user": "User", "events": "Events" },
+  "anon": "anonymous",
+  "empty": "No recordings yet. Enable recording (VITE_SESSION_RECORDING_ENABLED + SESSION_RECORDING_ENABLED) to start capturing.",
+  "player": { "select": "Select a session to replay.", "loading": "Loading replay\u2026", "short": "This recording is too short to replay." },
+  "common": { "loading": "Loading\u2026", "error": "Couldn't load." }
+}

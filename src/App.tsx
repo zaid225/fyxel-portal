@@ -128,6 +128,7 @@ const History = lazy(() => import('@/pages/history'));
 const Dashboard = lazy(() => import('@/pages/dashboard'));
 const AdminFinance = lazy(() => import('@/pages/admin/finance'));
 const AdminActivity = lazy(() => import('@/pages/admin/activity'));
+const AdminSessions = lazy(() => import('@/pages/admin/sessions'));
 // /media-lab — server-side video/audio conversion via the standalone Node media
 // platform (node-processor-app). Protected (uploads + jobs are user-scoped); the
 // node API verifies the same Clerk JWT the portal issues.
@@ -349,6 +350,16 @@ function App() {
               </Layout>
             }
             path="/admin/activity"
+          />
+          <Route
+            element={
+              <Layout>
+                <S>
+                  <AdminSessions />
+                </S>
+              </Layout>
+            }
+            path="/admin/sessions"
           />
         </Route>
         <Route
