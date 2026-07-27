@@ -1,19 +1,13 @@
-// Alerts tab — price alerts on a portfolio's combined value, evaluated by
-// the weekly Monday revaluation cron.
+// Alerts tab — price alerts on a portfolio's combined value OR a single
+// domain's value, evaluated by the weekly Monday revaluation cron.
 //
-// Scope decision (verified against the backend contract before deciding,
-// same rigor as the deep-report share-button skip): `POST /api/domains/alerts`
-// requires exactly one of `portfolio_id` / `domain_id`, both real uuids. This
-// tab only offers PORTFOLIO-target alert creation. A "type any domain"
-// target would need a `domains.id` uuid, and — same constraint as the
-// Portfolios tab's member list — no FE flow yields one for an arbitrary
-// domain string outside of `POST /api/domains/portfolios/:id/domains`
-// (portfolio membership). Building a working domain-target picker here
-// would mean either a new backend list-domains endpoint or silently
-// creating throwaway portfolio memberships as a side effect of "create an
-// alert" — neither is in scope for this pass. Domain-target alerts, if any
-// exist (created some other way), still display correctly in the list below
-// (`target_name` is resolved server-side for both kinds).
+// Domain-target creation resolves a pasted domain to its `domain_id` with
+// one `/value` call (cached when possible — no forced-fresh billing) before
+// calling `POST /api/domains/alerts { domain_id, ... }`. `domain_id` is
+// attached to every `/value` row server-side (routes/domains/index.ts's
+// `attachValuationChange`); `null` only in the rare fail-open race
+// documented on `DomainValuationRow.domain_id` in domainsApi.ts, in which
+// case this tab surfaces `alerts.domain_resolve_error` rather than crashing.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bell, Trash2 } from 'lucide-react';
@@ -50,17 +44,23 @@ import { ApiError } from '@/lib/api';
 import {
   createAlert,
   deleteAlert,
+  isValuationRow,
   listAlerts,
   listPortfolios,
   setAlertActive,
+  valueDomains,
   type DomainAlert,
   type PortfolioSummary,
 } from '@/lib/domainsApi';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
+import { cn } from '@/lib/utils';
 import { formatRelativeTime } from './domains-time';
 
 const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
+/** Local-only error code (never comes from the backend) for a domain that couldn't be resolved to a `domain_id`. */
+const DOMAIN_RESOLVE_FAILED = 'DOMAIN_RESOLVE_FAILED';
 type Direction = 'up' | 'down' | 'both';
+type TargetMode = 'portfolio' | 'domain';
 
 export function DomainsAlertsTab() {
   const { t, i18n } = useTranslation('domains');
@@ -68,7 +68,9 @@ export function DomainsAlertsTab() {
 
   const [alerts, setAlerts] = useState<DomainAlert[] | null>(null);
   const [portfolios, setPortfolios] = useState<PortfolioSummary[] | null>(null);
+  const [targetMode, setTargetMode] = useState<TargetMode>('portfolio');
   const [targetPortfolioId, setTargetPortfolioId] = useState('');
+  const [domainInput, setDomainInput] = useState('');
   const [thresholdPct, setThresholdPct] = useState('20');
   const [direction, setDirection] = useState<Direction>('both');
   const [creating, setCreating] = useState(false);
@@ -91,9 +93,58 @@ export function DomainsAlertsTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function prependAlert(alert: DomainAlert) {
+    setAlerts((prev) => [alert, ...(prev ?? [])]);
+  }
+
+  async function handleCreatePortfolio(token: string, pct: number) {
+    const created = await createAlert(token, { portfolio_id: targetPortfolioId, threshold_pct: pct, direction });
+    const portfolioName = portfolios?.find((p) => p.id === targetPortfolioId)?.name ?? null;
+    prependAlert({
+      id: created.id,
+      portfolio_id: created.portfolio_id,
+      domain_id: created.domain_id,
+      target_name: portfolioName,
+      threshold_pct: created.threshold_pct,
+      direction: created.direction,
+      active: created.active,
+      last_triggered_at: null,
+      created_at: created.created_at,
+    });
+  }
+
+  async function handleCreateDomain(token: string, pct: number) {
+    const raw = domainInput.trim();
+    // One /value call to resolve the pasted string to a domain_id. Not
+    // forced-fresh — a cached hit costs nothing, and alert creation doesn't
+    // need a re-priced valuation, just the identity.
+    const resolved = await valueDomains(token, { domains: [raw], fresh: false });
+    const row = resolved.results[0];
+    if (!row || !isValuationRow(row) || !row.domain_id) {
+      setCreateErrorCode(DOMAIN_RESOLVE_FAILED);
+      return;
+    }
+    const created = await createAlert(token, { domain_id: row.domain_id, threshold_pct: pct, direction });
+    prependAlert({
+      id: created.id,
+      portfolio_id: created.portfolio_id,
+      domain_id: created.domain_id,
+      target_name: row.domain,
+      threshold_pct: created.threshold_pct,
+      direction: created.direction,
+      active: created.active,
+      last_triggered_at: null,
+      created_at: created.created_at,
+    });
+    setDomainInput('');
+  }
+
   async function handleCreate() {
     const pct = Number(thresholdPct);
-    if (!targetPortfolioId || !Number.isFinite(pct) || pct <= 0 || pct > 1000 || creating) return;
+    if (!Number.isFinite(pct) || pct <= 0 || pct > 1000 || creating) return;
+    if (targetMode === 'portfolio' && !targetPortfolioId) return;
+    if (targetMode === 'domain' && !domainInput.trim()) return;
+
     setCreating(true);
     setCreateErrorCode(null);
     try {
@@ -102,22 +153,11 @@ export function DomainsAlertsTab() {
         setCreateErrorCode('FORBIDDEN');
         return;
       }
-      const created = await createAlert(token, { portfolio_id: targetPortfolioId, threshold_pct: pct, direction });
-      const portfolioName = portfolios?.find((p) => p.id === targetPortfolioId)?.name ?? null;
-      setAlerts((prev) => [
-        {
-          id: created.id,
-          portfolio_id: created.portfolio_id,
-          domain_id: created.domain_id,
-          target_name: portfolioName,
-          threshold_pct: created.threshold_pct,
-          direction: created.direction,
-          active: created.active,
-          last_triggered_at: null,
-          created_at: created.created_at,
-        },
-        ...(prev ?? []),
-      ]);
+      if (targetMode === 'portfolio') {
+        await handleCreatePortfolio(token, pct);
+      } else {
+        await handleCreateDomain(token, pct);
+      }
     } catch (err) {
       setCreateErrorCode(err instanceof ApiError ? err.code : 'UNKNOWN');
     } finally {
@@ -158,7 +198,11 @@ export function DomainsAlertsTab() {
 
   const isLimitError = !!createErrorCode && UPSELL_CODES.has(createErrorCode);
   const isForbidden = createErrorCode === 'FORBIDDEN';
+  const isResolveError = createErrorCode === DOMAIN_RESOLVE_FAILED;
+  const isOtherCreateError = !!createErrorCode && !isLimitError && !isForbidden && !isResolveError;
   const hasPortfolios = (portfolios?.length ?? 0) > 0;
+  const submitDisabled =
+    creating || (targetMode === 'portfolio' ? !targetPortfolioId : !domainInput.trim());
 
   return (
     <div className="space-y-6">
@@ -169,27 +213,70 @@ export function DomainsAlertsTab() {
           <CardTitle className="text-lg">{t('alerts.create_heading')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {portfolios !== null && !hasPortfolios ? (
+          <div className="space-y-1.5">
+            <Label>{t('alerts.target_mode_label')}</Label>
+            <div className="inline-flex rounded-md border p-0.5" role="group">
+              <Button
+                type="button"
+                size="sm"
+                variant={targetMode === 'portfolio' ? 'default' : 'ghost'}
+                className="h-7"
+                aria-pressed={targetMode === 'portfolio'}
+                onClick={() => setTargetMode('portfolio')}
+                data-testid="alert-target-mode-portfolio"
+              >
+                {t('alerts.target_mode.portfolio')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={targetMode === 'domain' ? 'default' : 'ghost'}
+                className="h-7"
+                aria-pressed={targetMode === 'domain'}
+                onClick={() => setTargetMode('domain')}
+                data-testid="alert-target-mode-domain"
+              >
+                {t('alerts.target_mode.domain')}
+              </Button>
+            </div>
+          </div>
+
+          {targetMode === 'portfolio' && portfolios !== null && !hasPortfolios ? (
             <p className="text-sm text-muted-foreground" data-testid="alerts-no-portfolios">
               {t('alerts.no_portfolios')}
             </p>
           ) : (
             <div className="flex flex-wrap items-end gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="alert-target">{t('alerts.target_label')}</Label>
-                <Select value={targetPortfolioId} onValueChange={setTargetPortfolioId}>
-                  <SelectTrigger id="alert-target" className="w-48" data-testid="alert-target-select">
-                    <SelectValue placeholder={t('alerts.target_placeholder')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(portfolios ?? []).map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              {targetMode === 'portfolio' ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="alert-target">{t('alerts.target_label')}</Label>
+                  <Select value={targetPortfolioId} onValueChange={setTargetPortfolioId}>
+                    <SelectTrigger id="alert-target" className="w-48" data-testid="alert-target-select">
+                      <SelectValue placeholder={t('alerts.target_placeholder')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(portfolios ?? []).map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="alert-domain">{t('alerts.domain_target_label')}</Label>
+                  <Input
+                    id="alert-domain"
+                    value={domainInput}
+                    onChange={(e) => setDomainInput(e.target.value)}
+                    placeholder={t('alerts.domain_target_placeholder')}
+                    className="w-48"
+                    data-testid="alert-domain-input"
+                    onKeyDown={(e) => e.key === 'Enter' && void handleCreate()}
+                  />
+                </div>
+              )}
               <div className="space-y-1.5">
                 <Label htmlFor="alert-threshold">{t('alerts.threshold_label')}</Label>
                 <Input
@@ -218,12 +305,12 @@ export function DomainsAlertsTab() {
               </div>
               <Button
                 onClick={() => void handleCreate()}
-                disabled={!targetPortfolioId || creating}
-                className="gap-1.5"
+                disabled={submitDisabled}
+                className={cn('gap-1.5')}
                 data-testid="alert-create-submit"
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
-                {t('alerts.create_cta')}
+                {creating && targetMode === 'domain' ? t('alerts.domain_resolving') : t('alerts.create_cta')}
               </Button>
             </div>
           )}
@@ -236,11 +323,15 @@ export function DomainsAlertsTab() {
                 <AlertTitle>{t('errors.forbidden_title')}</AlertTitle>
                 <AlertDescription>{t('errors.forbidden_body')}</AlertDescription>
               </Alert>
-            ) : (
+            ) : isResolveError ? (
+              <Alert data-testid="alert-domain-resolve-error">
+                <AlertDescription>{t('alerts.domain_resolve_error')}</AlertDescription>
+              </Alert>
+            ) : isOtherCreateError ? (
               <Alert variant="destructive">
                 <AlertTitle>{t('errors.unknown_title')}</AlertTitle>
               </Alert>
-            )
+            ) : null
           ) : null}
         </CardContent>
       </Card>

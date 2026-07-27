@@ -1840,6 +1840,10 @@ export interface DomainsResource {
       up: string;
     };
     direction_label: string;
+    domain_resolve_error: string;
+    domain_resolving: string;
+    domain_target_label: string;
+    domain_target_placeholder: string;
     empty_body: string;
     empty_title: string;
     inactive_badge: string;
@@ -1848,6 +1852,11 @@ export interface DomainsResource {
     never_triggered: string;
     no_portfolios: string;
     target_label: string;
+    target_mode: {
+      domain: string;
+      portfolio: string;
+    };
+    target_mode_label: string;
     target_placeholder: string;
     threshold_display: string;
     threshold_label: string;
@@ -1918,6 +1927,8 @@ export interface DomainsResource {
     };
     regenerate_cta: string;
     score_label: string;
+    share_aria: string;
+    share_cta: string;
     subject_dna_heading: string;
     value_level: {
       high: string;
@@ -1978,6 +1989,7 @@ export interface DomainsResource {
     empty_body: string;
     empty_title: string;
     intro: string;
+    member_added: string;
     members_empty: string;
     members_heading: string;
     no_valuation: string;
@@ -1988,7 +2000,6 @@ export interface DomainsResource {
     revalue_running_cta: string;
     share_cta: string;
     total_value: string;
-    view_only_member: string;
   };
   public_report: {
     browse_cta: string;
@@ -2057,6 +2068,10 @@ export type DomainsKey =
   | "alerts.direction.down"
   | "alerts.direction.up"
   | "alerts.direction_label"
+  | "alerts.domain_resolve_error"
+  | "alerts.domain_resolving"
+  | "alerts.domain_target_label"
+  | "alerts.domain_target_placeholder"
   | "alerts.empty_body"
   | "alerts.empty_title"
   | "alerts.inactive_badge"
@@ -2065,6 +2080,9 @@ export type DomainsKey =
   | "alerts.never_triggered"
   | "alerts.no_portfolios"
   | "alerts.target_label"
+  | "alerts.target_mode.domain"
+  | "alerts.target_mode.portfolio"
+  | "alerts.target_mode_label"
   | "alerts.target_placeholder"
   | "alerts.threshold_display"
   | "alerts.threshold_label"
@@ -2119,6 +2137,8 @@ export type DomainsKey =
   | "deep.recommendation.warm_sell.label"
   | "deep.regenerate_cta"
   | "deep.score_label"
+  | "deep.share_aria"
+  | "deep.share_cta"
   | "deep.subject_dna_heading"
   | "deep.value_level.high"
   | "deep.value_level.low"
@@ -2167,6 +2187,7 @@ export type DomainsKey =
   | "portfolios.empty_body"
   | "portfolios.empty_title"
   | "portfolios.intro"
+  | "portfolios.member_added"
   | "portfolios.members_empty"
   | "portfolios.members_heading"
   | "portfolios.no_valuation"
@@ -2177,7 +2198,6 @@ export type DomainsKey =
   | "portfolios.revalue_running_cta"
   | "portfolios.share_cta"
   | "portfolios.total_value"
-  | "portfolios.view_only_member"
   | "public_report.browse_cta"
   | "public_report.domain_heading"
   | "public_report.history_heading"

@@ -37,6 +37,7 @@ vi.mock('@/lib/domainsApi', async () => {
     listAlerts: vi.fn().mockResolvedValue([]),
     getDomainHistory: vi.fn().mockResolvedValue([]),
     submitBulkValuation: vi.fn(),
+    getPortfolioMembers: vi.fn().mockResolvedValue([]),
   };
 });
 vi.mock('@/lib/mediaApi', async () => {
@@ -45,6 +46,7 @@ vi.mock('@/lib/mediaApi', async () => {
 });
 
 import DomainsHubPageUnderTest from '@/pages/tools/domains/DomainsHubPage';
+import { getPortfolioMembers, listPortfolios } from '@/lib/domainsApi';
 
 function makeI18n(): I18nInstance {
   const instance = i18next.createInstance();
@@ -163,5 +165,48 @@ describe('DomainsHubPage — tab switching', () => {
   it('defaults to the Lookup tab on a bare /tools/domains URL', () => {
     renderPage();
     expect(screen.getByTestId('domains-tab-lookup')).toHaveAttribute('data-state', 'active');
+  });
+});
+
+describe('DomainsPortfoliosTab — member list (post-1B endpoint)', () => {
+  beforeAll(() => {
+    mockAuth = { isAuthenticated: true, isLoading: false, getAuthToken: async () => 'test-token' };
+  });
+
+  it('fetches and renders members from GET /portfolios/:id/domains on expand', async () => {
+    vi.mocked(listPortfolios).mockResolvedValueOnce([
+      { id: 'pf-1', name: 'Brand names', domain_count: 1, total_marketplace_usd: 250, created_at: new Date().toISOString() },
+    ]);
+    vi.mocked(getPortfolioMembers).mockResolvedValueOnce([
+      {
+        domain_id: 'dom-1',
+        domain: 'example.com',
+        unicode: 'example.com',
+        added_at: new Date().toISOString(),
+        valuation: { auction_usd: 100, marketplace_usd: 250, brokerage_usd: 300, valued_at: new Date().toISOString(), model_version: 'v1', source: 'replicate' },
+      },
+    ]);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-portfolios'));
+    const toggle = await screen.findByTestId('portfolio-toggle-pf-1');
+    await user.click(toggle);
+    expect(await screen.findByTestId('portfolio-member-pf-1-example.com')).toBeInTheDocument();
+    expect(getPortfolioMembers).toHaveBeenCalledWith('test-token', 'pf-1');
+  });
+});
+
+describe('DomainsAlertsTab — target mode toggle', () => {
+  beforeAll(() => {
+    mockAuth = { isAuthenticated: true, isLoading: false, getAuthToken: async () => 'test-token' };
+  });
+
+  it('switches to Domain mode and shows the domain input instead of the portfolio picker', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-alerts'));
+    await user.click(screen.getByTestId('alert-target-mode-domain'));
+    expect(await screen.findByTestId('alert-domain-input')).toBeInTheDocument();
+    expect(screen.queryByTestId('alert-target-select')).not.toBeInTheDocument();
   });
 });

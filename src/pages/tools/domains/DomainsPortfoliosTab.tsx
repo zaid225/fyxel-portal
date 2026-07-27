@@ -1,21 +1,13 @@
 // Portfolios tab — group domains, track combined value, revalue on demand,
 // and mint a shareable public snapshot.
 //
-// Member-list constraint (verified against the actual backend contract,
-// routes/domains/portfolios.ts): there is NO standalone "list members"
-// endpoint. `GET /api/domains/portfolios` only returns `domain_count` +
-// `total_marketplace_usd` per portfolio — the member rows themselves only
-// ever come back from two routes: `POST .../domains` (adding one member —
-// carries `domain_id`, so it's removable) and `POST .../revalue` (repricing
-// every member — returns `DomainRow[]` keyed by ASCII domain, no
-// `domain_id`, so members ONLY seen via revalue in this session are
-// view-only here; removing them would need the id `GET /api/domains/quota`-
-// style listing the backend doesn't expose). This tab tracks members
-// per-portfolio, client-side, for the current session only, seeded by
-// whichever of those two calls the user has triggered — an empty expand
-// panel is a real, expected state for a portfolio with members from a PRIOR
-// session, not a bug. `revalue_cta` is the recommended way to pull in the
-// existing member list with current pricing.
+// Member list: `GET /api/domains/portfolios/:id/domains` (added post-1B,
+// see routes/domains/portfolios.ts) returns every member with its
+// `domain_id`, `added_at`, and latest known valuation — fetched once per
+// expand so a portfolio's members from ANY prior session are visible
+// immediately, no billed Revalue required first. Local patches from
+// add-member and Revalue are merged on top of that fetched list so the UI
+// never has to re-fetch after a mutation it already knows the result of.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, Plus, RefreshCw, Share2, Trash2, X } from 'lucide-react';
@@ -46,25 +38,19 @@ import {
   createPortfolio,
   createSharedReport,
   deletePortfolio,
+  getPortfolioMembers,
   isValuationRow,
   listPortfolios,
   removePortfolioDomain,
   revaluePortfolio,
-  type DomainValuationRow,
+  type PortfolioMember,
   type PortfolioSummary,
 } from '@/lib/domainsApi';
 import { captureProgramEvent } from '@/lib/analytics/program-events';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
+import { formatRelativeTime } from './domains-time';
 
 const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
-
-interface MemberEntry {
-  /** Present only for members added THIS session via addPortfolioDomain — required for the remove action. */
-  domain_id: string | null;
-  domain: string;
-  unicode: string;
-  valuation: DomainValuationRow | null;
-}
 
 export function DomainsPortfoliosTab() {
   const { t } = useTranslation('domains');
@@ -222,6 +208,13 @@ export function DomainsPortfoliosTab() {
                   (prev ?? []).map((row) => (row.id === p.id ? { ...row, domain_count: row.domain_count + 1 } : row)),
                 )
               }
+              onMemberRemoved={() =>
+                setPortfolios((prev) =>
+                  (prev ?? []).map((row) =>
+                    row.id === p.id ? { ...row, domain_count: Math.max(0, row.domain_count - 1) } : row,
+                  ),
+                )
+              }
             />
           ))}
         </div>
@@ -254,6 +247,7 @@ function PortfolioRow({
   onRequestDelete,
   onRevalued,
   onMemberAdded,
+  onMemberRemoved,
 }: {
   portfolio: PortfolioSummary;
   expanded: boolean;
@@ -261,11 +255,13 @@ function PortfolioRow({
   onRequestDelete: () => void;
   onRevalued: (updated: PortfolioSummary) => void;
   onMemberAdded: () => void;
+  onMemberRemoved: () => void;
 }) {
   const { t, i18n } = useTranslation('domains');
   const { getAuthToken } = useAuth();
 
-  const [members, setMembers] = useState<MemberEntry[]>([]);
+  const [members, setMembers] = useState<PortfolioMember[] | null>(null);
+  const [membersError, setMembersError] = useState<string | null>(null);
   const [addDomain, setAddDomain] = useState('');
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -273,16 +269,24 @@ function PortfolioRow({
   const [revalueErrorCode, setRevalueErrorCode] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
-  function upsertMember(entry: MemberEntry) {
-    setMembers((prev) => {
-      const idx = prev.findIndex((m) => m.domain === entry.domain);
-      if (idx === -1) return [...prev, entry];
-      const next = [...prev];
-      // Keep a known domain_id even if a later (revalue) update doesn't carry one.
-      next[idx] = { ...entry, domain_id: entry.domain_id ?? next[idx]!.domain_id };
-      return next;
-    });
-  }
+  // Fetch the full member list the first time this row expands. Not
+  // refetched on subsequent collapses/re-expands within the same mount —
+  // local mutations (add/remove/revalue) keep `members` in sync afterward.
+  useEffect(() => {
+    if (!expanded || members !== null) return;
+    (async () => {
+      try {
+        const token = await getAuthToken();
+        if (!token) return;
+        const list = await getPortfolioMembers(token, portfolio.id);
+        setMembers(list);
+      } catch (err) {
+        setMembersError(err instanceof Error ? err.message : t('errors.unknown_title'));
+        setMembers([]);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expanded]);
 
   async function handleAddDomain() {
     const domain = addDomain.trim();
@@ -296,11 +300,10 @@ function PortfolioRow({
         return;
       }
       const member = await addPortfolioDomain(token, portfolio.id, { domain });
-      upsertMember({
-        domain_id: member.domain_id,
-        domain: member.domain,
-        unicode: member.unicode,
-        valuation: member.valuation,
+      setMembers((prev) => {
+        const list = prev ?? [];
+        const withoutDuplicate = list.filter((m) => m.domain_id !== member.domain_id);
+        return [member, ...withoutDuplicate];
       });
       setAddDomain('');
       onMemberAdded();
@@ -312,14 +315,15 @@ function PortfolioRow({
     }
   }
 
-  async function handleRemove(member: MemberEntry) {
-    if (!member.domain_id || removingId) return;
+  async function handleRemove(member: PortfolioMember) {
+    if (removingId) return;
     setRemovingId(member.domain_id);
     try {
       const token = await getAuthToken();
       if (!token) return;
       await removePortfolioDomain(token, portfolio.id, member.domain_id);
-      setMembers((prev) => prev.filter((m) => m.domain_id !== member.domain_id));
+      setMembers((prev) => (prev ?? []).filter((m) => m.domain_id !== member.domain_id));
+      onMemberRemoved();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('errors.unknown_title'));
     } finally {
@@ -338,17 +342,31 @@ function PortfolioRow({
         return;
       }
       const result = await revaluePortfolio(token, portfolio.id);
-      for (const row of result.results) {
-        if (isValuationRow(row)) {
-          upsertMember({ domain_id: null, domain: row.domain, unicode: row.unicode, valuation: row });
-        }
-      }
+      // Revalue's rows are ASCII-keyed (no domain_id — POST /:id/revalue
+      // calls lookupDomains directly, bypassing the domain_id-attaching
+      // wrapper /value uses) — match against the already-loaded member list
+      // by domain to update each one's valuation in place.
+      setMembers((prev) => {
+        if (!prev) return prev;
+        const byDomain = new Map(result.results.filter(isValuationRow).map((row) => [row.domain, row]));
+        return prev.map((m) => {
+          const fresh = byDomain.get(m.domain);
+          if (!fresh) return m;
+          return {
+            ...m,
+            valuation: {
+              auction_usd: fresh.auction_usd,
+              marketplace_usd: fresh.marketplace_usd,
+              brokerage_usd: fresh.brokerage_usd,
+              valued_at: fresh.valued_at,
+              model_version: fresh.model_version,
+              source: fresh.source,
+            },
+          };
+        });
+      });
       toast.success(t('portfolios.revalue_result', { count: result.results.length, billed: result.billedCount }));
       captureProgramEvent('revaluation_completed', { portfolio_id: portfolio.id });
-      // Totals can only be recomputed server-side (this response has no
-      // domain_id to re-derive `total_marketplace_usd` from) — refetch the
-      // list row's summary by asking the caller to patch it locally with the
-      // sum of what we just saw, which is at least as fresh as the server.
       const total = result.results.reduce((sum, row) => (isValuationRow(row) ? sum + row.marketplace_usd : sum), 0);
       onRevalued({ ...portfolio, total_marketplace_usd: total });
     } catch (err) {
@@ -484,40 +502,39 @@ function PortfolioRow({
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {t('portfolios.members_heading')}
               </h4>
-              {members.length === 0 ? (
+              {members === null ? (
+                <Skeleton className="h-16 w-full" />
+              ) : membersError ? (
+                <Alert variant="destructive">
+                  <AlertTitle>{t('errors.unknown_title')}</AlertTitle>
+                  <AlertDescription className="font-mono text-xs">{membersError}</AlertDescription>
+                </Alert>
+              ) : members.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t('portfolios.members_empty')}</p>
               ) : (
                 <ul className="space-y-1.5">
                   {members.map((m) => (
                     <li
-                      key={m.domain}
+                      key={m.domain_id}
                       className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"
                       data-testid={`portfolio-member-${portfolio.id}-${m.domain}`}
+                      title={t('portfolios.member_added', { time: formatRelativeTime(m.added_at, i18n.language) })}
                     >
                       <span className="min-w-0 truncate">{m.domain}</span>
                       <span className="shrink-0 text-muted-foreground">
                         {m.valuation ? formatUsd(m.valuation.marketplace_usd, i18n.language) : t('portfolios.no_valuation')}
                       </span>
-                      {m.domain_id ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 shrink-0"
-                          disabled={removingId === m.domain_id}
-                          onClick={() => void handleRemove(m)}
-                          aria-label={t('portfolios.remove_action_aria', { domain: m.domain })}
-                          title={t('portfolios.remove_action')}
-                        >
-                          <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Button>
-                      ) : (
-                        <span
-                          className="shrink-0 text-[10px] text-muted-foreground"
-                          title={t('portfolios.view_only_member')}
-                        >
-                          —
-                        </span>
-                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-6 w-6 shrink-0"
+                        disabled={removingId === m.domain_id}
+                        onClick={() => void handleRemove(m)}
+                        aria-label={t('portfolios.remove_action_aria', { domain: m.domain })}
+                        title={t('portfolios.remove_action')}
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
                     </li>
                   ))}
                 </ul>

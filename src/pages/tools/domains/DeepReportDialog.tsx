@@ -6,7 +6,8 @@
 // its own loading/error/regenerate lifecycle independently of the table.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCw, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
+import { RefreshCw, Share2, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
+import { toast } from 'sonner';
 
 import {
   Dialog,
@@ -25,7 +26,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
 import { ApiError } from '@/lib/api';
 import { formatUsd } from '@/lib/tools/domains-format';
-import { getDeepAnalysis, type AudienceIcp, type DeepAnalysisResult } from '@/lib/domainsApi';
+import { createSharedReport, getDeepAnalysis, type AudienceIcp, type DeepAnalysisResult } from '@/lib/domainsApi';
+import { captureProgramEvent } from '@/lib/analytics/program-events';
 import { formatRelativeTime } from './domains-time';
 
 const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
@@ -177,8 +179,24 @@ function DeepReportBody({
   onRegenerate: () => void;
 }) {
   const { t, i18n } = useTranslation('domains');
+  const { getAuthToken } = useAuth();
   const a = result.analysis;
   const scoreColor = a.score >= 70 ? 'text-emerald-600 dark:text-emerald-400' : a.score >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-destructive';
+
+  async function handleShare() {
+    if (!result.domain_id) return;
+    try {
+      const token = await getAuthToken();
+      if (!token) return;
+      const report = await createSharedReport(token, { kind: 'domain', target_id: result.domain_id });
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      await navigator.clipboard.writeText(`${origin}/r/${report.slug}`);
+      toast.success(t('share.copied'));
+      captureProgramEvent('report_shared', { kind: 'domain' });
+    } catch {
+      toast.error(t('share.copy_failed'));
+    }
+  }
 
   return (
     <div className="space-y-5" data-testid="domains-deep-body">
@@ -289,16 +307,31 @@ function DeepReportBody({
             ? t('deep.footer_cached', { time: formatRelativeTime(result.analyzed_at, i18n.language) })
             : t('deep.footer_fresh', { time: formatRelativeTime(result.analyzed_at, i18n.language) })}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
-          onClick={onRegenerate}
-          data-testid="domains-deep-regenerate"
-        >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('deep.regenerate_cta')}
-        </Button>
+        <div className="flex gap-2">
+          {result.domain_id ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => void handleShare()}
+              aria-label={t('deep.share_aria')}
+              data-testid="domains-deep-share"
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('deep.share_cta')}
+            </Button>
+          ) : null}
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={onRegenerate}
+            data-testid="domains-deep-regenerate"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('deep.regenerate_cta')}
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -110,7 +110,9 @@
     "footer_fresh": "Analyzed {time}",
     "regenerate_cta": "Regenerate (premium)",
     "loading_hint": "Running the DNA analysis — this can take 10–20 seconds…",
-    "close": "Close"
+    "close": "Close",
+    "share_cta": "Share",
+    "share_aria": "Share this domain report"
   },
   "bulk": {
     "intro": "Value larger lists as a background export — up to 5,000 domains per batch. Free plan: up to 50 domains per batch. Pro: up to 2,000.",
@@ -162,16 +164,25 @@
     "delete_confirm_action": "Delete portfolio",
     "delete_cancel": "Cancel",
     "members_heading": "Members",
-    "members_empty": "No members loaded in this session yet. Add a domain, or Revalue to pull in the current members with fresh pricing.",
+    "members_empty": "No domains in this portfolio yet. Add one above.",
+    "member_added": "Added {time}",
     "share_cta": "Share",
-    "no_valuation": "Not yet valued",
-    "view_only_member": "Added in a previous session — remove isn't available here yet"
+    "no_valuation": "Not yet valued"
   },
   "alerts": {
-    "intro": "Get notified when a portfolio's combined value moves by a threshold. Alerts are checked by the weekly Monday revaluation and email you when triggered.",
+    "intro": "Get notified when a portfolio's combined value — or a single domain's value — moves by a threshold. Alerts are checked by the weekly Monday revaluation and email you when triggered.",
     "create_heading": "New alert",
+    "target_mode_label": "Watch",
+    "target_mode": {
+      "portfolio": "A portfolio",
+      "domain": "A single domain"
+    },
     "target_label": "Portfolio",
     "target_placeholder": "Choose a portfolio",
+    "domain_target_label": "Domain",
+    "domain_target_placeholder": "example.com",
+    "domain_resolving": "Resolving…",
+    "domain_resolve_error": "Couldn't find that domain — check it and try again.",
     "threshold_label": "Threshold (%)",
     "direction_label": "Direction",
     "direction": {

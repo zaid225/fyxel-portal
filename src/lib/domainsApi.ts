@@ -31,6 +31,16 @@ export interface DomainValuationRow {
   valued_at: string;
   model_version: string;
   source: 'replicate' | 'self_hosted';
+  /** `domains.id` — lets the FE target this exact domain for a domain-kind
+   *  alert or share report without a second resolution call. `null` only in
+   *  the rare fail-open race where the `domains` upsert lost AND the
+   *  re-select came back empty (see lookup.ts's `getOrCreateDomainId`).
+   *  Present on every `/value` row (routes/domains/index.ts's
+   *  `attachValuationChange`); ABSENT on portfolio revalue's `results`
+   *  (`POST /:id/revalue` calls `lookupDomains` directly, bypassing that
+   *  wrapper) — optional so both call sites typecheck against this same row
+   *  shape. */
+  domain_id?: string | null;
   /** Week-over-week movement vs the previous valuation. `null` = no prior
    *  history yet; absent entirely on rows the backend never attaches it to. */
   change?: { pct: number; prev_marketplace_usd: number; prev_valued_at: string } | null;
@@ -99,6 +109,8 @@ export interface DeepAnalysis {
 
 export interface DeepAnalysisResult {
   domain: string;
+  /** `domains.id` — lets the FE create a domain-target alert or share report directly from the deep report dialog. `null` only in the rare upsert race described on `DomainValuationRow.domain_id`. */
+  domain_id: string | null;
   unicode: string;
   valuation: DomainValuationRow | null;
   analysis: DeepAnalysis;
@@ -223,11 +235,50 @@ export function deletePortfolio(token: string, id: string): Promise<{ id: string
     .then((res) => res.data);
 }
 
+/**
+ * A member domain's latest valuation as returned by the portfolios routes
+ * (`loadLatestValuation` in portfolios.ts) — narrower than
+ * `DomainValuationRow`: no `input`/`domain`/`unicode`/`cached`/`change`/
+ * `domain_id`, just the 3-channel appraisal + provenance.
+ */
+export interface PortfolioMemberValuation {
+  auction_usd: number;
+  marketplace_usd: number;
+  brokerage_usd: number;
+  valued_at: string;
+  model_version: string;
+  source: string;
+}
+
 export interface PortfolioMember {
   domain_id: string;
   domain: string;
   unicode: string;
-  valuation: DomainValuationRow | null;
+  /** ISO timestamp the domain was added to this portfolio. */
+  added_at: string;
+  valuation: PortfolioMemberValuation | null;
+}
+
+/** Raw shape of `POST /:id/domains`'s response — no `added_at` (the row was just created; the FE stamps "now" itself rather than round-tripping for it). */
+interface AddPortfolioDomainResponse {
+  domain_id: string;
+  domain: string;
+  unicode: string;
+  valuation: PortfolioMemberValuation | null;
+}
+
+/**
+ * GET /api/domains/portfolios/:id/domains — full member list (≤1000),
+ * newest-added first, each with its latest known valuation. Added
+ * post-1B specifically so the FE can populate a portfolio's member panel
+ * without requiring a prior (billed) Revalue in the same session.
+ */
+export function getPortfolioMembers(token: string, portfolioId: string): Promise<PortfolioMember[]> {
+  return api
+    .get<{ success: true; data: { members: PortfolioMember[] } }>(`/api/domains/portfolios/${portfolioId}/domains`, {
+      token,
+    })
+    .then((res) => res.data.members);
 }
 
 /**
@@ -242,10 +293,10 @@ export function addPortfolioDomain(
   args: { domain: string },
 ): Promise<PortfolioMember> {
   return api
-    .post<{ success: true; data: PortfolioMember }>(`/api/domains/portfolios/${portfolioId}/domains`, args, {
+    .post<{ success: true; data: AddPortfolioDomainResponse }>(`/api/domains/portfolios/${portfolioId}/domains`, args, {
       token,
     })
-    .then((res) => res.data);
+    .then((res) => ({ ...res.data, added_at: new Date().toISOString() }));
 }
 
 export function removePortfolioDomain(
@@ -355,13 +406,11 @@ export function getDomainHistory(token: string, limit = 50): Promise<DomainHisto
 }
 
 // ── Shared reports ───────────────────────────────────────────────────────────
-// `kind: 'domain'` report creation is NOT wired up anywhere in the FE yet —
-// none of the responses this client reads (`DomainValuationRow`,
-// `DeepAnalysisResult`) carry the domain's uuid (`domains.id`), only its
-// ascii/unicode strings, and `POST /reports` requires a uuid `target_id`.
-// Portfolio reports use `PortfolioSummary.id`, which IS a uuid, so that path
-// works today. `createSharedReport('domain', …)` is still exposed (the
-// backend route supports it) for when a domain-id-carrying response exists.
+// `kind: 'portfolio'` uses `PortfolioSummary.id`; `kind: 'domain'` uses the
+// `domain_id` now attached to `/deep` (`DeepAnalysisResult.domain_id`) —
+// wired from `DeepReportDialog.tsx`'s footer Share button, hidden when
+// `domain_id` is null (the rare fail-open race documented on
+// `DomainValuationRow.domain_id`).
 
 export interface CreatedSharedReport {
   slug: string;
