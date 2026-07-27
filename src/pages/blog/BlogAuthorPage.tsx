@@ -197,12 +197,12 @@ export default function BlogAuthorPage() {
                           width={112}
                           height={112}
                           loading="lazy"
-                          className="-mt-13 h-20 w-20 shrink-0 rounded-full object-cover shadow-lg ring-4 ring-card sm:-mt-15 sm:h-24 sm:w-24"
+                          className="relative z-[1] -mt-13 h-20 w-20 shrink-0 rounded-full object-cover shadow-lg ring-4 ring-card sm:-mt-15 sm:h-24 sm:w-24"
                         />
                       ) : (
                         <span
                           aria-hidden="true"
-                          className="-mt-13 flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ring-4 ring-card sm:-mt-15 sm:h-24 sm:w-24"
+                          className="relative z-[1] -mt-13 flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ring-4 ring-card sm:-mt-15 sm:h-24 sm:w-24"
                           style={username ? coverSolid(username) : undefined}
                         >
                           {initials}
