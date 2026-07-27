@@ -99,7 +99,7 @@ function Mockup({ t }: { t: ReturnType<typeof useTranslation>['t'] }) {
     if (!previewRef.current) return;
     setDownloading(true);
     try {
-      const mod = await import('html2canvas');
+      const mod = await import('html2canvas-pro');
       const html2canvas = mod.default;
       // Preview is 288px wide; scale ~3.75 → ~1080px (native story width).
       const canvas = await html2canvas(previewRef.current, { backgroundColor: null, useCORS: true, scale: 1080 / 288, logging: false });

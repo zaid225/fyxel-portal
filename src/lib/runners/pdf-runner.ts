@@ -634,7 +634,7 @@ async function renderHtmlToPdf(
   if (typeof document === 'undefined') {
     throw new NotImplementedError(`renderHtmlToPdf requires a browser environment.`);
   }
-  const html2canvasMod = await import('html2canvas');
+  const html2canvasMod = await import('html2canvas-pro');
   const html2canvas = html2canvasMod.default;
 
   let safeHtml = html;

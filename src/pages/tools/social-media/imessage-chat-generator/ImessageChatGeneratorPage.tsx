@@ -47,7 +47,7 @@ function Body() {
     if (!previewRef.current) return;
     setDownloading(true);
     try {
-      const mod = await import('html2canvas');
+      const mod = await import('html2canvas-pro');
       const html2canvas = mod.default;
       const canvas = await html2canvas(previewRef.current, { backgroundColor: '#ffffff', useCORS: true, scale: 2, logging: false });
       const a = document.createElement('a');
