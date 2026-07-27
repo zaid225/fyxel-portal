@@ -11,7 +11,7 @@
 //     hover/focus so the destructive action is discoverable without a menu.
 //   • Missing backend (feature-detected) → the button renders nothing.
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Check, Loader2, UserMinus, UserPlus } from 'lucide-react';
@@ -38,6 +38,26 @@ export function FollowButton({ username, size = 'sm', className }: FollowButtonP
   });
   const myUsername = useMyUsername();
   const [hovering, setHovering] = useState(false);
+
+  // Touch-safe unfollow: on a coarse pointer (touch) there is no hover, so a
+  // single tap on "Following" would unfollow instantly — a common misfire. On
+  // coarse pointers the FIRST tap reveals "Unfollow" (no toggle); the SECOND
+  // confirms. A 3s timeout (or blur) resets the reveal. Fine pointers keep the
+  // hover/focus behavior untouched.
+  const coarsePointer = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches,
+    [],
+  );
+  const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (revealTimer.current) clearTimeout(revealTimer.current);
+    },
+    [],
+  );
 
   // No author identity, or the platform routes aren't live → render nothing.
   if (!username || unavailable) return null;
@@ -91,6 +111,24 @@ export function FollowButton({ username, size = 'sm', className }: FollowButtonP
   }
 
   const showUnfollow = following && hovering;
+
+  // Coarse pointers: first tap on "Following" reveals Unfollow (arm reset), the
+  // second tap actually unfollows. Following/follow-back stays one tap. Fine
+  // pointers fall straight through to the shared toggle.
+  const handleClick = () => {
+    if (coarsePointer && following && !hovering) {
+      setHovering(true);
+      if (revealTimer.current) clearTimeout(revealTimer.current);
+      revealTimer.current = setTimeout(() => setHovering(false), 3000);
+      return;
+    }
+    if (revealTimer.current) {
+      clearTimeout(revealTimer.current);
+      revealTimer.current = null;
+    }
+    toggle();
+  };
+
   const label = following
     ? showUnfollow
       ? t('follow.unfollow', { defaultValue: 'Unfollow' })
@@ -105,10 +143,13 @@ export function FollowButton({ username, size = 'sm', className }: FollowButtonP
       type="button"
       size={size}
       variant={following ? 'outline' : 'default'}
-      onClick={toggle}
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
-      onFocus={() => setHovering(true)}
+      onClick={handleClick}
+      // Hover/focus auto-reveal is a fine-pointer affordance only — on coarse
+      // pointers the tap logic in handleClick owns the reveal, so a focus-on-tap
+      // must NOT pre-arm it (that would collapse the two-tap guard to one).
+      onMouseEnter={() => !coarsePointer && setHovering(true)}
+      onMouseLeave={() => !coarsePointer && setHovering(false)}
+      onFocus={() => !coarsePointer && setHovering(true)}
       onBlur={() => setHovering(false)}
       disabled={isPending}
       aria-pressed={following}

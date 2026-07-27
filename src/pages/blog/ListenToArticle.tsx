@@ -234,7 +234,8 @@ export function ListenToArticle({ slug, locked = false }: { slug: string; locked
       <Button
         size="sm"
         variant={state === 'playing' ? 'secondary' : 'ghost'}
-        className="h-7 gap-1.5 rounded-full px-3 text-xs"
+        // h-7 visual, ~40px tap target via a layout-neutral ::before (WCAG 2.5.8).
+        className="relative h-7 gap-1.5 rounded-full px-3 text-xs before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']"
         onClick={state === 'playing' ? pause : play}
         data-testid="blog-listen-toggle"
       >
@@ -253,7 +254,8 @@ export function ListenToArticle({ slug, locked = false }: { slug: string; locked
         <Button
           size="sm"
           variant="ghost"
-          className="h-7 gap-1 rounded-full px-2 text-xs text-muted-foreground"
+          // Icon-only: a centered, layout-neutral 40x40 ::before hit overlay.
+          className="relative h-7 gap-1 rounded-full px-2 text-xs text-muted-foreground before:absolute before:left-1/2 before:top-1/2 before:h-10 before:w-10 before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']"
           onClick={stop}
           aria-label={t('listen_stop', { defaultValue: 'Stop listening' })}
           data-testid="blog-listen-stop"

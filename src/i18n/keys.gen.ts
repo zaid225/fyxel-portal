@@ -490,6 +490,7 @@ export interface BlogResource {
   brand: string;
   cta: string;
   cta_short: string;
+  end_of_list: string;
   faq_heading: string;
   featured_badge: string;
   feed_all: string;
@@ -565,7 +566,10 @@ export interface BlogResource {
   search_empty: string;
   search_placeholder: string;
   search_results_for: string;
+  search_top_hint: string;
   search_unavailable: string;
+  share: string;
+  share_copied: string;
   sources_heading: string;
   tag_hub: {
     browse_all: string;
@@ -610,6 +614,7 @@ export type BlogKey =
   | "brand"
   | "cta"
   | "cta_short"
+  | "end_of_list"
   | "faq_heading"
   | "featured_badge"
   | "feed_all"
@@ -681,7 +686,10 @@ export type BlogKey =
   | "search_empty"
   | "search_placeholder"
   | "search_results_for"
+  | "search_top_hint"
   | "search_unavailable"
+  | "share"
+  | "share_copied"
   | "sources_heading"
   | "tag_hub.browse_all"
   | "tag_hub.empty"
@@ -4735,6 +4743,7 @@ export interface ToolsResource {
     block_load_error_title: string;
     block_loading: string;
     block_switch_markdown: string;
+    calendar_capped: string;
     calendar_day_empty: string;
     calendar_legend_published: string;
     calendar_legend_scheduled: string;
@@ -4923,6 +4932,7 @@ export interface ToolsResource {
     image_unsplash_hint: string;
     image_upload_bad_type: string;
     image_upload_cta: string;
+    image_upload_dnd_hint: string;
     image_upload_failed: string;
     image_upload_hint: string;
     image_upload_success: string;
@@ -4990,6 +5000,7 @@ export interface ToolsResource {
     myposts_edit: string;
     myposts_empty_hint: string;
     myposts_empty_title: string;
+    myposts_end: string;
     myposts_heading: string;
     myposts_link: string;
     myposts_load_more: string;
@@ -11289,6 +11300,7 @@ export type ToolsKey =
   | "blog_writer.block_load_error_title"
   | "blog_writer.block_loading"
   | "blog_writer.block_switch_markdown"
+  | "blog_writer.calendar_capped"
   | "blog_writer.calendar_day_empty"
   | "blog_writer.calendar_legend_published"
   | "blog_writer.calendar_legend_scheduled"
@@ -11477,6 +11489,7 @@ export type ToolsKey =
   | "blog_writer.image_unsplash_hint"
   | "blog_writer.image_upload_bad_type"
   | "blog_writer.image_upload_cta"
+  | "blog_writer.image_upload_dnd_hint"
   | "blog_writer.image_upload_failed"
   | "blog_writer.image_upload_hint"
   | "blog_writer.image_upload_success"
@@ -11544,6 +11557,7 @@ export type ToolsKey =
   | "blog_writer.myposts_edit"
   | "blog_writer.myposts_empty_hint"
   | "blog_writer.myposts_empty_title"
+  | "blog_writer.myposts_end"
   | "blog_writer.myposts_heading"
   | "blog_writer.myposts_link"
   | "blog_writer.myposts_load_more"

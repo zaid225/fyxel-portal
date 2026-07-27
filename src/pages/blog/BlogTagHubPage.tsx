@@ -196,6 +196,10 @@ export default function BlogTagHubPage() {
                     : t('load_more', { defaultValue: 'Load more' })}
                 </Button>
               </div>
+            ) : cards.length > 0 ? (
+              <p className="mt-10 text-center text-sm text-muted-foreground" data-testid="blog-tag-hub-end">
+                {t('end_of_list', { defaultValue: "You're all caught up." })}
+              </p>
             ) : null}
           </>
         )}

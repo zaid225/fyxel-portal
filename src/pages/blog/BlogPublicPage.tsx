@@ -22,6 +22,7 @@ import { useAuth } from '@clerk/clerk-react';
 
 import { useAuthLinks } from '@/hooks/useAuthLinks';
 import DOMPurify from 'dompurify';
+import { toast } from 'sonner';
 import { ExternalLink, Eye, Library, Link2, Lock, MessageCircle, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -611,6 +612,30 @@ export default function BlogPublicPage() {
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
 
+  // Share — native share sheet when available (mobile), else copy the canonical
+  // /blog/:slug URL to the clipboard with a success toast. Both fail-soft: a
+  // cancelled share or a denied clipboard is a no-op, never an error.
+  const shareUrl =
+    post.seo?.canonicalUrl?.trim() ||
+    canonicalUrl ||
+    (typeof window !== 'undefined' ? `${window.location.origin}/blog/${slug}` : `/blog/${slug}`);
+  const onShare = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: post.title, url: shareUrl });
+      } catch {
+        // User dismissed the share sheet — nothing to do.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success(t('share_copied', { defaultValue: 'Link copied.' }));
+    } catch {
+      // Clipboard denied — non-fatal.
+    }
+  };
+
   // ── Presentation (P3): apply the chosen theme + layout CLIENT-SIDE, scoped
   // to this page container only (never the app root). Absent presentation →
   // the app's global theme.
@@ -726,14 +751,17 @@ export default function BlogPublicPage() {
         />
       </div>
 
-      {/* Minimal masthead (chrome-free route — no app Layout) */}
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 pb-4 pt-6">
-        <Link to="/blog" className="text-sm font-semibold tracking-tight hover:text-primary">
-          {t('brand', { defaultValue: 'Fyxel Blog' })}
-        </Link>
-        <Link to="/blog" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
-          {t('back_to_blog', { defaultValue: 'All posts' })}
-        </Link>
+      {/* Sticky masthead (chrome-free route — no app Layout). z-30 keeps it below
+          the fixed reading-progress bar (z-50), which must stay on top. */}
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
+          <Link to="/blog" className="text-sm font-semibold tracking-tight hover:text-primary">
+            {t('brand', { defaultValue: 'Fyxel Blog' })}
+          </Link>
+          <Link to="/blog" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+            {t('back_to_blog', { defaultValue: 'All posts' })}
+          </Link>
+        </div>
       </header>
 
       <main className="pb-20">
@@ -798,6 +826,17 @@ export default function BlogPublicPage() {
                 </span>
               </>
             ) : null}
+            {/* Share — native sheet on mobile, copy-link fallback elsewhere. */}
+            <button
+              type="button"
+              onClick={() => void onShare()}
+              aria-label={t('share', { defaultValue: 'Share' })}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="blog-post-share"
+            >
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('share', { defaultValue: 'Share' })}
+            </button>
           </div>
           {/* Listen to this article — native Web Speech; self-hides without TTS.
               On a locked post it reads only the visible teaser (the DOM the

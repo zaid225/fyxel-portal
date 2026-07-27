@@ -11,7 +11,7 @@
 // friendly empty state (no error wall). Tag chips + rail self-hide when the tag
 // directory endpoint is absent.
 
-import { Suspense, useMemo, useState, type KeyboardEvent } from 'react';
+import { Suspense, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -219,6 +219,22 @@ export default function BlogIndexPage() {
   const isSearching = trimmedQuery.length >= BLOG_SEARCH_MIN_CHARS;
   const clearSearch = () => setSearchInput('');
 
+  // Mobile search (<sm): the sticky sub-header has no room for the inline field,
+  // so a toggle icon expands a full-width search row beneath it. Same searchInput
+  // state + hook — no duplicated request logic. Opening focuses the input;
+  // closing clears the query so the feed returns.
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const mobileSearchRef = useRef<HTMLInputElement>(null);
+  const openMobileSearch = () => {
+    setMobileSearchOpen(true);
+    // Focus after the row has mounted.
+    requestAnimationFrame(() => mobileSearchRef.current?.focus());
+  };
+  const closeMobileSearch = () => {
+    setMobileSearchOpen(false);
+    clearSearch();
+  };
+
   // Visible feed tabs, in DOM order (Following is signed-in only) — drives the
   // tablist roving-focus keyboard model (arrow/Home/End) below.
   const feedTabs: BlogFeed[] = isSignedIn ? ['latest', 'top', 'following'] : ['latest', 'top'];
@@ -423,8 +439,21 @@ export default function BlogIndexPage() {
           </div>
           <TagChipRow tags={tags} className="min-w-0 xl:hidden" />
 
+          {/* Mobile search toggle (<sm) — expands the full-width row below. */}
+          <button
+            type="button"
+            onClick={() => (mobileSearchOpen ? closeMobileSearch() : openMobileSearch())}
+            aria-expanded={mobileSearchOpen}
+            aria-controls="blog-mobile-search"
+            aria-label={t('search_aria', { defaultValue: 'Search blog posts' })}
+            className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+            data-testid="blog-mobile-search-toggle"
+          >
+            {mobileSearchOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
+          </button>
+
           {/* Reader search — right-aligned; hidden on the tightest widths so the
-              tabs + tag chips keep priority there (feed still reachable). */}
+              tabs + tag chips keep priority there (mobile uses the toggle above). */}
           <div role="search" className="relative ml-auto hidden shrink-0 items-center sm:flex">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -454,7 +483,7 @@ export default function BlogIndexPage() {
                 type="button"
                 onClick={clearSearch}
                 aria-label={t('search_clear', { defaultValue: 'Clear search' })}
-                className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors before:absolute before:left-1/2 before:top-1/2 before:h-10 before:w-10 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 data-testid="blog-search-clear"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -462,6 +491,50 @@ export default function BlogIndexPage() {
             ) : null}
           </div>
         </div>
+
+        {/* Expanding mobile search row (<sm) — same query state as desktop. */}
+        {mobileSearchOpen ? (
+          <div id="blog-mobile-search" role="search" className="border-t px-4 py-2 sm:hidden">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                ref={mobileSearchRef}
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => {
+                  // Escape closes the row and clears the query (input keeps focus
+                  // until it unmounts) — returns the reader to the feed.
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeMobileSearch();
+                  }
+                }}
+                placeholder={t('search_placeholder', { defaultValue: 'Search posts…' })}
+                aria-label={t('search_aria', { defaultValue: 'Search blog posts' })}
+                className={cn(
+                  'h-9 w-full rounded-full bg-background pl-9 [&::-webkit-search-cancel-button]:hidden',
+                  searchInput ? 'pr-9' : 'pr-3',
+                )}
+                data-testid="blog-mobile-search-input"
+              />
+              {searchInput ? (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  aria-label={t('search_clear', { defaultValue: 'Clear search' })}
+                  className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors before:absolute before:left-1/2 before:top-1/2 before:h-10 before:w-10 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  data-testid="blog-mobile-search-clear"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-8 xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10">
@@ -520,11 +593,25 @@ export default function BlogIndexPage() {
                     </Button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    {search.items.map((card) => (
-                      <PostCard key={card.slug} card={card} />
-                    ))}
-                  </div>
+                  <>
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                      {search.items.map((card) => (
+                        <PostCard key={card.slug} card={card} />
+                      ))}
+                    </div>
+                    {/* A full page of matches → tell the reader to narrow, since
+                        the search endpoint returns only the top results. */}
+                    {search.items.length === 10 ? (
+                      <p
+                        className="mt-8 text-center text-sm text-muted-foreground"
+                        data-testid="blog-search-top-hint"
+                      >
+                        {t('search_top_hint', {
+                          defaultValue: 'Showing top matches — refine your search to narrow further.',
+                        })}
+                      </p>
+                    ) : null}
+                  </>
                 )}
               </>
             )}
@@ -591,6 +678,10 @@ export default function BlogIndexPage() {
                         : t('load_more', { defaultValue: 'Load more' })}
                     </Button>
                   </div>
+                ) : orderedCards.length > 0 ? (
+                  <p className="mt-10 text-center text-sm text-muted-foreground" data-testid="blog-index-end">
+                    {t('end_of_list', { defaultValue: "You're all caught up." })}
+                  </p>
                 ) : null}
               </div>
 

@@ -315,7 +315,7 @@ function DayChip({ post, onOpen }: { post: BlogOwnPostProjection; onOpen: (p: Bl
   );
 }
 
-function CalendarView({ posts }: { posts: BlogOwnPostProjection[] }) {
+function CalendarView({ posts, capped = false }: { posts: BlogOwnPostProjection[]; capped?: boolean }) {
   const { t, i18n } = useTranslation('tools');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -378,6 +378,13 @@ function CalendarView({ posts }: { posts: BlogOwnPostProjection[] }) {
 
   return (
     <div className="space-y-6">
+      {/* Auto-drain stops at the 10-page (~120-post) runaway guard — tell the
+          author the calendar isn't plotting posts beyond that window. */}
+      {capped ? (
+        <p className="text-center text-sm text-muted-foreground" data-testid="blog-calendar-capped">
+          {t('blog_writer.calendar_capped', { defaultValue: 'Calendar shows your most recent 120 posts.' })}
+        </p>
+      ) : null}
       <div className="rounded-3xl border bg-card p-4 sm:p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           {/* Themed shadcn calendar (react-day-picker) — published/scheduled
@@ -673,7 +680,11 @@ function DeletedView() {
               : t('blog_writer.myposts_load_more', { defaultValue: 'Load more' })}
           </Button>
         </div>
-      ) : null}
+      ) : (
+        <p className="mt-8 text-center text-sm text-muted-foreground" data-testid="blog-myposts-deleted-end">
+          {t('blog_writer.myposts_end', { defaultValue: "You've reached the end of your posts." })}
+        </p>
+      )}
     </>
   );
 }
@@ -825,7 +836,7 @@ export default function MyBlogPostsPage() {
           </Button>
         </div>
       ) : view === 'calendar' ? (
-        <CalendarView posts={posts} />
+        <CalendarView posts={posts} capped={pageCount >= 10 && query.hasNextPage} />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -848,7 +859,11 @@ export default function MyBlogPostsPage() {
                   : t('blog_writer.myposts_load_more', { defaultValue: 'Load more' })}
               </Button>
             </div>
-          ) : null}
+          ) : (
+            <p className="mt-8 text-center text-sm text-muted-foreground" data-testid="blog-myposts-end">
+              {t('blog_writer.myposts_end', { defaultValue: "You've reached the end of your posts." })}
+            </p>
+          )}
         </>
       )}
     </div>

@@ -41,6 +41,9 @@ import { GuestCommentDialog, GUEST_BODY_MIN, GUEST_BODY_MAX } from './GuestComme
 import { formatRelativeTime } from './relativeTime';
 import { useRealtimeComments } from './useRealtimeComments';
 
+/** localStorage key for the reader's persisted Best/Newest comment sort. */
+const COMMENT_SORT_KEY = 'fyxel.blog.commentSort';
+
 // ── Signed-in composer ──────────────────────────────────────────────────────────
 
 function AuthedComposer({ slug }: { slug: string }) {
@@ -252,8 +255,10 @@ function VoteControl({
   const downAria = t('comments.vote.down_aria', { defaultValue: 'Downvote this comment' });
   const signInAria = t('comments.vote.signin', { defaultValue: 'Sign in to vote' });
 
+  // h-6 visual box, but a centered, layout-neutral 40x40 ::before overlay makes
+  // the tap target meet WCAG 2.5.8 without changing the icon's visible size.
   const arrowBase =
-    'inline-flex h-6 w-6 items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    "relative inline-flex h-6 w-6 items-center justify-center rounded transition-colors before:absolute before:left-1/2 before:top-1/2 before:h-10 before:w-10 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   // Anonymous: arrows route to OUR /login (deep-link preserved), never a modal.
   if (!isSignedIn) {
@@ -377,7 +382,7 @@ function CommentRow({
             <button
               type="button"
               onClick={() => onReport(comment.id)}
-              className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors before:absolute before:left-1/2 before:top-1/2 before:h-10 before:w-10 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={t('comments.report.button_aria', { defaultValue: 'Report this comment' })}
               data-testid="blog-comment-report"
             >
@@ -490,7 +495,10 @@ function TopLevelComment({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 gap-1.5 px-2 text-xs text-muted-foreground"
+            // h-7 visual, but a layout-neutral ::before extends the tap target to
+            // ~40px tall (WCAG 2.5.8); inset-x-0 keeps it from overlapping the
+            // vote control beside it.
+            className="relative h-7 gap-1.5 px-2 text-xs text-muted-foreground before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']"
             onClick={onReplyClick}
             aria-expanded={isSignedIn ? replyOpen : undefined}
             aria-controls={isSignedIn && replyOpen ? composerId : undefined}
@@ -610,7 +618,25 @@ export function CommentsSection({
   // a commenter who signs in here lands back on this post — parity with the
   // members gate / FollowButton / FollowingFeed auth entry points.
   const { signInHref, linkState } = useAuthLinks();
-  const [sort, setSort] = useState<CommentSort>('new');
+  // Persist the reader's Best/Newest choice across posts + sessions (guarded for
+  // SSR/jsdom). Read once on mount; each switch writes it back.
+  const [sort, setSort] = useState<CommentSort>(() => {
+    if (typeof window === 'undefined') return 'new';
+    try {
+      const saved = window.localStorage.getItem(COMMENT_SORT_KEY);
+      return saved === 'best' || saved === 'new' ? saved : 'new';
+    } catch {
+      return 'new';
+    }
+  });
+  const changeSort = (next: CommentSort) => {
+    setSort(next);
+    try {
+      if (typeof window !== 'undefined') window.localStorage.setItem(COMMENT_SORT_KEY, next);
+    } catch {
+      // Storage unavailable (private mode) — the in-memory choice still applies.
+    }
+  };
   const list = useBlogComments(slug, sort);
   // Live comment delivery (fail-soft: no env / channel error → fetch-only).
   useRealtimeComments(slug, postId);
@@ -725,7 +751,7 @@ export function CommentsSection({
             variant={sort === 'best' ? 'secondary' : 'ghost'}
             className="h-7 px-3 text-xs"
             aria-pressed={sort === 'best'}
-            onClick={() => setSort('best')}
+            onClick={() => changeSort('best')}
             data-testid="blog-comments-sort-best"
           >
             {t('blog-community:comments.sort.best', { defaultValue: 'Best' })}
@@ -736,7 +762,7 @@ export function CommentsSection({
             variant={sort === 'new' ? 'secondary' : 'ghost'}
             className="h-7 px-3 text-xs"
             aria-pressed={sort === 'new'}
-            onClick={() => setSort('new')}
+            onClick={() => changeSort('new')}
             data-testid="blog-comments-sort-newest"
           >
             {t('blog-community:comments.sort.newest', { defaultValue: 'Newest' })}

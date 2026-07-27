@@ -655,7 +655,10 @@ export function PublishPanel({
     saving ||
     !slugValid ||
     (timing === 'schedule' && !scheduleValid) ||
-    (timing === 'now' && overLimit && !overflowAvailable);
+    (timing === 'now' && overLimit && !overflowAvailable) ||
+    // Scheduling over quota with no overflow offered would only 4xx at the
+    // server, so block it here the same way "Publish now" is blocked.
+    (timing === 'schedule' && overLimit && !overflowAvailable);
 
   const runPublish = (allowCreditOverflow: boolean) =>
     publishMutation.mutate({ slug, withVisibility: true, republish: false, allowCreditOverflow });

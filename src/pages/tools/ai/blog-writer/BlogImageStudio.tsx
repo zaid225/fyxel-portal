@@ -14,7 +14,7 @@
 // external) that rides buildPatchBody + the {v:1} snapshot. Already-added images
 // are listed with alt-edit / section / remove controls.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Check, ImagePlus, Link2, Loader2, RefreshCw, Sparkles, Trash2, Upload, X } from 'lucide-react';
@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import { usePlan } from '@/hooks/usePlan';
 import { usePermissions } from '@/hooks/usePermissions';
 import {
@@ -96,6 +97,10 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
   const draftId = state.draftId;
 
   const [tab, setTab] = useState<StudioTab>('unsplash');
+  // Drag-and-drop upload: a visual ring while a file hovers the upload zone; the
+  // drop routes the first dropped File through the SAME handleFile path (with its
+  // client-side type/size pre-checks) as the file picker. DnD only — no paste.
+  const [dragActive, setDragActive] = useState(false);
 
   const sections: SectionOption[] = useMemo(
     () => (state.outline?.sections ?? []).map((s) => ({ id: s.id, heading: s.heading })),
@@ -207,6 +212,16 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
       }
     },
     [draftId, t],
+  );
+
+  const onDropFile = useCallback(
+    (e: DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      setDragActive(false);
+      const file = e.dataTransfer.files?.[0];
+      if (file) void handleFile(file);
+    },
+    [handleFile],
   );
 
   // ── Import from link ───────────────────────────────────────────────────────
@@ -341,10 +356,31 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
         {/* Your image — upload + import-from-link. */}
         {tab === 'yours' ? (
           <div className="space-y-4" data-testid="blog-image-yours">
-            {/* Upload your own image — file picker + client-side pre-checks.
-                The Button is the keyboard-reachable trigger; the sr-only input is
-                labelled by the same copy so assistive tech announces it. */}
-            <div className="space-y-2">
+            {/* Upload your own image — drop zone + file picker + client-side
+                pre-checks. The Button is the keyboard-reachable trigger; the
+                sr-only input is labelled by the same copy so assistive tech
+                announces it. Dragging a file over the zone rings it and drops
+                route through the SAME handleFile path. */}
+            <div
+              className={cn(
+                'space-y-2 rounded-xl border border-dashed p-4 transition-colors',
+                dragActive ? 'border-primary bg-primary/5 ring-2 ring-primary/40' : 'border-border',
+              )}
+              onDragEnter={(e) => {
+                e.preventDefault();
+                if (!busy) setDragActive(true);
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (!busy) setDragActive(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+              }}
+              onDrop={onDropFile}
+              data-testid="blog-image-dropzone"
+            >
               <Button
                 type="button"
                 variant="outline"
@@ -361,7 +397,9 @@ export function BlogImageStudio({ onFindImages, imagesBusy = false }: BlogImageS
                 {t('blog_writer.image_upload_cta', { defaultValue: 'Upload image' })}
               </Button>
               <p className="text-xs text-muted-foreground">
-                {t('blog_writer.image_upload_hint', { defaultValue: 'JPEG, PNG, WebP or GIF — up to 4MB.' })}
+                {t('blog_writer.image_upload_dnd_hint', {
+                  defaultValue: 'Drag an image here, or use the button. JPEG, PNG, WebP or GIF — up to 4MB.',
+                })}
               </p>
               <input
                 ref={fileInputRef}
