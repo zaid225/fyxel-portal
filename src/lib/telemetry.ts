@@ -91,7 +91,15 @@ function getCapture(): CaptureFn | null {
   return ph.capture.bind(ph);
 }
 
-function capture(eventName: string, props: Record<string, unknown>): void {
+/**
+ * Exported for `lib/analytics/program-events.ts` (Phase 0 Task 8 — the
+ * typed program event taxonomy). PostHog is dropped platform-wide (user
+ * decision 2026-07-27); Fyxel's own in-house tracking still routes through
+ * this exact function — same consent gate, same feature-detect, same
+ * error-swallow — so the 4-tools program surfaces share one transport with
+ * every other `telemetry.*` call site instead of standing up a second one.
+ */
+export function capture(eventName: string, props: Record<string, unknown>): void {
   // Consent gate (PRD-19 §4.1 / §5.2): every event in this module is the
   // `analytics` category. Privacy-default-deny — bail before touching the
   // PostHog global if analytics consent is not granted. Imported lazily-by-
