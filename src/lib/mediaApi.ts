@@ -179,6 +179,24 @@ export function getJob(token: string, id: string): Promise<JobView> {
   return api.get<JobView>(`${MEDIA_BASE}/jobs/${id}`, opts(token));
 }
 
+export interface ExportDownload {
+  url: string;
+  expiresAt: string;
+}
+
+/**
+ * GET /exports/:id/download — presigned download for a completed
+ * `export_records` row (Phase 1A domain-valuation bulk CSV exports).
+ * `id` is fyxel-backend's `export_records.id`, NOT a media-API asset id —
+ * this collapses every failure mode (missing / someone else's / not done
+ * yet / no r2_key) to a single 404 server-side (apps/api/src/routes/exports.ts),
+ * so a caller should only invoke this once the backend's own
+ * `GET /api/domains/bulk/:id` poll reports `status: 'done'`.
+ */
+export function getExportDownload(token: string, exportRecordId: string): Promise<ExportDownload> {
+  return api.get<ExportDownload>(`${MEDIA_BASE}/exports/${exportRecordId}/download`, opts(token));
+}
+
 /**
  * Upload the file bytes straight to R2 using the presigned URL(s).
  * Returns the multipart part etags (empty for single-part) for `completeUpload`.

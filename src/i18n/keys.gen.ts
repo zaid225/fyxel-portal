@@ -1825,6 +1825,60 @@ export type DashboardKey =
   | "trending.view_count";
 
 export interface DomainsResource {
+  alerts: {
+    active_label: string;
+    create_cta: string;
+    create_heading: string;
+    delete_cancel: string;
+    delete_confirm_action: string;
+    delete_confirm_body: string;
+    delete_confirm_title: string;
+    delete_cta: string;
+    direction: {
+      both: string;
+      down: string;
+      up: string;
+    };
+    direction_label: string;
+    empty_body: string;
+    empty_title: string;
+    inactive_badge: string;
+    intro: string;
+    last_triggered: string;
+    never_triggered: string;
+    no_portfolios: string;
+    target_label: string;
+    target_placeholder: string;
+    threshold_display: string;
+    threshold_label: string;
+  };
+  bulk: {
+    count_chip: string;
+    download_cta: string;
+    download_failed: string;
+    errors_label: string;
+    file_cta: string;
+    file_loaded: string;
+    file_read_failed: string;
+    input_label: string;
+    input_placeholder: string;
+    intro: string;
+    invalid_heading: string;
+    lane_unavailable_body: string;
+    lane_unavailable_title: string;
+    new_batch_cta: string;
+    progress_label: string;
+    reused_notice: string;
+    status: {
+      done: string;
+      failed: string;
+      processing: string;
+      queued: string;
+    };
+    submit_cta: string;
+    submit_running_cta: string;
+    submitted_summary: string;
+  };
   copy_link: string;
   deep: {
     audience_dna_heading: string;
@@ -1882,6 +1936,16 @@ export interface DomainsResource {
     unknown_title: string;
     validation_title: string;
   };
+  history: {
+    col_billed: string;
+    col_cached: string;
+    col_domains: string;
+    col_valued: string;
+    empty_body: string;
+    empty_title: string;
+    intro: string;
+    more_domains: string;
+  };
   input: {
     count_chip: string;
     help: string;
@@ -1898,10 +1962,55 @@ export interface DomainsResource {
   };
   link_copied: string;
   link_copy_failed: string;
+  portfolios: {
+    add_domain_cta: string;
+    add_domain_label: string;
+    add_domain_placeholder: string;
+    create_cta: string;
+    create_label: string;
+    create_placeholder: string;
+    delete_cancel: string;
+    delete_confirm_action: string;
+    delete_confirm_body: string;
+    delete_confirm_title: string;
+    delete_cta: string;
+    domain_count: string;
+    empty_body: string;
+    empty_title: string;
+    intro: string;
+    members_empty: string;
+    members_heading: string;
+    no_valuation: string;
+    remove_action: string;
+    remove_action_aria: string;
+    revalue_cta: string;
+    revalue_result: string;
+    revalue_running_cta: string;
+    share_cta: string;
+    total_value: string;
+    view_only_member: string;
+  };
+  public_report: {
+    browse_cta: string;
+    domain_heading: string;
+    history_heading: string;
+    loading: string;
+    members_heading: string;
+    no_valuation: string;
+    not_found_body: string;
+    not_found_title: string;
+    portfolio_heading: string;
+    shared_chip: string;
+    totals_heading: string;
+  };
   quota: {
     label: string;
     remaining: string;
     unlimited: string;
+  };
+  share: {
+    copied: string;
+    copy_failed: string;
   };
   signin: {
     body: string;
@@ -1924,11 +2033,64 @@ export interface DomainsResource {
     refresh_action_aria: string;
     valued: string;
   };
+  tabs: {
+    alerts: string;
+    bulk: string;
+    history: string;
+    lookup: string;
+    portfolios: string;
+  };
   title: string;
   tool_slug_label: string;
 }
 
 export type DomainsKey =
+  | "alerts.active_label"
+  | "alerts.create_cta"
+  | "alerts.create_heading"
+  | "alerts.delete_cancel"
+  | "alerts.delete_confirm_action"
+  | "alerts.delete_confirm_body"
+  | "alerts.delete_confirm_title"
+  | "alerts.delete_cta"
+  | "alerts.direction.both"
+  | "alerts.direction.down"
+  | "alerts.direction.up"
+  | "alerts.direction_label"
+  | "alerts.empty_body"
+  | "alerts.empty_title"
+  | "alerts.inactive_badge"
+  | "alerts.intro"
+  | "alerts.last_triggered"
+  | "alerts.never_triggered"
+  | "alerts.no_portfolios"
+  | "alerts.target_label"
+  | "alerts.target_placeholder"
+  | "alerts.threshold_display"
+  | "alerts.threshold_label"
+  | "bulk.count_chip"
+  | "bulk.download_cta"
+  | "bulk.download_failed"
+  | "bulk.errors_label"
+  | "bulk.file_cta"
+  | "bulk.file_loaded"
+  | "bulk.file_read_failed"
+  | "bulk.input_label"
+  | "bulk.input_placeholder"
+  | "bulk.intro"
+  | "bulk.invalid_heading"
+  | "bulk.lane_unavailable_body"
+  | "bulk.lane_unavailable_title"
+  | "bulk.new_batch_cta"
+  | "bulk.progress_label"
+  | "bulk.reused_notice"
+  | "bulk.status.done"
+  | "bulk.status.failed"
+  | "bulk.status.processing"
+  | "bulk.status.queued"
+  | "bulk.submit_cta"
+  | "bulk.submit_running_cta"
+  | "bulk.submitted_summary"
   | "copy_link"
   | "deep.audience_dna_heading"
   | "deep.author_dna_heading"
@@ -1970,6 +2132,14 @@ export type DomainsKey =
   | "errors.not_implemented_title"
   | "errors.unknown_title"
   | "errors.validation_title"
+  | "history.col_billed"
+  | "history.col_cached"
+  | "history.col_domains"
+  | "history.col_valued"
+  | "history.empty_body"
+  | "history.empty_title"
+  | "history.intro"
+  | "history.more_domains"
   | "input.count_chip"
   | "input.help"
   | "input.keyboard_hint"
@@ -1982,9 +2152,48 @@ export type DomainsKey =
   | "invalid.row"
   | "link_copied"
   | "link_copy_failed"
+  | "portfolios.add_domain_cta"
+  | "portfolios.add_domain_label"
+  | "portfolios.add_domain_placeholder"
+  | "portfolios.create_cta"
+  | "portfolios.create_label"
+  | "portfolios.create_placeholder"
+  | "portfolios.delete_cancel"
+  | "portfolios.delete_confirm_action"
+  | "portfolios.delete_confirm_body"
+  | "portfolios.delete_confirm_title"
+  | "portfolios.delete_cta"
+  | "portfolios.domain_count"
+  | "portfolios.empty_body"
+  | "portfolios.empty_title"
+  | "portfolios.intro"
+  | "portfolios.members_empty"
+  | "portfolios.members_heading"
+  | "portfolios.no_valuation"
+  | "portfolios.remove_action"
+  | "portfolios.remove_action_aria"
+  | "portfolios.revalue_cta"
+  | "portfolios.revalue_result"
+  | "portfolios.revalue_running_cta"
+  | "portfolios.share_cta"
+  | "portfolios.total_value"
+  | "portfolios.view_only_member"
+  | "public_report.browse_cta"
+  | "public_report.domain_heading"
+  | "public_report.history_heading"
+  | "public_report.loading"
+  | "public_report.members_heading"
+  | "public_report.no_valuation"
+  | "public_report.not_found_body"
+  | "public_report.not_found_title"
+  | "public_report.portfolio_heading"
+  | "public_report.shared_chip"
+  | "public_report.totals_heading"
   | "quota.label"
   | "quota.remaining"
   | "quota.unlimited"
+  | "share.copied"
+  | "share.copy_failed"
   | "signin.body"
   | "signin.cta"
   | "signin.title"
@@ -2002,6 +2211,11 @@ export type DomainsKey =
   | "table.refresh_action"
   | "table.refresh_action_aria"
   | "table.valued"
+  | "tabs.alerts"
+  | "tabs.bulk"
+  | "tabs.history"
+  | "tabs.lookup"
+  | "tabs.portfolios"
   | "title"
   | "tool_slug_label";
 

@@ -8,6 +8,7 @@
 // outside a real ClerkProvider.
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
@@ -32,7 +33,15 @@ vi.mock('@/lib/domainsApi', async () => {
     getDomainQuota: vi.fn().mockResolvedValue({ used: 2, limit: 10, remaining: 8 }),
     valueDomains: vi.fn(),
     getDeepAnalysis: vi.fn(),
+    listPortfolios: vi.fn().mockResolvedValue([]),
+    listAlerts: vi.fn().mockResolvedValue([]),
+    getDomainHistory: vi.fn().mockResolvedValue([]),
+    submitBulkValuation: vi.fn(),
   };
+});
+vi.mock('@/lib/mediaApi', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/mediaApi')>('@/lib/mediaApi');
+  return { ...actual, isServerMediaAvailable: () => false };
 });
 
 import DomainsHubPageUnderTest from '@/pages/tools/domains/DomainsHubPage';
@@ -110,5 +119,49 @@ describe('domains.json locale parity', () => {
     expect((domainsEn as Record<string, { submit_cta?: string }>).input).toHaveProperty('submit_cta');
     expect(domainsEn).toHaveProperty('deep');
     expect(domainsEn).toHaveProperty('table');
+    expect(domainsEn).toHaveProperty('bulk');
+    expect(domainsEn).toHaveProperty('portfolios');
+    expect(domainsEn).toHaveProperty('alerts');
+    expect(domainsEn).toHaveProperty('history');
+    expect(domainsEn).toHaveProperty('public_report');
+  });
+});
+
+describe('DomainsHubPage — tab switching', () => {
+  beforeAll(() => {
+    mockAuth = { isAuthenticated: true, isLoading: false, getAuthToken: async () => 'test-token' };
+  });
+
+  it('switches to the Bulk tab and shows its input', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-bulk'));
+    expect(await screen.findByTestId('bulk-input')).toBeInTheDocument();
+  });
+
+  it('switches to the Portfolios tab and shows the create form', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-portfolios'));
+    expect(await screen.findByTestId('portfolio-create-input')).toBeInTheDocument();
+  });
+
+  it('switches to the Alerts tab and shows the empty state (no portfolios)', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-alerts'));
+    expect(await screen.findByTestId('alerts-no-portfolios')).toBeInTheDocument();
+  });
+
+  it('switches to the History tab and shows the empty state', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-history'));
+    expect(await screen.findByText(domainsEn.history.empty_title)).toBeInTheDocument();
+  });
+
+  it('defaults to the Lookup tab on a bare /tools/domains URL', () => {
+    renderPage();
+    expect(screen.getByTestId('domains-tab-lookup')).toHaveAttribute('data-state', 'active');
   });
 });

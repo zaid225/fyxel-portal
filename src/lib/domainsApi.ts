@@ -120,3 +120,299 @@ export function getDeepAnalysis(
     .post<{ success: true; data: DeepAnalysisResult }>('/api/domains/deep', args, { token })
     .then((res) => res.data);
 }
+
+// ── Bulk (CSV scale, beyond the 10-domain /value cap) ───────────────────────
+// Two-lane flow: `submitBulkValuation` creates/reuses an `export_records` row
+// on fyxel-backend (bills nothing itself — it just intakes the row + checks
+// the plan's row-count cap), then the caller separately enqueues the actual
+// processing via `createJob` (`@/lib/mediaApi.ts`, tool `'valuation_bulk'`)
+// on the node media API. `getBulkStatus` polls the SAME fyxel-backend row —
+// the processor (fyxel-processor) durably checkpoints `progress_json` onto
+// it as it works (see valuationBulk.ts: `{ domains, cursor, rows_done,
+// errors }`), so polling never touches the media API directly.
+
+/** One raw input that failed `normalizeDomain` server-side — never counted toward `row_count`, never billed. */
+export interface BulkInvalidRow {
+  input: string;
+  error: string;
+}
+
+export interface SubmitBulkResponseData {
+  export_record_id: string;
+  row_count: number;
+  invalid: BulkInvalidRow[];
+  /** True when this call reused an in-flight (queued|processing) row for the same idempotency_key rather than creating a new one. */
+  reused?: boolean;
+}
+
+/**
+ * POST /api/domains/bulk — up to 5000 domains. Enforces the plan's
+ * `bulkRowsCap` (free=50, pro=2000 as of this program's design; the
+ * backend is authoritative — this FE never hardcodes the gate, only
+ * displays it as help copy) and throws `QUOTA_EXCEEDED` over cap.
+ */
+export function submitBulkValuation(
+  token: string,
+  args: { domains: string[]; idempotency_key: string },
+): Promise<SubmitBulkResponseData> {
+  return api
+    .post<{ success: true; data: SubmitBulkResponseData }>('/api/domains/bulk', args, { token })
+    .then((res) => res.data);
+}
+
+/** Durable checkpoint the processor writes as it works through `domains` — see valuationBulk.ts. */
+export interface BulkProgress {
+  domains: string[];
+  cursor: number;
+  rows_done: number;
+  errors: number;
+}
+
+export type BulkJobStatus = 'queued' | 'processing' | 'done' | 'failed';
+
+export interface BulkStatusResponseData {
+  id: string;
+  status: BulkJobStatus;
+  progress: BulkProgress | null;
+  job_id: string | null;
+  r2_key: string | null;
+  error: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+/** GET /api/domains/bulk/:id — poll while queued/processing. */
+export function getBulkStatus(token: string, exportRecordId: string): Promise<BulkStatusResponseData> {
+  return api
+    .get<{ success: true; data: BulkStatusResponseData }>(`/api/domains/bulk/${exportRecordId}`, { token })
+    .then((res) => res.data);
+}
+
+// ── Portfolios ───────────────────────────────────────────────────────────────
+
+export interface PortfolioSummary {
+  id: string;
+  name: string;
+  domain_count: number;
+  total_marketplace_usd: number;
+  created_at: string;
+}
+
+export function listPortfolios(token: string): Promise<PortfolioSummary[]> {
+  return api
+    .get<{ success: true; data: { portfolios: PortfolioSummary[] } }>('/api/domains/portfolios', { token })
+    .then((res) => res.data.portfolios);
+}
+
+export interface CreatedPortfolio {
+  id: string;
+  name: string;
+  created_at: string;
+}
+
+/** POST /api/domains/portfolios — throws `QUOTA_EXCEEDED` at the plan's `portfoliosCap`. */
+export function createPortfolio(token: string, args: { name: string }): Promise<CreatedPortfolio> {
+  return api
+    .post<{ success: true; data: CreatedPortfolio }>('/api/domains/portfolios', args, { token })
+    .then((res) => res.data);
+}
+
+export function deletePortfolio(token: string, id: string): Promise<{ id: string }> {
+  return api
+    .delete<{ success: true; data: { id: string } }>(`/api/domains/portfolios/${id}`, { token })
+    .then((res) => res.data);
+}
+
+export interface PortfolioMember {
+  domain_id: string;
+  domain: string;
+  unicode: string;
+  valuation: DomainValuationRow | null;
+}
+
+/**
+ * POST /api/domains/portfolios/:id/domains — adds a member. FREE (no
+ * lookupDomains call, no billing) — `valuation` reflects whatever was
+ * already cached for the domain, or `null` if it's never been valued. Use
+ * the Revalue action to price a freshly-added member.
+ */
+export function addPortfolioDomain(
+  token: string,
+  portfolioId: string,
+  args: { domain: string },
+): Promise<PortfolioMember> {
+  return api
+    .post<{ success: true; data: PortfolioMember }>(`/api/domains/portfolios/${portfolioId}/domains`, args, {
+      token,
+    })
+    .then((res) => res.data);
+}
+
+export function removePortfolioDomain(
+  token: string,
+  portfolioId: string,
+  domainId: string,
+): Promise<{ domain_id: string }> {
+  return api
+    .delete<{ success: true; data: { domain_id: string } }>(
+      `/api/domains/portfolios/${portfolioId}/domains/${domainId}`,
+      { token },
+    )
+    .then((res) => res.data);
+}
+
+export interface RevaluePortfolioResponseData {
+  results: DomainRow[];
+  billedCount: number;
+}
+
+/** POST /api/domains/portfolios/:id/revalue — force-fresh lookupDomains over every member; bills per the standard lookup rules. */
+export function revaluePortfolio(token: string, portfolioId: string): Promise<RevaluePortfolioResponseData> {
+  return api
+    .post<{ success: true; data: RevaluePortfolioResponseData }>(
+      `/api/domains/portfolios/${portfolioId}/revalue`,
+      undefined,
+      { token },
+    )
+    .then((res) => res.data);
+}
+
+// ── Alerts ───────────────────────────────────────────────────────────────────
+
+export interface DomainAlert {
+  id: string;
+  portfolio_id: string | null;
+  domain_id: string | null;
+  /** Portfolio name or domain, whichever target this alert points at. */
+  target_name: string | null;
+  threshold_pct: number;
+  direction: 'up' | 'down' | 'both';
+  active: boolean;
+  last_triggered_at: string | null;
+  created_at: string;
+}
+
+export function listAlerts(token: string): Promise<DomainAlert[]> {
+  return api
+    .get<{ success: true; data: { alerts: DomainAlert[] } }>('/api/domains/alerts', { token })
+    .then((res) => res.data.alerts);
+}
+
+export interface CreateAlertArgs {
+  /** Exactly one of portfolio_id / domain_id — enforced server-side (zod `.refine`). */
+  portfolio_id?: string;
+  domain_id?: string;
+  threshold_pct: number;
+  direction: 'up' | 'down' | 'both';
+}
+
+export interface CreatedAlert {
+  id: string;
+  portfolio_id: string | null;
+  domain_id: string | null;
+  threshold_pct: number;
+  direction: 'up' | 'down' | 'both';
+  active: boolean;
+  created_at: string;
+}
+
+export function createAlert(token: string, args: CreateAlertArgs): Promise<CreatedAlert> {
+  return api
+    .post<{ success: true; data: CreatedAlert }>('/api/domains/alerts', args, { token })
+    .then((res) => res.data);
+}
+
+export function setAlertActive(token: string, id: string, active: boolean): Promise<{ id: string; active: boolean }> {
+  return api
+    .patch<{ success: true; data: { id: string; active: boolean } }>(
+      `/api/domains/alerts/${id}`,
+      { active },
+      { token },
+    )
+    .then((res) => res.data);
+}
+
+export function deleteAlert(token: string, id: string): Promise<{ id: string }> {
+  return api
+    .delete<{ success: true; data: { id: string } }>(`/api/domains/alerts/${id}`, { token })
+    .then((res) => res.data);
+}
+
+// ── History ──────────────────────────────────────────────────────────────────
+
+export interface DomainHistoryRun {
+  at: string | null;
+  domains: string[];
+  cached_hits: number;
+  billed: number;
+}
+
+/** GET /api/domains/history?limit=N — recent tool_runs, newest first. */
+export function getDomainHistory(token: string, limit = 50): Promise<DomainHistoryRun[]> {
+  return api
+    .get<{ success: true; data: { runs: DomainHistoryRun[] } }>(`/api/domains/history?limit=${limit}`, { token })
+    .then((res) => res.data.runs);
+}
+
+// ── Shared reports ───────────────────────────────────────────────────────────
+// `kind: 'domain'` report creation is NOT wired up anywhere in the FE yet —
+// none of the responses this client reads (`DomainValuationRow`,
+// `DeepAnalysisResult`) carry the domain's uuid (`domains.id`), only its
+// ascii/unicode strings, and `POST /reports` requires a uuid `target_id`.
+// Portfolio reports use `PortfolioSummary.id`, which IS a uuid, so that path
+// works today. `createSharedReport('domain', …)` is still exposed (the
+// backend route supports it) for when a domain-id-carrying response exists.
+
+export interface CreatedSharedReport {
+  slug: string;
+  url_path: string;
+}
+
+export function createSharedReport(
+  token: string,
+  args: { kind: 'domain' | 'portfolio'; target_id: string; expires_in_days?: number },
+): Promise<CreatedSharedReport> {
+  return api
+    .post<{ success: true; data: CreatedSharedReport }>('/api/domains/reports', args, { token })
+    .then((res) => res.data);
+}
+
+interface SharedValuationSnapshot {
+  auction_usd: number;
+  marketplace_usd: number;
+  brokerage_usd: number;
+  valued_at: string;
+  model_version: string;
+  source: string;
+}
+
+export interface SharedDomainReport {
+  kind: 'domain';
+  domain: { domain: string; display_unicode: string };
+  /** Latest-12 valuation history, newest first. */
+  history: SharedValuationSnapshot[];
+  created_at: string;
+}
+
+export interface SharedPortfolioReport {
+  kind: 'portfolio';
+  name: string;
+  members: Array<{ domain: string; valuation: SharedValuationSnapshot | null }>;
+  totals: { total_auction_usd: number; total_marketplace_usd: number; total_brokerage_usd: number };
+  created_at: string;
+}
+
+export type SharedReport = SharedDomainReport | SharedPortfolioReport;
+
+/**
+ * GET /api/domains/reports/:slug — PUBLIC, no auth. Missing/expired both
+ * read as a plain 404/NOT_FOUND (existence-hiding — see alerts-reports.ts).
+ * Deliberately called with no `token` opt: `api.get`'s `RequestOptions.token`
+ * is optional, so omitting it sends no Authorization header, matching the
+ * route's public posture.
+ */
+export function getSharedReport(slug: string): Promise<SharedReport> {
+  return api
+    .get<{ success: true; data: SharedReport }>(`/api/domains/reports/${slug}`)
+    .then((res) => res.data);
+}

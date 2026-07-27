@@ -1,0 +1,531 @@
+// Portfolios tab — group domains, track combined value, revalue on demand,
+// and mint a shareable public snapshot.
+//
+// Member-list constraint (verified against the actual backend contract,
+// routes/domains/portfolios.ts): there is NO standalone "list members"
+// endpoint. `GET /api/domains/portfolios` only returns `domain_count` +
+// `total_marketplace_usd` per portfolio — the member rows themselves only
+// ever come back from two routes: `POST .../domains` (adding one member —
+// carries `domain_id`, so it's removable) and `POST .../revalue` (repricing
+// every member — returns `DomainRow[]` keyed by ASCII domain, no
+// `domain_id`, so members ONLY seen via revalue in this session are
+// view-only here; removing them would need the id `GET /api/domains/quota`-
+// style listing the backend doesn't expose). This tab tracks members
+// per-portfolio, client-side, for the current session only, seeded by
+// whichever of those two calls the user has triggered — an empty expand
+// panel is a real, expected state for a portfolio with members from a PRIOR
+// session, not a bug. `revalue_cta` is the recommended way to pull in the
+// existing member list with current pricing.
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ChevronDown, ChevronRight, Plus, RefreshCw, Share2, Trash2, X } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+
+import { useAuth } from '@/hooks/useAuth';
+import { ApiError } from '@/lib/api';
+import { formatInrApprox, formatUsd } from '@/lib/tools/domains-format';
+import {
+  addPortfolioDomain,
+  createPortfolio,
+  createSharedReport,
+  deletePortfolio,
+  isValuationRow,
+  listPortfolios,
+  removePortfolioDomain,
+  revaluePortfolio,
+  type DomainValuationRow,
+  type PortfolioSummary,
+} from '@/lib/domainsApi';
+import { captureProgramEvent } from '@/lib/analytics/program-events';
+import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
+
+const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
+
+interface MemberEntry {
+  /** Present only for members added THIS session via addPortfolioDomain — required for the remove action. */
+  domain_id: string | null;
+  domain: string;
+  unicode: string;
+  valuation: DomainValuationRow | null;
+}
+
+export function DomainsPortfoliosTab() {
+  const { t } = useTranslation('domains');
+  const { getAuthToken } = useAuth();
+
+  const [portfolios, setPortfolios] = useState<PortfolioSummary[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [createName, setCreateName] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createErrorCode, setCreateErrorCode] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PortfolioSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function refresh() {
+    try {
+      const token = await getAuthToken();
+      if (!token) return;
+      const list = await listPortfolios(token);
+      setPortfolios(list);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : t('errors.unknown_title'));
+      setPortfolios([]);
+    }
+  }
+
+  useEffect(() => {
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleCreate() {
+    const name = createName.trim();
+    if (!name || creating) return;
+    setCreating(true);
+    setCreateErrorCode(null);
+    try {
+      const token = await getAuthToken();
+      if (!token) {
+        setCreateErrorCode('FORBIDDEN');
+        return;
+      }
+      const created = await createPortfolio(token, { name });
+      setPortfolios((prev) => [
+        { id: created.id, name: created.name, domain_count: 0, total_marketplace_usd: 0, created_at: created.created_at },
+        ...(prev ?? []),
+      ]);
+      setCreateName('');
+      captureProgramEvent('portfolio_created', {});
+    } catch (err) {
+      setCreateErrorCode(err instanceof ApiError ? err.code : 'UNKNOWN');
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const token = await getAuthToken();
+      if (!token) return;
+      await deletePortfolio(token, deleteTarget.id);
+      setPortfolios((prev) => (prev ?? []).filter((p) => p.id !== deleteTarget.id));
+      if (expandedId === deleteTarget.id) setExpandedId(null);
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('errors.unknown_title'));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const isLimitError = !!createErrorCode && UPSELL_CODES.has(createErrorCode);
+  const isForbidden = createErrorCode === 'FORBIDDEN';
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-muted-foreground">{t('portfolios.intro')}</p>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">{t('portfolios.create_cta')}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Input
+              value={createName}
+              onChange={(e) => setCreateName(e.target.value)}
+              placeholder={t('portfolios.create_placeholder')}
+              aria-label={t('portfolios.create_label')}
+              className="max-w-xs"
+              data-testid="portfolio-create-input"
+              onKeyDown={(e) => e.key === 'Enter' && void handleCreate()}
+            />
+            <Button
+              onClick={() => void handleCreate()}
+              disabled={!createName.trim() || creating}
+              className="gap-1.5"
+              data-testid="portfolio-create-submit"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t('portfolios.create_cta')}
+            </Button>
+          </div>
+          {createErrorCode ? (
+            isLimitError ? (
+              <QuotaUpsellActions errorCode={createErrorCode} />
+            ) : isForbidden ? (
+              <Alert data-testid="portfolio-create-forbidden">
+                <AlertTitle>{t('errors.forbidden_title')}</AlertTitle>
+                <AlertDescription>{t('errors.forbidden_body')}</AlertDescription>
+              </Alert>
+            ) : (
+              <Alert variant="destructive" data-testid="portfolio-create-error">
+                <AlertTitle>{t('errors.unknown_title')}</AlertTitle>
+              </Alert>
+            )
+          ) : null}
+        </CardContent>
+      </Card>
+
+      {portfolios === null ? (
+        <div className="space-y-2">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+      ) : loadError ? (
+        <Alert variant="destructive">
+          <AlertTitle>{t('errors.unknown_title')}</AlertTitle>
+          <AlertDescription className="font-mono text-xs">{loadError}</AlertDescription>
+        </Alert>
+      ) : portfolios.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-center">
+            <p className="text-sm font-medium">{t('portfolios.empty_title')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t('portfolios.empty_body')}</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3" data-testid="portfolios-list">
+          {portfolios.map((p) => (
+            <PortfolioRow
+              key={p.id}
+              portfolio={p}
+              expanded={expandedId === p.id}
+              onToggle={() => setExpandedId((cur) => (cur === p.id ? null : p.id))}
+              onRequestDelete={() => setDeleteTarget(p)}
+              onRevalued={(updated) =>
+                setPortfolios((prev) => (prev ?? []).map((row) => (row.id === updated.id ? updated : row)))
+              }
+              onMemberAdded={() =>
+                setPortfolios((prev) =>
+                  (prev ?? []).map((row) => (row.id === p.id ? { ...row, domain_count: row.domain_count + 1 } : row)),
+                )
+              }
+            />
+          ))}
+        </div>
+      )}
+
+      <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('portfolios.delete_confirm_title')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('portfolios.delete_confirm_body', { name: deleteTarget?.name ?? '' })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>{t('portfolios.delete_cancel')}</AlertDialogCancel>
+            <AlertDialogAction disabled={deleting} onClick={() => void handleConfirmDelete()}>
+              {t('portfolios.delete_confirm_action')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function PortfolioRow({
+  portfolio,
+  expanded,
+  onToggle,
+  onRequestDelete,
+  onRevalued,
+  onMemberAdded,
+}: {
+  portfolio: PortfolioSummary;
+  expanded: boolean;
+  onToggle: () => void;
+  onRequestDelete: () => void;
+  onRevalued: (updated: PortfolioSummary) => void;
+  onMemberAdded: () => void;
+}) {
+  const { t, i18n } = useTranslation('domains');
+  const { getAuthToken } = useAuth();
+
+  const [members, setMembers] = useState<MemberEntry[]>([]);
+  const [addDomain, setAddDomain] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [revaluing, setRevaluing] = useState(false);
+  const [revalueErrorCode, setRevalueErrorCode] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+
+  function upsertMember(entry: MemberEntry) {
+    setMembers((prev) => {
+      const idx = prev.findIndex((m) => m.domain === entry.domain);
+      if (idx === -1) return [...prev, entry];
+      const next = [...prev];
+      // Keep a known domain_id even if a later (revalue) update doesn't carry one.
+      next[idx] = { ...entry, domain_id: entry.domain_id ?? next[idx]!.domain_id };
+      return next;
+    });
+  }
+
+  async function handleAddDomain() {
+    const domain = addDomain.trim();
+    if (!domain || adding) return;
+    setAdding(true);
+    setAddError(null);
+    try {
+      const token = await getAuthToken();
+      if (!token) {
+        setAddError('FORBIDDEN');
+        return;
+      }
+      const member = await addPortfolioDomain(token, portfolio.id, { domain });
+      upsertMember({
+        domain_id: member.domain_id,
+        domain: member.domain,
+        unicode: member.unicode,
+        valuation: member.valuation,
+      });
+      setAddDomain('');
+      onMemberAdded();
+      captureProgramEvent('portfolio_domain_added', {});
+    } catch (err) {
+      setAddError(err instanceof ApiError ? err.code : 'UNKNOWN');
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  async function handleRemove(member: MemberEntry) {
+    if (!member.domain_id || removingId) return;
+    setRemovingId(member.domain_id);
+    try {
+      const token = await getAuthToken();
+      if (!token) return;
+      await removePortfolioDomain(token, portfolio.id, member.domain_id);
+      setMembers((prev) => prev.filter((m) => m.domain_id !== member.domain_id));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('errors.unknown_title'));
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
+  async function handleRevalue() {
+    if (revaluing) return;
+    setRevaluing(true);
+    setRevalueErrorCode(null);
+    try {
+      const token = await getAuthToken();
+      if (!token) {
+        setRevalueErrorCode('FORBIDDEN');
+        return;
+      }
+      const result = await revaluePortfolio(token, portfolio.id);
+      for (const row of result.results) {
+        if (isValuationRow(row)) {
+          upsertMember({ domain_id: null, domain: row.domain, unicode: row.unicode, valuation: row });
+        }
+      }
+      toast.success(t('portfolios.revalue_result', { count: result.results.length, billed: result.billedCount }));
+      captureProgramEvent('revaluation_completed', { portfolio_id: portfolio.id });
+      // Totals can only be recomputed server-side (this response has no
+      // domain_id to re-derive `total_marketplace_usd` from) — refetch the
+      // list row's summary by asking the caller to patch it locally with the
+      // sum of what we just saw, which is at least as fresh as the server.
+      const total = result.results.reduce((sum, row) => (isValuationRow(row) ? sum + row.marketplace_usd : sum), 0);
+      onRevalued({ ...portfolio, total_marketplace_usd: total });
+    } catch (err) {
+      setRevalueErrorCode(err instanceof ApiError ? err.code : 'UNKNOWN');
+    } finally {
+      setRevaluing(false);
+    }
+  }
+
+  async function handleShare() {
+    try {
+      const token = await getAuthToken();
+      if (!token) return;
+      const report = await createSharedReport(token, { kind: 'portfolio', target_id: portfolio.id });
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      await navigator.clipboard.writeText(`${origin}/r/${report.slug}`);
+      toast.success(t('share.copied'));
+      captureProgramEvent('report_shared', { kind: 'portfolio' });
+    } catch {
+      toast.error(t('share.copy_failed'));
+    }
+  }
+
+  const isAddLimitError = !!addError && UPSELL_CODES.has(addError);
+  const isRevalueLimitError = !!revalueErrorCode && UPSELL_CODES.has(revalueErrorCode);
+
+  return (
+    <Card data-testid={`portfolio-row-${portfolio.id}`}>
+      <Collapsible open={expanded} onOpenChange={onToggle}>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+          <CollapsibleTrigger asChild>
+            <button
+              type="button"
+              className="flex min-w-0 flex-1 items-center gap-2 text-left"
+              data-testid={`portfolio-toggle-${portfolio.id}`}
+            >
+              {expanded ? (
+                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+              <span className="min-w-0">
+                <CardTitle className="truncate text-base">{portfolio.name}</CardTitle>
+                <span className="text-xs text-muted-foreground">
+                  {t('portfolios.domain_count', { count: portfolio.domain_count })}
+                </span>
+              </span>
+            </button>
+          </CollapsibleTrigger>
+          <div className="flex items-center gap-3">
+            <div className="text-right text-sm">
+              <div className="font-medium">{formatUsd(portfolio.total_marketplace_usd, i18n.language)}</div>
+              <div className="text-xs text-muted-foreground">
+                ≈{formatInrApprox(portfolio.total_marketplace_usd, i18n.language)}
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => void handleShare()}
+              aria-label={t('portfolios.share_cta')}
+              title={t('portfolios.share_cta')}
+              data-testid={`portfolio-share-${portfolio.id}`}
+            >
+              <Share2 className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-destructive"
+              onClick={onRequestDelete}
+              aria-label={t('portfolios.delete_cta')}
+              title={t('portfolios.delete_cta')}
+              data-testid={`portfolio-delete-${portfolio.id}`}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </CardHeader>
+        <CollapsibleContent>
+          <CardContent className="space-y-4 border-t pt-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                value={addDomain}
+                onChange={(e) => setAddDomain(e.target.value)}
+                placeholder={t('portfolios.add_domain_placeholder')}
+                aria-label={t('portfolios.add_domain_label')}
+                className="max-w-xs"
+                data-testid={`portfolio-add-input-${portfolio.id}`}
+                onKeyDown={(e) => e.key === 'Enter' && void handleAddDomain()}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => void handleAddDomain()}
+                disabled={!addDomain.trim() || adding}
+                data-testid={`portfolio-add-submit-${portfolio.id}`}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('portfolios.add_domain_cta')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => void handleRevalue()}
+                disabled={revaluing}
+                data-testid={`portfolio-revalue-${portfolio.id}`}
+              >
+                <RefreshCw className={revaluing ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} aria-hidden="true" />
+                {revaluing ? t('portfolios.revalue_running_cta') : t('portfolios.revalue_cta')}
+              </Button>
+            </div>
+
+            {addError ? (
+              isAddLimitError ? (
+                <QuotaUpsellActions errorCode={addError} />
+              ) : (
+                <Alert variant="destructive"><AlertTitle>{t('errors.unknown_title')}</AlertTitle></Alert>
+              )
+            ) : null}
+            {revalueErrorCode ? (
+              isRevalueLimitError ? (
+                <QuotaUpsellActions errorCode={revalueErrorCode} />
+              ) : (
+                <Alert variant="destructive"><AlertTitle>{t('errors.unknown_title')}</AlertTitle></Alert>
+              )
+            ) : null}
+
+            <div>
+              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {t('portfolios.members_heading')}
+              </h4>
+              {members.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('portfolios.members_empty')}</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {members.map((m) => (
+                    <li
+                      key={m.domain}
+                      className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"
+                      data-testid={`portfolio-member-${portfolio.id}-${m.domain}`}
+                    >
+                      <span className="min-w-0 truncate">{m.domain}</span>
+                      <span className="shrink-0 text-muted-foreground">
+                        {m.valuation ? formatUsd(m.valuation.marketplace_usd, i18n.language) : t('portfolios.no_valuation')}
+                      </span>
+                      {m.domain_id ? (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 shrink-0"
+                          disabled={removingId === m.domain_id}
+                          onClick={() => void handleRemove(m)}
+                          aria-label={t('portfolios.remove_action_aria', { domain: m.domain })}
+                          title={t('portfolios.remove_action')}
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Button>
+                      ) : (
+                        <span
+                          className="shrink-0 text-[10px] text-muted-foreground"
+                          title={t('portfolios.view_only_member')}
+                        >
+                          —
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </CardContent>
+        </CollapsibleContent>
+      </Collapsible>
+    </Card>
+  );
+}

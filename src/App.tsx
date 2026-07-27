@@ -125,6 +125,11 @@ const ToolDetail = lazy(() => import('@/pages/tools/category/slug'));
 // requires a session server-side (routes/domains/shared.ts).
 const DomainsHub = lazy(() => import('@/pages/tools/domains/DomainsHubPage'));
 const SharePage = lazy(() => import('@/pages/share/SharePage'));
+// /r/:slug — PUBLIC domain-valuation shared report viewer (portfolio or
+// domain snapshot, minted via POST /api/domains/reports). Mirrors
+// /s/:shortCode's posture: anonymous-readable, lives outside the protected
+// tree because report links travel to recipients who aren't signed in.
+const DomainReportPublic = lazy(() => import('@/pages/tools/domains/DomainReportPublicPage'));
 // Drafts (T-130; PRD-08 §6.4). Protected — drafts require sign-in per
 // PRD-08 §6.1. Not VerifiedEmailGated; viewing your own working state
 // should not require a verified email.
@@ -336,6 +341,19 @@ function App() {
           </Layout>
         }
         path="/s/:shortCode"
+      />
+
+      {/* Public domain-valuation shared report viewer — see the
+          DomainReportPublic lazy-import comment above. */}
+      <Route
+        element={
+          <Layout>
+            <S>
+              <DomainReportPublic />
+            </S>
+          </Layout>
+        }
+        path="/r/:slug"
       />
 
       {/* Protected tree */}

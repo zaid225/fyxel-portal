@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDomainsInput, MAX_DOMAINS_PER_LOOKUP } from './domains-input';
+import { parseDomainsInput, parseBulkDomainsInput, MAX_DOMAINS_PER_LOOKUP } from './domains-input';
 
 describe('parseDomainsInput', () => {
   it('splits on commas', () => {
@@ -75,5 +75,24 @@ describe('parseDomainsInput', () => {
     const result = parseDomainsInput(ten);
     expect(result.items).toHaveLength(10);
     expect(result.wasCapped).toBe(false);
+  });
+});
+
+describe('parseBulkDomainsInput', () => {
+  it('splits, trims, and dedupes like parseDomainsInput', () => {
+    const result = parseBulkDomainsInput('Example.com, example.com\nfoo.org   bar.net');
+    expect(result.items).toEqual(['Example.com', 'foo.org', 'bar.net']);
+    expect(result.totalCount).toBe(3);
+  });
+
+  it('does NOT cap at MAX_DOMAINS_PER_LOOKUP — bulk allows far more than 10', () => {
+    const many = Array.from({ length: MAX_DOMAINS_PER_LOOKUP + 5 }, (_, i) => `d${i}.com`).join(',');
+    const result = parseBulkDomainsInput(many);
+    expect(result.items).toHaveLength(MAX_DOMAINS_PER_LOOKUP + 5);
+    expect(result.totalCount).toBe(MAX_DOMAINS_PER_LOOKUP + 5);
+  });
+
+  it('returns empty for blank input', () => {
+    expect(parseBulkDomainsInput('')).toEqual({ items: [], totalCount: 0 });
   });
 });
