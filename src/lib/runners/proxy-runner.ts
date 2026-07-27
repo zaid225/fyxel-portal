@@ -79,12 +79,10 @@ export const PROXY_TOOLS: ProxyToolSpec[] = [
   { id: 'pdf.to_docx', requiredInputs: ['pdf'] },
   { id: 'pdf.url_to_pdf', requiredInputs: ['url'] },
 
-  // Media — Whisper transcription stays server-bound; ffmpeg ops moved to
-  // media-client-runner (ffmpeg.wasm). video_subtitles + animated_convert
-  // also stay server-bound (Whisper-driven subtitles, multi-step animation
-  // pipeline).
-  { id: 'media.transcribe', requiredInputs: ['audio'] },
-  { id: 'media.podcast_transcribe', requiredInputs: ['audio'] },
+  // Media — ffmpeg ops moved to media-client-runner (ffmpeg.wasm).
+  // 2026-07-24 prune: media.transcribe / media.podcast_transcribe REMOVED —
+  // their pages dispatch through aiRunner (AiAudioShell → /api/ai/run/:id),
+  // never this registry; the entries were dead drift (reachability audit).
   { id: 'media.youtube_transcript', requiredInputs: ['url'] },
   { id: 'media.video_subtitles', requiredInputs: ['video'] },
   { id: 'media.animated_convert', requiredInputs: ['file', 'format'] },
@@ -97,13 +95,12 @@ export const PROXY_TOOLS: ProxyToolSpec[] = [
   { id: 'file_conversion.odt_to_docx', requiredInputs: ['file'] },
   { id: 'file_conversion.rtf_to_docx', requiredInputs: ['file'] },
 
-  // Image ML — heavy server-side models
-  { id: 'image.image_bg_remover', requiredInputs: ['image'] },
+  // Image ML — 2026-07-24 prune: bg_remover / object_remover / upscaler /
+  // watermark_remove / ai_screenshot_to_code REMOVED — their pages dispatch
+  // through aiRunner (AiImageEditShell / AiImageShell → /api/ai/run/:id),
+  // never this registry; the entries were dead drift (reachability audit).
+  // image_blur_faces stays: it IS proxy-dispatched (and stubbed coming-soon).
   { id: 'image.image_blur_faces', requiredInputs: ['image'] },
-  { id: 'image.image_object_remover', requiredInputs: ['image', 'mask'] },
-  { id: 'image.image_upscaler', requiredInputs: ['image'] },
-  { id: 'image.image_watermark_remove', requiredInputs: ['image'] },
-  { id: 'image.ai_screenshot_to_code', requiredInputs: ['image'] },
 
   // India / social — database / scrape
   { id: 'india.hsn_code_search', requiredInputs: ['query'] },
