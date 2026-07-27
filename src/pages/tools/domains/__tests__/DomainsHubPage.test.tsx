@@ -38,6 +38,7 @@ vi.mock('@/lib/domainsApi', async () => {
     getDomainHistory: vi.fn().mockResolvedValue([]),
     submitBulkValuation: vi.fn(),
     getPortfolioMembers: vi.fn().mockResolvedValue([]),
+    requestPortfolioReport: vi.fn(),
   };
 });
 vi.mock('@/lib/mediaApi', async () => {
@@ -46,7 +47,7 @@ vi.mock('@/lib/mediaApi', async () => {
 });
 
 import DomainsHubPageUnderTest from '@/pages/tools/domains/DomainsHubPage';
-import { getPortfolioMembers, listPortfolios } from '@/lib/domainsApi';
+import { getPortfolioMembers, listPortfolios, requestPortfolioReport } from '@/lib/domainsApi';
 
 function makeI18n(): I18nInstance {
   const instance = i18next.createInstance();
@@ -208,5 +209,27 @@ describe('DomainsAlertsTab — target mode toggle', () => {
     await user.click(screen.getByTestId('alert-target-mode-domain'));
     expect(await screen.findByTestId('alert-domain-input')).toBeInTheDocument();
     expect(screen.queryByTestId('alert-target-select')).not.toBeInTheDocument();
+  });
+});
+
+describe('DomainsPortfoliosTab — PDF report button', () => {
+  beforeAll(() => {
+    mockAuth = { isAuthenticated: true, isLoading: false, getAuthToken: async () => 'test-token' };
+  });
+
+  it('intakes the report then shows the lane-unavailable state (media lane mocked off)', async () => {
+    vi.mocked(listPortfolios).mockResolvedValueOnce([
+      { id: 'pf-2', name: 'Report target', domain_count: 2, total_marketplace_usd: 500, created_at: new Date().toISOString() },
+    ]);
+    vi.mocked(requestPortfolioReport).mockResolvedValueOnce({ export_record_id: 'exp-1' });
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByTestId('domains-tab-portfolios'));
+    const pdfButton = await screen.findByTestId('portfolio-pdf-report-pf-2');
+    await user.click(pdfButton);
+    expect(await screen.findByTestId('portfolio-pdf-lane-unavailable-pf-2')).toBeInTheDocument();
+    expect(requestPortfolioReport).toHaveBeenCalledWith('test-token', 'pf-2', {
+      idempotency_key: expect.any(String),
+    });
   });
 });
