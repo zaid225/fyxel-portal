@@ -16,9 +16,12 @@ import {
 } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
-  useRevenue, useMargin, useRecurringCosts, useVendorCosts,
+  Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from 'recharts';
+import {
+  useRevenue, useMargin, useRecurringCosts, useVendorCosts, useTimeseries,
   useAddRecurringCost, useDeleteRecurringCost, useAddVendorCost,
-  VENDOR_PROVIDERS, type RangeDays,
+  VENDOR_PROVIDERS, type RangeDays, type Granularity,
 } from '@/hooks/useAdminFinance';
 
 const usd = (n: number) =>
@@ -67,6 +70,9 @@ export default function AdminFinancePage() {
           value={usd(margin.data?.margin_all_in_usd ?? 0)}
           tone={(margin.data?.margin_all_in_usd ?? 0) < 0 ? 'bad' : 'good'} />
       </div>
+
+      {/* Trend chart */}
+      <TrendChart t={t} />
 
       {/* Cost by vendor */}
       <Card>
@@ -156,6 +162,63 @@ export default function AdminFinancePage() {
 }
 
 type T = ReturnType<typeof useTranslation>['t'];
+
+function TrendChart({ t }: { t: T }) {
+  const [gran, setGran] = useState<Granularity>('day');
+  const daysFor: Record<Granularity, number> = { day: 30, week: 90, month: 365 };
+  const q = useTimeseries(gran, daysFor[gran]);
+  const data = q.data?.series ?? [];
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+        <div>
+          <CardTitle>{t('chart.title')}</CardTitle>
+          <CardDescription>{t('chart.subtitle')}</CardDescription>
+        </div>
+        <Select value={gran} onValueChange={(v) => setGran(v as Granularity)}>
+          <SelectTrigger className="w-32" aria-label={t('chart.title')}><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="day">{t('chart.granDay')}</SelectItem>
+            <SelectItem value="week">{t('chart.granWeek')}</SelectItem>
+            <SelectItem value="month">{t('chart.granMonth')}</SelectItem>
+          </SelectContent>
+        </Select>
+      </CardHeader>
+      <CardContent>
+        {q.isLoading ? (
+          <Skeleton className="h-72 w-full" />
+        ) : q.error ? (
+          <ErrorLine>{t('common.error')}</ErrorLine>
+        ) : data.length === 0 ? (
+          <Empty>{t('chart.empty')}</Empty>
+        ) : (
+          <ResponsiveContainer width="100%" height={288}>
+            <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="fin-rev" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="fin-cost" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ef4444" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.1} />
+              <XAxis dataKey="bucket" tick={{ fontSize: 11 }} minTickGap={24} />
+              <YAxis tick={{ fontSize: 11 }} width={60} tickFormatter={(v) => usd(Number(v))} />
+              <Tooltip formatter={(value) => usd(Number(value))} labelClassName="text-foreground" />
+              <Legend />
+              <Area type="monotone" dataKey="revenue_usd" name={t('chart.revenue')} stroke="#10b981" fill="url(#fin-rev)" strokeWidth={2} />
+              <Area type="monotone" dataKey="cost_usd" name={t('chart.cost')} stroke="#ef4444" fill="url(#fin-cost)" strokeWidth={2} />
+              <Area type="monotone" dataKey="margin_usd" name={t('chart.margin')} stroke="#6366f1" fill="none" strokeWidth={2} />
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 function Kpi(props: { title: string; desc: string; value: string; loading: boolean; error: boolean; tone?: 'good' | 'bad' }) {
   return (

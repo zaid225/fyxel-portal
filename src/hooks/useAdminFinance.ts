@@ -114,6 +114,33 @@ export function useMargin(days: RangeDays): UseQueryResult<MarginResponse, ApiEr
   });
 }
 
+export type Granularity = 'day' | 'week' | 'month';
+export interface TimeseriesPoint { bucket: string; revenue_usd: number; cost_usd: number; margin_usd: number }
+export interface TimeseriesResponse {
+  granularity: Granularity;
+  window_days: number;
+  currency: 'USD';
+  usd_per_inr: number;
+  series: TimeseriesPoint[];
+}
+
+export function useTimeseries(granularity: Granularity, days: number): UseQueryResult<TimeseriesResponse, ApiError> {
+  const { isSignedIn, getToken } = useToken();
+  return useQuery<TimeseriesResponse, ApiError>({
+    queryKey: ['admin-finance', 'timeseries', granularity, days],
+    enabled: isSignedIn,
+    staleTime: 30_000,
+    retry: noRetryOnAuth,
+    queryFn: async ({ signal }) => {
+      const token = await getToken();
+      return api.get<TimeseriesResponse>(
+        `${BASE}/timeseries?granularity=${granularity}&days=${days}`,
+        { token: token ?? undefined, signal },
+      );
+    },
+  });
+}
+
 export function useRecurringCosts(): UseQueryResult<RecurringListResponse, ApiError> {
   const { isSignedIn, getToken } = useToken();
   return useQuery<RecurringListResponse, ApiError>({

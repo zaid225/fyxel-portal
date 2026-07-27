@@ -19,6 +19,17 @@
     "margin": "Margin",
     "marginDesc": "Revenue − all-in cost"
   },
+  "chart": {
+    "title": "Trend",
+    "subtitle": "Revenue, cost, and margin over time.",
+    "revenue": "Revenue",
+    "cost": "Cost",
+    "margin": "Margin",
+    "granDay": "Daily",
+    "granWeek": "Weekly",
+    "granMonth": "Monthly",
+    "empty": "No data in this range yet."
+  },
   "cost": {
     "title": "Cost by vendor",
     "subtitle": "Per-run usage (OpenRouter, GPU) plus prorated fixed monthly vendors.",
