@@ -272,6 +272,30 @@ describe('Export sweep — file-conversion + json fixes', () => {
   });
 });
 
+describe('Backlog batch — sql/xml/csv converters', () => {
+  it('sql_to_json keeps rows whose quoted values contain ; and )', async () => {
+    const sql = "INSERT INTO users (id, note) VALUES (1, 'Hello; (World)');";
+    const o = await out(fileConvRun({ toolId: 'file_conversion.sql_to_json', inputs: { sql } } as any));
+    expect(o.row_count).toBe(1);
+    expect(JSON.parse(o.json as string)[0]).toEqual({ id: 1, note: 'Hello; (World)' });
+  });
+  it('xml_to_yaml preserves attributes', async () => {
+    const o = await out(fileConvRun({ toolId: 'file_conversion.xml_to_yaml', inputs: { xml: '<config env="production"><name>Fyxel</name></config>' } } as any));
+    expect(String(o.yaml ?? o.output)).toContain('production');
+  });
+  it('csv_to_sql pads/truncates ragged rows to the header width', async () => {
+    const o = await out(fileConvRun({ toolId: 'file_conversion.csv_to_sql', inputs: { csv: 'id,name\n1,Alice,EXTRA\n2' } } as any));
+    const sql = String(o.sql);
+    expect(sql).not.toContain('EXTRA');
+    expect(sql).toContain("('2', NULL)");
+  });
+  it('json_to_sql serializes nested objects as JSON strings (not [object Object])', async () => {
+    const o = await out(fileConvRun({ toolId: 'file_conversion.json_to_sql', inputs: { json: '[{"id":1,"meta":{"a":1}}]' } } as any));
+    expect(String(o.sql)).toContain('{"a":1}');
+    expect(String(o.sql)).not.toContain('[object Object]');
+  });
+});
+
 describe('Wave-2 YELLOW — tsv_converter row_count semantics', () => {
   it('reports the same data-row count for CSV and JSON targets (header excluded)', async () => {
     const tsv = 'name\tage\nAda\t36\nGrace\t41';

@@ -77,6 +77,8 @@ const FORMAT_OPTIONS = [
   'snake',
   'kebab',
   'constant',
+  'pascal',
+  'dot',
 ] as const;
 type CaseFormat = (typeof FORMAT_OPTIONS)[number];
 

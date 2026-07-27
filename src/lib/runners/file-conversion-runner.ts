@@ -548,7 +548,10 @@ function jsonToMarkdown(inputs: RunInputs): RunOutputs {
 function sqlEscape(v: unknown): string {
   if (v === null || v === undefined) return 'NULL';
   if (typeof v === 'number' || typeof v === 'boolean') return String(v);
-  return `'${String(v).replace(/'/g, "''")}'`;
+  // Nested objects/arrays previously hit String(v) → literal '[object Object]'
+  // in the INSERT. Serialize them as JSON strings instead.
+  const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  return `'${s.replace(/'/g, "''")}'`;
 }
 function sqlIdent(name: string): string {
   // Strip non-safe chars; wrap in double quotes for safety with reserved words.
@@ -589,8 +592,11 @@ function csvToSql(inputs: RunInputs): RunOutputs {
   const colSql = headers.join(', ');
   const stmts: string[] = [];
   for (let i = 1; i < rows.length; i++) {
+    // Normalize ragged rows to the header width — extra cells were previously
+    // emitted verbatim (3 values for 2 columns → invalid INSERT), and short
+    // rows under-filled. Truncate extras; pad missing cells with NULL.
     const r = rows[i]!;
-    const vals = r.map((v) => sqlEscape(v)).join(', ');
+    const vals = headers.map((_, j) => sqlEscape(j < r.length ? r[j] : null)).join(', ');
     stmts.push(`INSERT INTO ${table} (${colSql}) VALUES (${vals});`);
   }
   const sql = stmts.join('\n');
@@ -598,24 +604,49 @@ function csvToSql(inputs: RunInputs): RunOutputs {
 }
 function sqlToJson(inputs: RunInputs): RunOutputs {
   const text = requireString(inputs, 'sql');
-  const insertRe = /INSERT\s+INTO\s+[`"]?(\w+)[`"]?\s*\(([^)]+)\)\s*VALUES\s*([\s\S]+?);/gi;
+  // Header only — the VALUES payload is scanned with QUOTE-AWARE state below.
+  // The old approach regex-matched `[\s\S]+?;` / `\(...+?\)`, so a `;` or `)`
+  // INSIDE a quoted value (e.g. 'Hello; World') truncated the statement and the
+  // row was silently dropped (row_count: 0, no error).
+  const headerRe = /INSERT\s+INTO\s+[`"]?(\w+)[`"]?\s*\(([^)]+)\)\s*VALUES\s*/gi;
   const rows: Array<Record<string, unknown>> = [];
   let m: RegExpExecArray | null;
   const tables = new Set<string>();
-  while ((m = insertRe.exec(text)) !== null) {
-    const [, table, colsRaw, valuesRaw] = m;
+  while ((m = headerRe.exec(text)) !== null) {
+    const [, table, colsRaw] = m;
     tables.add(table!);
     const cols = colsRaw!.split(',').map((c) => c.trim().replace(/^[`"]|[`"]$/g, ''));
-    // Parse value-tuple groups: (...) ,? (...) ,?
-    const tupleRe = /\(([\s\S]+?)\)/g;
-    let t: RegExpExecArray | null;
-    while ((t = tupleRe.exec(valuesRaw!)) !== null) {
-      const tuple = t[1]!;
-      const vals = splitSqlValues(tuple);
-      const obj: Record<string, unknown> = {};
-      cols.forEach((c, i) => { obj[c] = parseSqlValue(vals[i] ?? null); });
-      rows.push(obj);
+    // Scan tuples char-by-char, honouring single-quoted strings ('' escape).
+    let i = headerRe.lastIndex;
+    let inStr = false;
+    let depth = 0;
+    let tuple = '';
+    for (; i < text.length; i++) {
+      const c = text[i]!;
+      if (inStr) {
+        tuple += c;
+        if (c === "'") {
+          if (text[i + 1] === "'") { tuple += "'"; i++; } // '' escaped quote
+          else inStr = false;
+        }
+        continue;
+      }
+      if (c === "'") { inStr = true; tuple += c; continue; }
+      if (c === '(') { depth++; if (depth === 1) { tuple = ''; continue; } }
+      if (c === ')') {
+        depth--;
+        if (depth === 0) {
+          const vals = splitSqlValues(tuple);
+          const obj: Record<string, unknown> = {};
+          cols.forEach((col, j) => { obj[col] = parseSqlValue(vals[j] ?? null); });
+          rows.push(obj);
+          continue;
+        }
+      }
+      if (c === ';' && depth === 0) break; // end of this INSERT statement
+      if (depth >= 1) tuple += c;
     }
+    headerRe.lastIndex = i;
   }
   const json = JSON.stringify(rows, null, 2);
   return { json, output: json, row_count: rows.length, tables: [...tables] };
@@ -697,13 +728,20 @@ function xmlToYaml(inputs: RunInputs): RunOutputs {
   const errEl = doc.querySelector('parsererror');
   if (errEl) throw new ValidationError(`XML parse error: ${errEl.textContent ?? 'unknown'}`);
   function elToObj(el: Element): unknown {
+    // Capture attributes (mirrors htmlElToObj) — previously dropped entirely,
+    // so <config env="production"> lost env in the YAML. Keyed as '@attr' to
+    // avoid colliding with child-element names.
+    const attrs: Record<string, string> = {};
+    for (const a of Array.from(el.attributes)) attrs[`@${a.name}`] = a.value;
+    const hasAttrs = Object.keys(attrs).length > 0;
     const children = Array.from(el.children);
     if (children.length === 0) {
       const text = el.textContent?.trim() ?? '';
       // Try to coerce
-      if (/^-?\d+$/.test(text)) return Number(text);
-      if (text === 'true' || text === 'false') return text === 'true';
-      return text;
+      let value: unknown = text;
+      if (/^-?\d+$/.test(text)) value = Number(text);
+      else if (text === 'true' || text === 'false') value = text === 'true';
+      return hasAttrs ? { ...attrs, ...(text !== '' ? { '#text': value } : {}) } : value;
     }
     const obj: Record<string, unknown[]> = {};
     for (const ch of children) {
@@ -711,7 +749,7 @@ function xmlToYaml(inputs: RunInputs): RunOutputs {
       (obj[name] ||= []).push(elToObj(ch));
     }
     // Collapse single-element arrays
-    const collapsed: Record<string, unknown> = {};
+    const collapsed: Record<string, unknown> = { ...attrs };
     for (const [k, arr] of Object.entries(obj)) {
       collapsed[k] = arr.length === 1 ? arr[0]! : arr;
     }

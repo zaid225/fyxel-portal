@@ -4,8 +4,8 @@
 // scientific-calculator's recursive-descent evaluator with one tweak: an
 // extra `x` variable that the plot loop binds.
 //
-// Pure client-side, no third-party plotting lib. Zoom via wheel; pan via
-// drag; reset via button.
+// Pure client-side, no third-party plotting lib. Zoom via wheel; reset via
+// button. (Drag-pan is not implemented — do not document it as supported.)
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

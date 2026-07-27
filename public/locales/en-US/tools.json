@@ -406,7 +406,9 @@
       "camel": "camelCase",
       "snake": "snake_case",
       "kebab": "kebab-case",
-      "constant": "CONSTANT_CASE"
+      "constant": "CONSTANT_CASE",
+      "pascal": "PascalCase",
+      "dot": "dot.case"
     }
   },
   "word_counter": {

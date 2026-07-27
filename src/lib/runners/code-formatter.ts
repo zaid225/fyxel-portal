@@ -397,7 +397,10 @@ function htmlMinify(inputs: RunInputs): RunOutputs {
 // comment-strip pass leaves it alone too. Mirrors the SQL handler's protection.
 function protectCssStrings(css: string): { text: string; strings: string[] } {
   const strings: string[] = [];
-  const text = css.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, (m) => {
+  // Also protect UNQUOTED url(...) tokens — a data-URI like
+  // url(data:image/svg+xml;base64,...) contains `;`, which the beautifier's
+  // line-break pass split mid-URL, corrupting the value.
+  const text = css.replace(/url\(\s*[^)"']*\s*\)|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, (m) => {
     strings.push(m);
     return `__CSSSTR${strings.length - 1}__`;
   });

@@ -219,7 +219,11 @@ function toFormat(tpl: Template, format: FormatId, vars: Record<string, string>)
     case 'ejs':
       return html.replace(/\{\{(\w+)\}\}/g, '<%= $1 %>');
     case 'thymeleaf':
-      return html.replace(/\{\{(\w+)\}\}/g, '" th:text="${$1}">$1"');
+      // Thymeleaf INLINE expression syntax — valid as a flat text substitution.
+      // The previous attribute-splice ('" th:text="...') produced orphaned
+      // attribute fragments inside text nodes (invalid HTML AND Thymeleaf);
+      // th:text can't be attached via string replace without reparsing the tag.
+      return html.replace(/\{\{(\w+)\}\}/g, '[[${$1}]]');
     case 'blade':
       return html.replace(/\{\{(\w+)\}\}/g, '{{ $$1 }}'.replace('$$', '$'));
     case 'react_email': {

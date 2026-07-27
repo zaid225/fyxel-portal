@@ -61,7 +61,10 @@ function parseFraction(input: string): Fraction | null {
   if (fracMatch) {
     const num = Number(fracMatch[1]);
     const den = Number(fracMatch[2]);
-    if (!Number.isInteger(num) || !Number.isInteger(den) || den === 0) return null;
+    if (!Number.isInteger(num) || !Number.isInteger(den)) return null;
+    // Keep den=0 so callers can show the specific "Denominator cannot be zero"
+    // message — returning null here made those zero_div branches dead code and
+    // "1/0" showed only the generic parse error.
     return { num, den };
   }
   // Plain integer "5"

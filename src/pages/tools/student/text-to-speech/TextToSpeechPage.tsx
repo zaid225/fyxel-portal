@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { Volume2, Play, Pause, Square, RotateCw } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -100,7 +101,7 @@ function Body() {
     utt.onpause = () => setState('paused');
     utt.onresume = () => setState('playing');
     utt.onend = () => setState('idle');
-    utt.onerror = () => setState('idle');
+    utt.onerror = () => { setState('idle'); toast.error(t('text_to_speech.speak_failed', { defaultValue: 'Speech playback failed — try a different voice.' })); };
     utteranceRef.current = utt;
     synth.speak(utt);
   }
