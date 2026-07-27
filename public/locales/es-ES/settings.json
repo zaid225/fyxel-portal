@@ -13,6 +13,13 @@
     "theme_picker": {
       "theme_count": "{count, plural, one {# tema} other {# temas}}",
       "match_count": "{count, plural, one {# coincidencia} other {# coincidencias}}"
-    }
+    },
+    "card_appearance_title": "Apariencia",
+    "card_language_title": "Idioma",
+    "card_sidebar_title": "Barra lateral",
+    "mode_system_label": "Sistema",
+    "mode_system_hint": "sigue la configuración de modo oscuro de tu sistema operativo y cambia automáticamente cuando esta cambia.",
+    "language_select_aria": "Idioma de la interfaz",
+    "coming_soon_switch_aria": "Mostrar elementos próximamente en la barra lateral"
   }
 }

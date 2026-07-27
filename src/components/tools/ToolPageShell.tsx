@@ -161,7 +161,7 @@ export function ToolPageShell({
     // input/output cards on a wide canvas (use `sm:grid-cols-2` or
     // `lg:grid-cols-3` inside the body when the tool benefits from it).
     <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
-      <nav aria-label="Breadcrumb" className="mb-4">
+      <nav aria-label={t('breadcrumb.aria_label', { defaultValue: 'Breadcrumb' })} className="mb-4">
         <ol className="flex items-center gap-1 text-sm text-muted-foreground">
           <li>
             <Link to="/tools" className="hover:text-foreground transition-colors">

@@ -6,7 +6,8 @@
     "task": "UIUX-PORTAL-83"
   },
   "breadcrumb": {
-    "tools": "टूल"
+    "tools": "टूल",
+    "aria_label": "ब्रेडक्रंब"
   },
   "badge": {
     "new": "नया",

@@ -220,7 +220,7 @@ function Body() {
                                 type="button"
                                 onClick={() => removeBlock(b.id)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity"
-                                aria-label="Remove"
+                                aria-label={t('timetable_builder.remove', { defaultValue: 'Remove' })}
                                 data-testid={`tb-remove-${b.id}`}
                               >
                                 <Trash2 className="h-3 w-3" />

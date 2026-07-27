@@ -129,7 +129,12 @@ export function ThemeSwitcher() {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Choose theme" title="Choose theme">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('header.theme_choose', { defaultValue: 'Choose theme' })}
+          title={t('header.theme_choose', { defaultValue: 'Choose theme' })}
+        >
           <Palette className="h-5 w-5" />
         </Button>
       </DropdownMenuTrigger>
@@ -148,7 +153,7 @@ export function ThemeSwitcher() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search themes…"
+              placeholder={t('header.theme_search_placeholder', { defaultValue: 'Search themes…' })}
               className="h-8 pl-7 text-sm"
             />
           </div>
@@ -178,7 +183,9 @@ export function ThemeSwitcher() {
             />
           ))}
           {filtered.length === 0 && (
-            <p className="px-2 py-4 text-xs text-center text-muted-foreground">No themes match.</p>
+            <p className="px-2 py-4 text-xs text-center text-muted-foreground">
+              {t('header.theme_no_matches', { defaultValue: 'No themes match.' })}
+            </p>
           )}
         </div>
 

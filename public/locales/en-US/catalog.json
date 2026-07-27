@@ -16,5 +16,14 @@
     "title": "All tools",
     "intro": "Browse Fyxel's catalog of converters, formatters, and AI-powered utilities.",
     "tools_across": "{count, plural, one {# tool} other {# tools}} across {categories, plural, one {# category} other {# categories}}."
+  },
+  "card": {
+    "no_active_tools": "No active tools yet."
+  },
+  "error": {
+    "title": "Couldn't load the tool catalog"
+  },
+  "empty": {
+    "title": "No tools available yet"
   }
 }

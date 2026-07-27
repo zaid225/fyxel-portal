@@ -425,7 +425,7 @@ export function AiPromptShell({
                       size="sm"
                       onClick={() => setExplanation(null)}
                       className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
-                      aria-label="Dismiss explanation"
+                      aria-label={t('shell.dismiss_explanation', { defaultValue: 'Dismiss explanation' })}
                     >
                       <X className="h-3.5 w-3.5" />
                     </Button>

@@ -168,5 +168,11 @@
   "toc_heading": "On this page",
   "rail_progress_label": "Reading progress",
   "rail_progress_pct": "{pct}% read",
-  "hero_credit": "<sourceLink>Unsplash</sourceLink> पर <authorLink>{{author}}</authorLink> द्वारा फ़ोटो"
+  "hero_credit": "<sourceLink>Unsplash</sourceLink> पर <authorLink>{{author}}</authorLink> द्वारा फ़ोटो",
+  "owner_visibility": {
+    "unlisted": "Unlisted",
+    "teaser": "Teaser",
+    "private": "Private",
+    "note": "Only you can see this — you're the author."
+  }
 }

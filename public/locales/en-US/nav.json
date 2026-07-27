@@ -24,7 +24,10 @@
     "notifications_reports_hint": "Track status and admin replies on the reports page.",
     "notifications_pending_invites": "{count, plural, one {# pending invitation} other {# pending invitations}}",
     "notifications_invites_hint": "Accept or decline from your dashboard.",
-    "notifications_view_all": "View all notifications"
+    "notifications_view_all": "View all notifications",
+    "theme_choose": "Choose theme",
+    "theme_search_placeholder": "Search themes…",
+    "theme_no_matches": "No themes match."
   },
   "search": {
     "trigger_label": "Search tools",

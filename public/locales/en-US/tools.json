@@ -389,7 +389,10 @@
     "validation_invalid_handle": "Handles can use letters, numbers, dots, dashes and underscores (max 30).",
     "validation_invalid_amount": "Enter an amount greater than zero.",
     "char_counter": "{count} / {max} characters",
-    "word_counter": "{count} words"
+    "word_counter": "{count} words",
+    "dismiss_explanation": "Dismiss explanation",
+    "download_code": "Download .html",
+    "error_backend_required": "Backend service required"
   },
   "case_converter": {
     "title": "Case Converter",
@@ -2979,7 +2982,8 @@
     "title": "YouTube Thumbnail Grabber",
     "description": "Extract the high-resolution thumbnail for any YouTube video by URL or video ID. Returns maxres (1280×720) through default (120×90) — every size YouTube serves at img.youtube.com. Works with watch URLs, youtu.be short links, shorts, and embed URLs.",
     "url_label": "YouTube URL or video ID",
-    "help": "Accepts youtube.com/watch?v=…, youtu.be/…, /shorts/…, /embed/…, or a bare 11-character video ID."
+    "help": "Accepts youtube.com/watch?v=…, youtu.be/…, /shorts/…, /embed/…, or a bare 11-character video ID.",
+    "video_id_label": "Video ID:"
   },
   "social_image_resizer": {
     "title": "Social Image Resizer",
@@ -4403,7 +4407,13 @@
     "comments_label": "Comments",
     "reposts_label": "Reposts",
     "preparing": "Capturing…",
-    "download_cta": "Download PNG"
+    "download_cta": "Download PNG",
+    "mode_aria": "Choose mode",
+    "mode_write": "Write with AI",
+    "mode_mockup": "Post mockup",
+    "topic_label": "What should the post be about?",
+    "topic_placeholder": "e.g. lessons from shipping my first SaaS, a hiring announcement, a hot take on remote work…",
+    "topic_help": "Describe the topic, angle, and any key points — the AI writes a scroll-stopping post."
   },
   "imessage_chat_generator": {
     "title": "iMessage Chat Generator",
@@ -4851,7 +4861,8 @@
     "size_label": "Size",
     "ink_label": "Ink",
     "paper_label": "Paper",
-    "download_cta": "Download PNG"
+    "download_cta": "Download PNG",
+    "output_alt": "Your text rendered as handwriting"
   },
   "pdf_metadata": {
     "title": "PDF Metadata",
@@ -5288,7 +5299,9 @@
     "title": "Video to GIF",
     "description": "Server-bound video→GIF conversion via ffmpeg with palette optimization. Requires backend route.",
     "file_label": "Upload video",
-    "upload_hint": "Drop a video file."
+    "upload_hint": "Drop a video file.",
+    "fps_label": "FPS",
+    "width_label": "Width (px)"
   },
   "gif_to_video": {
     "title": "GIF to Video",
@@ -5390,7 +5403,9 @@
     "title": "AI Screenshot to Code",
     "description": "Server-bound vision-LM → code generation. Pass a UI screenshot, get HTML/CSS or JSX back. Requires backend route + a vision model.",
     "file_label": "Upload screenshot",
-    "upload_hint": "Drop a UI screenshot."
+    "upload_hint": "Drop a UI screenshot.",
+    "image_upload_label": "Upload a UI screenshot",
+    "image_upload_help": "We generate a single self-contained HTML + Tailwind file that reproduces the layout. Copy the code from the output below."
   },
   "hsn_code_search": {
     "title": "HSN Code Search",
@@ -5569,7 +5584,8 @@
     "state_idle": "Idle",
     "state_playing": "Playing",
     "state_paused": "Paused",
-    "unsupported": "Your browser does not expose the Speech Synthesis API. Try Chrome, Edge, Safari, or Firefox on a desktop OS."
+    "unsupported": "Your browser does not expose the Speech Synthesis API. Try Chrome, Edge, Safari, or Firefox on a desktop OS.",
+    "speak_failed": "Speech playback failed — try a different voice."
   },
   "speech_to_text": {
     "title": "Speech to Text",
@@ -5636,7 +5652,8 @@
     "err_subject": "Subject is required",
     "err_time": "End time must be after start",
     "png_ok": "Exported PNG",
-    "png_err": "Export failed"
+    "png_err": "Export failed",
+    "remove": "Remove"
   },
   "mind_map_basic": {
     "title": "Mind Map Builder",
@@ -5734,7 +5751,8 @@
     "err_pdf_read": "Could not read PDF.",
     "ok_pdf": "OCR complete — {n} page(s)",
     "notice_v2": "Runs entirely in your browser. Images: single pass. PDFs: each page is rendered + OCRed in sequence. The first run downloads ~5 MB of language data.",
-    "empty_v2": "Upload an image or PDF, then click Extract text to see results."
+    "empty_v2": "Upload an image or PDF, then click Extract text to see results.",
+    "err_too_large": "File is too large. Maximum size is 50 MB."
   },
   "email_template_gallery": {
     "title": "Email Template Gallery",
@@ -5749,7 +5767,8 @@
     "copied": "Copied",
     "copy_err": "Copy failed",
     "preview_heading": "Preview",
-    "source_heading": "Source"
+    "source_heading": "Source",
+    "preview_iframe_title": "Email preview"
   },
   "ai_essay_paraphraser": {
     "title": "Essay Paraphraser",
@@ -6140,7 +6159,63 @@
     "coach_why_rule_of_three": "Grouping things in threes is a reflex AI overuses. Use two items, or four, or restructure the sentence.",
     "coach_why_negation_parallel": "\"It's not just X, it's Y\" is the single most recognizable AI sentence shape. Make the point plainly instead.",
     "coach_why_participial_tail": "Hanging an \"-ing\" phrase off the end (\", shaping…\", \", enabling…\") is an AI habit. Split it into a separate plain clause.",
-    "coach_why_hedge": "Polite hedging (\"it is important to note\", \"generally\") is the AI-assistant voice detectors fire on most. Cut it and say the thing directly."
+    "coach_why_hedge": "Polite hedging (\"it is important to note\", \"generally\") is the AI-assistant voice detectors fire on most. Cut it and say the thing directly.",
+    "upload_error": "Could not read that file.",
+    "upload_extracting": "Extracting text…",
+    "upload_replace": "Replace",
+    "upload_clear": "Clear",
+    "upload_pick": "Choose a PDF, Word, or text file",
+    "upload_help": "or drop it here · PDF, DOCX, TXT, MD · extracted in your browser",
+    "clarity_copied": "Copied",
+    "clarity_title": "Quick clean-up (no AI)",
+    "clarity_help": "A free deterministic pass that removes stock filler and keeps every fact. Not a way to pass a detector.",
+    "clarity_run": "Clean up",
+    "clarity_edited_note": "Cleaned {count} of {total} sentences. Facts unchanged.",
+    "clarity_copy": "Copy",
+    "clarity_kept": "Nothing needed cleaning — your text was kept as-is.",
+    "doc_limit_payload_title": "That document is a bit large for the {plan} plan",
+    "doc_error_validation": "Please upload a .docx, .pptx, or .pdf file and try again.",
+    "doc_error_not_deployed": "The document pipeline is not deployed yet. Please check back soon.",
+    "doc_error_unavailable": "The document pipeline is temporarily unavailable. Please try again in a moment.",
+    "doc_coverage_label": "of blocks flagged for humanization",
+    "doc_coverage_detail": "Formatting preserved — your {kind} was extracted and losslessly rebuilt. Block humanization activates when enabled; today this is a formatting-safe round-trip with a coverage preview.",
+    "doc_download_cta": "Download rebuilt {kind}",
+    "doc_no_output": "No rebuilt file was returned for this document.",
+    "doc_unsupported": "Unsupported file — upload a .docx, .pptx, or .pdf.",
+    "doc_too_large": "That file is over the 25 MB limit.",
+    "doc_read_failed": "Could not read that file.",
+    "doc_reading": "Reading document…",
+    "doc_analyzing": "Analysing & rebuilding…",
+    "doc_input_heading": "Upload a document",
+    "doc_intro": "Keep the original layout, styles, tables, and images. We extract every text block, then losslessly rebuild the file — formatting untouched.",
+    "doc_replace": "Replace",
+    "doc_clear": "Clear",
+    "doc_pick": "Choose a Word, PowerPoint, or PDF file",
+    "doc_pick_help": "or drop it here · DOCX, PPTX, PDF · up to 25 MB",
+    "doc_output_heading": "Result",
+    "doc_output_placeholder": "Upload a document to see the coverage preview and download the rebuilt file.",
+    "headline_label": "machine-pattern signals reduced",
+    "headline_detail": "Signal score {before}% → {after}% — lower reads more natural.",
+    "export_cta": "Export",
+    "export_txt": "Text (.txt)",
+    "export_md": "Markdown (.md)",
+    "export_html": "HTML (.html)",
+    "export_json": "JSON + metadata (.json)",
+    "export_pdf": "PDF (.pdf)",
+    "mode_paste": "Paste text",
+    "mode_upload": "Upload PDF / Word",
+    "purpose_label": "What are you writing?",
+    "purpose_help": "Shapes the format for the kind of document you are writing. Facts and meaning are always kept; it never invents names or details.",
+    "register_label": "Style register",
+    "strength_label": "Rewrite strength",
+    "strength_help": "Light stays closest to your text, Balanced is the default, Enhanced restructures the most. Meaning is preserved at every level.",
+    "dialect_label": "English dialect",
+    "dialect_help": "Only affects grammar polish — never changes the humanized meaning.",
+    "style_hide": "Hide \"match my voice\"",
+    "style_show": "Match my writing voice (optional)",
+    "style_placeholder": "Paste 1–3 paragraphs of your own writing. We mirror its rhythm and tone — never its content.",
+    "pagemode_text": "Humanize text",
+    "pagemode_document_help": "Upload a Word / PowerPoint / PDF and keep its exact layout. We extract every block and losslessly rebuild the file, with a coverage preview of what would be humanized."
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",
@@ -6169,7 +6244,9 @@
     "chunks_heading": "Passage breakdown",
     "chunk_label": "Chunk {n}",
     "chunk_atypicality": "Atypicality: {pct}%",
-    "grammar_heading": "Grammar & punctuation observations"
+    "grammar_heading": "Grammar & punctuation observations",
+    "error_unavailable": "The detector is temporarily unavailable. Please try again in a moment.",
+    "analyzing": "Analysing your text…"
   },
   "detector_v2": {
     "band_low": "Reads mostly human",
@@ -6918,5 +6995,22 @@
     "schedule_preset_nextweek": "Next week",
     "schedule_time_only_label": "Publish time",
     "visibility_saved": "Saved — live within ~5 min"
-  }
+  },
+  "humanizer": {
+    "draft_label": "Your draft",
+    "draft_placeholder": "Paste your draft here.",
+    "word_count": "{{count}} words",
+    "over_limit": "Over the {{max}} character limit.",
+    "short_notice": "Short drafts analyze less reliably. Around 40 words gives clearer results.",
+    "purpose_label": "What are you writing?",
+    "purpose_help": "This sets the formality and the reference writing used.",
+    "voice_toggle": "Match my writing voice",
+    "voice_placeholder": "Paste one to three paragraphs you wrote yourself.",
+    "voice_help": "Used for rhythm and tone only. None of its content reaches your draft.",
+    "submit_running": "Working",
+    "submit": "Improve my draft",
+    "ceiling_notice": "This improves clarity and keeps your facts intact. It is not a way to pass an AI detector, and we do not claim it is."
+  },
+  "ACCOUNT_SUSPENDED": "Your account has been suspended for repeated policy violations. Contact support to appeal.",
+  "INPUT_FLAGGED_PROFANITY": "Your text contains offensive language. This is a warning — repeated violations will suspend your account."
 }

@@ -175,7 +175,63 @@
     "coach_why_rule_of_three": "Grouping things in threes is a reflex AI overuses. Use two items, or four, or restructure the sentence.",
     "coach_why_negation_parallel": "\"It's not just X, it's Y\" is the single most recognizable AI sentence shape. Make the point plainly instead.",
     "coach_why_participial_tail": "Hanging an \"-ing\" phrase off the end (\", shaping…\", \", enabling…\") is an AI habit. Split it into a separate plain clause.",
-    "coach_why_hedge": "Polite hedging (\"it is important to note\", \"generally\") is the AI-assistant voice detectors fire on most. Cut it and say the thing directly."
+    "coach_why_hedge": "Polite hedging (\"it is important to note\", \"generally\") is the AI-assistant voice detectors fire on most. Cut it and say the thing directly.",
+    "upload_error": "Could not read that file.",
+    "upload_extracting": "Extracting text…",
+    "upload_replace": "Replace",
+    "upload_clear": "Clear",
+    "upload_pick": "Choose a PDF, Word, or text file",
+    "upload_help": "or drop it here · PDF, DOCX, TXT, MD · extracted in your browser",
+    "clarity_copied": "Copied",
+    "clarity_title": "Quick clean-up (no AI)",
+    "clarity_help": "A free deterministic pass that removes stock filler and keeps every fact. Not a way to pass a detector.",
+    "clarity_run": "Clean up",
+    "clarity_edited_note": "Cleaned {count} of {total} sentences. Facts unchanged.",
+    "clarity_copy": "Copy",
+    "clarity_kept": "Nothing needed cleaning — your text was kept as-is.",
+    "doc_limit_payload_title": "That document is a bit large for the {plan} plan",
+    "doc_error_validation": "Please upload a .docx, .pptx, or .pdf file and try again.",
+    "doc_error_not_deployed": "The document pipeline is not deployed yet. Please check back soon.",
+    "doc_error_unavailable": "The document pipeline is temporarily unavailable. Please try again in a moment.",
+    "doc_coverage_label": "of blocks flagged for humanization",
+    "doc_coverage_detail": "Formatting preserved — your {kind} was extracted and losslessly rebuilt. Block humanization activates when enabled; today this is a formatting-safe round-trip with a coverage preview.",
+    "doc_download_cta": "Download rebuilt {kind}",
+    "doc_no_output": "No rebuilt file was returned for this document.",
+    "doc_unsupported": "Unsupported file — upload a .docx, .pptx, or .pdf.",
+    "doc_too_large": "That file is over the 25 MB limit.",
+    "doc_read_failed": "Could not read that file.",
+    "doc_reading": "Reading document…",
+    "doc_analyzing": "Analysing & rebuilding…",
+    "doc_input_heading": "Upload a document",
+    "doc_intro": "Keep the original layout, styles, tables, and images. We extract every text block, then losslessly rebuild the file — formatting untouched.",
+    "doc_replace": "Replace",
+    "doc_clear": "Clear",
+    "doc_pick": "Choose a Word, PowerPoint, or PDF file",
+    "doc_pick_help": "or drop it here · DOCX, PPTX, PDF · up to 25 MB",
+    "doc_output_heading": "Result",
+    "doc_output_placeholder": "Upload a document to see the coverage preview and download the rebuilt file.",
+    "headline_label": "machine-pattern signals reduced",
+    "headline_detail": "Signal score {before}% → {after}% — lower reads more natural.",
+    "export_cta": "Export",
+    "export_txt": "Text (.txt)",
+    "export_md": "Markdown (.md)",
+    "export_html": "HTML (.html)",
+    "export_json": "JSON + metadata (.json)",
+    "export_pdf": "PDF (.pdf)",
+    "mode_paste": "Paste text",
+    "mode_upload": "Upload PDF / Word",
+    "purpose_label": "What are you writing?",
+    "purpose_help": "Shapes the format for the kind of document you are writing. Facts and meaning are always kept; it never invents names or details.",
+    "register_label": "Style register",
+    "strength_label": "Rewrite strength",
+    "strength_help": "Light stays closest to your text, Balanced is the default, Enhanced restructures the most. Meaning is preserved at every level.",
+    "dialect_label": "English dialect",
+    "dialect_help": "Only affects grammar polish — never changes the humanized meaning.",
+    "style_hide": "Hide \"match my voice\"",
+    "style_show": "Match my writing voice (optional)",
+    "style_placeholder": "Paste 1–3 paragraphs of your own writing. We mirror its rhythm and tone — never its content.",
+    "pagemode_text": "Humanize text",
+    "pagemode_document_help": "Upload a Word / PowerPoint / PDF and keep its exact layout. We extract every block and losslessly rebuild the file, with a coverage preview of what would be humanized."
   },
   "ai_text_detector": {
     "text_label": "Text to analyse",
@@ -204,7 +260,9 @@
     "chunks_heading": "Passage breakdown",
     "chunk_label": "Chunk {n}",
     "chunk_atypicality": "Atypicality: {pct}%",
-    "grammar_heading": "Grammar & punctuation observations"
+    "grammar_heading": "Grammar & punctuation observations",
+    "error_unavailable": "The detector is temporarily unavailable. Please try again in a moment.",
+    "analyzing": "Analysing your text…"
   },
   "detector_v2": {
     "band_low": "ज़्यादातर मानव जैसा लगता है",
@@ -391,7 +449,10 @@
     "validation_invalid_handle": "हैंडल में केवल अक्षर, संख्याएँ, बिंदु, डैश और अंडरस्कोर हो सकते हैं (अधिकतम 30)।",
     "validation_invalid_amount": "शून्य से अधिक राशि दर्ज करें।",
     "char_counter": "{count} / {max} अक्षर",
-    "word_counter": "{count} शब्द"
+    "word_counter": "{count} शब्द",
+    "dismiss_explanation": "स्पष्टीकरण खारिज करें",
+    "download_code": "Download .html",
+    "error_backend_required": "Backend service required"
   },
   "lighthouse_lite": {
     "score_suffix": "/ 100"
@@ -1056,5 +1117,56 @@
     "schedule_preset_nextweek": "Next week",
     "schedule_time_only_label": "Publish time",
     "visibility_saved": "सहेजा गया — ~5 मिनट में लाइव"
+  },
+  "youtube_thumbnail_grabber": {
+    "video_id_label": "वीडियो आईडी:"
+  },
+  "timetable_builder": {
+    "remove": "हटाएं"
+  },
+  "email_template_gallery": {
+    "preview_iframe_title": "ईमेल पूर्वावलोकन"
+  },
+  "humanizer": {
+    "draft_label": "Your draft",
+    "draft_placeholder": "Paste your draft here.",
+    "word_count": "{{count}} words",
+    "over_limit": "Over the {{max}} character limit.",
+    "short_notice": "Short drafts analyze less reliably. Around 40 words gives clearer results.",
+    "purpose_label": "What are you writing?",
+    "purpose_help": "This sets the formality and the reference writing used.",
+    "voice_toggle": "Match my writing voice",
+    "voice_placeholder": "Paste one to three paragraphs you wrote yourself.",
+    "voice_help": "Used for rhythm and tone only. None of its content reaches your draft.",
+    "submit_running": "Working",
+    "submit": "Improve my draft",
+    "ceiling_notice": "This improves clarity and keeps your facts intact. It is not a way to pass an AI detector, and we do not claim it is."
+  },
+  "ACCOUNT_SUSPENDED": "Your account has been suspended for repeated policy violations. Contact support to appeal.",
+  "INPUT_FLAGGED_PROFANITY": "Your text contains offensive language. This is a warning — repeated violations will suspend your account.",
+  "ai_screenshot_to_code": {
+    "image_upload_label": "Upload a UI screenshot",
+    "image_upload_help": "We generate a single self-contained HTML + Tailwind file that reproduces the layout. Copy the code from the output below."
+  },
+  "video_to_gif": {
+    "fps_label": "FPS",
+    "width_label": "Width (px)"
+  },
+  "linkedin_post_generator": {
+    "mode_aria": "Choose mode",
+    "mode_write": "Write with AI",
+    "mode_mockup": "Post mockup",
+    "topic_label": "What should the post be about?",
+    "topic_placeholder": "e.g. lessons from shipping my first SaaS, a hiring announcement, a hot take on remote work…",
+    "topic_help": "Describe the topic, angle, and any key points — the AI writes a scroll-stopping post."
+  },
+  "handwriting_ocr": {
+    "err_too_large": "File is too large. Maximum size is 50 MB."
+  },
+  "text_to_speech": {
+    "speak_failed": "Speech playback failed — try a different voice."
+  },
+  "text_to_handwriting": {
+    "output_alt": "Your text rendered as handwriting"
   }
 }

@@ -52,7 +52,7 @@ function Body({ slug }: { slug: string }) {
         <CardContent>
           {state.status === 'success' && state.thumbnails ? (
             <div className="space-y-4">
-              <p className="text-xs text-muted-foreground" data-testid="ytg-video-id">Video ID: <span className="font-mono">{state.videoId}</span></p>
+              <p className="text-xs text-muted-foreground" data-testid="ytg-video-id">{t('youtube_thumbnail_grabber.video_id_label', { defaultValue: 'Video ID:' })} <span className="font-mono">{state.videoId}</span></p>
               <div className="grid gap-3 sm:grid-cols-2" data-testid="ytg-thumbnails">
                 {SIZES.map((size) => {
                   const u = state.thumbnails![size];

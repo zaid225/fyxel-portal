@@ -17,5 +17,14 @@
     "title": "Todas las herramientas",
     "intro": "Explora el catálogo de conversores, formateadores y utilidades con IA de Fyxel.",
     "tools_across": "{count, plural, one {# herramienta} other {# herramientas}} en {categories, plural, one {# categoría} other {# categorías}}."
+  },
+  "card": {
+    "no_active_tools": "Aún no hay herramientas activas."
+  },
+  "error": {
+    "title": "No se pudo cargar el catálogo de herramientas"
+  },
+  "empty": {
+    "title": "Aún no hay herramientas disponibles"
   }
 }

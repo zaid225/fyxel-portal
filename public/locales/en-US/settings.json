@@ -12,6 +12,13 @@
     "theme_picker": {
       "theme_count": "{count, plural, one {# theme} other {# themes}}",
       "match_count": "{count, plural, one {# match} other {# matches}}"
-    }
+    },
+    "card_appearance_title": "Appearance",
+    "card_language_title": "Language",
+    "card_sidebar_title": "Sidebar",
+    "mode_system_label": "System",
+    "mode_system_hint": "follows your OS dark-mode setting and switches automatically when it changes.",
+    "language_select_aria": "Display language",
+    "coming_soon_switch_aria": "Show coming-soon items in the sidebar"
   }
 }

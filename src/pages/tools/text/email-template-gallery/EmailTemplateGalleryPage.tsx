@@ -359,7 +359,7 @@ function Body() {
             <iframe
               data-testid="etg-preview"
               srcDoc={preview}
-              title="Email preview"
+              title={t('email_template_gallery.preview_iframe_title', { defaultValue: 'Email preview' })}
               className="w-full min-h-[420px] border rounded-md bg-white"
               sandbox=""
             />

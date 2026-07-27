@@ -254,7 +254,9 @@ export interface BillingResource {
       coupon_label: string;
       coupon_placeholder: string;
       cta: string;
+      currency_label: string;
       error: string;
+      error_usd: string;
       pack_option: string;
       price_preview: string;
       qty_label: string;
@@ -379,7 +381,9 @@ export type BillingKey =
   | "credits.buy.coupon_label"
   | "credits.buy.coupon_placeholder"
   | "credits.buy.cta"
+  | "credits.buy.currency_label"
   | "credits.buy.error"
+  | "credits.buy.error_usd"
   | "credits.buy.pack_option"
   | "credits.buy.price_preview"
   | "credits.buy.qty_label"
@@ -541,6 +545,12 @@ export interface BlogResource {
   more_from_author: string;
   nav_label: string;
   nav_topics: string;
+  owner_visibility: {
+    note: string;
+    private: string;
+    teaser: string;
+    unlisted: string;
+  };
   post_error: string;
   powered_by: string;
   progress_aria: string;
@@ -661,6 +671,10 @@ export type BlogKey =
   | "more_from_author"
   | "nav_label"
   | "nav_topics"
+  | "owner_visibility.note"
+  | "owner_visibility.private"
+  | "owner_visibility.teaser"
+  | "owner_visibility.unlisted"
   | "post_error"
   | "powered_by"
   | "progress_aria"
@@ -905,6 +919,15 @@ export type BlogCommunityKey =
   | "username.title";
 
 export interface CatalogResource {
+  card: {
+    no_active_tools: string;
+  };
+  empty: {
+    title: string;
+  };
+  error: {
+    title: string;
+  };
   header: {
     document_title: string;
     intro: string;
@@ -921,6 +944,9 @@ export interface CatalogResource {
 }
 
 export type CatalogKey =
+  | "card.no_active_tools"
+  | "empty.title"
+  | "error.title"
   | "header.document_title"
   | "header.intro"
   | "header.title"
@@ -3050,7 +3076,10 @@ export interface NavResource {
     open_menu: string;
     search_placeholder: string;
     theme_browse_all: string;
+    theme_choose: string;
+    theme_no_matches: string;
     theme_reset_default: string;
+    theme_search_placeholder: string;
     theme_toggle: string;
   };
   item: {
@@ -3145,7 +3174,10 @@ export type NavKey =
   | "header.open_menu"
   | "header.search_placeholder"
   | "header.theme_browse_all"
+  | "header.theme_choose"
+  | "header.theme_no_matches"
   | "header.theme_reset_default"
+  | "header.theme_search_placeholder"
   | "header.theme_toggle"
   | "item.adminActivity"
   | "item.adminFinance"
@@ -3507,6 +3539,7 @@ export type PricingKey =
   | "title";
 
 export interface ProfileResource {
+  NETWORK_ERROR: string;
   actions: {
     save: string;
     saving: string;
@@ -3658,7 +3691,40 @@ export interface ProfileResource {
       verifying: string;
     };
   };
+  security: {
+    email: {
+      heading: string;
+    };
+    mfa: {
+      heading: string;
+    };
+    page: {
+      subtitle: string;
+      title: string;
+    };
+    password: {
+      heading: string;
+    };
+    sessions: {
+      heading: string;
+    };
+  };
   subheading: string;
+  theme_gallery: {
+    applied: string;
+    apply: string;
+    clear_search: string;
+    empty: string;
+    next: string;
+    page_chip: string;
+    prev: string;
+    result_count: string;
+    search_aria: string;
+    search_placeholder: string;
+    subtitle: string;
+    title: string;
+    total_chip: string;
+  };
   toasts: {
     avatar_failed: string;
     avatar_invalid_type: string;
@@ -3671,6 +3737,7 @@ export interface ProfileResource {
 }
 
 export type ProfileKey =
+  | "NETWORK_ERROR"
   | "actions.save"
   | "actions.saving"
   | "avatar.alt"
@@ -3778,7 +3845,26 @@ export type ProfileKey =
   | "mfa.enroll.verify"
   | "mfa.enroll.verify_failed"
   | "mfa.enroll.verifying"
+  | "security.email.heading"
+  | "security.mfa.heading"
+  | "security.page.subtitle"
+  | "security.page.title"
+  | "security.password.heading"
+  | "security.sessions.heading"
   | "subheading"
+  | "theme_gallery.applied"
+  | "theme_gallery.apply"
+  | "theme_gallery.clear_search"
+  | "theme_gallery.empty"
+  | "theme_gallery.next"
+  | "theme_gallery.page_chip"
+  | "theme_gallery.prev"
+  | "theme_gallery.result_count"
+  | "theme_gallery.search_aria"
+  | "theme_gallery.search_placeholder"
+  | "theme_gallery.subtitle"
+  | "theme_gallery.title"
+  | "theme_gallery.total_chip"
   | "toasts.avatar_failed"
   | "toasts.avatar_invalid_type"
   | "toasts.avatar_removed"
@@ -3981,6 +4067,13 @@ export type SessionsKey =
 
 export interface SettingsResource {
   preferences: {
+    card_appearance_title: string;
+    card_language_title: string;
+    card_sidebar_title: string;
+    coming_soon_switch_aria: string;
+    language_select_aria: string;
+    mode_system_hint: string;
+    mode_system_label: string;
     theme_picker: {
       match_count: string;
       theme_count: string;
@@ -3993,6 +4086,13 @@ export interface SettingsResource {
 }
 
 export type SettingsKey =
+  | "preferences.card_appearance_title"
+  | "preferences.card_language_title"
+  | "preferences.card_sidebar_title"
+  | "preferences.coming_soon_switch_aria"
+  | "preferences.language_select_aria"
+  | "preferences.mode_system_hint"
+  | "preferences.mode_system_label"
   | "preferences.theme_picker.match_count"
   | "preferences.theme_picker.theme_count"
   | "preferences.toast.save_failed"
@@ -4036,6 +4136,9 @@ export interface SettingsConnectionsResource {
     subtitle: string;
     title: string;
   };
+  settings: {
+    connections: string;
+  };
 }
 
 export type SettingsConnectionsKey =
@@ -4065,7 +4168,8 @@ export type SettingsConnectionsKey =
   | "drive.upgrade.cta"
   | "drive.upgrade.title"
   | "page.subtitle"
-  | "page.title";
+  | "page.title"
+  | "settings.connections";
 
 export interface SharingResource {
   actions: {
@@ -4261,6 +4365,7 @@ export interface ToolRunnerResource {
     pro: string;
   };
   breadcrumb: {
+    aria_label: string;
     tools: string;
   };
   io: {
@@ -4278,12 +4383,15 @@ export type ToolRunnerKey =
   | "badge.coming_soon"
   | "badge.new"
   | "badge.pro"
+  | "breadcrumb.aria_label"
   | "breadcrumb.tools"
   | "io.input"
   | "io.output"
   | "related.heading";
 
 export interface ToolsResource {
+  ACCOUNT_SUSPENDED: string;
+  INPUT_FLAGGED_PROFANITY: string;
   aadhaar_format_validator: {
     description: string;
     input_help: string;
@@ -4399,6 +4507,8 @@ export interface ToolsResource {
   ai_screenshot_to_code: {
     description: string;
     file_label: string;
+    image_upload_help: string;
+    image_upload_label: string;
     title: string;
     upload_hint: string;
   };
@@ -4409,6 +4519,7 @@ export interface ToolsResource {
     title: string;
   };
   ai_text_detector: {
+    analyzing: string;
     band_high: string;
     band_inconclusive: string;
     band_low: string;
@@ -4421,6 +4532,7 @@ export interface ToolsResource {
     classification_full_human: string;
     classification_inconclusive: string;
     classification_mix: string;
+    error_unavailable: string;
     grammar_heading: string;
     signal_corpus: string;
     signal_corpus_semantic_explanation: string;
@@ -6051,6 +6163,7 @@ export interface ToolsResource {
     format_label: string;
     input_heading: string;
     preview_heading: string;
+    preview_iframe_title: string;
     source_heading: string;
     tab_preview: string;
     tab_source: string;
@@ -6592,6 +6705,7 @@ export interface ToolsResource {
     err_no_file: string;
     err_no_image: string;
     err_pdf_read: string;
+    err_too_large: string;
     err_unsupported: string;
     file_label: string;
     input_heading: string;
@@ -6917,6 +7031,21 @@ export interface ToolsResource {
     not_found_title: string;
     table_heading: string;
     title: string;
+  };
+  humanizer: {
+    ceiling_notice: string;
+    draft_label: string;
+    draft_placeholder: string;
+    over_limit: string;
+    purpose_help: string;
+    purpose_label: string;
+    short_notice: string;
+    submit: string;
+    submit_running: string;
+    voice_help: string;
+    voice_placeholder: string;
+    voice_toggle: string;
+    word_count: string;
   };
   ico_to_png: {
     clear_cta: string;
@@ -7878,6 +8007,9 @@ export interface ToolsResource {
     download_cta: string;
     headline_label: string;
     image_label: string;
+    mode_aria: string;
+    mode_mockup: string;
+    mode_write: string;
     name_label: string;
     preparing: string;
     reactions_label: string;
@@ -7885,6 +8017,9 @@ export interface ToolsResource {
     text_label: string;
     time_label: string;
     title: string;
+    topic_help: string;
+    topic_label: string;
+    topic_placeholder: string;
   };
   linkedin_unicode_formatter: {
     description: string;
@@ -9226,6 +9361,8 @@ export interface ToolsResource {
     copy_failed: string;
     copy_output: string;
     create_variant: string;
+    dismiss_explanation: string;
+    download_code: string;
     download_cta: string;
     download_image: string;
     download_txt: string;
@@ -9235,6 +9372,7 @@ export interface ToolsResource {
     edited_image_alt: string;
     edited_output_placeholder: string;
     editing: string;
+    error_backend_required: string;
     error_ffmpeg_blocked: string;
     error_file_read: string;
     error_file_too_large: string;
@@ -9762,6 +9900,13 @@ export interface ToolsResource {
     anchor_unavailable: string;
     caveats_heading: string;
     char_counter: string;
+    clarity_copied: string;
+    clarity_copy: string;
+    clarity_edited_note: string;
+    clarity_help: string;
+    clarity_kept: string;
+    clarity_run: string;
+    clarity_title: string;
     classification_full_ai: string;
     classification_full_human: string;
     classification_inconclusive: string;
@@ -9807,10 +9952,33 @@ export interface ToolsResource {
     copied: string;
     copy_aria: string;
     copy_cta: string;
+    dialect_help: string;
+    dialect_label: string;
+    doc_analyzing: string;
+    doc_clear: string;
+    doc_coverage_detail: string;
+    doc_coverage_label: string;
+    doc_download_cta: string;
+    doc_error_not_deployed: string;
+    doc_error_unavailable: string;
+    doc_error_validation: string;
+    doc_input_heading: string;
+    doc_intro: string;
+    doc_limit_payload_title: string;
+    doc_no_output: string;
+    doc_output_heading: string;
+    doc_output_placeholder: string;
+    doc_pick: string;
+    doc_pick_help: string;
+    doc_read_failed: string;
+    doc_reading: string;
+    doc_replace: string;
     doc_text_copied: string;
     doc_text_copy: string;
     doc_text_download: string;
     doc_text_only: string;
+    doc_too_large: string;
+    doc_unsupported: string;
     editmode_auto: string;
     editmode_auto_help: string;
     editmode_humanize: string;
@@ -9818,6 +9986,12 @@ export interface ToolsResource {
     editmode_label: string;
     editmode_polish: string;
     editmode_polish_help: string;
+    export_cta: string;
+    export_html: string;
+    export_json: string;
+    export_md: string;
+    export_pdf: string;
+    export_txt: string;
     flagged_title: string;
     guided_active_title: string;
     guided_all_done_body: string;
@@ -9845,6 +10019,8 @@ export interface ToolsResource {
     guided_soft_tell_other: string;
     guided_too_short: string;
     guided_unavailable: string;
+    headline_detail: string;
+    headline_label: string;
     humanized_heading: string;
     humanized_status_note: string;
     humanzone_aria: string;
@@ -9870,6 +10046,8 @@ export interface ToolsResource {
     metric_ttr: string;
     metrics_delta_heading: string;
     metrics_proof_heading: string;
+    mode_paste: string;
+    mode_upload: string;
     moderation_suspended: string;
     moderation_warning: string;
     original_heading: string;
@@ -9878,15 +10056,25 @@ export interface ToolsResource {
     pagemode_back: string;
     pagemode_coach: string;
     pagemode_coach_help: string;
+    pagemode_document_help: string;
     pagemode_guide: string;
     pagemode_guide_help: string;
+    pagemode_text: string;
     pagemode_text_help: string;
+    purpose_help: string;
+    purpose_label: string;
+    register_label: string;
     reverted_note: string;
     reverted_title: string;
     rhythm_high: string;
     rhythm_label: string;
     rhythm_low: string;
     short_hint: string;
+    strength_help: string;
+    strength_label: string;
+    style_hide: string;
+    style_placeholder: string;
+    style_show: string;
     surprise_high: string;
     surprise_label: string;
     surprise_low: string;
@@ -9896,6 +10084,12 @@ export interface ToolsResource {
     text_help: string;
     text_label: string;
     text_placeholder: string;
+    upload_clear: string;
+    upload_error: string;
+    upload_extracting: string;
+    upload_help: string;
+    upload_pick: string;
+    upload_replace: string;
     validation_no_letters: string;
     validation_required: string;
     validation_style_too_long: string;
@@ -9988,6 +10182,7 @@ export interface ToolsResource {
     download_cta: string;
     font_label: string;
     ink_label: string;
+    output_alt: string;
     paper_label: string;
     size_label: string;
     text_label: string;
@@ -10010,6 +10205,7 @@ export interface ToolsResource {
     play: string;
     rate_label: string;
     resume: string;
+    speak_failed: string;
     state_idle: string;
     state_paused: string;
     state_playing: string;
@@ -10058,6 +10254,7 @@ export interface ToolsResource {
     grid_heading: string;
     png_err: string;
     png_ok: string;
+    remove: string;
     room: string;
     start: string;
     subject: string;
@@ -10599,8 +10796,10 @@ export interface ToolsResource {
   video_to_gif: {
     description: string;
     file_label: string;
+    fps_label: string;
     title: string;
     upload_hint: string;
+    width_label: string;
   };
   video_trim: {
     description: string;
@@ -10915,6 +11114,7 @@ export interface ToolsResource {
     help: string;
     title: string;
     url_label: string;
+    video_id_label: string;
   };
   youtube_title_generator: {
     description: string;
@@ -10936,6 +11136,8 @@ export interface ToolsResource {
 }
 
 export type ToolsKey =
+  | "ACCOUNT_SUSPENDED"
+  | "INPUT_FLAGGED_PROFANITY"
   | "aadhaar_format_validator.description"
   | "aadhaar_format_validator.input_help"
   | "aadhaar_format_validator.input_label"
@@ -11022,12 +11224,15 @@ export type ToolsKey =
   | "ai_paraphraser.tone_label"
   | "ai_screenshot_to_code.description"
   | "ai_screenshot_to_code.file_label"
+  | "ai_screenshot_to_code.image_upload_help"
+  | "ai_screenshot_to_code.image_upload_label"
   | "ai_screenshot_to_code.title"
   | "ai_screenshot_to_code.upload_hint"
   | "ai_study_notes_summarizer.description"
   | "ai_study_notes_summarizer.text_label"
   | "ai_study_notes_summarizer.text_placeholder"
   | "ai_study_notes_summarizer.title"
+  | "ai_text_detector.analyzing"
   | "ai_text_detector.band_high"
   | "ai_text_detector.band_inconclusive"
   | "ai_text_detector.band_low"
@@ -11040,6 +11245,7 @@ export type ToolsKey =
   | "ai_text_detector.classification_full_human"
   | "ai_text_detector.classification_inconclusive"
   | "ai_text_detector.classification_mix"
+  | "ai_text_detector.error_unavailable"
   | "ai_text_detector.grammar_heading"
   | "ai_text_detector.signal_corpus"
   | "ai_text_detector.signal_corpus_semantic_explanation"
@@ -12432,6 +12638,7 @@ export type ToolsKey =
   | "email_template_gallery.format_label"
   | "email_template_gallery.input_heading"
   | "email_template_gallery.preview_heading"
+  | "email_template_gallery.preview_iframe_title"
   | "email_template_gallery.source_heading"
   | "email_template_gallery.tab_preview"
   | "email_template_gallery.tab_source"
@@ -12861,6 +13068,7 @@ export type ToolsKey =
   | "handwriting_ocr.err_no_file"
   | "handwriting_ocr.err_no_image"
   | "handwriting_ocr.err_pdf_read"
+  | "handwriting_ocr.err_too_large"
   | "handwriting_ocr.err_unsupported"
   | "handwriting_ocr.file_label"
   | "handwriting_ocr.input_heading"
@@ -13122,6 +13330,19 @@ export type ToolsKey =
   | "http_status_reference.not_found_title"
   | "http_status_reference.table_heading"
   | "http_status_reference.title"
+  | "humanizer.ceiling_notice"
+  | "humanizer.draft_label"
+  | "humanizer.draft_placeholder"
+  | "humanizer.over_limit"
+  | "humanizer.purpose_help"
+  | "humanizer.purpose_label"
+  | "humanizer.short_notice"
+  | "humanizer.submit"
+  | "humanizer.submit_running"
+  | "humanizer.voice_help"
+  | "humanizer.voice_placeholder"
+  | "humanizer.voice_toggle"
+  | "humanizer.word_count"
   | "ico_to_png.clear_cta"
   | "ico_to_png.description"
   | "ico_to_png.download_cta"
@@ -13885,6 +14106,9 @@ export type ToolsKey =
   | "linkedin_post_generator.download_cta"
   | "linkedin_post_generator.headline_label"
   | "linkedin_post_generator.image_label"
+  | "linkedin_post_generator.mode_aria"
+  | "linkedin_post_generator.mode_mockup"
+  | "linkedin_post_generator.mode_write"
   | "linkedin_post_generator.name_label"
   | "linkedin_post_generator.preparing"
   | "linkedin_post_generator.reactions_label"
@@ -13892,6 +14116,9 @@ export type ToolsKey =
   | "linkedin_post_generator.text_label"
   | "linkedin_post_generator.time_label"
   | "linkedin_post_generator.title"
+  | "linkedin_post_generator.topic_help"
+  | "linkedin_post_generator.topic_label"
+  | "linkedin_post_generator.topic_placeholder"
   | "linkedin_unicode_formatter.description"
   | "linkedin_unicode_formatter.text_help"
   | "linkedin_unicode_formatter.text_label"
@@ -14953,6 +15180,8 @@ export type ToolsKey =
   | "shell.copy_failed"
   | "shell.copy_output"
   | "shell.create_variant"
+  | "shell.dismiss_explanation"
+  | "shell.download_code"
   | "shell.download_cta"
   | "shell.download_image"
   | "shell.download_txt"
@@ -14962,6 +15191,7 @@ export type ToolsKey =
   | "shell.edited_image_alt"
   | "shell.edited_output_placeholder"
   | "shell.editing"
+  | "shell.error_backend_required"
   | "shell.error_ffmpeg_blocked"
   | "shell.error_file_read"
   | "shell.error_file_too_large"
@@ -15389,6 +15619,13 @@ export type ToolsKey =
   | "text_humanizer.anchor_unavailable"
   | "text_humanizer.caveats_heading"
   | "text_humanizer.char_counter"
+  | "text_humanizer.clarity_copied"
+  | "text_humanizer.clarity_copy"
+  | "text_humanizer.clarity_edited_note"
+  | "text_humanizer.clarity_help"
+  | "text_humanizer.clarity_kept"
+  | "text_humanizer.clarity_run"
+  | "text_humanizer.clarity_title"
   | "text_humanizer.classification_full_ai"
   | "text_humanizer.classification_full_human"
   | "text_humanizer.classification_inconclusive"
@@ -15434,10 +15671,33 @@ export type ToolsKey =
   | "text_humanizer.copied"
   | "text_humanizer.copy_aria"
   | "text_humanizer.copy_cta"
+  | "text_humanizer.dialect_help"
+  | "text_humanizer.dialect_label"
+  | "text_humanizer.doc_analyzing"
+  | "text_humanizer.doc_clear"
+  | "text_humanizer.doc_coverage_detail"
+  | "text_humanizer.doc_coverage_label"
+  | "text_humanizer.doc_download_cta"
+  | "text_humanizer.doc_error_not_deployed"
+  | "text_humanizer.doc_error_unavailable"
+  | "text_humanizer.doc_error_validation"
+  | "text_humanizer.doc_input_heading"
+  | "text_humanizer.doc_intro"
+  | "text_humanizer.doc_limit_payload_title"
+  | "text_humanizer.doc_no_output"
+  | "text_humanizer.doc_output_heading"
+  | "text_humanizer.doc_output_placeholder"
+  | "text_humanizer.doc_pick"
+  | "text_humanizer.doc_pick_help"
+  | "text_humanizer.doc_read_failed"
+  | "text_humanizer.doc_reading"
+  | "text_humanizer.doc_replace"
   | "text_humanizer.doc_text_copied"
   | "text_humanizer.doc_text_copy"
   | "text_humanizer.doc_text_download"
   | "text_humanizer.doc_text_only"
+  | "text_humanizer.doc_too_large"
+  | "text_humanizer.doc_unsupported"
   | "text_humanizer.editmode_auto"
   | "text_humanizer.editmode_auto_help"
   | "text_humanizer.editmode_humanize"
@@ -15445,6 +15705,12 @@ export type ToolsKey =
   | "text_humanizer.editmode_label"
   | "text_humanizer.editmode_polish"
   | "text_humanizer.editmode_polish_help"
+  | "text_humanizer.export_cta"
+  | "text_humanizer.export_html"
+  | "text_humanizer.export_json"
+  | "text_humanizer.export_md"
+  | "text_humanizer.export_pdf"
+  | "text_humanizer.export_txt"
   | "text_humanizer.flagged_title"
   | "text_humanizer.guided_active_title"
   | "text_humanizer.guided_all_done_body"
@@ -15472,6 +15738,8 @@ export type ToolsKey =
   | "text_humanizer.guided_soft_tell_other"
   | "text_humanizer.guided_too_short"
   | "text_humanizer.guided_unavailable"
+  | "text_humanizer.headline_detail"
+  | "text_humanizer.headline_label"
   | "text_humanizer.humanized_heading"
   | "text_humanizer.humanized_status_note"
   | "text_humanizer.humanzone_aria"
@@ -15497,6 +15765,8 @@ export type ToolsKey =
   | "text_humanizer.metric_ttr"
   | "text_humanizer.metrics_delta_heading"
   | "text_humanizer.metrics_proof_heading"
+  | "text_humanizer.mode_paste"
+  | "text_humanizer.mode_upload"
   | "text_humanizer.moderation_suspended"
   | "text_humanizer.moderation_warning"
   | "text_humanizer.original_heading"
@@ -15505,15 +15775,25 @@ export type ToolsKey =
   | "text_humanizer.pagemode_back"
   | "text_humanizer.pagemode_coach"
   | "text_humanizer.pagemode_coach_help"
+  | "text_humanizer.pagemode_document_help"
   | "text_humanizer.pagemode_guide"
   | "text_humanizer.pagemode_guide_help"
+  | "text_humanizer.pagemode_text"
   | "text_humanizer.pagemode_text_help"
+  | "text_humanizer.purpose_help"
+  | "text_humanizer.purpose_label"
+  | "text_humanizer.register_label"
   | "text_humanizer.reverted_note"
   | "text_humanizer.reverted_title"
   | "text_humanizer.rhythm_high"
   | "text_humanizer.rhythm_label"
   | "text_humanizer.rhythm_low"
   | "text_humanizer.short_hint"
+  | "text_humanizer.strength_help"
+  | "text_humanizer.strength_label"
+  | "text_humanizer.style_hide"
+  | "text_humanizer.style_placeholder"
+  | "text_humanizer.style_show"
   | "text_humanizer.surprise_high"
   | "text_humanizer.surprise_label"
   | "text_humanizer.surprise_low"
@@ -15523,6 +15803,12 @@ export type ToolsKey =
   | "text_humanizer.text_help"
   | "text_humanizer.text_label"
   | "text_humanizer.text_placeholder"
+  | "text_humanizer.upload_clear"
+  | "text_humanizer.upload_error"
+  | "text_humanizer.upload_extracting"
+  | "text_humanizer.upload_help"
+  | "text_humanizer.upload_pick"
+  | "text_humanizer.upload_replace"
   | "text_humanizer.validation_no_letters"
   | "text_humanizer.validation_required"
   | "text_humanizer.validation_style_too_long"
@@ -15593,6 +15879,7 @@ export type ToolsKey =
   | "text_to_handwriting.download_cta"
   | "text_to_handwriting.font_label"
   | "text_to_handwriting.ink_label"
+  | "text_to_handwriting.output_alt"
   | "text_to_handwriting.paper_label"
   | "text_to_handwriting.size_label"
   | "text_to_handwriting.text_label"
@@ -15611,6 +15898,7 @@ export type ToolsKey =
   | "text_to_speech.play"
   | "text_to_speech.rate_label"
   | "text_to_speech.resume"
+  | "text_to_speech.speak_failed"
   | "text_to_speech.state_idle"
   | "text_to_speech.state_paused"
   | "text_to_speech.state_playing"
@@ -15653,6 +15941,7 @@ export type ToolsKey =
   | "timetable_builder.grid_heading"
   | "timetable_builder.png_err"
   | "timetable_builder.png_ok"
+  | "timetable_builder.remove"
   | "timetable_builder.room"
   | "timetable_builder.start"
   | "timetable_builder.subject"
@@ -16088,8 +16377,10 @@ export type ToolsKey =
   | "video_thumbnail.width_label"
   | "video_to_gif.description"
   | "video_to_gif.file_label"
+  | "video_to_gif.fps_label"
   | "video_to_gif.title"
   | "video_to_gif.upload_hint"
+  | "video_to_gif.width_label"
   | "video_trim.description"
   | "video_trim.end_label"
   | "video_trim.file_label"
@@ -16328,6 +16619,7 @@ export type ToolsKey =
   | "youtube_thumbnail_grabber.help"
   | "youtube_thumbnail_grabber.title"
   | "youtube_thumbnail_grabber.url_label"
+  | "youtube_thumbnail_grabber.video_id_label"
   | "youtube_title_generator.description"
   | "youtube_title_generator.title"
   | "youtube_title_generator.topic_help"

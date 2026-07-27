@@ -24,7 +24,10 @@
     "notifications_reports_hint": "रिपोर्ट पेज पर स्थिति और व्यवस्थापक के जवाब देखें।",
     "notifications_pending_invites": "{count, plural, one {# लंबित आमंत्रण} other {# लंबित आमंत्रण}}",
     "notifications_invites_hint": "अपने डैशबोर्ड से स्वीकार करें या अस्वीकार करें।",
-    "notifications_view_all": "सभी सूचनाएँ देखें"
+    "notifications_view_all": "सभी सूचनाएँ देखें",
+    "theme_choose": "थीम चुनें",
+    "theme_search_placeholder": "थीम खोजें…",
+    "theme_no_matches": "कोई थीम मेल नहीं खाती।"
   },
   "search": {
     "trigger_label": "Search tools",

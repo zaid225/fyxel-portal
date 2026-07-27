@@ -6,7 +6,8 @@
     "task": "UIUX-PORTAL-83"
   },
   "breadcrumb": {
-    "tools": "Herramientas"
+    "tools": "Herramientas",
+    "aria_label": "Ruta de navegación"
   },
   "badge": {
     "new": "Nuevo",

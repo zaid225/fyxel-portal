@@ -13,6 +13,13 @@
     "theme_picker": {
       "theme_count": "{count, plural, one {# थीम} other {# थीम}}",
       "match_count": "{count, plural, one {# मिलान} other {# मिलान}}"
-    }
+    },
+    "card_appearance_title": "दिखावट",
+    "card_language_title": "भाषा",
+    "card_sidebar_title": "साइडबार",
+    "mode_system_label": "सिस्टम",
+    "mode_system_hint": "आपके OS की डार्क-मोड सेटिंग का अनुसरण करता है और बदलने पर स्वचालित रूप से स्विच हो जाता है।",
+    "language_select_aria": "प्रदर्शन भाषा",
+    "coming_soon_switch_aria": "साइडबार में जल्द आने वाले आइटम दिखाएं"
   }
 }

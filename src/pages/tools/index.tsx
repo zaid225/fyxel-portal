@@ -108,6 +108,7 @@ export default function ToolsCatalogPage() {
 }
 
 function CategoryCard({ category }: { category: PublicCategory }) {
+  const { t } = useTranslation('catalog');
   const Icon = resolveCategoryIcon(category.icon);
   const isComingSoon = !category.is_active;
   const activeTools = category.tools.filter((t) => t.is_active);
@@ -149,7 +150,9 @@ function CategoryCard({ category }: { category: PublicCategory }) {
             {sampleNames.join(' · ')}
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground italic">No active tools yet.</p>
+          <p className="text-sm text-muted-foreground italic">
+            {t('card.no_active_tools', { defaultValue: 'No active tools yet.' })}
+          </p>
         )}
         <div className="mt-4 flex items-center justify-between">
           <span className="text-xs font-medium text-muted-foreground">
@@ -210,13 +213,16 @@ function CatalogSkeleton() {
 }
 
 function CatalogError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation('catalog');
   return (
     <div
       role="alert"
       className="rounded-xl border border-destructive/40 bg-destructive/5 p-6 text-center"
     >
       <AlertTriangle className="mx-auto h-8 w-8 text-destructive" aria-hidden="true" />
-      <h2 className="mt-3 text-base font-semibold">Couldn&apos;t load the tool catalog</h2>
+      <h2 className="mt-3 text-base font-semibold">
+        {t('error.title', { defaultValue: "Couldn't load the tool catalog" })}
+      </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         We hit an issue fetching the list of tools. Please check your connection and try again.
       </p>
@@ -229,9 +235,12 @@ function CatalogError({ onRetry }: { onRetry: () => void }) {
 }
 
 function EmptyCatalog() {
+  const { t } = useTranslation('catalog');
   return (
     <div className="rounded-xl border bg-muted/30 p-10 text-center">
-      <h2 className="text-base font-semibold">No tools available yet</h2>
+      <h2 className="text-base font-semibold">
+        {t('empty.title', { defaultValue: 'No tools available yet' })}
+      </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Fyxel is just getting started — check back soon as new tools are added.
       </p>

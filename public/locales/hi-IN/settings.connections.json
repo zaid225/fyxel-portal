@@ -40,5 +40,8 @@
       "body": "Google Drive is a Pro feature. Upgrade to connect your Drive and import or save files.",
       "cta": "Upgrade to Pro"
     }
+  },
+  "settings": {
+    "connections": "Connections"
   }
 }

@@ -387,7 +387,7 @@ export default function PreferencesSettings() {
         {/* Appearance — theme preset, mode, density */}
         <Card data-testid="preferences-card-appearance">
           <CardHeader>
-            <CardTitle>Appearance</CardTitle>
+            <CardTitle>{t('preferences.card_appearance_title', { defaultValue: 'Appearance' })}</CardTitle>
             <CardDescription>
               Theme palette, light/dark mode, and UI density.
             </CardDescription>
@@ -439,8 +439,13 @@ export default function PreferencesSettings() {
                 ))}
               </RadioGroup>
               <p className="text-xs text-muted-foreground">
-                <span className="font-medium">System</span> follows your OS
-                dark-mode setting and switches automatically when it changes.
+                <span className="font-medium">
+                  {t('preferences.mode_system_label', { defaultValue: 'System' })}
+                </span>{' '}
+                {t('preferences.mode_system_hint', {
+                  defaultValue:
+                    'follows your OS dark-mode setting and switches automatically when it changes.',
+                })}
               </p>
             </div>
 
@@ -486,7 +491,7 @@ export default function PreferencesSettings() {
         {/* Language */}
         <Card data-testid="preferences-card-language">
           <CardHeader>
-            <CardTitle>Language</CardTitle>
+            <CardTitle>{t('preferences.card_language_title', { defaultValue: 'Language' })}</CardTitle>
             <CardDescription>
               The language Fyxel renders its UI in. Per-tool output language
               is unaffected.
@@ -509,7 +514,7 @@ export default function PreferencesSettings() {
                 <SelectTrigger
                   id="preferences-language-trigger"
                   data-testid="preferences-language-trigger"
-                  aria-label="Display language"
+                  aria-label={t('preferences.language_select_aria', { defaultValue: 'Display language' })}
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -528,7 +533,7 @@ export default function PreferencesSettings() {
         {/* Sidebar */}
         <Card data-testid="preferences-card-sidebar">
           <CardHeader>
-            <CardTitle>Sidebar</CardTitle>
+            <CardTitle>{t('preferences.card_sidebar_title', { defaultValue: 'Sidebar' })}</CardTitle>
             <CardDescription>
               How the main navigation behaves on first load.
             </CardDescription>
@@ -588,7 +593,9 @@ export default function PreferencesSettings() {
                     patchForm({ sidebar_show_coming_soon: checked })
                   }
                   data-testid="preferences-coming-soon-switch"
-                  aria-label="Show coming-soon items in the sidebar"
+                  aria-label={t('preferences.coming_soon_switch_aria', {
+                    defaultValue: 'Show coming-soon items in the sidebar',
+                  })}
                 />
               </div>
             </div>

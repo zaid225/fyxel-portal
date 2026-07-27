@@ -24,7 +24,10 @@
     "notifications_reports_hint": "Consulta el estado y las respuestas del administrador en la página de reportes.",
     "notifications_pending_invites": "{count, plural, one {# invitación pendiente} other {# invitaciones pendientes}}",
     "notifications_invites_hint": "Acepta o rechaza desde tu panel.",
-    "notifications_view_all": "Ver todas las notificaciones"
+    "notifications_view_all": "Ver todas las notificaciones",
+    "theme_choose": "Elegir tema",
+    "theme_search_placeholder": "Buscar temas…",
+    "theme_no_matches": "No hay temas que coincidan."
   },
   "search": {
     "trigger_label": "Search tools",

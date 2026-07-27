@@ -5,7 +5,8 @@
     "task": "UIUX-PORTAL-83"
   },
   "breadcrumb": {
-    "tools": "Tools"
+    "tools": "Tools",
+    "aria_label": "Breadcrumb"
   },
   "badge": {
     "new": "New",

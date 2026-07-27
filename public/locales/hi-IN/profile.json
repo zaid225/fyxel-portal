@@ -164,5 +164,39 @@
       "done": "I've saved them",
       "enabled_toast": "Multi-factor authentication is on."
     }
+  },
+  "NETWORK_ERROR": "NETWORK_ERROR",
+  "theme_gallery": {
+    "title": "Theme gallery",
+    "subtitle": "Browse the full catalog and apply with one click. Your choice is saved to your account.",
+    "total_chip": "{count} themes",
+    "search_placeholder": "Search by name, id, or category…",
+    "search_aria": "Search themes",
+    "result_count": "Showing {start}–{end} of {total}",
+    "clear_search": "Clear",
+    "empty": "No themes match that search.",
+    "apply": "Apply",
+    "applied": "Applied",
+    "prev": "Prev",
+    "page_chip": "Page {page} of {total}",
+    "next": "Next"
+  },
+  "security": {
+    "page": {
+      "title": "Security",
+      "subtitle": "Manage your password, two-factor authentication, active sessions, and verified email addresses."
+    },
+    "email": {
+      "heading": "Email verification"
+    },
+    "password": {
+      "heading": "Password"
+    },
+    "mfa": {
+      "heading": "Two-factor authentication"
+    },
+    "sessions": {
+      "heading": "Active sessions"
+    }
   }
 }

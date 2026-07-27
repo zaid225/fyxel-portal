@@ -168,5 +168,11 @@
   "toc_heading": "On this page",
   "rail_progress_label": "Reading progress",
   "rail_progress_pct": "{pct}% read",
-  "hero_credit": "Foto de <authorLink>{{author}}</authorLink> en <sourceLink>Unsplash</sourceLink>"
+  "hero_credit": "Foto de <authorLink>{{author}}</authorLink> en <sourceLink>Unsplash</sourceLink>",
+  "owner_visibility": {
+    "unlisted": "Unlisted",
+    "teaser": "Teaser",
+    "private": "Private",
+    "note": "Only you can see this — you're the author."
+  }
 }

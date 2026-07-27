@@ -220,7 +220,7 @@ function FontPairFinderBody({ toolFullSlug }: BodyProps) {
                     style={{ fontFamily: `"${pair.body}", system-ui, sans-serif` }}
                     data-testid={`font-pair-body-${idx}`}
                   >
-                    Pair preview — the quick brown fox jumps over the lazy dog. Body in <strong>{pair.body}</strong>, headline in <strong>{pair.heading}</strong>.
+                    Pair preview — the quick brown fox jumps over the lazy dog. Body in <strong>{pair.body}</strong>, headline in <strong>{pair.heading}</strong>.{/* lint-i18n-ignore */}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2 text-xs">
                     <a
