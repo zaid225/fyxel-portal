@@ -148,6 +148,9 @@ export default function AdminFinancePage() {
         </CardContent>
       </Card>
 
+      {/* Estimate vs. actuals — only renders when at least one invoice is reconciled. */}
+      <ReconciliationSection t={t} loading={margin.isLoading} error={!!margin.error} m={margin.data} />
+
       {/* Margin by plan */}
       <Card>
         <CardHeader>
@@ -162,6 +165,7 @@ export default function AdminFinancePage() {
           ) : (margin.data?.per_plan.length ?? 0) === 0 ? (
             <Empty>{t('plan.empty')}</Empty>
           ) : (
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -194,6 +198,7 @@ export default function AdminFinancePage() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -215,6 +220,99 @@ export default function AdminFinancePage() {
 
       <ConnectionsSection t={t} />
     </div>
+  );
+}
+
+/**
+ * Estimate vs. actuals — for the reconcile-type vendors (OpenRouter LLM, GPU compute) shows the
+ * per-run TRACKED cost beside the real synced/entered INVOICE and the drift between them. GPU per-run
+ * is a single combined bucket, so Modal + RunPod invoices are summed and compared against it together.
+ * Renders nothing until at least one invoice exists, so the dashboard stays quiet on a fresh install.
+ */
+function ReconciliationSection({
+  t, loading, error, m,
+}: {
+  t: T;
+  loading: boolean;
+  error: boolean;
+  m?: import('@/hooks/useAdminFinance').MarginResponse;
+}) {
+  const reconciled = m?.cost_reconciled_by_provider ?? [];
+  if (!loading && !error && reconciled.length === 0) return null;
+
+  const perRun = (m?.cost_by_provider ?? []).filter((c) => c.type === 'per_run');
+  const trackedOf = (p: string) => perRun.find((c) => c.provider === p)?.usd ?? 0;
+  const gpuActual = reconciled
+    .filter((r) => r.provider === 'modal' || r.provider === 'runpod')
+    .reduce((s, r) => s + r.actual_usd, 0);
+  const orActual = reconciled.find((r) => r.provider === 'openrouter')?.actual_usd ?? 0;
+
+  const rows = [
+    {
+      key: 'openrouter', label: t('provider.openrouter'),
+      tracked: trackedOf('openrouter'), actual: orActual,
+      hasInvoice: reconciled.some((r) => r.provider === 'openrouter'),
+    },
+    {
+      key: 'gpu', label: t('provider.gpu'),
+      tracked: trackedOf('gpu'), actual: gpuActual,
+      hasInvoice: reconciled.some((r) => r.provider === 'modal' || r.provider === 'runpod'),
+    },
+  ].filter((r) => r.tracked > 0 || r.actual > 0);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('reconciliation.title')}</CardTitle>
+        <CardDescription>{t('reconciliation.subtitle')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <SkeletonRows n={2} />
+        ) : error ? (
+          <ErrorLine>{t('common.error')}</ErrorLine>
+        ) : rows.length === 0 ? (
+          <Empty>{t('cost.empty')}</Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('reconciliation.colProvider')}</TableHead>
+                  <TableHead className="text-right">{t('reconciliation.colTracked')}</TableHead>
+                  <TableHead className="text-right">{t('reconciliation.colActual')}</TableHead>
+                  <TableHead className="text-right">{t('reconciliation.colDrift')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => {
+                  const drift = r.actual - r.tracked;
+                  const driftTone = !r.hasInvoice
+                    ? ''
+                    : Math.abs(drift) > 0.01
+                      ? 'text-amber-600'
+                      : 'text-emerald-600';
+                  return (
+                    <TableRow key={r.key}>
+                      <TableCell className="font-medium">{r.label}</TableCell>
+                      <TableCell className="text-right">{usd(r.tracked)}</TableCell>
+                      <TableCell className="text-right">
+                        {r.hasInvoice
+                          ? usd(r.actual)
+                          : <span className="text-muted-foreground italic">{t('reconciliation.noInvoice')}</span>}
+                      </TableCell>
+                      <TableCell className={`text-right ${driftTone}`}>
+                        {r.hasInvoice ? `${drift >= 0 ? '+' : ''}${usd(drift)}` : '—'}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -465,6 +563,7 @@ function RecurringSection(props: { t: T; loading: boolean; error: boolean; rows:
         ) : props.rows.length === 0 ? (
           <Empty>{t('recurring.empty')}</Empty>
         ) : (
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -494,6 +593,7 @@ function RecurringSection(props: { t: T; loading: boolean; error: boolean; rows:
               ))}
             </TableBody>
           </Table>
+          </div>
         )}
       </CardContent>
     </Card>
@@ -550,6 +650,7 @@ function VendorSection(props: { t: T; loading: boolean; error: boolean; rows: im
         ) : props.rows.length === 0 ? (
           <Empty>{t('vendor.empty')}</Empty>
         ) : (
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -570,6 +671,7 @@ function VendorSection(props: { t: T; loading: boolean; error: boolean; rows: im
               ))}
             </TableBody>
           </Table>
+          </div>
         )}
       </CardContent>
     </Card>

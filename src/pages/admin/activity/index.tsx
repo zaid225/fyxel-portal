@@ -2,14 +2,17 @@
 // /api/admin/analytics/activity. Top-events summary (click a chip to filter) + a recent-events table.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Download, X } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useActivityLog } from '@/hooks/useAdminActivity';
+import { useActivityLog, type ActivityRow } from '@/hooks/useAdminActivity';
+import { useDebounce } from '@/hooks/useDebounce';
 
 const fmtTime = (iso: string) => {
   try {
@@ -19,11 +22,38 @@ const fmtTime = (iso: string) => {
   }
 };
 
+/** RFC-4180-safe CSV cell: quote and double any embedded quotes. */
+const csvCell = (v: unknown) => {
+  const s = v == null ? '' : String(v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+/** Serialize the current rows to CSV + trigger a client-side download (no server round-trip). */
+function exportActivityCsv(rows: ActivityRow[]) {
+  const header = ['time', 'event', 'user_id', 'tool_slug', 'path'];
+  const lines = rows.map((r) =>
+    [r.created_at, r.event, r.user_id ?? '', r.tool_slug ?? '', r.path ?? ''].map(csvCell).join(','),
+  );
+  const csv = [header.join(','), ...lines].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `activity-log-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export default function AdminActivityPage() {
   const { t } = useTranslation('activity');
   const [days, setDays] = useState(7);
   const [event, setEvent] = useState<string | undefined>(undefined);
-  const q = useActivityLog(days, event);
+  const [userInput, setUserInput] = useState('');
+  const userFilter = useDebounce(userInput.trim(), 350);
+  const q = useActivityLog(days, event, userFilter || undefined);
+  const rows = q.data?.rows ?? [];
 
   return (
     <div className="container mx-auto max-w-6xl space-y-6 px-4 py-6" data-testid="admin-activity">
@@ -32,14 +62,44 @@ export default function AdminActivityPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{t('page.title')}</h1>
           <p className="text-muted-foreground text-sm">{t('page.subtitle')}</p>
         </div>
-        <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
-          <SelectTrigger className="w-32" aria-label={t('range.label')}><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="1">{t('range.d1')}</SelectItem>
-            <SelectItem value="7">{t('range.d7')}</SelectItem>
-            <SelectItem value="30">{t('range.d30')}</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Input
+              value={userInput}
+              onChange={(e) => setUserInput(e.target.value)}
+              placeholder={t('filter.userPlaceholder')}
+              aria-label={t('filter.userPlaceholder')}
+              className="w-full sm:w-56"
+            />
+            {userInput && (
+              <button
+                type="button"
+                onClick={() => setUserInput('')}
+                aria-label={t('filter.clear')}
+                className="text-muted-foreground hover:text-foreground absolute right-2 top-1/2 -translate-y-1/2"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
+            <SelectTrigger className="w-32" aria-label={t('range.label')}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">{t('range.d1')}</SelectItem>
+              <SelectItem value="7">{t('range.d7')}</SelectItem>
+              <SelectItem value="30">{t('range.d30')}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => exportActivityCsv(rows)}
+            disabled={rows.length === 0}
+          >
+            <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t('export.csv')}
+          </Button>
+        </div>
       </header>
 
       {/* Top events summary — click to filter */}
@@ -75,7 +135,7 @@ export default function AdminActivityPage() {
             <div className="space-y-2">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}</div>
           ) : q.error ? (
             <p role="alert" className="text-destructive text-sm">{t('common.error')}</p>
-          ) : (q.data?.rows.length ?? 0) === 0 ? (
+          ) : rows.length === 0 ? (
             <p className="text-muted-foreground rounded border border-dashed p-6 text-center text-sm">{t('empty')}</p>
           ) : (
             <div className="overflow-x-auto">
@@ -89,7 +149,7 @@ export default function AdminActivityPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {q.data!.rows.map((r) => (
+                  {rows.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell className="text-muted-foreground whitespace-nowrap text-xs">{fmtTime(r.created_at)}</TableCell>
                       <TableCell><Badge variant="outline">{r.event}</Badge></TableCell>

@@ -52,6 +52,15 @@
     "langfuse": "Langfuse (observability)",
     "other": "Other"
   },
+  "reconciliation": {
+    "title": "अनुमान बनाम वास्तविक",
+    "subtitle": "प्रति-रन ट्रैक की गई लागत बनाम सिंक या दर्ज किए गए इनवॉइस। ड्रिफ़्ट दिखाता है कि ट्रैकिंग असली बिल से कम या ज़्यादा गिन रही है।",
+    "colProvider": "वेंडर",
+    "colTracked": "ट्रैक किया गया (प्रति-रन)",
+    "colActual": "वास्तविक (इनवॉइस)",
+    "colDrift": "ड्रिफ़्ट",
+    "noInvoice": "कोई इनवॉइस नहीं"
+  },
   "plan": {
     "title": "Margin by plan",
     "subtitle": "Revenue vs cost attributed by the plan at run time.",

@@ -8,5 +8,14 @@
   "anon": "anonymous",
   "empty": "No recordings yet. Enable recording (VITE_SESSION_RECORDING_ENABLED + SESSION_RECORDING_ENABLED) to start capturing.",
   "player": { "select": "Select a session to replay.", "loading": "Loading replay\u2026", "short": "This recording is too short to replay." },
+  "delete": {
+    "action": "Delete recording",
+    "confirmTitle": "Delete this recording?",
+    "confirmBody": "This permanently removes the replay and all its stored chunks. This can't be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "success": "Recording deleted",
+    "error": "Couldn't delete the recording."
+  },
   "common": { "loading": "Loading\u2026", "error": "Couldn't load." }
 }

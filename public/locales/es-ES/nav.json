@@ -52,7 +52,8 @@
     "workspace": "Espacio de trabajo",
     "tools": "Herramientas",
     "account": "Cuenta",
-    "chat": "Team"
+    "chat": "Team",
+    "admin": "Administración"
   },
   "item": {
     "dashboard": "Panel",
@@ -72,7 +73,10 @@
     "help": "Ayuda",
     "sign_out": "Cerrar sesión",
     "my_shares": "My shares",
-    "chat": "Chat"
+    "chat": "Chat",
+    "adminFinance": "Finanzas",
+    "adminActivity": "Actividad",
+    "adminSessions": "Sesiones"
   },
   "badge": {
     "ai": "IA",

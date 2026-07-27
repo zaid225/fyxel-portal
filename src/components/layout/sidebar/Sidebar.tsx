@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { StaticNav } from './StaticNav';
 import { ChatNav } from './ChatNav';
+import { AdminNav } from './AdminNav';
 import { ToolsNav } from './ToolsNav';
 import { RecentToolsGroup } from './RecentToolsGroup';
 import { WORKSPACE_NAV } from './workspace-nav';
@@ -75,6 +76,9 @@ export function Sidebar({
 
         {/* Team-plan chat — renders only for Team users (existence-hiding). */}
         <ChatNav onNavigate={onNavigate} collapsed={collapsed} />
+
+        {/* In-portal admin surfaces — renders only for admins (existence-hiding). */}
+        <AdminNav onNavigate={onNavigate} collapsed={collapsed} />
 
         <RecentToolsGroup onNavigate={onNavigate} collapsed={collapsed} />
 

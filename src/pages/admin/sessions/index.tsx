@@ -2,11 +2,18 @@
 // replays the selected one with rrweb-player (dynamic-imported so it code-splits into this route).
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { Trash2 } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSessions, useSessionEvents } from '@/hooks/useAdminSessions';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useSessions, useSessionEvents, useDeleteSession } from '@/hooks/useAdminSessions';
 
 const fmtTime = (iso: string | null) => {
   if (!iso) return '—';
@@ -57,6 +64,72 @@ function SessionPlayer({ events, t }: { events: unknown[]; t: ReturnType<typeof 
   return <div ref={ref} className="overflow-hidden rounded border" />;
 }
 
+/** One row in the session list: a select button + a guarded delete (AlertDialog + toast). */
+function SessionListItem({
+  s, active, onSelect, onDeleted, t,
+}: {
+  s: { id: string; session_id: string; user_id: string | null; event_count: number; last_at: string | null; created_at: string };
+  active: boolean;
+  onSelect: () => void;
+  onDeleted: (sessionId: string) => void;
+  t: ReturnType<typeof useTranslation>['t'];
+}) {
+  const del = useDeleteSession();
+  const handleDelete = () => {
+    del.mutate(s.session_id, {
+      onSuccess: () => {
+        toast.success(t('delete.success'));
+        onDeleted(s.session_id);
+      },
+      onError: () => toast.error(t('delete.error')),
+    });
+  };
+  return (
+    <div className={`hover:bg-muted flex items-center gap-1 rounded pr-1 ${active ? 'bg-muted' : ''}`}>
+      <button
+        onClick={onSelect}
+        className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded px-2 py-2 text-left text-sm"
+      >
+        <span className="min-w-0">
+          <span className="block truncate font-medium">{fmtTime(s.last_at ?? s.created_at)}</span>
+          <span className="text-muted-foreground block truncate font-mono text-xs">
+            {s.user_id ?? t('anon')}
+          </span>
+        </span>
+        <Badge variant="outline">{s.event_count}</Badge>
+      </button>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground hover:text-destructive h-8 w-8 shrink-0"
+            aria-label={t('delete.action')}
+            disabled={del.isPending}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('delete.confirmTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('delete.confirmBody')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('delete.cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t('delete.confirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
 export default function AdminSessionsPage() {
   const { t } = useTranslation('sessions');
   const list = useSessions();
@@ -85,19 +158,14 @@ export default function AdminSessionsPage() {
               <p className="text-muted-foreground rounded border border-dashed p-4 text-center text-sm">{t('empty')}</p>
             ) : (
               list.data!.rows.map((s) => (
-                <button
+                <SessionListItem
                   key={s.id}
-                  onClick={() => setSelected(s.session_id)}
-                  className={`hover:bg-muted flex w-full items-center justify-between gap-2 rounded px-2 py-2 text-left text-sm ${selected === s.session_id ? 'bg-muted' : ''}`}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{fmtTime(s.last_at ?? s.created_at)}</span>
-                    <span className="text-muted-foreground block truncate font-mono text-xs">
-                      {s.user_id ?? t('anon')}
-                    </span>
-                  </span>
-                  <Badge variant="outline">{s.event_count}</Badge>
-                </button>
+                  s={s}
+                  active={selected === s.session_id}
+                  onSelect={() => setSelected(s.session_id)}
+                  onDeleted={(sid) => setSelected((cur) => (cur === sid ? undefined : cur))}
+                  t={t}
+                />
               ))
             )}
           </CardContent>

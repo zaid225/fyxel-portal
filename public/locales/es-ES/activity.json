@@ -10,7 +10,12 @@
     "d30": "30 days"
   },
   "filter": {
-    "all": "All events"
+    "all": "All events",
+    "userPlaceholder": "Filtrar por ID de usuario…",
+    "clear": "Limpiar"
+  },
+  "export": {
+    "csv": "Exportar CSV"
   },
   "summary": {
     "title": "Top events"

@@ -53,7 +53,8 @@
     "recent": "Recent",
     "tools": "Tools",
     "account": "Account",
-    "chat": "Team"
+    "chat": "Team",
+    "admin": "Admin"
   },
   "item": {
     "dashboard": "Dashboard",
@@ -76,7 +77,10 @@
     "preferences": "Preferences",
     "my_reports": "My reports",
     "my_shares": "My shares",
-    "chat": "Chat"
+    "chat": "Chat",
+    "adminFinance": "Financials",
+    "adminActivity": "Activity",
+    "adminSessions": "Sessions"
   },
   "badge": {
     "ai": "AI",

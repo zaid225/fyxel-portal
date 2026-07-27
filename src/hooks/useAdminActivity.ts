@@ -18,10 +18,10 @@ export interface ActivityResponse {
   by_event: { event: string; count: number }[];
 }
 
-export function useActivityLog(days: number, event?: string): UseQueryResult<ActivityResponse, ApiError> {
+export function useActivityLog(days: number, event?: string, user?: string): UseQueryResult<ActivityResponse, ApiError> {
   const { isSignedIn, getToken } = useClerkAuth();
   return useQuery<ActivityResponse, ApiError>({
-    queryKey: ['admin-activity', days, event ?? ''],
+    queryKey: ['admin-activity', days, event ?? '', user ?? ''],
     enabled: !!isSignedIn,
     staleTime: 20_000,
     retry: (n, err) => (err instanceof ApiError && (err.status === 401 || err.status === 403) ? false : n < 1),
@@ -29,6 +29,7 @@ export function useActivityLog(days: number, event?: string): UseQueryResult<Act
       const token = await getToken();
       const qs = new URLSearchParams({ days: String(days) });
       if (event) qs.set('event', event);
+      if (user) qs.set('user', user);
       return api.get<ActivityResponse>(`/api/admin/analytics/activity?${qs.toString()}`, { token: token ?? undefined, signal });
     },
   });

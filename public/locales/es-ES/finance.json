@@ -52,6 +52,15 @@
     "langfuse": "Langfuse (observability)",
     "other": "Other"
   },
+  "reconciliation": {
+    "title": "Estimación vs. reales",
+    "subtitle": "Coste rastreado por ejecución frente a facturas sincronizadas o introducidas. La desviación marca dónde el rastreo cuenta de menos o de más.",
+    "colProvider": "Proveedor",
+    "colTracked": "Rastreado (por ejecución)",
+    "colActual": "Real (factura)",
+    "colDrift": "Desviación",
+    "noInvoice": "Sin factura"
+  },
   "plan": {
     "title": "Margin by plan",
     "subtitle": "Revenue vs cost attributed by the plan at run time.",

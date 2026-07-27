@@ -52,7 +52,8 @@
     "workspace": "वर्कस्पेस",
     "tools": "टूल",
     "account": "खाता",
-    "chat": "Team"
+    "chat": "Team",
+    "admin": "एडमिन"
   },
   "item": {
     "dashboard": "डैशबोर्ड",
@@ -72,7 +73,10 @@
     "help": "मदद",
     "sign_out": "साइन आउट",
     "my_shares": "My shares",
-    "chat": "Chat"
+    "chat": "Chat",
+    "adminFinance": "वित्त",
+    "adminActivity": "गतिविधि",
+    "adminSessions": "सेशन"
   },
   "badge": {
     "ai": "AI",

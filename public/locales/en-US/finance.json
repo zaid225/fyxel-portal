@@ -52,6 +52,15 @@
     "langfuse": "Langfuse (observability)",
     "other": "Other"
   },
+  "reconciliation": {
+    "title": "Estimate vs. actuals",
+    "subtitle": "Per-run tracked cost against synced or entered invoices. Drift flags where tracking under- or over-counts the real bill.",
+    "colProvider": "Vendor",
+    "colTracked": "Tracked (per-run)",
+    "colActual": "Actual (invoice)",
+    "colDrift": "Drift",
+    "noInvoice": "No invoice"
+  },
   "plan": {
     "title": "Margin by plan",
     "subtitle": "Revenue vs cost attributed by the plan at run time.",
