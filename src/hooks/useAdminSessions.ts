@@ -14,7 +14,7 @@ export interface SessionRow {
   created_at: string;
 }
 export interface SessionsResponse { rows: SessionRow[] }
-export interface SessionEventsResponse { session_id: string; chunks: number; events: unknown[] }
+export interface SessionEventsResponse { session_id: string; chunks: number; truncated?: boolean; events: unknown[] }
 
 const noRetryOnAuth = (n: number, err: unknown) =>
   err instanceof ApiError && (err.status === 401 || err.status === 403) ? false : n < 1;

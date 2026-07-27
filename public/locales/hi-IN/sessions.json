@@ -7,7 +7,7 @@
   "col": { "when": "When", "user": "User", "events": "Events" },
   "anon": "anonymous",
   "empty": "No recordings yet. Enable recording (VITE_SESSION_RECORDING_ENABLED + SESSION_RECORDING_ENABLED) to start capturing.",
-  "player": { "select": "Select a session to replay.", "loading": "Loading replay\u2026", "short": "This recording is too short to replay." },
+  "player": { "select": "Select a session to replay.", "loading": "Loading replay\u2026", "short": "This recording is too short to replay.", "partial": "\u092f\u0939 \u0930\u093f\u0915\u0949\u0930\u094d\u0921\u093f\u0902\u0917 \u0932\u0902\u092c\u0940 \u0939\u0948 \u2014 \u0915\u0947\u0935\u0932 \u0936\u0941\u0930\u0941\u0906\u0924\u0940 \u0939\u093f\u0938\u094d\u0938\u093e \u0926\u093f\u0916\u093e\u092f\u093e \u091c\u093e \u0930\u0939\u093e \u0939\u0948\u0964" },
   "delete": {
     "action": "\u0930\u093f\u0915\u0949\u0930\u094d\u0921\u093f\u0902\u0917 \u0939\u091f\u093e\u090f\u0901",
     "confirmTitle": "\u092f\u0939 \u0930\u093f\u0915\u0949\u0930\u094d\u0921\u093f\u0902\u0917 \u0939\u091f\u093e\u090f\u0901?",

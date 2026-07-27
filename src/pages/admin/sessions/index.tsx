@@ -184,7 +184,12 @@ export default function AdminSessionsPage() {
             ) : detail.error ? (
               <p role="alert" className="text-destructive text-sm">{t('common.error')}</p>
             ) : (
-              <SessionPlayer events={detail.data?.events ?? []} t={t} />
+              <>
+                {detail.data?.truncated && (
+                  <p className="text-amber-600 dark:text-amber-500 mb-2 text-xs">{t('player.partial')}</p>
+                )}
+                <SessionPlayer events={detail.data?.events ?? []} t={t} />
+              </>
             )}
           </CardContent>
         </Card>

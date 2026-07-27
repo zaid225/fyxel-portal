@@ -2031,6 +2031,7 @@ export interface FinanceResource {
     saving: string;
   };
   connections: {
+    accountTotal: string;
     auto: string;
     connected: string;
     enable: string;
@@ -2160,6 +2161,7 @@ export type FinanceKey =
   | "common.perMonth"
   | "common.save"
   | "common.saving"
+  | "connections.accountTotal"
   | "connections.auto"
   | "connections.connected"
   | "connections.enable"
@@ -3938,6 +3940,7 @@ export interface SessionsResource {
   };
   player: {
     loading: string;
+    partial: string;
     select: string;
     short: string;
   };
@@ -3962,6 +3965,7 @@ export type SessionsKey =
   | "page.subtitle"
   | "page.title"
   | "player.loading"
+  | "player.partial"
   | "player.select"
   | "player.short";
 

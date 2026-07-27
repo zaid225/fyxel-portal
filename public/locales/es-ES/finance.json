@@ -116,7 +116,8 @@
     "lastSync": "Last sync",
     "never": "Never synced",
     "synced": "Synced",
-    "syncError": "Sync failed"
+    "syncError": "Sync failed",
+    "accountTotal": "total de la cuenta"
   },
   "common": {
     "loading": "Loading…",

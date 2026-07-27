@@ -116,7 +116,8 @@
     "lastSync": "Last sync",
     "never": "Never synced",
     "synced": "Synced",
-    "syncError": "Sync failed"
+    "syncError": "Sync failed",
+    "accountTotal": "खाता कुल"
   },
   "common": {
     "loading": "Loading…",

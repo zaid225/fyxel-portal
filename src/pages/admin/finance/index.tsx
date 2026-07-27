@@ -21,7 +21,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import {
   useRevenue, useMargin, useRecurringCosts, useVendorCosts, useTimeseries,
-  useAddRecurringCost, useDeleteRecurringCost, useAddVendorCost,
+  useAddRecurringCost, useUpdateRecurringCost, useDeleteRecurringCost, useAddVendorCost,
   useConnections, useToggleConnection, useSyncConnection,
   VENDOR_PROVIDERS, type RangeDays, type Granularity, type VendorConnection,
 } from '@/hooks/useAdminFinance';
@@ -64,10 +64,21 @@ export default function AdminFinancePage() {
     const m = margin.data;
     const lines: string[] = [];
     lines.push(row('Section', 'Metric', 'Value'));
+    lines.push(row('Summary', 'Window (days)', days));
     lines.push(row('Summary', 'MRR (USD)', r?.mrr_usd ?? ''));
     lines.push(row('Summary', 'Revenue window (USD)', m?.revenue_usd ?? r?.revenue_usd_in_window ?? ''));
+    lines.push(row('Summary', 'Per-run cost (USD)', m?.cost_per_run_usd ?? ''));
+    lines.push(row('Summary', 'Recurring in window (USD)', m?.cost_recurring_window_usd ?? ''));
+    lines.push(row('Summary', 'Recurring monthly total (USD)', m?.recurring_monthly_total_usd ?? ''));
     lines.push(row('Summary', 'All-in cost (USD)', m?.cost_all_in_usd ?? ''));
     lines.push(row('Summary', 'Margin all-in (USD)', m?.margin_all_in_usd ?? ''));
+    lines.push(row('Summary', 'Reconciled total (USD)', m?.cost_reconciled_total_usd ?? ''));
+    lines.push('');
+    lines.push(row('Revenue by currency', 'Currency', 'Amount (minor)', 'USD', 'Payments'));
+    (r?.by_currency ?? []).forEach((x) => lines.push(row('', x.currency, x.amount_minor, x.usd, x.payments)));
+    lines.push('');
+    lines.push(row('Active subscriptions by plan', 'Plan', 'Count'));
+    Object.entries(r?.active_subscriptions_by_plan ?? {}).forEach(([plan, n]) => lines.push(row('', plan, n)));
     lines.push('');
     lines.push(row('Cost by provider', 'Provider', 'Type', 'USD'));
     (m?.cost_by_provider ?? []).forEach((c) => lines.push(row('', c.provider, c.type ?? '', c.usd)));
@@ -401,7 +412,14 @@ function ConnectionCard({ conn, t }: { conn: VendorConnection; t: T }) {
           </div>
           <div className="text-muted-foreground text-xs">
             {t('connections.lastSync')}: {conn.last_synced_at ? (
-              <>{new Date(conn.last_synced_at).toLocaleDateString()} {conn.last_amount_usd != null && <span className="text-foreground font-medium">· {usd(Number(conn.last_amount_usd))}</span>}</>
+              <>{new Date(conn.last_synced_at).toLocaleDateString()} {conn.last_amount_usd != null && (
+                <span className="text-foreground font-medium">
+                  · {usd(Number(conn.last_amount_usd))}
+                  {conn.provider === 'openrouter' && (
+                    <span className="text-muted-foreground font-normal"> {t('connections.accountTotal')}</span>
+                  )}
+                </span>
+              )}</>
             ) : (
               t('connections.never')
             )}
@@ -525,6 +543,7 @@ function CostBars({ items, t }: { items: { provider: string; type?: string; usd:
 function RecurringSection(props: { t: T; loading: boolean; error: boolean; rows: import('@/hooks/useAdminFinance').RecurringCost[]; monthlyTotal: number }) {
   const { t } = props;
   const add = useAddRecurringCost();
+  const update = useUpdateRecurringCost();
   const del = useDeleteRecurringCost();
   const [provider, setProvider] = useState<string>('clerk');
   const [monthly, setMonthly] = useState('');
@@ -594,7 +613,14 @@ function RecurringSection(props: { t: T; loading: boolean; error: boolean; rows:
                   <TableCell>{r.label ?? '—'}</TableCell>
                   <TableCell className="text-right">{usd(Number(r.monthly_usd))}{t('common.perMonth')}</TableCell>
                   <TableCell className="text-right">
-                    <Badge variant={r.active ? 'secondary' : 'outline'}>{r.active ? t('recurring.active') : '—'}</Badge>
+                    <Switch
+                      checked={r.active}
+                      disabled={update.isPending}
+                      aria-label={t('recurring.active')}
+                      onCheckedChange={(active) =>
+                        update.mutate({ id: r.id, active }, { onError: () => toast.error(t('common.error')) })
+                      }
+                    />
                   </TableCell>
                   <TableCell className="text-right">
                     <Button size="icon" variant="ghost" aria-label={t('recurring.delete')}

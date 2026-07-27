@@ -326,8 +326,10 @@ function App() {
           }
           path="/dashboard"
         />
-        {/* Admin-only financial dashboard — gated by ADMIN_ACCESS or BILLING_VIEW (super_admin bypasses). */}
-        <Route element={<ProtectedRoute requiresAny={[PERMISSIONS.ADMIN_ACCESS, PERMISSIONS.BILLING_VIEW]} />}>
+        {/* Admin-only financial dashboard — gated by ADMIN_ACCESS (super_admin bypasses). Every finance
+            API also requires ADMIN_ACCESS and the sidebar link is ADMIN_ACCESS-gated, so keeping the
+            route in lockstep avoids a BILLING_VIEW-only user landing on an all-403 dashboard. */}
+        <Route element={<ProtectedRoute requires={PERMISSIONS.ADMIN_ACCESS} />}>
           <Route
             element={
               <Layout>

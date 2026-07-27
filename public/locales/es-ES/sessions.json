@@ -7,7 +7,7 @@
   "col": { "when": "When", "user": "User", "events": "Events" },
   "anon": "anonymous",
   "empty": "No recordings yet. Enable recording (VITE_SESSION_RECORDING_ENABLED + SESSION_RECORDING_ENABLED) to start capturing.",
-  "player": { "select": "Select a session to replay.", "loading": "Loading replay\u2026", "short": "This recording is too short to replay." },
+  "player": { "select": "Select a session to replay.", "loading": "Loading replay\u2026", "short": "This recording is too short to replay.", "partial": "Esta grabaci\u00f3n es larga \u2014 mostrando solo la parte inicial." },
   "delete": {
     "action": "Eliminar grabaci\u00f3n",
     "confirmTitle": "\u00bfEliminar esta grabaci\u00f3n?",
