@@ -49,6 +49,8 @@
     "clerk": "Clerk (auth)",
     "supabase": "Supabase (database)",
     "cloudflare": "Cloudflare (Workers/R2/KV)",
+    "cloudflare_r2": "Cloudflare R2 (स्टोरेज)",
+    "cloudflare_workers": "Cloudflare Workers/Pages",
     "razorpay": "Razorpay (fees)",
     "postmark": "Postmark (email)",
     "langfuse": "Langfuse (observability)",

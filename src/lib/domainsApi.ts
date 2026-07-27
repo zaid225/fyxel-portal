@@ -193,7 +193,19 @@ export interface BulkStatusResponseData {
   completed_at: string | null;
 }
 
-/** GET /api/domains/bulk/:id — poll while queued/processing. */
+/**
+ * GET /api/domains/bulk/:id — poll while queued/processing. Format-agnostic
+ * despite the path: it reads `export_records` by id with no `format`
+ * filter, so this same function polls BOTH `valuation_bulk` exports (this
+ * tab) and `report_pdf` portfolio-report exports
+ * (`useExportJobPoll.ts`/`DomainsPortfoliosTab.tsx`). `progress`'s
+ * `{domains,cursor,rows_done,errors}` shape is specific to `valuation_bulk`
+ * (see `BulkProgress`'s doc comment) — a `report_pdf` record's
+ * `progress_json` starts as `{portfolio_id,cursor,rows_done,errors}` and
+ * never changes until the one-shot render completes (reportPdf.ts has no
+ * chunked checkpoint loop), so callers polling a report export should only
+ * read `.status`, never `.progress.domains`.
+ */
 export function getBulkStatus(token: string, exportRecordId: string): Promise<BulkStatusResponseData> {
   return api
     .get<{ success: true; data: BulkStatusResponseData }>(`/api/domains/bulk/${exportRecordId}`, { token })
@@ -323,6 +335,35 @@ export function revaluePortfolio(token: string, portfolioId: string): Promise<Re
     .post<{ success: true; data: RevaluePortfolioResponseData }>(
       `/api/domains/portfolios/${portfolioId}/revalue`,
       undefined,
+      { token },
+    )
+    .then((res) => res.data);
+}
+
+export interface RequestPortfolioReportResponseData {
+  export_record_id: string;
+  /** True when this call reused an in-flight (queued|processing) row for the same idempotency_key rather than creating a new one — mirrors submitBulkValuation's `reused`. */
+  reused?: boolean;
+}
+
+/**
+ * POST /api/domains/portfolios/:id/report — intakes a portfolio PDF report
+ * export (metered against the plan's MONTHLY export cap, not the daily
+ * domain-lookup one — `QUOTA_EXCEEDED` on `checkExports`). Mirrors
+ * `submitBulkValuation`'s intake shape exactly (SELECT-first idempotent
+ * reuse, 23505-catch race fallback), just for a single portfolio instead of
+ * a domain list. Bills nothing itself — the caller still has to
+ * `createJob(tool:'report_pdf', ...)` on the media API to actually render.
+ */
+export function requestPortfolioReport(
+  token: string,
+  portfolioId: string,
+  args: { idempotency_key: string },
+): Promise<RequestPortfolioReportResponseData> {
+  return api
+    .post<{ success: true; data: RequestPortfolioReportResponseData }>(
+      `/api/domains/portfolios/${portfolioId}/report`,
+      args,
       { token },
     )
     .then((res) => res.data);

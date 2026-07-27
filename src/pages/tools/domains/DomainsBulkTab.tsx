@@ -14,7 +14,7 @@
 // still gets created but nothing will ever process it — shown as a calm
 // "processing lane not configured" state rather than a spinner that never
 // resolves.
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, RefreshCw, Upload } from 'lucide-react';
 import { toast } from 'sonner';
@@ -29,20 +29,14 @@ import { Badge } from '@/components/ui/badge';
 
 import { useAuth } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
-import { createJob, getExportDownload, isServerMediaAvailable } from '@/lib/mediaApi';
-import {
-  getBulkStatus,
-  submitBulkValuation,
-  type BulkInvalidRow,
-  type BulkJobStatus,
-  type BulkProgress,
-} from '@/lib/domainsApi';
+import { createJob, isServerMediaAvailable } from '@/lib/mediaApi';
+import { submitBulkValuation, type BulkInvalidRow, type BulkJobStatus, type BulkProgress } from '@/lib/domainsApi';
 import { parseBulkDomainsInput } from '@/lib/tools/domains-input';
 import { captureProgramEvent } from '@/lib/analytics/program-events';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
+import { useExportJobPoll } from './useExportJobPoll';
 
 const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
-const POLL_MS = 3000;
 
 type Phase = 'idle' | 'submitting' | 'lane_unavailable' | 'polling' | 'done' | 'failed' | 'error';
 
@@ -69,24 +63,13 @@ const INITIAL: BulkState = {
   errorMessage: null,
 };
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export function DomainsBulkTab() {
   const { t } = useTranslation('domains');
   const { getAuthToken } = useAuth();
+  const { poll, download } = useExportJobPoll();
   const [inputText, setInputText] = useState('');
   const [state, setState] = useState<BulkState>(INITIAL);
-  const cancelledRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(
-    () => () => {
-      cancelledRef.current = true;
-    },
-    [],
-  );
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -102,19 +85,8 @@ export function DomainsBulkTab() {
     }
   }
 
-  async function pollUntilTerminal(token: string, exportRecordId: string, rowCount: number, startedAt: number) {
-    for (;;) {
-      await sleep(POLL_MS);
-      if (cancelledRef.current) return;
-      let statusRes;
-      try {
-        statusRes = await getBulkStatus(token, exportRecordId);
-      } catch {
-        // Transient poll failure — keep trying on the next tick rather than
-        // surfacing a scary error for a single dropped request.
-        continue;
-      }
-      if (cancelledRef.current) return;
+  async function pollUntilTerminal(exportRecordId: string, rowCount: number, startedAt: number) {
+    await poll(exportRecordId, (statusRes) => {
       setState((prev) => ({ ...prev, status: statusRes.status, progress: statusRes.progress }));
 
       if (statusRes.status === 'done') {
@@ -123,15 +95,11 @@ export function DomainsBulkTab() {
           row_count: rowCount,
           duration_ms: Math.round(performance.now() - startedAt),
         });
-        return;
-      }
-      if (statusRes.status === 'failed') {
+      } else if (statusRes.status === 'failed') {
         setState((prev) => ({ ...prev, phase: 'failed', errorMessage: statusRes.error }));
         captureProgramEvent('bulk_valuation_failed', { row_count: rowCount });
-        return;
       }
-      // queued / processing — keep polling.
-    }
+    });
   }
 
   async function handleSubmit() {
@@ -191,7 +159,7 @@ export function DomainsBulkTab() {
         reused: submitted.reused ?? false,
         status: 'queued',
       });
-      void pollUntilTerminal(token, submitted.export_record_id, submitted.row_count, startedAt);
+      void pollUntilTerminal(submitted.export_record_id, submitted.row_count, startedAt);
     } catch (err) {
       const code = err instanceof ApiError ? err.code : 'UNKNOWN';
       const message = err instanceof Error ? err.message : null;
@@ -203,10 +171,7 @@ export function DomainsBulkTab() {
   async function handleDownload() {
     if (!state.exportRecordId) return;
     try {
-      const token = await getAuthToken();
-      if (!token) return;
-      const dl = await getExportDownload(token, state.exportRecordId);
-      window.open(dl.url, '_blank', 'noopener');
+      await download(state.exportRecordId);
     } catch {
       toast.error(t('bulk.download_failed'));
     }

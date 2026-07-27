@@ -73,7 +73,7 @@ export interface VendorCost {
 export interface VendorListResponse { rows: VendorCost[] }
 
 export const VENDOR_PROVIDERS = [
-  'openrouter', 'modal', 'runpod', 'clerk', 'supabase', 'cloudflare', 'razorpay', 'postmark', 'langfuse', 'other',
+  'openrouter', 'modal', 'runpod', 'clerk', 'supabase', 'cloudflare', 'cloudflare_r2', 'cloudflare_workers', 'razorpay', 'postmark', 'langfuse', 'other',
 ] as const;
 
 const BASE = '/api/admin/analytics/finance';

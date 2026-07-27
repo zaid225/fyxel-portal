@@ -10,9 +10,10 @@
 // never has to re-fetch after a mutation it already knows the result of.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronRight, Plus, RefreshCw, Share2, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download, FileText, Plus, RefreshCw, Share2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -32,6 +33,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 
 import { useAuth } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
+import { createJob, isServerMediaAvailable } from '@/lib/mediaApi';
 import { formatInrApprox, formatUsd } from '@/lib/tools/domains-format';
 import {
   addPortfolioDomain,
@@ -42,12 +44,15 @@ import {
   isValuationRow,
   listPortfolios,
   removePortfolioDomain,
+  requestPortfolioReport,
   revaluePortfolio,
+  type BulkJobStatus,
   type PortfolioMember,
   type PortfolioSummary,
 } from '@/lib/domainsApi';
 import { captureProgramEvent } from '@/lib/analytics/program-events';
 import { QuotaUpsellActions } from '@/components/tools/QuotaUpsellActions';
+import { useExportJobPoll } from './useExportJobPoll';
 import { formatRelativeTime } from './domains-time';
 
 const UPSELL_CODES = new Set(['QUOTA_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'PLAN_GATE_REQUIRED']);
@@ -259,6 +264,7 @@ function PortfolioRow({
 }) {
   const { t, i18n } = useTranslation('domains');
   const { getAuthToken } = useAuth();
+  const { poll, download } = useExportJobPoll();
 
   const [members, setMembers] = useState<PortfolioMember[] | null>(null);
   const [membersError, setMembersError] = useState<string | null>(null);
@@ -268,6 +274,12 @@ function PortfolioRow({
   const [revaluing, setRevaluing] = useState(false);
   const [revalueErrorCode, setRevalueErrorCode] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [reportPhase, setReportPhase] = useState<'idle' | 'submitting' | 'lane_unavailable' | 'polling' | 'done'>(
+    'idle',
+  );
+  const [reportExportId, setReportExportId] = useState<string | null>(null);
+  const [reportStatus, setReportStatus] = useState<BulkJobStatus | null>(null);
+  const [reportErrorCode, setReportErrorCode] = useState<string | null>(null);
 
   // Fetch the full member list the first time this row expands. Not
   // refetched on subsequent collapses/re-expands within the same mount —
@@ -390,8 +402,81 @@ function PortfolioRow({
     }
   }
 
+  /**
+   * PDF report — mirrors the Bulk tab's intake -> createJob -> poll ->
+   * download pipeline exactly (`POST .../report` instead of `POST /bulk`,
+   * tool `report_pdf` instead of `valuation_bulk`), sharing the same
+   * `useExportJobPoll` mechanics. No telemetry event: nothing in
+   * `program-events.ts`'s `ProgramEvent` union fits a PDF-export lifecycle
+   * (`report_shared` is for the public share-link mint, a different action).
+   */
+  async function handleGenerateReport() {
+    if (reportPhase === 'submitting' || reportPhase === 'polling') return;
+    setReportPhase('submitting');
+    setReportExportId(null);
+    setReportStatus(null);
+    setReportErrorCode(null);
+    try {
+      const token = await getAuthToken();
+      if (!token) {
+        setReportPhase('idle');
+        setReportErrorCode('FORBIDDEN');
+        return;
+      }
+      const idempotencyKey = crypto.randomUUID();
+      const submitted = await requestPortfolioReport(token, portfolio.id, { idempotency_key: idempotencyKey });
+
+      if (!isServerMediaAvailable()) {
+        setReportPhase('lane_unavailable');
+        setReportExportId(submitted.export_record_id);
+        return;
+      }
+
+      try {
+        await createJob(token, {
+          tool: 'report_pdf',
+          assetIds: [],
+          params: { export_record_id: submitted.export_record_id, idempotency_key: idempotencyKey },
+        });
+      } catch (jobErr) {
+        setReportPhase('idle');
+        setReportErrorCode(jobErr instanceof ApiError ? jobErr.code : 'UNKNOWN');
+        return;
+      }
+
+      setReportPhase('polling');
+      setReportExportId(submitted.export_record_id);
+      setReportStatus('queued');
+      void poll(submitted.export_record_id, (res) => {
+        setReportStatus(res.status);
+        if (res.status === 'done') {
+          setReportPhase('done');
+        } else if (res.status === 'failed') {
+          toast.error(res.error ?? t('portfolios.pdf_report_job_failed'));
+          setReportPhase('idle');
+          setReportExportId(null);
+          setReportStatus(null);
+        }
+      });
+    } catch (err) {
+      setReportPhase('idle');
+      setReportErrorCode(err instanceof ApiError ? err.code : 'UNKNOWN');
+    }
+  }
+
+  async function handleDownloadReport() {
+    if (!reportExportId) return;
+    try {
+      await download(reportExportId);
+    } catch {
+      toast.error(t('portfolios.pdf_report_download_failed'));
+    }
+  }
+
   const isAddLimitError = !!addError && UPSELL_CODES.has(addError);
   const isRevalueLimitError = !!revalueErrorCode && UPSELL_CODES.has(revalueErrorCode);
+  const isReportLimitError = !!reportErrorCode && UPSELL_CODES.has(reportErrorCode);
+  const isReportBusy = reportPhase === 'submitting' || reportPhase === 'polling';
 
   return (
     <Card data-testid={`portfolio-row-${portfolio.id}`}>
@@ -423,6 +508,36 @@ function PortfolioRow({
                 ≈{formatInrApprox(portfolio.total_marketplace_usd, i18n.language)}
               </div>
             </div>
+            {reportPhase === 'done' ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => void handleDownloadReport()}
+                data-testid={`portfolio-pdf-download-${portfolio.id}`}
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('portfolios.pdf_report_download_cta')}
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                disabled={isReportBusy}
+                onClick={() => void handleGenerateReport()}
+                aria-label={t('portfolios.pdf_report_aria', { name: portfolio.name })}
+                data-testid={`portfolio-pdf-report-${portfolio.id}`}
+              >
+                <FileText className={isReportBusy ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} aria-hidden="true" />
+                {t('portfolios.pdf_report_cta')}
+              </Button>
+            )}
+            {isReportBusy && reportStatus ? (
+              <Badge variant="secondary" data-testid={`portfolio-pdf-status-${portfolio.id}`}>
+                {t(`bulk.status.${reportStatus}`)}
+              </Badge>
+            ) : null}
             <Button
               variant="ghost"
               size="icon"
@@ -447,6 +562,41 @@ function PortfolioRow({
             </Button>
           </div>
         </CardHeader>
+
+        {reportPhase === 'lane_unavailable' ? (
+          <CardContent className="pb-4 pt-0">
+            <Alert data-testid={`portfolio-pdf-lane-unavailable-${portfolio.id}`}>
+              <AlertTitle>{t('portfolios.pdf_report_lane_unavailable_title')}</AlertTitle>
+              <AlertDescription>{t('portfolios.pdf_report_lane_unavailable_body')}</AlertDescription>
+            </Alert>
+          </CardContent>
+        ) : null}
+        {reportErrorCode ? (
+          <CardContent className="pb-4 pt-0">
+            {isReportLimitError ? (
+              <Alert className="border-primary/40 bg-primary/5" data-testid={`portfolio-pdf-limit-${portfolio.id}`}>
+                <AlertTitle>{t('errors.limit_title')}</AlertTitle>
+                <AlertDescription className="space-y-3">
+                  <QuotaUpsellActions errorCode={reportErrorCode} />
+                </AlertDescription>
+              </Alert>
+            ) : reportErrorCode === 'FORBIDDEN' ? (
+              <Alert data-testid={`portfolio-pdf-forbidden-${portfolio.id}`}>
+                <AlertTitle>{t('errors.forbidden_title')}</AlertTitle>
+                <AlertDescription>{t('errors.forbidden_body')}</AlertDescription>
+              </Alert>
+            ) : reportErrorCode === 'NOT_FOUND' ? (
+              <Alert variant="destructive" data-testid={`portfolio-pdf-notfound-${portfolio.id}`}>
+                <AlertTitle>{t('portfolios.pdf_report_not_found')}</AlertTitle>
+              </Alert>
+            ) : (
+              <Alert variant="destructive" data-testid={`portfolio-pdf-error-${portfolio.id}`}>
+                <AlertTitle>{t('errors.unknown_title')}</AlertTitle>
+              </Alert>
+            )}
+          </CardContent>
+        ) : null}
+
         <CollapsibleContent>
           <CardContent className="space-y-4 border-t pt-4">
             <div className="flex flex-wrap items-center gap-2">

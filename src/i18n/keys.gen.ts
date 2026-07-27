@@ -1993,6 +1993,14 @@ export interface DomainsResource {
     members_empty: string;
     members_heading: string;
     no_valuation: string;
+    pdf_report_aria: string;
+    pdf_report_cta: string;
+    pdf_report_download_cta: string;
+    pdf_report_download_failed: string;
+    pdf_report_job_failed: string;
+    pdf_report_lane_unavailable_body: string;
+    pdf_report_lane_unavailable_title: string;
+    pdf_report_not_found: string;
     remove_action: string;
     remove_action_aria: string;
     revalue_cta: string;
@@ -2191,6 +2199,14 @@ export type DomainsKey =
   | "portfolios.members_empty"
   | "portfolios.members_heading"
   | "portfolios.no_valuation"
+  | "portfolios.pdf_report_aria"
+  | "portfolios.pdf_report_cta"
+  | "portfolios.pdf_report_download_cta"
+  | "portfolios.pdf_report_download_failed"
+  | "portfolios.pdf_report_job_failed"
+  | "portfolios.pdf_report_lane_unavailable_body"
+  | "portfolios.pdf_report_lane_unavailable_title"
+  | "portfolios.pdf_report_not_found"
   | "portfolios.remove_action"
   | "portfolios.remove_action_aria"
   | "portfolios.revalue_cta"
@@ -2539,6 +2555,8 @@ export interface FinanceResource {
   provider: {
     clerk: string;
     cloudflare: string;
+    cloudflare_r2: string;
+    cloudflare_workers: string;
     gpu: string;
     langfuse: string;
     modal: string;
@@ -2658,6 +2676,8 @@ export type FinanceKey =
   | "plan.underwater"
   | "provider.clerk"
   | "provider.cloudflare"
+  | "provider.cloudflare_r2"
+  | "provider.cloudflare_workers"
   | "provider.gpu"
   | "provider.langfuse"
   | "provider.modal"
@@ -5640,6 +5660,7 @@ export interface ToolsResource {
     severity_warn: string;
     slug_invalid: string;
     slug_label: string;
+    slug_required: string;
     sources_empty: string;
     sources_heading: string;
     sources_linked: string;
@@ -12291,6 +12312,7 @@ export type ToolsKey =
   | "blog_writer.severity_warn"
   | "blog_writer.slug_invalid"
   | "blog_writer.slug_label"
+  | "blog_writer.slug_required"
   | "blog_writer.sources_empty"
   | "blog_writer.sources_heading"
   | "blog_writer.sources_linked"
