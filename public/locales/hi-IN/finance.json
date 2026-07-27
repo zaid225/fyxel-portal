@@ -13,6 +13,7 @@
   "kpi": {
     "mrr": "MRR",
     "mrrDesc": "Monthly recurring revenue (active subscriptions)",
+    "mrrUnpriced": "MRR कम आँका गया: {count} सक्रिय सब्सक्रिप्शन बिना कीमत वाले प्लान पर",
     "revenue": "Revenue",
     "revenueDesc": "Captured in the selected window",
     "cost": "All-in cost",

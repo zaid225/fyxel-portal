@@ -15,6 +15,7 @@ export interface RevenueResponse {
   revenue_usd_in_window: number;
   by_currency: { currency: string; amount_minor: number; usd: number; payments: number }[];
   mrr_usd: number;
+  mrr_unpriced_subs?: number;
   active_subscriptions_by_plan: Record<string, number>;
   note: string;
 }

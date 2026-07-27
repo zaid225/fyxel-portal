@@ -2067,6 +2067,7 @@ export interface FinanceResource {
     marginDesc: string;
     mrr: string;
     mrrDesc: string;
+    mrrUnpriced: string;
     revenue: string;
     revenueDesc: string;
   };
@@ -2191,6 +2192,7 @@ export type FinanceKey =
   | "kpi.marginDesc"
   | "kpi.mrr"
   | "kpi.mrrDesc"
+  | "kpi.mrrUnpriced"
   | "kpi.revenue"
   | "kpi.revenueDesc"
   | "page.subtitle"

@@ -66,6 +66,7 @@ export default function AdminFinancePage() {
     lines.push(row('Section', 'Metric', 'Value'));
     lines.push(row('Summary', 'Window (days)', days));
     lines.push(row('Summary', 'MRR (USD)', r?.mrr_usd ?? ''));
+    lines.push(row('Summary', 'MRR unpriced subs', r?.mrr_unpriced_subs ?? ''));
     lines.push(row('Summary', 'Revenue window (USD)', m?.revenue_usd ?? r?.revenue_usd_in_window ?? ''));
     lines.push(row('Summary', 'Per-run cost (USD)', m?.cost_per_run_usd ?? ''));
     lines.push(row('Summary', 'Recurring in window (USD)', m?.cost_recurring_window_usd ?? ''));
@@ -139,7 +140,11 @@ export default function AdminFinancePage() {
 
       {/* KPI tiles */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Kpi title={t('kpi.mrr')} desc={t('kpi.mrrDesc')} loading={revenue.isLoading} error={!!revenue.error}
+        <Kpi title={t('kpi.mrr')}
+          desc={(revenue.data?.mrr_unpriced_subs ?? 0) > 0
+            ? t('kpi.mrrUnpriced', { count: revenue.data!.mrr_unpriced_subs })
+            : t('kpi.mrrDesc')}
+          loading={revenue.isLoading} error={!!revenue.error}
           value={usd(revenue.data?.mrr_usd ?? 0)} />
         <Kpi title={t('kpi.revenue')} desc={t('kpi.revenueDesc')} loading={revenue.isLoading} error={!!revenue.error}
           value={usd(revenue.data?.revenue_usd_in_window ?? 0)} />

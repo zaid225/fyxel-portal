@@ -13,6 +13,7 @@
   "kpi": {
     "mrr": "MRR",
     "mrrDesc": "Monthly recurring revenue (active subscriptions)",
+    "mrrUnpriced": "MRR subestimado: {count} suscripción(es) activa(s) en un plan sin precio",
     "revenue": "Revenue",
     "revenueDesc": "Captured in the selected window",
     "cost": "All-in cost",
