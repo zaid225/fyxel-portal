@@ -1824,6 +1824,187 @@ export type DashboardKey =
   | "trending.title"
   | "trending.view_count";
 
+export interface DomainsResource {
+  copy_link: string;
+  deep: {
+    audience_dna_heading: string;
+    author_dna_heading: string;
+    category_positioning_heading: string;
+    close: string;
+    competition_level: {
+      low: string;
+      moderate: string;
+      saturated: string;
+      untapped: string;
+    };
+    dialog_title: string;
+    footer_cached: string;
+    footer_fresh: string;
+    insight_heading: string;
+    liquidity_horizon: string;
+    loading_hint: string;
+    neglected_badge: string;
+    neglected_icp_label: string;
+    obvious_icp_label: string;
+    opportunity_heading: string;
+    reasoning_heading: string;
+    recommendation: {
+      drop: {
+        description: string;
+        label: string;
+      };
+      warm_grow: {
+        description: string;
+        label: string;
+      };
+      warm_sell: {
+        description: string;
+        label: string;
+      };
+    };
+    regenerate_cta: string;
+    score_label: string;
+    subject_dna_heading: string;
+    value_level: {
+      high: string;
+      low: string;
+      moderate: string;
+      very_high: string;
+    };
+    value_range: string;
+  };
+  errors: {
+    forbidden_body: string;
+    forbidden_title: string;
+    limit_title: string;
+    not_implemented_body: string;
+    not_implemented_title: string;
+    unknown_title: string;
+    validation_title: string;
+  };
+  input: {
+    count_chip: string;
+    help: string;
+    keyboard_hint: string;
+    label: string;
+    overflow_notice: string;
+    placeholder: string;
+    submit_cta: string;
+    submit_running_cta: string;
+  };
+  invalid: {
+    heading: string;
+    row: string;
+  };
+  link_copied: string;
+  link_copy_failed: string;
+  quota: {
+    label: string;
+    remaining: string;
+    unlimited: string;
+  };
+  signin: {
+    body: string;
+    cta: string;
+    title: string;
+  };
+  subtitle: string;
+  table: {
+    actions: string;
+    auction: string;
+    brokerage: string;
+    cached_badge: string;
+    change: string;
+    change_none: string;
+    deep_report_action: string;
+    deep_report_action_aria: string;
+    domain: string;
+    marketplace: string;
+    refresh_action: string;
+    refresh_action_aria: string;
+    valued: string;
+  };
+  title: string;
+  tool_slug_label: string;
+}
+
+export type DomainsKey =
+  | "copy_link"
+  | "deep.audience_dna_heading"
+  | "deep.author_dna_heading"
+  | "deep.category_positioning_heading"
+  | "deep.close"
+  | "deep.competition_level.low"
+  | "deep.competition_level.moderate"
+  | "deep.competition_level.saturated"
+  | "deep.competition_level.untapped"
+  | "deep.dialog_title"
+  | "deep.footer_cached"
+  | "deep.footer_fresh"
+  | "deep.insight_heading"
+  | "deep.liquidity_horizon"
+  | "deep.loading_hint"
+  | "deep.neglected_badge"
+  | "deep.neglected_icp_label"
+  | "deep.obvious_icp_label"
+  | "deep.opportunity_heading"
+  | "deep.reasoning_heading"
+  | "deep.recommendation.drop.description"
+  | "deep.recommendation.drop.label"
+  | "deep.recommendation.warm_grow.description"
+  | "deep.recommendation.warm_grow.label"
+  | "deep.recommendation.warm_sell.description"
+  | "deep.recommendation.warm_sell.label"
+  | "deep.regenerate_cta"
+  | "deep.score_label"
+  | "deep.subject_dna_heading"
+  | "deep.value_level.high"
+  | "deep.value_level.low"
+  | "deep.value_level.moderate"
+  | "deep.value_level.very_high"
+  | "deep.value_range"
+  | "errors.forbidden_body"
+  | "errors.forbidden_title"
+  | "errors.limit_title"
+  | "errors.not_implemented_body"
+  | "errors.not_implemented_title"
+  | "errors.unknown_title"
+  | "errors.validation_title"
+  | "input.count_chip"
+  | "input.help"
+  | "input.keyboard_hint"
+  | "input.label"
+  | "input.overflow_notice"
+  | "input.placeholder"
+  | "input.submit_cta"
+  | "input.submit_running_cta"
+  | "invalid.heading"
+  | "invalid.row"
+  | "link_copied"
+  | "link_copy_failed"
+  | "quota.label"
+  | "quota.remaining"
+  | "quota.unlimited"
+  | "signin.body"
+  | "signin.cta"
+  | "signin.title"
+  | "subtitle"
+  | "table.actions"
+  | "table.auction"
+  | "table.brokerage"
+  | "table.cached_badge"
+  | "table.change"
+  | "table.change_none"
+  | "table.deep_report_action"
+  | "table.deep_report_action_aria"
+  | "table.domain"
+  | "table.marketplace"
+  | "table.refresh_action"
+  | "table.refresh_action_aria"
+  | "table.valued"
+  | "title"
+  | "tool_slug_label";
+
 export interface ErrorsResource {
   ACCOUNT_DISABLED: string;
   ACCOUNT_PAST_DUE: string;
@@ -16646,6 +16827,7 @@ export type Namespace =
   | "common"
   | "consent"
   | "dashboard"
+  | "domains"
   | "errors"
   | "favorites"
   | "finance"
@@ -16679,6 +16861,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
   Ns extends "common" ? CommonKey :
   Ns extends "consent" ? ConsentKey :
   Ns extends "dashboard" ? DashboardKey :
+  Ns extends "domains" ? DomainsKey :
   Ns extends "errors" ? ErrorsKey :
   Ns extends "favorites" ? FavoritesKey :
   Ns extends "finance" ? FinanceKey :
@@ -16722,6 +16905,7 @@ export type TranslationKeyOf<Ns extends Namespace> =
  *     common: CommonResource;
  *     consent: ConsentResource;
  *     dashboard: DashboardResource;
+ *     domains: DomainsResource;
  *     errors: ErrorsResource;
  *     favorites: FavoritesResource;
  *     finance: FinanceResource;

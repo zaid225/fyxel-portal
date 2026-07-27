@@ -1,0 +1,108 @@
+{
+  "_meta": {
+    "namespace": "domains",
+    "description": "Copy for the /tools/domains hub — multi-domain valuation search, refresh, week-over-week change, and the premium DNA deep report.",
+    "task": "domains-valuation-hub"
+  },
+  "title": "Domain Valuation",
+  "subtitle": "Value one or many domains at once — auction, marketplace, and brokerage estimates, refreshed on demand.",
+  "tool_slug_label": "Tool",
+  "copy_link": "Copy link",
+  "link_copied": "Link copied",
+  "link_copy_failed": "Couldn't copy the link",
+  "signin": {
+    "title": "Sign in to value domains",
+    "body": "Domain valuation is a signed-in feature so we can track your daily lookup quota and refresh history.",
+    "cta": "Sign in"
+  },
+  "input": {
+    "label": "Domains",
+    "placeholder": "example.com, another-domain.org\nor one per line…",
+    "help": "Separate up to {max} domains with commas, spaces, or new lines.",
+    "count_chip": "{count} of {max}",
+    "overflow_notice": "{count, plural, one {Only the first {max} domain is used.} other {Only the first {max} domains are used — {count} were entered.}}",
+    "keyboard_hint": "Press {shortcut} to search",
+    "submit_cta": "Value domains",
+    "submit_running_cta": "Valuing…"
+  },
+  "quota": {
+    "label": "{used} of {limit} lookups used today",
+    "unlimited": "Unlimited lookups today",
+    "remaining": "{remaining, plural, one {# lookup left today} other {# lookups left today}}"
+  },
+  "table": {
+    "domain": "Domain",
+    "auction": "Auction",
+    "marketplace": "Marketplace",
+    "brokerage": "Brokerage",
+    "change": "Change",
+    "valued": "Valued",
+    "actions": "Actions",
+    "cached_badge": "Cached",
+    "refresh_action": "Refresh",
+    "refresh_action_aria": "Refresh valuation for {domain}",
+    "deep_report_action": "Deep report",
+    "deep_report_action_aria": "Open deep report for {domain}",
+    "change_none": "—"
+  },
+  "invalid": {
+    "heading": "{count, plural, one {# domain couldn't be valued} other {# domains couldn't be valued}}",
+    "row": "{input} — {reason}"
+  },
+  "errors": {
+    "not_implemented_title": "Domain valuation isn't available yet",
+    "not_implemented_body": "This tool is being set up. Please check back soon.",
+    "validation_title": "Check your input",
+    "unknown_title": "Something went wrong",
+    "forbidden_title": "Sign in required",
+    "forbidden_body": "Please sign in to value domains.",
+    "limit_title": "You've hit a plan limit"
+  },
+  "deep": {
+    "dialog_title": "Deep report — {domain}",
+    "score_label": "Score",
+    "recommendation": {
+      "warm_grow": {
+        "label": "Develop & grow",
+        "description": "Strong brand and market alignment — worth investing in."
+      },
+      "warm_sell": {
+        "label": "Warm & sell",
+        "description": "Real market value but a weaker strategic fit — develop briefly, then list."
+      },
+      "drop": {
+        "label": "Consider dropping",
+        "description": "Renewal cost likely exceeds realistic value. A soft suggestion, not a directive."
+      }
+    },
+    "value_range": "Estimated value: {low} – {high}",
+    "liquidity_horizon": "Liquidity horizon: {min}–{max} months",
+    "subject_dna_heading": "Subject DNA",
+    "author_dna_heading": "Author DNA",
+    "audience_dna_heading": "Audience DNA",
+    "obvious_icp_label": "The obvious audience",
+    "neglected_icp_label": "The neglected opportunity",
+    "neglected_badge": "Overlooked",
+    "insight_heading": "Why it matters",
+    "value_level": {
+      "low": "Low value",
+      "moderate": "Moderate value",
+      "high": "High value",
+      "very_high": "Very high value"
+    },
+    "competition_level": {
+      "untapped": "Untapped",
+      "low": "Low competition",
+      "moderate": "Moderate competition",
+      "saturated": "Saturated"
+    },
+    "category_positioning_heading": "Category positioning",
+    "reasoning_heading": "Reasoning",
+    "opportunity_heading": "Opportunity",
+    "footer_cached": "Cached · analyzed {time}",
+    "footer_fresh": "Analyzed {time}",
+    "regenerate_cta": "Regenerate (premium)",
+    "loading_hint": "Running the DNA analysis — this can take 10–20 seconds…",
+    "close": "Close"
+  }
+}

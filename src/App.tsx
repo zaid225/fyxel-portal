@@ -112,6 +112,18 @@ const Billing = lazy(() => import('@/pages/billing'));
 const LegalPage = lazy(() => import('@/pages/legal/LegalPage'));
 const ToolsCategory = lazy(() => import('@/pages/tools/category'));
 const ToolDetail = lazy(() => import('@/pages/tools/category/slug'));
+// /tools/domains — Domain Valuation hub (4-tools program). A dedicated
+// top-level route (not routed through the generic /tools/:category/:slug
+// dispatcher) so it's reachable even before `domains.valuation` is seeded
+// in the public catalog; also registered in SHIPPED_TOOL_PAGES so
+// /tools/<category>/domain-valuation deep-links render the same hub once
+// seeded. Registered BEFORE /tools/:category below — React Router ranks a
+// static path over a dynamic `:category` segment regardless of declaration
+// order, but keeping the more specific route first documents the intent.
+// Public (anonymous-friendly, like every other /tools/* route): the page
+// itself gates the search form behind sign-in — every /api/domains/* route
+// requires a session server-side (routes/domains/shared.ts).
+const DomainsHub = lazy(() => import('@/pages/tools/domains/DomainsHubPage'));
 const SharePage = lazy(() => import('@/pages/share/SharePage'));
 // Drafts (T-130; PRD-08 §6.4). Protected — drafts require sign-in per
 // PRD-08 §6.1. Not VerifiedEmailGated; viewing your own working state
@@ -278,6 +290,18 @@ function App() {
           </Layout>
         }
         path="/pricing"
+      />
+      {/* Domain Valuation hub — MUST be registered before /tools/:category
+          (see the DomainsHub lazy-import comment above). */}
+      <Route
+        element={
+          <Layout>
+            <S>
+              <DomainsHub />
+            </S>
+          </Layout>
+        }
+        path="/tools/domains"
       />
       <Route
         element={

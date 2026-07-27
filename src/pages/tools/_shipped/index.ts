@@ -1382,6 +1382,14 @@ export const SHIPPED_TOOL_PAGES: Readonly<Record<string, ShippedToolPage>> = Obj
   'ai.blog_writer': lazy(
     () => import('@/pages/tools/ai/blog-writer/BlogWriterPage'),
   ),
+  // Domain Valuation hub (4-tools program) — registered so
+  // /tools/<category>/domain-valuation deep-links render the same hub the
+  // dedicated /tools/domains route (App.tsx) mounts. See
+  // src/pages/tools/domains/DomainsHubShippedPage.tsx for why this is a
+  // thin wrapper rather than the hub itself.
+  'domains.valuation': lazy(
+    () => import('@/pages/tools/domains/DomainsHubShippedPage'),
+  ),
 });
 
 /**
