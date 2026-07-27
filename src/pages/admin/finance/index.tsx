@@ -3,7 +3,7 @@
 // Charts are plain Tailwind bars (no chart dependency). All copy via the `finance` i18n namespace.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
+import { Download, Loader2, Printer, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,6 +27,26 @@ import {
 const usd = (n: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(n || 0);
 
+function csvEscape(v: unknown): string {
+  const s = String(v ?? '');
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function row(...cells: unknown[]): string {
+  return cells.map(csvEscape).join(',');
+}
+/** Download a CSV string as a file (client-side, no dependency). */
+function downloadCsv(filename: string, csv: string) {
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export default function AdminFinancePage() {
   const { t } = useTranslation('finance');
   const [days, setDays] = useState<RangeDays>(30);
@@ -36,6 +56,31 @@ export default function AdminFinancePage() {
   const recurring = useRecurringCosts();
   const vendor = useVendorCosts();
 
+  // CSV export — assembles the current dashboard data into a multi-section CSV (client-side, no dep).
+  const onCsv = () => {
+    const r = revenue.data;
+    const m = margin.data;
+    const lines: string[] = [];
+    lines.push(row('Section', 'Metric', 'Value'));
+    lines.push(row('Summary', 'MRR (USD)', r?.mrr_usd ?? ''));
+    lines.push(row('Summary', 'Revenue window (USD)', m?.revenue_usd ?? r?.revenue_usd_in_window ?? ''));
+    lines.push(row('Summary', 'All-in cost (USD)', m?.cost_all_in_usd ?? ''));
+    lines.push(row('Summary', 'Margin all-in (USD)', m?.margin_all_in_usd ?? ''));
+    lines.push('');
+    lines.push(row('Cost by provider', 'Provider', 'Type', 'USD'));
+    (m?.cost_by_provider ?? []).forEach((c) => lines.push(row('', c.provider, c.type ?? '', c.usd)));
+    lines.push('');
+    lines.push(row('Per-plan margin', 'Plan', 'Revenue USD', 'Cost USD', 'Margin USD', 'Underwater'));
+    (m?.per_plan ?? []).forEach((p) => lines.push(row('', p.plan, p.revenue_usd, p.cost_usd, p.margin_usd, p.underwater)));
+    lines.push('');
+    lines.push(row('Recurring costs', 'Provider', 'Label', 'Monthly USD', 'Active'));
+    (recurring.data?.rows ?? []).forEach((x) => lines.push(row('', x.provider, x.label ?? '', x.monthly_usd, x.active)));
+    lines.push('');
+    lines.push(row('Reconciled invoices', 'Provider', 'Amount USD', 'Period start', 'Note'));
+    (vendor.data?.rows ?? []).forEach((x) => lines.push(row('', x.provider, x.amount_usd, x.period_start ?? '', x.note ?? '')));
+    downloadCsv(`fyxel-finance-${days}d.csv`, lines.join('\n'));
+  };
+
   return (
     <div className="container mx-auto max-w-6xl space-y-6 px-4 py-6" data-testid="admin-finance">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -43,7 +88,7 @@ export default function AdminFinancePage() {
           <h1 className="text-2xl font-semibold tracking-tight">{t('page.title')}</h1>
           <p className="text-muted-foreground text-sm">{t('page.subtitle')}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           <span className="text-muted-foreground text-sm">{t('range.label')}</span>
           <Select value={String(days)} onValueChange={(v) => setDays(Number(v) as RangeDays)}>
             <SelectTrigger className="w-32" aria-label={t('range.label')}>
@@ -55,6 +100,14 @@ export default function AdminFinancePage() {
               <SelectItem value="90">{t('range.d90')}</SelectItem>
             </SelectContent>
           </Select>
+          <Button variant="outline" size="sm" onClick={onCsv}>
+            <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t('export.csv')}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Printer className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t('export.pdf')}
+          </Button>
         </div>
       </header>
 
@@ -290,7 +343,7 @@ function RecurringSection(props: { t: T; loading: boolean; error: boolean; rows:
         <CardDescription>{t('recurring.subtitle')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2 print:hidden">
           <Select value={provider} onValueChange={setProvider}>
             <SelectTrigger className="w-44" aria-label={t('recurring.provider')}><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -378,7 +431,7 @@ function VendorSection(props: { t: T; loading: boolean; error: boolean; rows: im
         <CardDescription>{t('vendor.subtitle')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2 print:hidden">
           <Select value={provider} onValueChange={setProvider}>
             <SelectTrigger className="w-44" aria-label={t('vendor.provider')}><SelectValue /></SelectTrigger>
             <SelectContent>

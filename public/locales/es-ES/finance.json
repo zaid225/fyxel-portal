@@ -88,6 +88,10 @@
     "add": "Add invoice",
     "empty": "No reconciled invoices entered yet."
   },
+  "export": {
+    "csv": "Export CSV",
+    "pdf": "Export PDF"
+  },
   "common": {
     "loading": "Loading…",
     "error": "Couldn't load this section.",
