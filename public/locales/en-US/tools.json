@@ -6792,6 +6792,7 @@
     "publish_description": "Put this post on a public Fyxel URL — you can unpublish at any time.",
     "slug_label": "URL slug",
     "slug_invalid": "Use lowercase letters and numbers, joined by single dashes.",
+    "slug_required": "Enter a URL slug to publish.",
     "visibility_label": "Visibility",
     "visibility_public": "Public",
     "visibility_unlisted": "Unlisted",

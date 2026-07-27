@@ -11,7 +11,7 @@
 //   • Whole surface hides (returns null) when the backend feature-detects as
 //     missing (unavailable), so the reader never sees a broken comments block.
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth as useClerkAuth } from '@clerk/clerk-react';
 import { Link } from 'react-router-dom';
@@ -606,11 +606,14 @@ export function CommentsSection({
   slug,
   totalCount,
   postId,
+  onCommentCountChange,
 }: {
   slug: string;
   totalCount?: number;
   /** Post uuid — enables the realtime channel; absent → plain fetch only. */
   postId?: string | null;
+  /** Bubbles the reconciled headerCount up (e.g. to the page's floating pill). */
+  onCommentCountChange?: (count: number) => void;
 }) {
   const { t, i18n } = useTranslation(['blog-community', 'errors']);
   const { isSignedIn } = useClerkAuth();
@@ -658,6 +661,13 @@ export function CommentsSection({
     [list.comments],
   );
   const headerCount = Math.max(totalCount ?? 0, loadedCount);
+
+  // Lift the reconciled total to any interested parent (the page's floating
+  // pill), so it reflects a just-posted comment without re-reading the cached
+  // post payload — mirrors ReactionsBar.onCountsChange.
+  useEffect(() => {
+    onCommentCountChange?.(headerCount);
+  }, [headerCount, onCommentCountChange]);
 
   // Feature-detect: the whole surface hides when the backend isn't deployed.
   if (list.unavailable) return null;

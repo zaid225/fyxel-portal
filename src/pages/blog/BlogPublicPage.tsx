@@ -522,6 +522,13 @@ export default function BlogPublicPage() {
   const handleReactionCounts = useCallback((likes: number, dislikes: number) => {
     setReactionOverride({ likes, dislikes });
   }, []);
+  // Live comment total lifted from CommentsSection's reconciled headerCount, so
+  // the floating pill can't show the stale cached snapshot after the reader
+  // comments — mirrors the reactionOverride pattern above.
+  const [commentOverride, setCommentOverride] = useState<number | null>(null);
+  const handleCommentCount = useCallback((count: number) => {
+    setCommentOverride(count);
+  }, []);
 
   useEffect(() => {
     if (!post) return;
@@ -607,15 +614,20 @@ export default function BlogPublicPage() {
     publishedDate && !Number.isNaN(publishedDate.getTime())
       ? publishedDate.toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })
       : null;
-  const readMinutes = estimateReadMinutes(post.html);
+  // Prefer the backend's read time (computed from the FULL word count). On a
+  // locked/teaser post `post.html` is the server-truncated teaser, so estimating
+  // from it understates the real read time; fall back to the estimate when the
+  // backend didn't send `readMinutes`.
+  const readMinutes = post.readMinutes ?? estimateReadMinutes(post.html);
   // Floating engagement summary — only when the post already has reactions or
   // comments (fail-soft: a quiet post shows no pill). It scrolls to the full
-  // engagement region below. Prefer the reconciled override (set once the reader
-  // reacts) over the cached snapshot so the pill can't go stale.
+  // engagement region below. Prefer the reconciled overrides (set once the reader
+  // reacts or comments) over the cached snapshot so the pill can't go stale.
   const pillLikes = reactionOverride?.likes ?? post.counts.likes;
   const pillDislikes = reactionOverride?.dislikes ?? post.counts.dislikes;
   const totalReactions = pillLikes + pillDislikes;
-  const showEngagementSummary = totalReactions > 0 || post.counts.comments > 0;
+  const pillComments = commentOverride ?? post.counts.comments;
+  const showEngagementSummary = totalReactions > 0 || pillComments > 0;
   const scrollToEngagement = () => {
     const el = document.getElementById('blog-engagement');
     if (!el) return;
@@ -693,6 +705,11 @@ export default function BlogPublicPage() {
   // Layout hero treatment: 'none' hides the image; 'full-bleed'/'gallery' widen it.
   const hero = layout?.hero === 'none' ? null : (post.images[0] ?? null);
   const heroWide = layout?.hero === 'full-bleed';
+  // Caption text only when there's a DISTINCT caption. The <img> already carries
+  // `hero.alt`, so falling back to alt here makes a screen reader announce the
+  // same text twice (figcaption + img alt). A credit line (authorName) still
+  // renders on its own even without a caption.
+  const heroCaptionText = hero && hero.caption && hero.caption !== hero.alt ? hero.caption : null;
 
   // ── Gated visibility (members + teaser) ────────────────────────────────────
   // Lock state, most-trusted signal first: the Worker's explicit `teaser: true`
@@ -857,8 +874,13 @@ export default function BlogPublicPage() {
           <div className="mt-5 xl:hidden">
             <ListenToArticle slug={slug} locked={isLocked} />
           </div>
+          {/* Full-bleed pull is lg-only: at md (768–1023px) the max-w-4xl section
+              is already near the viewport width, so a md negative margin overflowed
+              horizontally. lg:-mx-16 (64px) exactly fills the auto-margin gutter at
+              the lg breakpoint, so the bleed never exceeds available space while
+              still reading full-bleed on desktop. */}
           {hero ? (
-            <figure className={cn('mt-10', heroWide && 'md:-mx-8 lg:-mx-16')} data-testid="blog-post-hero">
+            <figure className={cn('mt-10', heroWide && 'lg:-mx-16')} data-testid="blog-post-hero">
               <div
                 className="overflow-hidden rounded-2xl border shadow-sm"
                 style={hero.color ? { backgroundColor: hero.color } : undefined}
@@ -875,15 +897,15 @@ export default function BlogPublicPage() {
                   out of the article html, so the shell hero must render its
                   own: the descriptive line, then the Unsplash credit when an
                   author is present ('' = non-Unsplash, no credit line). */}
-              {hero.caption || hero.alt || hero.authorName ? (
+              {heroCaptionText || hero.authorName ? (
                 <figcaption
                   className="mt-3 text-center text-xs text-muted-foreground"
                   data-testid="blog-post-hero-caption"
                 >
-                  {hero.caption || hero.alt}
+                  {heroCaptionText}
                   {hero.authorName ? (
                     <>
-                      {(hero.caption || hero.alt) && <span aria-hidden="true"> — </span>}
+                      {heroCaptionText && <span aria-hidden="true"> — </span>}
                       <Trans
                         t={t}
                         i18nKey="hero_credit"
@@ -1074,6 +1096,7 @@ export default function BlogPublicPage() {
               commentCount={post.counts.comments}
               postId={post.id}
               onReactionCountsChange={handleReactionCounts}
+              onCommentCountChange={handleCommentCount}
             />
           </Suspense>
         </div>
@@ -1101,8 +1124,11 @@ export default function BlogPublicPage() {
         </div>
       </main>
 
-      {/* Floating engagement summary — appears once the reader scrolls in. */}
-      {showEngagementSummary ? (
+      {/* Floating engagement summary — appears once the reader scrolls in.
+          Never on a locked post: the #blog-engagement anchor it jumps to only
+          exists in the unlocked branch, so on a teaser/members post the pill
+          would be an inert control. */}
+      {showEngagementSummary && !isLocked ? (
         <button
           type="button"
           onClick={scrollToEngagement}
@@ -1119,7 +1145,7 @@ export default function BlogPublicPage() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span className="tabular-nums">{post.counts.comments}</span>
+            <span className="tabular-nums">{pillComments}</span>
           </span>
         </button>
       ) : null}

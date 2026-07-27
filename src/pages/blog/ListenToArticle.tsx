@@ -106,9 +106,15 @@ export function ListenToArticle({ slug, locked = false }: { slug: string; locked
       overlayRef.current = overlay;
     }
     const scope = document.querySelector('[data-blog-reader-scope]');
-    const primary = scope ? getComputedStyle(scope).getPropertyValue('--primary').trim() : '';
-    overlay.style.background = primary || '#f59e0b';
-    overlay.style.boxShadow = `-6px 0 0 0 ${primary || '#f59e0b'}`;
+    const styles = scope ? getComputedStyle(scope) : null;
+    const primary = styles ? styles.getPropertyValue('--primary').trim() : '';
+    // Fall back to a theme token, never a hardcoded brand color: --foreground
+    // (dimmed by the overlay's 0.22 opacity) then currentColor (inherits the
+    // reader's foreground) so the highlight stays theme-consistent in any theme.
+    const foreground = styles ? styles.getPropertyValue('--foreground').trim() : '';
+    const accent = primary || foreground || 'currentColor';
+    overlay.style.background = accent;
+    overlay.style.boxShadow = `-6px 0 0 0 ${accent}`;
     const rect = el.getBoundingClientRect();
     overlay.style.top = `${rect.top + window.scrollY - 4}px`;
     overlay.style.left = `${rect.left + window.scrollX - 8}px`;

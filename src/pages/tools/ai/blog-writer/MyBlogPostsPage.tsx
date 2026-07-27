@@ -145,7 +145,11 @@ function PostRow({ post }: { post: BlogOwnPostProjection }) {
     mutationFn: () => deleteBlogPost(post.id),
     onSuccess: () => {
       toast.success(t('blog_writer.myposts_deleted', { defaultValue: 'Post deleted.' }));
+      // The post leaves Drafts/Published and enters the trash — refresh both the
+      // active list and the archived (trash) list so it moves without a reload,
+      // matching Restore's dual invalidation.
       void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine'] });
+      void queryClient.invalidateQueries({ queryKey: ['blog', 'posts', 'mine', 'archived'] });
     },
     onError: () =>
       toast.error(

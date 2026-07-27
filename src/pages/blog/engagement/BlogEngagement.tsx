@@ -20,6 +20,8 @@ interface BlogEngagementProps {
   postId?: string | null;
   /** Bubbles the reader's reconciled like/dislike totals up to the page pill. */
   onReactionCountsChange?: (likes: number, dislikes: number) => void;
+  /** Bubbles the reconciled comment total (headerCount) up to the page pill. */
+  onCommentCountChange?: (count: number) => void;
 }
 
 export function BlogEngagement({
@@ -29,6 +31,7 @@ export function BlogEngagement({
   commentCount,
   postId,
   onReactionCountsChange,
+  onCommentCountChange,
 }: BlogEngagementProps) {
   // Touch the namespace here so the whole region suspends together (not once
   // per child) under the caller's Suspense boundary.
@@ -45,7 +48,12 @@ export function BlogEngagement({
         />
       </div>
 
-      <CommentsSection slug={slug} totalCount={commentCount} postId={postId} />
+      <CommentsSection
+        slug={slug}
+        totalCount={commentCount}
+        postId={postId}
+        onCommentCountChange={onCommentCountChange}
+      />
 
       <div className="mx-auto mt-14 w-full max-w-[68ch] px-4">
         <NewsletterBox />

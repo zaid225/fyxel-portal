@@ -720,6 +720,11 @@ export function PublishPanel({
               }}
             />
             <p className="break-all text-xs text-muted-foreground">/blog/{slug}</p>
+            {slug === '' ? (
+              <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-slug-required">
+                {t('blog_writer.slug_required', { defaultValue: 'Enter a URL slug to publish.' })}
+              </p>
+            ) : null}
             {slug !== '' && !slugValid ? (
               <p className="text-xs font-medium text-destructive" role="alert" data-testid="blog-slug-invalid">
                 {t('blog_writer.slug_invalid', {

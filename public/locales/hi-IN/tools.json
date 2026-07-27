@@ -914,6 +914,7 @@
     "publish_description": "इस पोस्ट को एक सार्वजनिक Fyxel URL पर प्रकाशित करें — आप इसे कभी भी अप्रकाशित कर सकते हैं।",
     "slug_label": "URL स्लग",
     "slug_invalid": "केवल छोटे अक्षर और अंक इस्तेमाल करें, जो सिंगल डैश से जुड़े हों।",
+    "slug_required": "प्रकाशित करने के लिए एक URL स्लग दर्ज करें।",
     "visibility_label": "दृश्यता",
     "visibility_public": "सार्वजनिक",
     "visibility_unlisted": "असूचीबद्ध",

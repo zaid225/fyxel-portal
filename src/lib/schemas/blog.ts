@@ -875,6 +875,14 @@ const blogPublicPostObjectSchema = z.object({
    */
   viewCount: z.number().nullable().optional().default(null),
   /**
+   * Read time in minutes from the backend (computed from the FULL word count).
+   * Preferred over the client estimate — on a locked/teaser post the reader
+   * only has the server-truncated teaser HTML, which understates the real read
+   * time. Tolerated absent (older Worker) → the reader falls back to estimating
+   * from the rendered HTML.
+   */
+  readMinutes: z.number().nullable().optional().default(null),
+  /**
    * Post visibility (`public` | `unlisted` | `teaser` | `members` | `private`).
    * Tolerated absent so posts without the field render without a badge. Drives
    * the reader's "Members" badge + the locked-teaser sign-in CTA.

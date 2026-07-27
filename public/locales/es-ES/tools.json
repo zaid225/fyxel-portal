@@ -914,6 +914,7 @@
     "publish_description": "Publica esta entrada en una URL pública de Fyxel — puedes despublicarla en cualquier momento.",
     "slug_label": "Slug de la URL",
     "slug_invalid": "Usa minúsculas y números, unidos por guiones simples.",
+    "slug_required": "Escribe un slug de URL para publicar.",
     "visibility_label": "Visibilidad",
     "visibility_public": "Pública",
     "visibility_unlisted": "No listada",
